@@ -1089,7 +1089,7 @@
     /* ---- Christmas ---- */
     S["xmas_invite"] = function () {
         return "There’s a tiny potted pine on Bianca’s desk today, no taller than your hand, with a single red bauble hanging from it. Bianca sees you looking and goes a little pink.\n\n" +
-            "<i>“Arian gave it to me,”</i> she says. <i>“She says the clinic needs to be festive. Charles says the clinic needs a second autoclave. They’ve been arguing about it all week.”</i> She touches the bauble with one fingertip, and it spins. <i>“I think Arian is winning.”</i>\n\n" +
+            "<i>“Arian gave it to me,”</i> she says. <i>“They say the clinic needs to be festive. Charles says the clinic needs a second autoclave. They’ve been arguing about it all week.”</i> She touches the bauble with one fingertip, and it spins. <i>“I think Arian is winning.”</i>\n\n" +
             "You ask what she’s doing for Christmas.\n\n" +
             "Bianca hesitates. <i>“Working, most years,”</i> she admits. <i>“Somebody has to. And it was easier, working. When you don’t have anyone to spend it with, it’s just another day, if you’re busy enough.”</i> She looks up at you, and then she smiles, slow and shy. <i>“But this year I do. Have someone. If they want to.”</i>\n\n" +
             "She pulls open a drawer and takes out a card. It’s handmade, a little crooked, with a fox in a Santa hat drawn on the front in careful ink. Inside, in her neat hand: <i>Christmas dinner at #156. Let’s cook it together, everything, from scratch. 3 PM, West Walkway, Residential Deck. Bring your appetite and your worst holiday sweater.</i>\n\n" +
