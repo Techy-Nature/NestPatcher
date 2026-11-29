@@ -62,7 +62,7 @@ TN_SceneText_v2.9.js
 TN_OfflineGuard_v2.9.mod
 TN_DaneDating_v2.9.js
 TN_BiancaExtras_v3.0.mod
-TN_BiancaExtras_v3.0.js
+TN_BiancaExtras_v3.1.js
 TN_BiancaClinic_v2.9.mod
 TN_BiancaClinic_v2.9.js
 TN_SteelePronouns_v2.9.js
@@ -89,3 +89,5 @@ TN_AnyxineLeads_v3.1.js
 # TN_LauncherFixes_v3.0.mod   (desktop only: remove the # at the start on Windows, Linux and Mac; leave it off on Android)
 TN_OlympiaLoyalty_v3.1.mod
 TN_OlympiaLoyalty_v3.1.js
+TN_AnnoBianca_v3.1.mod
+TN_AnnoBianca_v3.1.js
