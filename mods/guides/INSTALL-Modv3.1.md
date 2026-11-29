@@ -20,6 +20,7 @@ those names by themselves.
 | `TN_SnakeCollars_v3.1.mod`, `TN_SnakeCollars_v3.1.js` | New: Snake Collars lets you collar the Blue Viper with Urbolg's slave collar, buy her as crew, and breed her or your slavebreaker for eggs that go to the Tavros nursery. |
 | `TN_AnyxineLeads_v3.1.mod`, `TN_AnyxineLeads_v3.1.js` | New: Steele Leads (Anyxine) adds a dominant-Steele version of each of Anyxine's scenes as an extra button beside the original. |
 | `TN_OlympiaLoyalty_v3.1.mod`, `TN_OlympiaLoyalty_v3.1.js` | New: Olympia's Loyalty lets you help Olympia rewrite Teyaal's reward lock so she's loyal to you and follows you to any ship. |
+| `TN_NudePlayerImage_v3.1.js` | New: Nude Player Image shows your custom nude image of Steele during sex scenes (set it in your Gallery under Gallery (Nude) > Custom), and your normal image everywhere else. |
 | `TN_GameFixes_v3.0.mod`, `TN_LauncherFixes_v3.0.mod` | Renamed from `_v1.0` / `_v1.1` so every file name shows its pack version. Nothing inside changed; delete the old copies. |
 | `TN_Changelog_v3.1.js` | Shows Modv3.1. Replaces `TN_Changelog_v3.0.js` (delete the old one). |
 
@@ -62,6 +63,7 @@ On Android you can update the pack before you have the 0.9.169 APK: these files 
   With the Overqueen's talks added: 831 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs).
   With Steele Leads (Anyxine) added: 843 replacements, no MISS, on 0.9.169 (a real Linux 1.13 patch and an Android 1.6 dry run).
   With Olympia's Loyalty added: 851 replacements, no MISS, on 0.9.169 and 0.9.168 (a real Linux 1.13 patch on both, and an Android 1.6 dry run on 0.9.169).
+  With Nude Player Image added: 851 replacements, no MISS, on 0.9.169 (a real Android 1.6 patch of the uploaded Android files; the new file has no patches, only a runtime script). Its scene logic was checked in a mock game, not in the running game.
 - A real desktop patch of 0.9.169 with the launcher fixes on: 666 replacements, every patched
   file passed the syntax check, and each renamed spot was checked by hand in the patched files.
 - Android patcher 1.6 dry run on the 0.9.169 game files: 656 replacements, no MISS.
