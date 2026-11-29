@@ -91,3 +91,4 @@ TN_OlympiaLoyalty_v3.1.mod
 TN_OlympiaLoyalty_v3.1.js
 TN_AnnoBianca_v3.1.mod
 TN_AnnoBianca_v3.1.js
+TN_NudePlayerImage_v3.1.js
