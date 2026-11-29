@@ -1,8 +1,9 @@
 Name: Overqueen Recruit
 Author: Kitty
-Description: Split Mel’Ysolte’s farewell, let you recruit her to the ship, and talk with her there.
+Description: Split Mel’Ysolte’s farewell, let you recruit her to the ship, talk with her, sleep with her and breed her there.
 # v2.1 (2026-10-25): every sex ending (both Mouth scenes and both Body scenes) now offers Continue + Recruit, so taurs (who only get the Mouth scenes without the gates mod) can recruit her too.
 # v2.6 (2026-11-28): Talk menu in her cabin (clan, crews, FIRST-14, why she stays, the crew), ship-mode openings and endings for all four sex scenes, typo and double-space fixes.
+# v2.7 (2026-11-28): Sleep With (the ship bed's own partner slot, with night and morning scenes) and Breed Her (a clutch of 1 to 3 eggs, two weeks to lay, to the Tavros nursery, listed in the Pregnancy mod).
 # Crew flag, Crew button, and slot count are real. Ship sex is not: it replays the FIRST-14 victory scenes by putting a temporary, unsaved Overqueen in enemy so loadInCunt and the other combat calls have someone to use. She is not a crew creature like Anno. YSOLTE_ON_SHIP only swaps a few station lines while a scene runs.
 
 Replace [content_first14.js]:
@@ -19,6 +20,18 @@ Replace [main.js]:
 for(var u in i)i[u].processTime(e,t,a,n);
 With:
 for(var u in i)i[u].processTime&&i[u].processTime(e,t,a,n);
+
+# v2.7: the ship bed. When she's your bed partner ("YSOLTE"), her night scene runs first, then the game's own sleep.
+Replace [main.js]:
+case"EITAN":if(eitan.isCrew())return void window.eidanSleepRouter();break;
+With:
+case"YSOLTE":if(window.tnYsolteSleep&&window.tnYsolteSleep())return;break;case"EITAN":if(eitan.isCrew())return void window.eidanSleepRouter();break;
+
+# v2.7: her morning wake-up, the same way the game queues Paulette's.
+Replace [main.js]:
+flags.PAULETTE_SLEEPWITH_DOMORNING&&(@@n@@=[window.pauletteWake]),
+With:
+flags.YSOLTE_SLEEPWITH_DOMORNING&&window.tnYsolteWake&&(@@n@@=[window.tnYsolteWake]),flags.PAULETTE_SLEEPWITH_DOMORNING&&(@@n@@=[window.pauletteWake]),
 
 Replace [content_first14.js]:
 window.bossGrab=function(){var e=new $.c;function t(){var t=arguments.length>0&&void 0!==arguments[0]&&arguments[0];clearOutput(),clearMenu(),author("William"),e.showAll(t)}
@@ -387,11 +400,14 @@ window.tnYsolteCabin = function () {
     if (typeof showName === "function") showName("Mel’Ysolte");
     author("William");
     output("Mel’Ysolte is coiled on a bunk she has claimed, hood lifted, the ship humming under her scales.\n\n<i>“Savior. You came to me here, aboard your ship. What do you want of your queen?”</i>");
+    var eggs = window.tnYsolteEggs;
+    if (eggs) output(eggs.cabinLine());
     clearMenu();
     if (!window.tnYsolteEnsure()) {
         output("\n\nHer portrait is here, but the sex scenes have not been armed yet.");
         addButton(0, "Back", mainGameMenu, "Back", "Leave her cabin.");
         addButton(5, "Talk", window.tnYsolteTalk, "Talk", "Talk with her about her clan, how she came to FIRST-14, and the rest of your crew.");
+        if (eggs) { eggs.sleepButton(6); eggs.breedButton(7, window.tnYsolteCabin); }
         return;
     }
     if (pc.hasCock()) addButton(0, "Mouth(Cock)", function () { window.tnYsolteRun(window.tnYsolteMouthCock, false); }, "Her Mouth (Cock)", "Her tongue, on your cock, in her cabin.");
@@ -406,6 +422,7 @@ window.tnYsolteCabin = function () {
     else addDisabledButton(3, "Body(Cunt)", "Her Body (Cunt)", taurBlock ? "Your body configuration makes this impossible." : "You need a vagina for this.");
     addButton(4, "Unrecruit", window.tnYsolteUnrecruit, "Unrecruit", "Send her back to the maintenance storage where you met her.");
     addButton(5, "Talk", window.tnYsolteTalk, "Talk", "Talk with her about her clan, how she came to FIRST-14, and the rest of your crew.");
+    if (eggs) { eggs.sleepButton(6); eggs.breedButton(7, window.tnYsolteCabin); }
     addButton(14, "Back", mainGameMenu, "Back", "Leave her to her coils.");
 };
 
@@ -607,6 +624,402 @@ window.tnYsolteCabin = function () {
     };
 })();
 
+// ---------- v2.7 (2026-11-28): Sleep With, and breeding her for heirs (a clutch of eggs to the Tavros nursery). Written by Neston. ----------
+(function () {
+    var DAY = 1440;
+    var GESTATION = 14 * DAY;    // she carries the clutch two weeks
+    var KNOWN = 3 * DAY;         // when it starts to show
+    var LATE = DAY;              // she lays on her own a day after she's due if you're not there
+    var INCUBATION = 14 * DAY;   // in the nursery, until the clutch hatches
+    var COOLDOWN = 7 * DAY;      // after laying, before she can carry another clutch
+    var K = "TN_YSOLTE_";
+
+    function safe(fn, dflt) { try { var v = fn(); return v === undefined ? dflt : v; } catch (err) { return dflt; } }
+    function q(t) { return "<i>“" + t + "”</i>"; }
+    function num(v) { v = Number(v); return isFinite(v) ? v : 0; }
+    function now() { return safe(function () { return GetGameTimestamp(); }, 0); }
+    function fnum(k) { return num(flags[K + k]); }
+    function on() { return window.tnYsolteEnabled() && flags.YSOLTE_CREWMEMBER === 1; }
+    function dbg(msg) {
+        try { console.info("[TN] [Overqueen] " + msg); } catch (e) {}
+        try { if (window.tnModMenuActive === true && typeof window.tnDebugLog === "function") window.tnDebugLog("[Overqueen] " + msg); } catch (e) {}
+    }
+    function open() {
+        clearOutput();
+        clearBust();
+        showBust("OVERQUEEN");
+        if (typeof showName === "function") showName("Mel’Ysolte");
+        author("Neston");
+    }
+
+    // ----- Her clutch -----
+    function pregnant() { return flags[K + "PREG_TS"] !== undefined; }
+    function paused() { return pregnant() && flags[K + "PAUSE_TS"] !== undefined; }
+    function age() { return pregnant() ? (paused() ? fnum("PAUSE_TS") : now()) - fnum("PREG_TS") : 0; }
+    function pregDays() { return Math.floor(age() / DAY); }
+    function due() { return pregnant() && age() >= GESTATION; }
+    function showing() { return pregnant() && age() >= KNOWN; }
+    function clutch() { return Math.max(1, Math.min(3, fnum("CLUTCH") || 1)); }
+    function cooling() { return fnum("LAID") > 0 && now() - fnum("LAY_TS") < COOLDOWN; }
+    // Clutches in the nursery: "laidTs:count" for each, comma separated.
+    function nest() {
+        var s = flags[K + "NEST"];
+        if (!s) return [];
+        return String(s).split(",").map(function (p) {
+            var bits = p.split(":");
+            return { ts: num(bits[0]), n: Math.max(1, num(bits[1]) || 1) };
+        }).filter(function (c) { return c.ts > 0; });
+    }
+    function setNest(list) { flags[K + "NEST"] = list.length ? list.map(function (c) { return c.ts + ":" + c.n; }).join(",") : undefined; }
+
+    // The game's own fertility, as in Snake Collars: 0 when Steele is sterile, on Sterilex
+    // (Infertile), has the Firing Blanks perk or a cock sock that blocks it.
+    function fertility() {
+        return safe(function () {
+            if (typeof pc.cumQuality !== "function") return 1;
+            var v = Number(pc.cumQuality());
+            return isFinite(v) ? v : 1;
+        }, 1);
+    }
+    function virile() { return safe(function () { return !!pc.hasPerk("Virile"); }, false); }
+    // 50% at normal fertility (1), up to a 75% cap at triple fertility (3) or more, or with Virile.
+    function catchChance() {
+        var f = Math.max(0, fertility());
+        if (f <= 0) return 0;
+        if (virile()) return 0.75;
+        if (f <= 1) return 0.5 * f;
+        return Math.min(0.75, 0.5 + 0.125 * (f - 1));
+    }
+    // One egg, and a chance at a second and third with more fertility.
+    function rollClutch() {
+        var f = Math.max(0, fertility()), n = 1;
+        if ((f >= 1.5 || virile()) && Math.random() < 0.5) n++;
+        if (n === 2 && f >= 2.5 && Math.random() < 0.5) n++;
+        return n;
+    }
+    function hasCock() { return safe(function () { return pc.hasCock(); }, false); }
+    function taurBlock() { return safe(function () { return pc.isTaur() && !(typeof window.tnBB === "function" && window.tnBB(pc)); }, false); }
+    function tryCatch() {
+        if (pregnant() || cooling()) return false;
+        if (Math.random() >= catchChance()) return false;
+        flags[K + "PREG_TS"] = now();
+        flags[K + "CLUTCH"] = rollClutch();
+        dbg("carrying a clutch of " + clutch());
+        return true;
+    }
+    function lay() {
+        if (!pregnant()) return;
+        var list = nest();
+        list.push({ ts: now(), n: clutch() });
+        setNest(list);
+        flags[K + "LAID"] = fnum("LAID") + 1;
+        flags[K + "EGGS_LAID"] = fnum("EGGS_LAID") + clutch();
+        flags[K + "LAST_CLUTCH"] = clutch();
+        flags[K + "LAY_TS"] = now();
+        flags[K + "PREG_TS"] = undefined;
+        flags[K + "PAUSE_TS"] = undefined;
+        flags[K + "CLUTCH"] = undefined;
+        dbg("clutch sent to the nursery");
+        ensureMail();
+    }
+
+    var gameModules = {};
+    function gameModule(id) {
+        if (gameModules[id]) return gameModules[id];
+        var chunks = window.webpackChunktits_html || self.webpackChunktits_html;
+        if (!chunks || typeof chunks.push !== "function") return null;
+        var req = null;
+        chunks.push([["tn-ysolte-eggs-" + id + "-" + Date.now()], {}, function (r) { req = r; }]);
+        if (typeof req !== "function") return null;
+        try { gameModules[id] = req(id); } catch (err) { return null; }
+        return gameModules[id];
+    }
+    // Webpack modules in main.js (0.9.169): 36956 = ChildManager (kd), 66376 = Child (U),
+    // 31317 = StatTracking (s). The same ones Snake Collars and Shekka's Eggs use.
+    function hatchClutch(c) {
+        var sexes = [];
+        for (var i = 0; i < c.n; i++) {
+            var sex = 3;
+            try {
+                var cm = gameModule(36956), cl = gameModule(66376);
+                if (cm && cm.kd && cl && cl.U && typeof cl.U.NewChild === "function") {
+                    var race = (window.GLOBAL && window.GLOBAL.TYPE_NAGA !== undefined) ? window.GLOBAL.TYPE_NAGA : 0;
+                    var kid = cl.U.NewChild(race, 1, 1, 45, 45, 10, 0);
+                    kid.BornTimestamp = Math.min(c.ts + INCUBATION, now());
+                    cm.kd.addChild(kid);
+                    sex = kid.NumIntersex > 0 ? 3 : kid.NumMale > 0 ? 1 : kid.NumFemale > 0 ? 2 : 3;
+                }
+            } catch (err) { try { console.warn("[Overqueen] could not add the child to the nursery", err); } catch (e2) {} }
+            try {
+                var st = gameModule(31317);
+                if (st && st.s && typeof st.s.track === "function") {
+                    st.s.track("pregnancy/overqueen sired", 1);
+                    st.s.track("pregnancy/total sired", 1);
+                    st.s.track("pregnancy/total day care", 1);
+                }
+            } catch (err) {}
+            sexes.push(sex);
+        }
+        var n = fnum("HATCHED") + 1;
+        flags[K + "SEXES_" + n] = sexes.join(",");
+        flags[K + "HATCHED"] = n;
+        flags[K + "HEIRS"] = fnum("HEIRS") + c.n;
+        dbg("clutch hatched (" + n + ")");
+    }
+    function hatchDue() {
+        var list = nest(), keep = [];
+        for (var i = 0; i < list.length; i++) {
+            if (now() - list[i].ts >= INCUBATION) hatchClutch(list[i]);
+            else keep.push(list[i]);
+        }
+        if (keep.length !== list.length) { setNest(keep); ensureMail(); }
+    }
+    setInterval(function () {
+        try {
+            if (typeof flags === "undefined" || !flags || !window.tnYsolteEnabled()) return;
+            // Not there when she's due: she lays on her own and the clutch still goes to the nursery.
+            if (pregnant() && !paused() && age() >= GESTATION + LATE) lay();
+            hatchDue();
+            ensureMail();
+        } catch (err) {}
+    }, 3000);
+
+    // ----- The Pregnancy mod's list (Pregnancy_v2.9.js) -----
+    window.tnPregExtras = window.tnPregExtras || [];
+    window.tnPregExtras.push({
+        id: "TN_Overqueen",
+        list: function () {
+            if (typeof flags === "undefined" || !flags || !window.tnYsolteEnabled() || !pregnant()) return [];
+            return [{
+                id: "TN_YSOLTE_EGGS",
+                label: "Mel’Ysolte",
+                type: "Caesseli eggs (Overqueen Recruit)",
+                quantity: clutch(),
+                total: GESTATION,
+                left: Math.max(0, GESTATION - age()),
+                paused: paused(),
+                advance: function (min) { flags[K + "PREG_TS"] = fnum("PREG_TS") - Math.max(0, num(min)); },
+                // Birth: she lays now, on her own, and the clutch goes to the nursery.
+                birth: function () { lay(); },
+                setPaused: function (yes) {
+                    if (yes && !paused()) flags[K + "PAUSE_TS"] = now();
+                    else if (!yes && paused()) {
+                        flags[K + "PREG_TS"] = fnum("PREG_TS") + (now() - fnum("PAUSE_TS"));
+                        flags[K + "PAUSE_TS"] = undefined;
+                    }
+                },
+                clear: function () { flags[K + "PREG_TS"] = undefined; flags[K + "PAUSE_TS"] = undefined; flags[K + "CLUTCH"] = undefined; }
+            }];
+        }
+    });
+
+    // ----- Briget's emails -----
+    function parse(t) { return typeof window.ParseText === "function" ? window.ParseText(t) : t; }
+    function eggWord(n) { return n === 1 ? "one egg" : n === 2 ? "two eggs" : "three eggs"; }
+    function kidsLine(n) {
+        var s = String(flags[K + "SEXES_" + n] || "").split(",").map(Number).filter(function (x) { return x > 0; });
+        if (!s.length) return "a healthy hatchling";
+        var b = s.filter(function (x) { return x === 1; }).length, g = s.filter(function (x) { return x === 2; }).length, o = s.length - b - g;
+        var parts = [];
+        if (g) parts.push(g === 1 ? "a little princess" : g + " little princesses");
+        if (b) parts.push(b === 1 ? "a little prince" : b + " little princes");
+        if (o) parts.push(o === 1 ? "a little one who is a bit of both" : o + " little ones who are a bit of both");
+        return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0];
+    }
+    function arriveMail(n) {
+        return {
+            content: function () {
+                return parse("Dear [pc.name],\n\n" + (n === 1
+                    ? "A clutch has arrived at the nursery from Mel’Ysolte. The eggs are brass-flecked, warm, and much harder than I expected. She sent them with a very long letter on how caesseli nests must be kept, written as if to a palace staff, so the incubator is set exactly to her instructions and I turn them by hand every three hours, as she asked.\n\nI will write again the moment they hatch. Expect about two weeks."
+                    : "Another clutch from Mel’Ysolte has arrived safely, with another letter of instructions. The incubator was already set. I will write again when they hatch.") + "\n\nWith love,\n\nBriget");
+            },
+            subject: n === 1 ? "A clutch from Mel’Ysolte" : "Another clutch has arrived",
+            from: "Briget",
+            fromAddress: "Briget@SteeleTech.corp",
+            test: function () { return window.tnYsolteEnabled() && fnum("LAID") >= n; }
+        };
+    }
+    function hatchMail(n) {
+        return {
+            content: function () {
+                var one = String(flags[K + "SEXES_" + n] || "").split(",").filter(function (x) { return Number(x) > 0; }).length <= 1;
+                return parse("Dear [pc.name],\n\nMel’Ysolte’s clutch has hatched! You have " + kidsLine(n) + (one ? ", healthy and very loud. The little one has" : ", all healthy and all very loud. They all have") + " their mother’s red eyes and brass-freckled scales and, I am told, their [pc.daddyMommy]’s appetite.\n\nHologram technology was used to emulate you and their mother so the little ones know their parents’ faces, but please do visit when you can. Her Majesty asked me to tell you that her heirs will expect it.\n\nWith love,\n\nBriget");
+            },
+            subject: n === 1 ? "Mel’Ysolte’s heirs have hatched!" : "More heirs have hatched!",
+            from: "Briget",
+            fromAddress: "Briget@SteeleTech.corp",
+            test: function () { return window.tnYsolteEnabled() && fnum("HATCHED") >= n; }
+        };
+    }
+    function addMail(id, entry) {
+        if (window.tnMailHx[id]) return;
+        window.tnMailHx[id] = entry;
+        if (!window.tnMailMgr.hasEntry || !window.tnMailMgr.hasEntry(id)) window.tnMailMgr.addMailEntry(id, entry);
+    }
+    function ensureMail() {
+        try {
+            if (!window.tnMailHx || !window.tnMailMgr) return false;
+            var hasF = typeof flags !== "undefined" && !!flags;
+            var laid = hasF ? fnum("LAID") : 0, hatched = hasF ? fnum("HATCHED") : 0;
+            for (var i = 1; i <= Math.max(1, laid); i++) addMail("tn_ysolte_eggs_arrive_" + i, arriveMail(i));
+            for (var j = 1; j <= Math.max(1, hatched); j++) addMail("tn_ysolte_eggs_hatch_" + j, hatchMail(j));
+            return true;
+        } catch (err) { return true; }
+    }
+    if (!ensureMail()) {
+        var mailTries = 0;
+        var mailTimer = setInterval(function () { if (ensureMail() || ++mailTries >= 300) clearInterval(mailTimer); }, 200);
+    }
+
+    // ----- Breed Her -----
+    function breedButton(slot, back) {
+        if (due()) { addButton(slot, "Laying!", function () { layScene(back); }, "Laying!", "Her clutch is coming. Be there with her."); return; }
+        if (showing()) { addDisabledButton(slot, "Breed Her", "Breed Her", "She’s carrying your clutch. Day " + (pregDays() + 1) + " of " + (GESTATION / DAY) + "."); return; }
+        if (pregnant()) { addDisabledButton(slot, "Breed Her", "Breed Her", "She already carries your clutch, though it doesn’t show yet."); return; }
+        if (cooling()) { addDisabledButton(slot, "Breed Her", "Breed Her", "She laid not long ago. Give her a week before you try again."); return; }
+        if (!hasCock()) { addDisabledButton(slot, "Breed Her", "Breed Her", "You need a cock to breed her."); return; }
+        if (taurBlock()) { addDisabledButton(slot, "Breed Her", "Breed Her", "Your body configuration makes this impossible."); return; }
+        var tip = "Take her on her bunk with every intention of giving her heirs. Her eggs go to the nursery on Tavros.";
+        if (catchChance() <= 0) tip += "\n\n<b>You can’t father anything right now</b> (Sterilex, or you’re sterile), so she won’t catch.";
+        addButton(slot, "Breed Her", function () { breedScene(back, false); }, "Breed Her", tip);
+    }
+    function breedScene(back, morning) {
+        open();
+        var c = safe(function () { return pc.cockThatFits(800); }, -1);
+        if (typeof c !== "number" || c < 0) c = safe(function () { return pc.biggestCockIndex(); }, 0);
+        var bred = fnum("BRED") > 0;
+        if (morning) {
+            output("You roll into her coils instead of out of them, and she understands at once. Her hood flares in the dim cabin light. " + q("At thisss hour? Greedy. Good."));
+        } else {
+            output(q("I want to give you heirs,") + " you tell her.");
+            output("\n\nMel’Ysolte goes perfectly still, the way she did on FIRST-14 when she was deciding whether you would live. Then her hood spreads wide and her forked tongue flickers out to taste the air between you. " + (bred
+                ? q("Again. Yesss. A queen can never have too many.")
+                : q("Do you know what you are asking, sssavior? An Overqueen does not lay for just anyone. Every egg I give is a claim on a throne.") + " Her coils are already sliding across the bunk toward you. " + q("Ask me again.")));
+            if (!bred) output("\n\nYou do. She hisses something in her own tongue that sounds a lot like <i>finally</i>.");
+        }
+        output("\n\n" + (safe(function () { return pc.isCrotchExposed(); }, false) ? "Your [pc.cock " + c + "] is already out and" : "You strip, and your [pc.cock " + c + "] is") + " already hard by the time she has you on your back. She rises over you, a column of scales and muscle, and lowers herself onto your length slowly, her slit hot and slick and impossibly strong. She doesn’t take you so much as accept you, inch by inch, like tribute. When you’re buried to the root she sighs, long and satisfied, and her lower coils loop around your [pc.legOrLegs] and your waist and settle there.");
+        output("\n\nThen she starts to move. It isn’t bouncing or grinding. Her whole body ripples, a slow wave that runs from her hood down through her hips and squeezes along your cock from base to tip, again and again, while she holds you in place and watches your face. " + q("Look at me,") + " she says, every time you try to close your eyes. " + q("I want to see my heirs’ [pc.daddyMommy] when they are made."));
+        output("\n\nYou last longer than you have any right to, and it still isn’t long. When she feels you start to throb she clamps down hard and holds you at the deepest point, her coils tightening all over, and you cum like that, pinned and helpless, flooding her with [pc.cum]. She shudders through her own climax with you, fangs bared and hood trembling, and doesn’t let you slip free until you’re completely spent.");
+        output("\n\nAfterward she keeps you inside her, coiled around you on the bunk, one clawed hand resting low on her belly. " + q("If it takesss, you will know,") + " she murmurs. " + q("I will grow round and impossible and insist on the warmest corner of your ship. And in two weeks, I will lay."));
+        var caught = tryCatch();
+        safe(function () { pc.orgasm(); });
+        processTime(morning ? 40 : 50 + Math.floor(Math.random() * 15));
+        flags[K + "BRED"] = fnum("BRED") + 1;
+        dbg("bred, caught: " + caught);
+        clearMenu();
+        addButton(0, "Next", back || mainGameMenu);
+    }
+    function layScene(back) {
+        open();
+        var n = clutch();
+        output("You find Mel’Ysolte coiled tight around a nest she has built in her bunk out of every blanket, cushion and spare thermal liner on the ship. Her hood snaps up when the door opens and only settles when she sees it’s you. " + q("Good. You came. Sssit. Here, where I can reach you."));
+        output("\n\nYou sit with her through the last of it, her head in your lap and her coils squeezing your hand every time her body clenches. She doesn’t make a sound. Queens don’t, she tells you through gritted fangs. When it’s over she uncoils just enough to show you: " + (n === 1 ? "one large egg, brass-flecked and warm to the touch" : eggWord(n) + ", brass-flecked and warm to the touch, nestled together in the blankets") + ".");
+        output("\n\n" + q(n === 1 ? "An heir," : "Heirs,") + " she says, and for once she sounds less like a queen than like someone who can’t quite believe it. Then she remembers herself and lifts her chin. " + q("Send " + (n === 1 ? "it" : "them") + " to your nursery. The best one you have. And tell them how to keep a caesseli nest. Properly."));
+        output("\n\nThe " + (n === 1 ? "egg goes" : "eggs go") + " into a padded transport case from the ship’s stores and off to the nursery on Tavros, along with a very long letter she dictates on the spot.");
+        lay();
+        processTime(60);
+        clearMenu();
+        addButton(0, "Next", back || mainGameMenu);
+    }
+
+    // ----- Sleep With -----
+    function sleepingWith() { return safe(function () { return getCrewSleepWith() === "YSOLTE"; }, false); }
+    function sleepButton(slot) {
+        if (sleepingWith()) addButton(slot, "No Sleep With", window.tnYsolteNoSleepWith, "Don’t Sleep With Her", "Mel’Ysolte should sleep in her own bunk.");
+        else addButton(slot, "Sleep With", window.tnYsolteSleepWith, "Sleep With Her", "Ask her to share your bed at night.");
+    }
+    window.tnYsolteSleepWith = function () {
+        open();
+        if (flags[K + "ASKED_BED"] === undefined) {
+            output(q("Share my bed tonight?") + " you ask. " + q("And the nights after that?"));
+            output("\n\nShe considers you for a long moment. " + q("A queen sleeps alone, sssavior. That is how she wakes up a queen.") + " Her tongue flickers. " + q("But you did not come to that station for a queen. Very well. Your bed is larger than this bunk, and you are warmer than you look. I will come to you when you lie down."));
+        } else {
+            output("You ask her to come back to your bed at night. Her hood lifts. " + q("Missed me? Of courssse you did. I will be there."));
+        }
+        flags[K + "ASKED_BED"] = 1;
+        safe(function () { setCrewSleepWith("YSOLTE"); }, null);
+        if (!sleepingWith()) flags.CREWMEMBER_SLEEP_WITH = "YSOLTE";
+        processTime(2);
+        clearMenu();
+        addButton(0, "Next", window.tnYsolteCabin);
+    };
+    window.tnYsolteNoSleepWith = function () {
+        open();
+        output("You tell her you’d like to sleep on your own for a while. She hisses softly, more amused than offended. " + q("As you wish. My bunk is here when you want it, and so am I."));
+        safe(function () { clearCrewSleepWith("YSOLTE"); }, null);
+        processTime(2);
+        clearMenu();
+        addButton(0, "Next", window.tnYsolteCabin);
+    };
+    // Called from the game's bed (pC) when she's your bed partner. Like Roo, it shows the night
+    // first, then hands back to the game's own sleep with __tnYsoltePass set.
+    window.tnYsolteSleep = function () {
+        if (!on() || !sleepingWith()) return false;
+        if (window.__tnYsoltePass) { window.__tnYsoltePass = false; return false; }
+        open();
+        var nights = [
+            "Mel’Ysolte is already in your bed when you come in, a great spiral of brass-freckled scales taking up far more than her share. She lifts the top coil without a word and you slide in under it. She’s warm, warmer than any blanket, and when you settle she closes around you, snug but never tight, her head resting on your shoulder and her tongue flickering against your neck now and then as if to check you’re still there.",
+            "She slips in after you’ve already lain down, coils whispering over the sheets until you’re surrounded. " + q("Lie still,") + " she murmurs, and arranges you exactly how she wants you, your back against her belly and one of her clawed hands resting over your heart. " + q("There. Now sleep. Your queen is keeping watch."),
+            "Tonight she wants to talk, quietly, about nothing much: the hum of the ship, the way the stars looked from FIRST-14’s dead windows, the crew she used to have. Her voice gets slower and softer as she goes, and somewhere in the middle of a story about a gryvain foreman and a stolen reactor coupling, you realize you’re both drifting off."
+        ];
+        if (showing()) nights.push("She’s round with your clutch now, and it’s made her restless. She shifts and resettles a dozen times before she finds a way to curl that keeps her belly cradled and you pressed up against it. " + q("Feel that?") + " she whispers, guiding your hand. " + q("They know their [pc.daddyMommy] is here."));
+        var last = fnum("NIGHT_LAST"), pick;
+        do { pick = Math.floor(Math.random() * nights.length); } while (nights.length > 1 && pick === last);
+        flags[K + "NIGHT_LAST"] = pick;
+        output(nights[pick]);
+        flags[K + "SLEPT_WITH"] = fnum("SLEPT_WITH") + 1;
+        // Sometimes she wakes you in the morning.
+        flags.YSOLTE_SLEEPWITH_DOMORNING = (safe(function () { return pc.hasGenitals(); }, false) && Math.random() < 1 / 3) ? 1 : undefined;
+        clearMenu();
+        addButton(0, "Next", function () { window.__tnYsoltePass = true; window.sleep(true, false); });
+        return true;
+    };
+    window.tnYsolteWake = function () {
+        flags.YSOLTE_SLEEPWITH_DOMORNING = undefined;
+        open();
+        output("You wake to a slow, steady squeeze, her coils tightening and relaxing around you like the ship breathing. Mel’Ysolte’s face is right over yours, molten red eyes half-lidded, tongue flickering against your lips. " + q("Good morning, sssavior. You sleep like the dead. I have been awake for an hour, deciding what to do with you."));
+        output("\n\nHer body is pressed against yours, and from the warmth and wetness against your [pc.crotch], she has clearly made up her mind.");
+        clearMenu();
+        var canBreed = hasCock() && !taurBlock() && !pregnant() && !cooling();
+        if (canBreed) addButton(0, "Breed Her", function () { breedScene(mainGameMenu, true); }, "Breed Her", "Give her what she woke you up for, and maybe an heir with it." + (catchChance() <= 0 ? "\n\n<b>You can’t father anything right now</b>, so she won’t catch." : ""));
+        else addButton(0, "Let Her", window.tnYsolteWakeLet, "Let Her", "Let her have her way with you.");
+        addButton(1, "Get Up", window.tnYsolteWakeUp, "Get Up", "Kiss her and get up. The ship needs its captain.");
+    };
+    window.tnYsolteWakeLet = function () {
+        open();
+        output("You let her. She slides down your body in one long, unhurried motion, her coils keeping you exactly where she wants you, and puts that famous caesseli mouth to work. " + (hasCock()
+            ? "Her tongue wraps around your [pc.cockNounSimple] and she takes you all the way down without a moment’s effort, throat rippling, until you’re gasping and arching against her scales. You cum hard, and she swallows every drop of [pc.cum] before she lets you go."
+            : "Her forked tongue parts your [pc.vagina] and slides deep, curling and flicking in ways nothing with only one tip could manage, until you’re gasping and arching against her scales and cumming all over her face.") + " She licks her lips. " + q("There. Now you may get up."));
+        safe(function () { pc.orgasm(); });
+        processTime(30);
+        clearMenu();
+        addButton(0, "Next", mainGameMenu);
+    };
+    window.tnYsolteWakeUp = function () {
+        open();
+        output("You kiss the tip of her snout and tell her the ship needs its captain. She sighs as if you’ve broken her heart, but she unwinds, one coil at a time, and lets you go. " + q("Tonight, then. I will remember."));
+        processTime(5);
+        clearMenu();
+        addButton(0, "Next", mainGameMenu);
+    };
+
+    window.tnYsolteEggs = {
+        pregnant: pregnant,
+        showing: showing,
+        clutch: clutch,
+        catchChance: catchChance,
+        breedButton: breedButton,
+        sleepButton: sleepButton,
+        sleepingWith: sleepingWith,
+        cabinLine: function () {
+            if (!pregnant()) return "";
+            if (due()) return "\n\nShe’s coiled around a nest of every blanket on the ship, and she doesn’t look up. Her clutch is coming.";
+            if (showing()) return "\n\nHer belly is round and heavy with your clutch, and she keeps one hand on it while she talks.";
+            return "";
+        }
+    };
+})();
+
 window.tnYsolteUnrecruit = function () {
     clearOutput();
     clearBust();
@@ -616,6 +1029,7 @@ window.tnYsolteUnrecruit = function () {
     output("You tell her the bunk is hers only while she chooses it.\n\nShe lifts her hood. <i>“Then I return to the station. The maintenance storage, where you found me. Come there when you want your queen again.”</i>\n\nHer coils gather, and she is gone from the ship.");
     flags.YSOLTE_CREWMEMBER = 0;
     flags.YSOLTE_RECRUIT_ASK = 0;
+    try { if (getCrewSleepWith() === "YSOLTE") clearCrewSleepWith("YSOLTE"); } catch (e) {}
     if (typeof chars !== "undefined" && chars.YSOLTE) delete chars.YSOLTE;
     clearMenu();
     addButton(0, "Next", mainGameMenu, "Next", "She has left the ship.");
