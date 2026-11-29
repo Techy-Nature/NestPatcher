@@ -87,3 +87,5 @@ TN_SnakeCollars_v1.0.js
 TN_AnyxineLeads_v1.0.mod
 TN_AnyxineLeads_v1.0.js
 # TN_LauncherFixes_v1.1.mod   (desktop only: remove the # at the start on Windows, Linux and Mac; leave it off on Android)
+TN_OlympiaLoyalty_v1.0.mod
+TN_OlympiaLoyalty_v1.0.js
