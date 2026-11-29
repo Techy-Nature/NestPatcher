@@ -1,6 +1,6 @@
-# TN_TeaseRestore v1.0 - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
+# TN_TeaseRestore (Modv3.1) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
 # Gives the player's Tease attacks back the strength they had in the older (Flash)
-# TiTS, on top of the current game's tease rules. Needs TN_TeaseRestore_v1.0.js
+# TiTS, on top of the current game's tease rules. Needs TN_TeaseRestore_v3.1.js
 # (the settings and the maths). Without the .js file these blocks change nothing.
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 #

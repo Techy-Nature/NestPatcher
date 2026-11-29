@@ -18,7 +18,7 @@
    ship with Steele), TN_OLYMPIA_TESTED (did the Test It scene).
    Toggle: Options > Android Mods > "Olympia's Loyalty". Off hides Your Code only; a done
    reprogram stays (her ship behaviour is save data, not a switch).
-   Patches: TN_OlympiaLoyalty_v1.0.mod.
+   Patches: TN_OlympiaLoyalty_v3.1.mod.
 */
 (function () {
     "use strict";

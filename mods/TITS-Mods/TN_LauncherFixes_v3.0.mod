@@ -1,4 +1,4 @@
-# TN_LauncherFixes v1.1 - NestPatcher mod. DESKTOP ONLY (Windows, Linux, Mac).
+# TN_LauncherFixes (Modv3.0) - NestPatcher mod. DESKTOP ONLY (Windows, Linux, Mac).
 # Fixes bugs in the desktop launcher (the Electron main.js that sits next to
 # main.<hash>.js once NestPatcher has unpacked app.asar). Android has no launcher,
 # so leave this mod off there: a block it can't find stops the whole patch.
@@ -7,9 +7,9 @@
 #   1. Reset game data failed with ENOTEMPTY once you had saves.
 #   2. ImagePack downloads now use plain HTTPS (HTTP/1.1) with up to 6 connections,
 #      not one shared HTTP/2 connection. That connection kept failing with
-#      ERR_HTTP2_ERROR, and every later download failed with it. (New in v1.1.)
+#      ERR_HTTP2_ERROR, and every later download failed with it. (New in the second Modv3.0 release.)
 #   3. A download that sends nothing for 60 seconds fails and is retried, instead of
-#      hanging. 6 files download at a time instead of 10. (New in v1.1.)
+#      hanging. 6 files download at a time instead of 10. (New in the second Modv3.0 release.)
 #   4. The image pack downloader saved 404/500 error pages as image files.
 #   5. A failed or cut-off download left a broken half-file behind.
 #   6. The pack was marked fully installed even when files failed; an old marker is

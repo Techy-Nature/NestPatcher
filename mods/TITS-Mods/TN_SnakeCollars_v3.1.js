@@ -1,4 +1,4 @@
-/* TN Snake Collars for Trials in Tainted Space (v1.0, Modv3.1, checked against 0.9.169).
+/* TN Snake Collars for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
    Collar the Blue Viper with Urbolg's slave collar, and keep the slavebreaker's own collar
    scene working when the Blue Viper got the collar first.
 
@@ -40,7 +40,7 @@
      and TN_SB_ for the slavebreaker: PREG_TS, LAID, LAY_TS, EGGS (lay times of eggs still in
      the nursery), HATCHED, SEX_n, BRED, PAUSE_TS (paused from the Pregnancy mod).
 
-   Needs TN_SnakeCollars_v1.0.mod (the buttons in the game's menus, the crew list, the
+   Needs TN_SnakeCollars_v3.1.mod (the buttons in the game's menus, the crew list, the
    slavebreaker's Breed Her button and the Stats line).
    Toggle: Android Mods / TN Mod Settings > "Snake Collars". Turned off, the game acts as it
    was written (the Blue Viper's booth is the game's again); every flag is kept for later. */
