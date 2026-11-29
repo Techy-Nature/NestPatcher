@@ -1,6 +1,6 @@
-# TN_ImplantSlots v1.0 - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
+# TN_ImplantSlots (Modv3.1) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
 # Lets Sabrae on Dhaal install up to three combat implants and three utility (sex)
-# implants at once, instead of one of each. Needs TN_ImplantSlots_v1.0.js (the slot
+# implants at once, instead of one of each. Needs TN_ImplantSlots_v3.1.js (the slot
 # logic and the on/off switch). Without the .js file the game keeps one of each.
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 #

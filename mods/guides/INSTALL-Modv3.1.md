@@ -15,12 +15,18 @@ those names by themselves.
 | `Zheniya_v2.7.mod` | Her call-girl hall scenes were renamed. |
 | `TN_TattooParlor_v2.6.mod` | The Tavros tattoo parlor was renamed. |
 | `TN_HoloChastity_v2.6.mod` | The game's penis router was renamed. |
-| `TN_TeaseRestore_v1.0.mod`, `TN_TeaseRestore_v1.0.js` | New: Tease Restore gives your teases back their old Flash-game strength. |
-| `TN_ImplantSlots_v1.0.mod`, `TN_ImplantSlots_v1.0.js` | New: Implant Slots lets Sabrae on Dhaal install three combat and three utility implants at once. See `IMPLANT-SLOTS.md`. |
-| `TN_SnakeCollars_v1.0.mod`, `TN_SnakeCollars_v1.0.js` | New: Snake Collars lets you collar the Blue Viper with Urbolg's slave collar, buy her as crew, and breed her or your slavebreaker for eggs that go to the Tavros nursery. |
+| `TN_TeaseRestore_v3.1.mod`, `TN_TeaseRestore_v3.1.js` | New: Tease Restore gives your teases back their old Flash-game strength. |
+| `TN_ImplantSlots_v3.1.mod`, `TN_ImplantSlots_v3.1.js` | New: Implant Slots lets Sabrae on Dhaal install three combat and three utility implants at once. See `IMPLANT-SLOTS.md`. |
+| `TN_SnakeCollars_v3.1.mod`, `TN_SnakeCollars_v3.1.js` | New: Snake Collars lets you collar the Blue Viper with Urbolg's slave collar, buy her as crew, and breed her or your slavebreaker for eggs that go to the Tavros nursery. |
+| `TN_AnyxineLeads_v3.1.mod`, `TN_AnyxineLeads_v3.1.js` | New: Steele Leads (Anyxine) adds a dominant-Steele version of each of Anyxine's scenes as an extra button beside the original. |
+| `TN_OlympiaLoyalty_v3.1.mod`, `TN_OlympiaLoyalty_v3.1.js` | New: Olympia's Loyalty lets you help Olympia rewrite Teyaal's reward lock so she's loyal to you and follows you to any ship. |
+| `TN_AnnoBianca_v3.1.mod`, `TN_AnnoBianca_v3.1.js` | New: Anno & Bianca adds two threesomes with Anno and Bianca and a foursome with Kase (Kase's **Threesome?** becomes **Group sex?**). |
+| `TN_BiancaExtras_v3.1.js` | Replaces `TN_BiancaExtras_v3.0.js` (delete the old one): apartment dinners, and Anno & Bianca's threesomes when Anno stays the night. `TN_BiancaExtras_v3.0.mod` is unchanged. |
+| `TN_NudePlayerImage_v3.1.js` | New: Nude Player Image shows your custom nude image of Steele during sex scenes (set it in your Gallery under Gallery (Nude) > Custom), and your normal image everywhere else. |
+| `TN_GameFixes_v3.0.mod`, `TN_LauncherFixes_v3.0.mod` | Renamed from `_v1.0` / `_v1.1` so every file name shows its pack version. Nothing inside changed; delete the old copies. |
 | `TN_Changelog_v3.1.js` | Shows Modv3.1. Replaces `TN_Changelog_v3.0.js` (delete the old one). |
 
-Every other file is the same as Modv3.0. `TN_GameFixes_v1.0.mod` stays: all six bugs it fixes are
+Every other file is the same as Modv3.0. `TN_GameFixes_v3.0.mod` stays: all six bugs it fixes are
 still in 0.9.169.
 
 ## Updating
@@ -32,9 +38,9 @@ still in 0.9.169.
    Android patcher 1.6 and Android app 0.10 or newer set an old `backup` aside by themselves.)
 4. Copy everything from `TITS-Mods/` into `nestmods`.
 5. **Windows, Linux and Mac only:** remove the `#` at the start of the
-   `TN_LauncherFixes_v1.1.mod` line in `enabled.txt` if you want the launcher fixes.
+   `TN_LauncherFixes_v3.0.mod` line in `enabled.txt` if you want the launcher fixes.
 6. Run NestPatcher: **Test my mods**, then **Patch the game**. The test should end with
-   `833 replacements` and no `MISS` lines (843 on desktop with the launcher fixes on).
+   `857 replacements` and no `MISS` lines (867 on desktop with the launcher fixes on).
 7. Restart TiTS. The in-game **Changelog** should say `Installed: Modv3.1`.
 
 On Android you can update the pack before you have the 0.9.169 APK: these files work on
@@ -57,7 +63,10 @@ On Android you can update the pack before you have the 0.9.169 APK: these files 
   dinners added: 802 replacements, no MISS, on 0.9.169 (desktop and Android patcher 1.6).
   With Snake Collars added: 812 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs).
   With the Overqueen's talks added: 831 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs).
-  With the Overqueen's Sleep With and breeding added: 833 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs).
+  With Steele Leads (Anyxine) added: 843 replacements, no MISS, on 0.9.169 (a real Linux 1.13 patch and an Android 1.6 dry run).
+  With Olympia's Loyalty added: 851 replacements, no MISS, on 0.9.169 and 0.9.168 (a real Linux 1.13 patch on both, and an Android 1.6 dry run on 0.9.169).
+  With Nude Player Image added: 851 replacements, no MISS, on 0.9.169 (a real Android 1.6 patch of the uploaded Android files; the new file has no patches, only a runtime script). Its scene logic was checked in a mock game, not in the running game.
+  With the Overqueen's Sleep With and breeding added: 857 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs).
 - A real desktop patch of 0.9.169 with the launcher fixes on: 666 replacements, every patched
   file passed the syntax check, and each renamed spot was checked by hand in the patched files.
 - Android patcher 1.6 dry run on the 0.9.169 game files: 656 replacements, no MISS.

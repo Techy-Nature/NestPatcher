@@ -1,0 +1,238 @@
+/* TN Nude Player Image for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
+   Shows your own custom NUDE image of Steele during sex scenes, and your normal image
+   everywhere else.
+
+   How the game already works (0.9.169):
+   - Steele has two portrait slots, "PC" (clothed) and "PC_NUDE" (nude). Tap your portrait
+     to open your Gallery; the arrows switch between "Gallery (Clothed)" and "Gallery (Nude)",
+     and each one can have its own Custom image (Custom > Upload).
+   - The game only shows the nude slot when Steele is really naked (pc.isNude()), so a nude
+     custom image never shows up in a sex scene where Steele keeps her gear on.
+
+   What this mod changes:
+   - While a sex scene is running, Steele's portrait uses the nude slot, but only if you have
+     set a custom nude image. With no custom nude image you keep seeing your normal image
+     (the game's usual choice), so nothing changes for you until you add one.
+   - A sex scene starts when you press a sex button (Sex, Fuck, Ride, Suck, Lick, 69, Breed,
+     Anal, Titfuck, ...), or when the game makes Steele cum, get stretched (cuntChange /
+     buttChange) or use her cock (cockChange). It ends when you're back on the map
+     (mainGameMenu), when a fight starts, when you press Leave / Back / Talk / Appearance /
+     Shop and the like, or one page after the last climax with no new sex.
+   - Everything stays on this device. The images live in your save like the game's own
+     custom images (flags.pathOverrides); this mod never uploads or downloads anything.
+
+   Settings: Options > Android Mods / TN Mod Settings > "Nude Player Image" (on/off).
+   Console: tnNudePlayerImage.status(), tnNudePlayerImage.set(true|false),
+            tnNudePlayerImage.start() / .stop() to test by hand. */
+(function () {
+    "use strict";
+    if (window.tnNudePlayerImage) return;
+
+    var MOD_ID = "TN_NudePlayerImage";
+    var STORE = "tn.nudePlayerImage.v1";
+
+    var SEX_LABEL = /\b(sex|fuck\w*|f\*ck|ride|riding|mount|suck\w*|blow ?job|bj|lick\w*|eat (her|him|them|it) out|eat out|69|sixty-?nine|breed\w*|anal|vaginal|tit-?fuck\w*|titty ?fuck\w*|paizuri|hotdog\w*|tail-?fuck\w*|tailpeg\w*|peg (her|him|them)|pegging|footjob|hand ?job|jerk off|fondle|finger (her|him|them)|fingering|frot\w*|tribb\w*|scissor\w*|hump\w*|penetrat\w*|threesome|foursome|orgy|spitroast\w*|cowgirl|missionary|doggy\w*|face-?sit\w*|rim ?job|rimming|cunnilingus|fellatio|deepthroat\w*|creampie|cum|cum (in|on|inside)|orgasm|make love|lay with|bang (her|him|them)|screw (her|him|them)|knot (her|him|them)|milk (her|him|them|me)|oral|tongue|test it|take charge|pin (her|him|them)|have (her|him|them) kneel|claim it)\b/i;
+    var NOT_SEX_LABEL = /gallery|codex|wiki|scene text|visor/i;
+    var END_LABEL = /^(back|leave|exit|done|return|go back|nevermind|never mind|cancel|no|not now|not yet|decline|talk|appearance|shop|buy|sell|trade|inventory|map|options|save|load|fight|run|flee)\b/i;
+
+    var settings = { on: true };
+    try {
+        var saved = JSON.parse(window.localStorage.getItem(STORE) || "{}");
+        if (typeof saved.on === "boolean") settings.on = saved.on;
+    } catch (err) {}
+    function save() { try { window.localStorage.setItem(STORE, JSON.stringify(settings)); } catch (err) {} }
+
+    function modOn() {
+        if (!settings.on) return false;
+        return (window.tnModMenuActive !== true || typeof window.isTnModEnabled !== "function") ||
+            window.isTnModEnabled(MOD_ID) !== false;
+    }
+    function fl() { try { return window.flags || null; } catch (err) { return null; } }
+    function hasCustom(key) {
+        var f = fl();
+        return !!(f && f.artistOverrides && f.pathOverrides &&
+            f.artistOverrides[key] === "custom" && f.pathOverrides[key] && f.pathOverrides[key].x1);
+    }
+    function fighting() { try { return typeof window.inCombat === "function" && !!window.inCombat(); } catch (err) { return false; } }
+
+    // ---------------------------------------------------------------------------
+    // Sex scene state (lives only while the game is open)
+    // ---------------------------------------------------------------------------
+    var S = { on: false, why: "", climaxed: false, pageSignal: false, wraps: {} };
+    function start(why) {
+        S.on = true; S.pageSignal = true;
+        if (!S.why) S.why = why;
+        if (why === "orgasm") S.climaxed = true;
+    }
+    function stop() { S.on = false; S.why = ""; S.climaxed = false; S.pageSignal = false; }
+    function active() { return S.on && modOn() && !fighting(); }
+
+    // ---------------------------------------------------------------------------
+    // The portrait: Steele's bustDisplay getter ("PC" / "PC_NUDE")
+    // ---------------------------------------------------------------------------
+    function nudeBust(orig) {
+        if (orig !== "PC" && orig !== "PC_NUDE") return orig;
+        if (!active() || !hasCustom("pc_nude")) return orig;
+        return "PC_NUDE";
+    }
+    function wrapBust() {
+        if (S.wraps.bust) return true;
+        var pc = window.pc;
+        if (!pc || typeof pc !== "object") return false;
+        for (var p = Object.getPrototypeOf(pc); p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
+            var d = Object.getOwnPropertyDescriptor(p, "bustDisplay");
+            if (!d) continue;
+            if (typeof d.get !== "function" || !d.configurable) return false;
+            var get = d.get;
+            Object.defineProperty(p, "bustDisplay", {
+                configurable: true, enumerable: d.enumerable,
+                get: function () {
+                    var b = get.call(this);
+                    if (this !== window.pc) return b;
+                    try { return nudeBust(b); } catch (err) { return b; }
+                },
+                set: d.set
+            });
+            S.wraps.bust = true;
+            return true;
+        }
+        return false;
+    }
+
+    // ---------------------------------------------------------------------------
+    // Sex signals on Steele herself
+    // ---------------------------------------------------------------------------
+    var PC_SIGNALS = ["orgasm", "cuntChange", "buttChange", "cockChange"];
+    function wrapPcSignals() {
+        var pc = window.pc;
+        if (!pc || typeof pc !== "object") return false;
+        var all = true;
+        PC_SIGNALS.forEach(function (name) {
+            if (S.wraps[name]) return;
+            var owner = null;
+            for (var p = Object.getPrototypeOf(pc); p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
+                if (Object.prototype.hasOwnProperty.call(p, name)) { owner = p; break; }
+            }
+            if (!owner || typeof owner[name] !== "function") { all = false; return; }
+            var f = owner[name];
+            var w = function () {
+                if (this === window.pc && !fighting()) { try { start(name === "orgasm" ? "orgasm" : name); } catch (err) {} }
+                return f.apply(this, arguments);
+            };
+            w.__tnNudePlayerImage = true;
+            w.__tnOriginal = f;
+            owner[name] = w;
+            S.wraps[name] = true;
+        });
+        return all;
+    }
+
+    // ---------------------------------------------------------------------------
+    // Buttons: a sex button starts the scene, Leave/Back/Talk... ends it
+    // ---------------------------------------------------------------------------
+    function labelText(t) { return String(t == null ? "" : t).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(); }
+    function onPress(label) {
+        var t = labelText(label);
+        if (!t) return;
+        if (SEX_LABEL.test(t) && !NOT_SEX_LABEL.test(t)) start("button: " + t);
+        else if (END_LABEL.test(t)) stop();
+    }
+    function wrapFn(label, f) {
+        if (typeof f !== "function" || f.__tnNudeBtn) return f;
+        var w = function () { try { onPress(label); } catch (err) {} return f.apply(this, arguments); };
+        w.__tnNudeBtn = true;
+        return w;
+    }
+    function wrapButtons() {
+        if (S.wraps.btn) return true;
+        var ui = window.ui;
+        if (!ui || typeof ui.addButton !== "function" || typeof window.addButton !== "function") return false;
+        var uiAdd = ui.addButton;
+        ui.addButton = function (i, t, f) { var a = Array.prototype.slice.call(arguments); a[2] = wrapFn(t, f); return uiAdd.apply(this, a); };
+        var winAdd = window.addButton;
+        window.addButton = function (i, t, f) { var a = Array.prototype.slice.call(arguments); a[2] = wrapFn(t, f); return winAdd.apply(this, a); };
+        S.wraps.btn = true;
+        return true;
+    }
+
+    // ---------------------------------------------------------------------------
+    // Pages: back on the map ends it; a page with no sex after a climax ends it
+    // ---------------------------------------------------------------------------
+    function wrapPages() {
+        if (!S.wraps.menu && typeof window.mainGameMenu === "function") {
+            var m = window.mainGameMenu;
+            window.mainGameMenu = function () { try { stop(); } catch (err) {} return m.apply(this, arguments); };
+            S.wraps.menu = true;
+        }
+        if (!S.wraps.clear && typeof window.clearOutput === "function") {
+            var c = window.clearOutput;
+            window.clearOutput = function () {
+                try {
+                    if (S.on) {
+                        if (fighting()) stop();
+                        else if (S.climaxed && !S.pageSignal) stop();
+                        S.pageSignal = false;
+                    }
+                } catch (err) {}
+                return c.apply(this, arguments);
+            };
+            S.wraps.clear = true;
+        }
+        return !!(S.wraps.menu && S.wraps.clear);
+    }
+
+    (function waitForGame(tries) {
+        var ok = wrapButtons() & wrapPages() & wrapBust() & wrapPcSignals();
+        if (ok) return;
+        if (tries < 600) setTimeout(function () { waitForGame(tries + 1); }, 500);
+        else console.warn("[TN Nude Player Image] some game hooks were not found:", JSON.stringify(S.wraps));
+    })(0);
+
+    // ---------------------------------------------------------------------------
+    // Mod menu
+    // ---------------------------------------------------------------------------
+    function pageHtml() {
+        var nude = hasCustom("pc_nude"), clothed = hasCustom("pc");
+        var html = "Shows your custom <b>nude</b> image of Steele during sex scenes, and your normal image everywhere else.";
+        html += "\n\n<b>Showing it in sex scenes: " + (settings.on ? "On" : "Off") + "</b>";
+        html += "\nCustom clothed image: " + (clothed ? "set" : "not set") + ". Custom nude image: " + (nude ? "set" : "<b>not set</b>") + ".";
+        html += "\n\n<b>To add your nude image:</b> tap Steele's portrait to open your Gallery, use the arrows to go to <i>Gallery (Nude)</i>, pick <b>Custom</b> and upload the picture. It's saved in your save file on this device, like the clothed one. Without a nude image you keep seeing your normal image.";
+        html += '<button type="button" data-mod-act="toggle">During sex: ' + (settings.on ? "On" : "Off") + "</button>";
+        return html;
+    }
+    function register() {
+        if (window.tnModMenuActive !== true || typeof window.registerModMenu !== "function") return false;
+        window.registerModMenu({
+            id: MOD_ID,
+            name: "Nude Player Image",
+            author: "TN",
+            description: "Your custom nude image of Steele shows during sex scenes; your normal image shows everywhere else.",
+            supportsToggle: true,
+            getHtml: pageHtml,
+            onAct: function (act) {
+                if (act !== "toggle") return false;
+                settings.on = !settings.on;
+                save();
+                return true;
+            }
+        });
+        return true;
+    }
+    (function waitForModMenu(tries) {
+        if (register()) return;
+        if (window.tnModMenuActive === false && tries >= 6) return;
+        if (tries < 240) setTimeout(function () { waitForModMenu(tries + 1); }, 500);
+    })(0);
+
+    window.tnNudePlayerImage = {
+        status: function () {
+            return { on: settings.on, active: active(), inSex: S.on, why: S.why, climaxed: S.climaxed,
+                nudeImage: hasCustom("pc_nude"), normalImage: hasCustom("pc"), hooks: JSON.parse(JSON.stringify(S.wraps)) };
+        },
+        set: function (on) { settings.on = !!on; save(); return settings.on; },
+        start: function () { start("console"); return active(); },
+        stop: function () { stop(); return false; },
+        _press: onPress,
+        _bust: nudeBust
+    };
+})();

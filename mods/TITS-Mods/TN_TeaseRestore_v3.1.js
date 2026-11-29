@@ -1,4 +1,4 @@
-/* TN Tease Restore for Trials in Tainted Space (v1.0, checked against 0.9.169).
+/* TN Tease Restore for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
    Gives the player's Tease attacks back the strength they had in the older (Flash) TiTS.
 
    0.9.168 and 0.9.169 have exactly the same tease code. The weakening happened when
@@ -27,7 +27,7 @@
    Settings: Options > Android Mods / TN Mod Settings > "Tease Restore". Each part has
    its own switch, saved on this device. On Android the whole mod also has the menu's
    on/off switch.
-   Needs TN_TeaseRestore_v1.0.mod (it adds the three hooks to the game's combat code).
+   Needs TN_TeaseRestore_v3.1.mod (it adds the three hooks to the game's combat code).
    Console: tnTeaseRestore.settings(), tnTeaseRestore.set("hit"|"practice"|"lustDef", true|false). */
 (function () {
     "use strict";
