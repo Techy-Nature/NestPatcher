@@ -23,6 +23,7 @@ those names by themselves.
 | `TN_AnnoBianca_v3.1.mod`, `TN_AnnoBianca_v3.1.js` | New: Anno & Bianca adds two threesomes with Anno and Bianca and a foursome with Kase (Kase's **Threesome?** becomes **Group sex?**). |
 | `TN_BiancaExtras_v3.1.js` | Replaces `TN_BiancaExtras_v3.0.js` (delete the old one): apartment dinners, and Anno & Bianca's threesomes when Anno stays the night. `TN_BiancaExtras_v3.0.mod` is unchanged. |
 | `TN_NudePlayerImage_v3.1.js` | New: Nude Player Image shows your custom nude image of Steele during sex scenes (set it in your Gallery under Gallery (Nude) > Custom), and your normal image everywhere else. |
+| `TN_HeatRutCycle_v3.1.js` | New: HeatRutCycle, a J'ejune pill that gives Steele or a crew member the behemoths' natural heat and rut cycle. See `HEAT-RUT-CYCLE.md`. |
 | `TN_GameFixes_v3.0.mod`, `TN_LauncherFixes_v3.0.mod` | Renamed from `_v1.0` / `_v1.1` so every file name shows its pack version. Nothing inside changed; delete the old copies. |
 | `TN_Changelog_v3.1.js` | Shows Modv3.1. Replaces `TN_Changelog_v3.0.js` (delete the old one). |
 
@@ -67,6 +68,7 @@ On Android you can update the pack before you have the 0.9.169 APK: these files 
   With Olympia's Loyalty added: 851 replacements, no MISS, on 0.9.169 and 0.9.168 (a real Linux 1.13 patch on both, and an Android 1.6 dry run on 0.9.169).
   With Nude Player Image added: 851 replacements, no MISS, on 0.9.169 (a real Android 1.6 patch of the uploaded Android files; the new file has no patches, only a runtime script). Its scene logic was checked in a mock game, not in the running game.
   With the Overqueen's Sleep With and breeding added: 857 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs).
+  With HeatRutCycle added: 857 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs; the new file has no patches, only a runtime script). Its logic was checked in a mock game, not in the running game.
 - A real desktop patch of 0.9.169 with the launcher fixes on: 666 replacements, every patched
   file passed the syntax check, and each renamed spot was checked by hand in the patched files.
 - Android patcher 1.6 dry run on the 0.9.169 game files: 656 replacements, no MISS.
