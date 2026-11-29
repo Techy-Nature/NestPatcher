@@ -16,7 +16,7 @@ Author: Neston
 #   - Dinner date, Wait For Her Kiss: "Pin Her". Her place: "Have Her Kneel".
 #   - Kiss Her > Prone Bone / Cowgirl Her are already Steele-led in the base game.
 # Toggle: Options -> Android Mods -> "Steele Leads (Anyxine)". Off, the extra buttons go away.
-# Needs TN_AnyxineLeads_v1.0.js (the scenes). Flags: TN_ANYX_LED, TN_ANYX_SWITCH,
+# Needs TN_AnyxineLeads_v3.1.js (the scenes). Flags: TN_ANYX_LED, TN_ANYX_SWITCH,
 # TN_ANYX_LED_SAUNA, TN_ANYX_GLASS.
 
 # --- Hand the scenes her office menu's Leave and greeting (content_uveto) ---

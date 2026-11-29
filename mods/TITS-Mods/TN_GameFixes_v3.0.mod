@@ -1,4 +1,4 @@
-# TN_GameFixes v1.0 - NestPatcher mod
+# TN_GameFixes (Modv3.0) - NestPatcher mod
 # Fixes bugs in the base game (TiTS 0.9.168) itself, not in any mod.
 # Each block below fixes one bug. @@x@@ is a NestPatcher wildcard, so the same
 # block matches the PC and Android builds even where their short names differ.

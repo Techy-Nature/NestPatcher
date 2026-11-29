@@ -1,9 +1,9 @@
-/* TN Implant Slots for Trials in Tainted Space (v1.0, checked against 0.9.169).
+/* TN Implant Slots for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
    Sabrae on Dhaal can install up to three combat implants and three utility (sex)
    implants at once, instead of one of each.
 
    The game keeps each implant in a named slot: combatImplant and utilityImplant.
-   TN_ImplantSlots_v1.0.mod adds combatImplant2/3 and utilityImplant2/3, and points
+   TN_ImplantSlots_v3.1.mod adds combatImplant2/3 and utilityImplant2/3, and points
    every "is this implant installed?" check at all six. This file holds the slot
    logic those blocks call:
 

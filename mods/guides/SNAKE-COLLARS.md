@@ -6,12 +6,12 @@ workstation that the game lets you put on yourself. The slavebreaker's own colla
 working even when the Blue Viper got the collar first. Once she's collared you can buy her as
 crew, and you can breed her or your slavebreaker for eggs that go to the Tavros nursery.
 
-Files: `TN_SnakeCollars_v1.0.mod` + `TN_SnakeCollars_v1.0.js` (both in `enabled.txt`).
+Files: `TN_SnakeCollars_v3.1.mod` + `TN_SnakeCollars_v3.1.js` (both in `enabled.txt`).
 Switch: Options > **Android Mods** (Android) or **TN Mod Settings** (desktop) > **Snake Collars**.
 
 ## Install
 
-1. Copy `TN_SnakeCollars_v1.0.mod` and `TN_SnakeCollars_v1.0.js` into your mods folder.
+1. Copy `TN_SnakeCollars_v3.1.mod` and `TN_SnakeCollars_v3.1.js` into your mods folder.
 2. Make sure both lines are in `enabled.txt` (they're in the pack's copy already).
 3. Run NestPatcher: **Test my mods**. It should end with `812 replacements` and no `MISS`
    lines (822 on desktop with the launcher fixes on).

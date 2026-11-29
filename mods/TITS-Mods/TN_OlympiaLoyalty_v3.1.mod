@@ -14,7 +14,7 @@ Author: Neston
 #   - The "won't leave the Sidewinder" blocks (hangar, selling, Kiro's ship swap) lift.
 # Toggle: Options -> Android Mods -> "Olympia's Loyalty". Off, the Your Code button hides;
 # a finished reprogram stays.
-# Needs TN_OlympiaLoyalty_v1.0.js. Flags: TN_OLYMPIA_WORK_TALK, TN_OLYMPIA_LOYAL,
+# Needs TN_OlympiaLoyalty_v3.1.js. Flags: TN_OLYMPIA_WORK_TALK, TN_OLYMPIA_LOYAL,
 # TN_OLYMPIA_STAY (ship she stays with), TN_OLYMPIA_LASTSHIP, TN_OLYMPIA_MOVES.
 # Minified names are @@wildcards@@, so it doesn't depend on the game version's names.
 # The ship-event patch leaves "if(olympia.isRecruited()){" alone, so Roo Crew's patch still finds it.
