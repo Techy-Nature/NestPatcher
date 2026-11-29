@@ -1,5 +1,5 @@
 /*
- * TN_BiancaExtras_v3.0.js - "Bianca Extras" (NestPatcher runtime mod, TiTS 0.9.168), Modv3.0
+ * TN_BiancaExtras_v3.1.js - "Bianca Extras" (NestPatcher runtime mod, TiTS 0.9.168 / 0.9.169), Modv3.1
  * Author: Neston. Scene text by William (Dr. Bianca Ketria Part 1 and Part 2 docs) unless marked.
  *
  * Needs TN_BiancaExtras_v3.0.mod (the game hooks). Fills in the parts of William's two Bianca
@@ -26,6 +26,8 @@
  *   TN_BX_CONFRONT_TS, TN_BX_SHIP (nights aboard), TN_BX_MISSIONARY, TN_BX_ANAL, TN_BX_DITZY,
  *   TN_BX_TREATED, TN_BX_BOOTHCOLD, TN_BX_MET_KASE, TN_BIANCA_FAMILIARITY. Sets the game's own
  *   BIANCA_CONFRONTED and BIANCA_MET_ANNO flags.
+ * Changes (Modv3.1, 2026-11-29): when Anno stays the night, Anno & Bianca (TN_AnnoBianca_v3.1.js)
+ *   adds its two threesomes next to Sleep. Without that mod, nothing changes.
  * Changes (2026-11-27): Bianca has her own apartment, #156 at the west end of the Residential
  *   Deck's West Walkway, next door to Aina's (the .mod opens the game's empty room behind the steel
  *   wall). Ask her to Dinner at her clinic (her hours, love track, 51%), then knock on her door
@@ -761,7 +763,7 @@
         var crew = CTX.annoStay || CTX.kaseStay;
         if (CTX.hke) addDisabledButton(0, "Sleep", "Sleep", "After that kind of foreplay, Bianca won’t go quietly.");
         else addButton(0, "Sleep", function () { play(["ship_sleep"], function () { next(shipMorning); }, { bust: "NUDE", author: "Neston" }); }, "Sleep", "Tonight, all you want to do is get some deep sleep.");
-        if (crew) return;
+        if (crew) { if (window.tnAnnoBiancaNight) window.tnAnnoBiancaNight(CTX); return; }
         var ok = compatible();
         var noBody = "Your current form is incompatible with Bianca’s.";
         var genitals = safe(function () { return pc.hasGenitals(); }, false);

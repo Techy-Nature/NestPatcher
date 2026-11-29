@@ -20,6 +20,8 @@ those names by themselves.
 | `TN_SnakeCollars_v3.1.mod`, `TN_SnakeCollars_v3.1.js` | New: Snake Collars lets you collar the Blue Viper with Urbolg's slave collar, buy her as crew, and breed her or your slavebreaker for eggs that go to the Tavros nursery. |
 | `TN_AnyxineLeads_v3.1.mod`, `TN_AnyxineLeads_v3.1.js` | New: Steele Leads (Anyxine) adds a dominant-Steele version of each of Anyxine's scenes as an extra button beside the original. |
 | `TN_OlympiaLoyalty_v3.1.mod`, `TN_OlympiaLoyalty_v3.1.js` | New: Olympia's Loyalty lets you help Olympia rewrite Teyaal's reward lock so she's loyal to you and follows you to any ship. |
+| `TN_AnnoBianca_v3.1.mod`, `TN_AnnoBianca_v3.1.js` | New: Anno & Bianca adds two threesomes with Anno and Bianca and a foursome with Kase (Kase's **Threesome?** becomes **Group sex?**). |
+| `TN_BiancaExtras_v3.1.js` | Replaces `TN_BiancaExtras_v3.0.js` (delete the old one): apartment dinners, and Anno & Bianca's threesomes when Anno stays the night. `TN_BiancaExtras_v3.0.mod` is unchanged. |
 | `TN_NudePlayerImage_v3.1.js` | New: Nude Player Image shows your custom nude image of Steele during sex scenes (set it in your Gallery under Gallery (Nude) > Custom), and your normal image everywhere else. |
 | `TN_GameFixes_v3.0.mod`, `TN_LauncherFixes_v3.0.mod` | Renamed from `_v1.0` / `_v1.1` so every file name shows its pack version. Nothing inside changed; delete the old copies. |
 | `TN_Changelog_v3.1.js` | Shows Modv3.1. Replaces `TN_Changelog_v3.0.js` (delete the old one). |
