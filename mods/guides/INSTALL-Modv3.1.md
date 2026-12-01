@@ -24,6 +24,7 @@ those names by themselves.
 | `TN_BiancaExtras_v3.1.js` | Replaces `TN_BiancaExtras_v3.0.js` (delete the old one): apartment dinners, and Anno & Bianca's threesomes when Anno stays the night. `TN_BiancaExtras_v3.0.mod` is unchanged. |
 | `TN_NudePlayerImage_v3.1.js` | New: Nude Player Image shows your custom nude image of Steele during sex scenes (set it in your Gallery under Gallery (Nude) > Custom), and your normal image everywhere else. |
 | `TN_HeatRutCycle_v3.1.js` | New: HeatRutCycle, a J'ejune pill that gives Steele or a crew member the behemoths' natural heat and rut cycle. See `HEAT-RUT-CYCLE.md`. |
+| `TN_CleanWipes_v3.1.js` | New: CleanWipes, a J'ejune pack of five wipes that takes cum, girlcum, milk, sweat and slime off Steele. See `CLEAN-WIPES.md`. |
 | `TN_TITSI_v3.1.mod` | New: TITSI (TITS Improvements). The title screen shows TITSI under the logo, the desktop window title is TITSI (TITS Improvements), and Credits gets a TITSI section with Nest and Claude after the game's own credits. Saves aren't touched. See `TITSI.md`. |
 | `TN_AppName_v3.1.py` | New, Android only: a small tool (not a mod, the patcher skips it) that renames the app under its icon to TITSI before you pack the APK. See `TITSI.md`. |
 | `TN_GameFixes_v3.0.mod`, `TN_LauncherFixes_v3.0.mod` | Renamed from `_v1.0` / `_v1.1` so every file name shows its pack version. Nothing inside changed; delete the old copies. |
@@ -72,6 +73,7 @@ On Android you can update the pack before you have the 0.9.169 APK: these files 
   With the Overqueen's Sleep With and breeding added: 857 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs).
   With HeatRutCycle added: 857 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs; the new file has no patches, only a runtime script). Its logic was checked in a mock game, not in the running game.
   With TITSI added: 860 replacements, no MISS, on 0.9.169 (a real Linux 1.13 patch and an Android 1.6 dry run). `TN_AppName_v3.1.py` was checked on a real APK (the NestPatcher Android app's) for both kinds of app name, read back with androguard; not on the TiTS APK, and not installed on a phone.
+  With CleanWipes added: 860 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs; the new file has no patches, only a runtime script). Its logic was checked in a mock game, not in the running game.
 - A real desktop patch of 0.9.169 with the launcher fixes on: 666 replacements, every patched
   file passed the syntax check, and each renamed spot was checked by hand in the patched files.
 - Android patcher 1.6 dry run on the 0.9.169 game files: 656 replacements, no MISS.
