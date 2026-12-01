@@ -364,16 +364,18 @@
             }
             getClassName() { return ITEM_CLASS; }
             static getClassName() { return ITEM_CLASS; }
+            // Returns true: the pack sets up its own buttons. (On false the game clears the menu
+            // and puts up a lone Next button, which hid Take It, Give and Stop.)
             useFunction(target) {
                 if (!target || P(function () { return target.getClassName(); }, "") !== "PlayerCharacter") {
                     window.clearOutput();
                     out("Better to hand the pack over aboard your ship, where you can explain what it does. (<i>Use it yourself and pick <b>Give</b>.</i>)");
                     window.clearMenu();
                     window.addButton(0, "Next", window.mainGameMenu);
-                    return false;
+                    return true;
                 }
                 packMenu(0);
-                return false;
+                return true;
             }
         }
         Object.defineProperty(TnHeatRutCycle, "name", { value: ITEM_CLASS });
