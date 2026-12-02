@@ -1,28 +1,34 @@
 #!/usr/bin/env python3
-# TN_AppName (Modv3.1) - renames the TiTS Android app: the name under its icon, in the
-# app drawer, in recent apps and in the installer. Part of TITSI (TITS Improvements).
+# TN_AppName (Modv3.1) - gives the TiTS Android app the TITSI name and icon: the name
+# and picture in the app drawer, on the home screen, in recent apps and in the
+# installer. Part of TITSI (TITS Improvements).
 #
-# The app name isn't in the game's JavaScript, so NestPatcher can't change it. It lives
-# in the APK's AndroidManifest.xml and resources.arsc. This tool reads both from your
-# untouched APK in original/, renames the app, and writes the two files into
-# extracted/apk/. Step 9 of the Android build guide then puts them into the APK.
-# It only changes the name. The package id stays the same, so the modded app still
-# updates your earlier modded install and keeps its saves.
+# The app's name and icon aren't in the game's JavaScript, so NestPatcher can't change
+# them. They live in the APK's AndroidManifest.xml and resources.arsc. This tool reads
+# both from your untouched APK in original/, renames the app, points its icon at the
+# TITSI pictures in TITSI-icon/, and writes everything into extracted/apk/ with a list
+# in extracted/apk/TITSI-files.txt. Step 9 of the Android build guide then puts those
+# files into the APK. The game's own icon files stay in the APK unused.
+# The package id stays the same, so the modded app still updates your earlier modded
+# install and keeps its saves.
 #
 # Use (in Termux, from your TITS-Modding folder):
-#     python mods/TN_AppName_v3.1.py               (names it TITSI)
-#     python mods/TN_AppName_v3.1.py "Other name"  (any name you like)
+#     python mods/TN_AppName_v3.1.py               (TITSI name and icon)
+#     python mods/TN_AppName_v3.1.py "Other name"  (any name you like, TITSI icon)
+#     python mods/TN_AppName_v3.1.py --keep-icon   (only the name)
+#     python mods/TN_AppName_v3.1.py --keep-name   (only the icon)
 #     python mods/TN_AppName_v3.1.py --undo        (back to the original files)
-# Then pack with step 9 of BUILDING_TITS_ANDROID_MODDED (it adds resources.arsc and
-# AndroidManifest.xml with "zip -0").
+# Then pack with step 9 of BUILDING_TITS_ANDROID_MODDED (it adds the listed files with
+# "zip -0 -@ < TITSI-files.txt").
 #
 # Pure Python 3, nothing to install. It always starts from the APK in original/, so
-# running it again (or with another name) is safe.
-# Written by Claude at TechyNest's behest.
+# running it again (or with other options) is safe.
+# Icon picture by Nest. Written by Claude at TechyNest's behest.
 
 import argparse
 import glob
 import os
+import shutil
 import struct
 import sys
 import zipfile
@@ -40,6 +46,9 @@ RES_TABLE_TYPE = 0x0201
 TYPE_REFERENCE = 0x01
 TYPE_STRING = 0x03
 ATTR_LABEL = 0x01010001  # android:label
+ATTR_ICON = 0x01010002  # android:icon
+ATTR_ROUND_ICON = 0x0101052C  # android:roundIcon
+ATTR_DRAWABLE = 0x01010199  # android:drawable (the layers of an adaptive icon)
 
 UTF8_FLAG = 0x100
 SORTED_FLAG = 0x1
@@ -130,6 +139,14 @@ class StringPool:
         self.string_offsets[index] = len(self.string_data)
         self.string_data += encoded
         self.changed = True
+
+    def add(self, text):
+        """Add a new string at the end and return its number."""
+        index = self.count
+        self.string_offsets.append(0)
+        self.count += 1
+        self.set(index, text)
+        return index
 
     def build(self):
         string_data = bytes(self.string_data)
@@ -354,17 +371,252 @@ def app_names(manifest, table):
     return names
 
 
+# ---------------------------------------------------------------------------
+# The icon
+# ---------------------------------------------------------------------------
+# The TITSI pictures ship ready-made in TITSI-icon/ next to this file, so nothing
+# needs resizing here. The original icon files stay in the APK untouched: the new
+# pictures go in as new files under res/titsi/, and only the icon's entries in
+# resources.arsc are pointed at them. An adaptive icon (Android 8 and up) keeps its
+# shape and background; only its front layer becomes the TITSI picture.
+
+ICON_DIR_NAME = "TITSI-icon"
+ICON_FILES_LIST = "TITSI-files.txt"
+NEW_ICON_FOLDER = "res/titsi/"
+
+
+def xml_attributes(data):
+    """Every attribute in a compiled XML file, as
+    (element, depth, attribute resource id or name, value type, value)."""
+    kind, header_size, size = chunk_header(data, 0)
+    if kind != RES_XML:
+        raise ApkError("not a compiled Android XML file")
+    pool = None
+    resource_ids = []
+    found = []
+    depth = 0
+    offset = header_size
+    while offset < size:
+        kind, chunk_header_size, chunk_size = chunk_header(data, offset)
+        if kind == RES_STRING_POOL and pool is None:
+            pool = StringPool(data, offset)
+        elif kind == RES_XML_RESOURCE_MAP:
+            count = (chunk_size - chunk_header_size) // 4
+            resource_ids = list(struct.unpack_from("<" + "I" * count, data, offset + chunk_header_size))
+        elif kind == RES_XML_START_ELEMENT and pool is not None:
+            depth += 1
+            ext = offset + chunk_header_size
+            name_index = struct.unpack_from("<I", data, ext + 4)[0]
+            attr_start, attr_size, attr_count = struct.unpack_from("<HHH", data, ext + 8)
+            element = pool.get(name_index) if name_index != NO_ENTRY else ""
+            found.append((element, depth, None, None, None))
+            for number in range(attr_count):
+                at = ext + attr_start + number * attr_size
+                attr_name = struct.unpack_from("<I", data, at + 4)[0]
+                attr = resource_ids[attr_name] if attr_name < len(resource_ids) else pool.get(attr_name)
+                found.append((element, depth, attr, data[at + 15], struct.unpack_from("<I", data, at + 16)[0]))
+        elif kind == RES_XML_START_ELEMENT + 1:  # end element
+            depth -= 1
+        offset += chunk_size
+    return found
+
+
+def manifest_icons(manifest):
+    """Resource ids of the app's icons: [(resource id, is_round)]."""
+    icons = []
+    for element, _, attr, value_type, value in xml_attributes(manifest):
+        if element in ("application", "activity", "activity-alias") and value_type == TYPE_REFERENCE:
+            if attr in (ATTR_ICON, "icon"):
+                icons.append((value, False))
+            elif attr in (ATTR_ROUND_ICON, "roundIcon"):
+                icons.append((value, True))
+    seen, unique = set(), []
+    for item in icons:
+        if item not in seen:
+            seen.add(item)
+            unique.append(item)
+    return unique
+
+
+def entry_value_at(data, offset, header_size, entry_id):
+    """(value type, value, where the value's 4 data bytes are) for one entry, or None."""
+    flags = data[offset + 9]
+    entry_count, entries_start = struct.unpack_from("<II", data, offset + 12)
+    index_at = offset + header_size
+    entry_offset = None
+    if flags & FLAG_SPARSE:
+        for number in range(entry_count):
+            idx, half = struct.unpack_from("<HH", data, index_at + 4 * number)
+            if idx == entry_id:
+                entry_offset = half * 4
+                break
+            if idx > entry_id:
+                break
+    elif entry_id < entry_count:
+        if flags & FLAG_OFFSET16:
+            half = struct.unpack_from("<H", data, index_at + 2 * entry_id)[0]
+            entry_offset = None if half == 0xFFFF else half * 4
+        else:
+            value = struct.unpack_from("<I", data, index_at + 4 * entry_id)[0]
+            entry_offset = None if value == NO_ENTRY else value
+    if entry_offset is None:
+        return None
+    at = offset + entries_start + entry_offset
+    entry_size, entry_flags = struct.unpack_from("<HH", data, at)
+    if entry_flags & ENTRY_FLAG_COMPACT:
+        return entry_flags >> 8, struct.unpack_from("<I", data, at + 4)[0], at + 4
+    if entry_flags & ENTRY_FLAG_COMPLEX:
+        return None
+    value_at = at + entry_size
+    return data[value_at + 3], struct.unpack_from("<I", data, value_at + 4)[0], value_at + 4
+
+
+def table_entries(data, resource_id, depth=0):
+    """Every config of a resource as (screen density, value type, value, value offset).
+    A config that points at another resource is followed (a few levels at most)."""
+    kind, header_size, size = chunk_header(data, 0)
+    package_id = resource_id >> 24
+    type_id = (resource_id >> 16) & 0xFF
+    entry_id = resource_id & 0xFFFF
+    results = []
+    offset = header_size
+    while offset < size:
+        kind, chunk_header_size, chunk_size = chunk_header(data, offset)
+        if kind == RES_TABLE_PACKAGE and struct.unpack_from("<I", data, offset + 8)[0] == package_id:
+            inner = offset + chunk_header_size
+            while inner < offset + chunk_size:
+                ikind, iheader, isize = chunk_header(data, inner)
+                if ikind == RES_TABLE_TYPE and data[inner + 8] == type_id:
+                    found = entry_value_at(data, inner, iheader, entry_id)
+                    if found is not None:
+                        density = struct.unpack_from("<H", data, inner + 20 + 14)[0]
+                        value_type, value, value_at = found
+                        if value_type == TYPE_REFERENCE and depth < 4 and value != resource_id:
+                            results.extend(table_entries(data, value, depth + 1))
+                        else:
+                            results.append((density, value_type, value, value_at))
+                inner += isize
+        offset += chunk_size
+    return results
+
+
+def icon_files(icon_dir):
+    """{kind: {pixel size: file}} for the ready-made TITSI pictures."""
+    files = {"legacy": {}, "round": {}, "foreground": {}}
+    try:
+        names = os.listdir(icon_dir)
+    except OSError:
+        raise ApkError("the TITSI icon folder is missing: " + icon_dir)
+    for name in names:
+        parts = name[:-4].split("-") if name.startswith("android-") and name.endswith(".png") else []
+        if len(parts) == 3 and parts[1] in files and parts[2].isdigit():
+            files[parts[1]][int(parts[2])] = os.path.join(icon_dir, name)
+    for kind, sizes in files.items():
+        if not sizes:
+            raise ApkError("no android-" + kind + "-*.png pictures in " + icon_dir)
+    return files
+
+
+def pick_size(sizes, density, base):
+    """The picture for a screen density: the smallest one at least as big as needed.
+    Configs without a density (default, any, none) get the biggest picture."""
+    if density in (0, 0xFFFE, 0xFFFF):
+        return max(sizes)
+    wanted = base * density / 160.0
+    bigger = [size for size in sizes if size >= wanted - 0.5]
+    return min(bigger) if bigger else max(sizes)
+
+
+def plan_icon(manifest, table, read_apk_file, pictures, log=print):
+    """Work out the icon change: [(value offset in table, new path, picture file)]."""
+    icons = manifest_icons(manifest)
+    if not icons:
+        raise ApkError("the manifest has no app icon (android:icon) to change")
+    pool = table_pool(table)
+    plan = {}
+
+    def use(value_at, kind, density, base):
+        if value_at in plan:
+            return  # the same file serves both icon and roundIcon: keep the square one
+        size = pick_size(pictures[kind], density, base)
+        plan[value_at] = (NEW_ICON_FOLDER + kind + "-" + str(size) + ".png", pictures[kind][size])
+
+    for resource_id, is_round in sorted(icons, key=lambda item: item[1]):
+        entries = table_entries(table, resource_id)
+        if not entries:
+            log("  note: icon resource 0x%08x has no files; left as it is" % resource_id)
+        for density, value_type, value, value_at in entries:
+            if value_type != TYPE_STRING:
+                log("  note: one config of the icon isn't a file; left as it is")
+                continue
+            path = pool.get(value)
+            layers = None
+            if path.lower().endswith(".xml"):
+                try:
+                    found = xml_attributes(read_apk_file(path))
+                except (ApkError, KeyError, struct.error, IndexError):
+                    found = []
+                if found and found[0][0] == "adaptive-icon":
+                    layers = [v for element, depth, attr, value_type2, v in found
+                              if element == "foreground" and depth == 2
+                              and attr in (ATTR_DRAWABLE, "drawable") and value_type2 == TYPE_REFERENCE]
+                    if any(element == "monochrome" for element, *_ in found):
+                        log("  note: the themed (one-colour) icon layer is left as it is")
+            if layers:
+                for layer in layers:
+                    for layer_density, layer_type, layer_value, layer_at in table_entries(table, layer):
+                        if layer_type == TYPE_STRING:
+                            use(layer_at, "foreground", layer_density, 108)
+            else:
+                use(value_at, "round" if is_round else "legacy", density, 48)
+    if not plan:
+        raise ApkError("found the app's icon but no picture files to change")
+    kinds = [path.split("/")[-1].split("-")[0] for path, _ in plan.values()]
+    log("  icon: %d front layer(s) of an adaptive icon, %d plain icon file(s)"
+        % (kinds.count("foreground"), len(kinds) - kinds.count("foreground")))
+    return [(value_at, path, source) for value_at, (path, source) in sorted(plan.items())]
+
+
+def apply_icon(table, plan):
+    """Point each planned icon config at its new file. Returns the new table."""
+    pool = table_pool(table)
+    out = bytearray(table)
+    numbers = {}
+    for value_at, path, _ in plan:
+        if path not in numbers:
+            numbers[path] = pool.add(path)
+        struct.pack_into("<I", out, value_at, numbers[path])
+    return replace_chunk(bytes(out), pool.offset, pool.size, pool.build())
+
+
+def check_icon(manifest, table, read_apk_file, pictures):
+    """True when every icon config in the table now points at a TITSI picture."""
+    pool = table_pool(table)
+    plan = plan_icon(manifest, table, read_apk_file, pictures, log=lambda *_: None)
+    for value_at, path, _ in plan:
+        if pool.get(struct.unpack_from("<I", table, value_at)[0]) != path:
+            return False
+    return True
+
+
 def main(argv=None):
     here = os.path.dirname(os.path.abspath(__file__))
-    parser = argparse.ArgumentParser(description="Rename the TiTS Android app (TITSI).")
+    parser = argparse.ArgumentParser(description="Rename the TiTS Android app and give it the TITSI icon.")
     parser.add_argument("name", nargs="?", default=DEFAULT_NAME, help="new app name (default: TITSI)")
     parser.add_argument("--project", default=os.path.dirname(here),
                         help="your TITS-Modding folder (default: the folder above this file)")
     parser.add_argument("--apk", help="the untouched TiTS APK (default: the one in original/)")
-    parser.add_argument("--undo", action="store_true", help="put the original files back in extracted/apk")
+    parser.add_argument("--keep-icon", action="store_true", help="only rename; keep the game's own icon")
+    parser.add_argument("--keep-name", action="store_true", help="only change the icon; keep the game's name")
+    parser.add_argument("--icons", default=os.path.join(here, ICON_DIR_NAME),
+                        help="folder with the android-*.png pictures (default: TITSI-icon next to this file)")
+    parser.add_argument("--undo", action="store_true", help="put the original name and icon back in extracted/apk")
     parser.add_argument("--dry-run", action="store_true", help="show what would change, write nothing")
     args = parser.parse_args(argv)
 
+    if args.keep_icon and args.keep_name and not args.undo:
+        print("STOP: --keep-icon and --keep-name together leave nothing to do.")
+        return 1
     project = os.path.abspath(args.project)
     apk = args.apk
     if not apk:
@@ -382,38 +634,63 @@ def main(argv=None):
     if not name:
         print("STOP: the name is empty.")
         return 1
+
     try:
-        with zipfile.ZipFile(apk) as archive:
-            manifest = archive.read("AndroidManifest.xml")
-            table = archive.read("resources.arsc")
-    except (OSError, KeyError, zipfile.BadZipFile) as exc:
+        archive = zipfile.ZipFile(apk)
+    except (OSError, zipfile.BadZipFile) as exc:
         print("STOP: couldn't read " + apk + ": " + str(exc))
         return 1
-
-    try:
-        if args.undo:
+    with archive:
+        try:
+            manifest = archive.read("AndroidManifest.xml")
+            table = archive.read("resources.arsc")
+        except KeyError as exc:
+            print("STOP: couldn't read " + apk + ": " + str(exc))
+            return 1
+        plan = []
+        try:
             new_manifest, new_table, old = manifest, table, []
-        else:
-            new_manifest, new_table, old = rename(manifest, table, name)
-            check = app_names(new_manifest, new_table)
-            if not check or any(label != name for _, label in check):
-                raise ApkError("the renamed files don't read back as " + repr(name))
-    except (ApkError, struct.error, IndexError, ValueError) as exc:
-        print("STOP: " + str(exc) + ". Nothing was changed.")
-        return 1
+            if not args.undo and not args.keep_name:
+                new_manifest, new_table, old = rename(manifest, table, name)
+                check = app_names(new_manifest, new_table)
+                if not check or any(label != name for _, label in check):
+                    raise ApkError("the renamed files don't read back as " + repr(name))
+            if not args.undo and not args.keep_icon:
+                pictures = icon_files(os.path.abspath(args.icons))
+                plan = plan_icon(new_manifest, new_table, archive.read, pictures)
+                new_table = apply_icon(new_table, plan)
+                if not check_icon(new_manifest, new_table, archive.read, pictures):
+                    raise ApkError("the new icon doesn't read back from resources.arsc")
+        except (ApkError, struct.error, IndexError, ValueError, KeyError) as exc:
+            print("STOP: " + str(exc) + ". Nothing was changed.")
+            return 1
 
     if args.undo:
-        print("Putting back the original app name from " + os.path.basename(apk))
+        print("Putting back the original app name and icon from " + os.path.basename(apk))
     else:
-        print("App name: " + ", ".join(sorted(set(old))) + " -> " + name)
+        if old:
+            print("App name: " + ", ".join(sorted(set(old))) + " -> " + name)
+        if plan:
+            print("App icon: the TITSI picture (" + str(len(set(path for _, path, _ in plan))) + " sizes)")
     if args.dry_run:
         print("DRY RUN: nothing written.")
         return 0
     for file_name, content in (("AndroidManifest.xml", new_manifest), ("resources.arsc", new_table)):
         with open(os.path.join(target, file_name), "wb") as handle:
             handle.write(content)
-    print("Wrote AndroidManifest.xml and resources.arsc to " + target)
-    print("Now pack the APK (step 9): it adds both files with zip -0.")
+    folder = os.path.join(target, *NEW_ICON_FOLDER.strip("/").split("/"))
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
+    listed = ["AndroidManifest.xml", "resources.arsc"]
+    for path, source in sorted(set((path, source) for _, path, source in plan)):
+        destination = os.path.join(target, *path.split("/"))
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
+        shutil.copyfile(source, destination)
+        listed.append(path)
+    with open(os.path.join(target, ICON_FILES_LIST), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(listed) + "\n")
+    print("Wrote " + str(len(listed)) + " files to " + target + " (listed in " + ICON_FILES_LIST + ")")
+    print("Now pack the APK (step 9): it adds them with zip -0 -@ < " + ICON_FILES_LIST + ".")
     return 0
 
 
