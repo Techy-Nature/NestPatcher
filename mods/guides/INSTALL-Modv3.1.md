@@ -26,7 +26,9 @@ those names by themselves.
 | `TN_HeatRutCycle_v3.1.js` | New: HeatRutCycle, a J'ejune pill that gives Steele or a crew member the behemoths' natural heat and rut cycle. See `HEAT-RUT-CYCLE.md`. |
 | `TN_CleanWipes_v3.1.js` | New: CleanWipes, a J'ejune pack of five wipes that takes cum, girlcum, milk, sweat and slime off Steele. See `CLEAN-WIPES.md`. |
 | `TN_TITSI_v3.1.mod` | New: TITSI (TITS Improvements). The title screen shows TITSI under the logo, the desktop window title is TITSI (TITS Improvements), and Credits gets a TITSI section with Nest and Claude after the game's own credits. Saves aren't touched. See `TITSI.md`. |
-| `TN_AppName_v3.1.py` | New, Android only: a small tool (not a mod, the patcher skips it) that renames the app under its icon to TITSI before you pack the APK. See `TITSI.md`. |
+| `TN_AppName_v3.1.py` | New, Android only: a small tool (not a mod, the patcher skips it) that gives the app the TITSI name and Nest's TITSI icon before you pack the APK. See `TITSI.md`. |
+| `TN_ExeIcon_v3.1.py` | New, Windows only: a small tool (not a mod) that gives the game's `.exe` the TITSI icon, keeping an untouched copy for `--undo`. See `TITSI.md`. |
+| `TITSI-icon` folder | New: Nest's TITSI icon in the sizes the two tools use (`titsi.ico` for Windows, `android-*.png` for Android, `titsi-icon-512.png` for anything else). Copy the whole folder with the pack. |
 | `TN_GameFixes_v3.0.mod`, `TN_LauncherFixes_v3.0.mod` | Renamed from `_v1.0` / `_v1.1` so every file name shows its pack version. Nothing inside changed; delete the old copies. |
 | `TN_Changelog_v3.1.js` | Shows Modv3.1. Replaces `TN_Changelog_v3.0.js` (delete the old one). |
 

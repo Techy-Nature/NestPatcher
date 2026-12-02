@@ -86,6 +86,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: python tests/test_export.py (Get-ChildItem patchers/NestPatcher_TiTS_Windows_v*.py).FullName
+      - name: TITSI icon on a real Windows program (TN_ExeIcon)
+        if: runner.os == 'Windows'
+        run: python tests/test_titsi_icon.py
 
   bundles:
     name: Build GUI bundles

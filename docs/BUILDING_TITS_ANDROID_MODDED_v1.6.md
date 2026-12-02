@@ -201,13 +201,13 @@ Results go to `mods/logs/SourceSearch.txt`.
 
 ## 9. Build an unsigned APK
 
-**TITSI app name (optional).** To have the app show up as **TITSI** under its icon, run this first. It writes a renamed `AndroidManifest.xml` and `resources.arsc` into `extracted/apk` (see `TITSI.md` in the mod pack):
+**TITSI app name and icon (optional).** To have the app show up as **TITSI** with the TITSI icon, run this first. It writes a renamed `AndroidManifest.xml` and `resources.arsc`, plus the icon pictures, into `extracted/apk` and lists them in `extracted/apk/TITSI-files.txt` (see `TITSI.md` in the mod pack):
 
 ```bash
 python mods/TN_AppName_v3.1.py
 ```
 
-Start from a fresh copy of the original APK, then put the patched `assets/www` into it, plus the app name files:
+Start from a fresh copy of the original APK, then put the patched `assets/www` into it, plus the app name and icon files:
 
 ```bash
 rm -f output/TiTS-Nest-unsigned.apk
@@ -215,11 +215,11 @@ cp original/*.apk output/TiTS-Nest-unsigned.apk
 
 cd extracted/apk
 zip -q -r -u ../../output/TiTS-Nest-unsigned.apk assets/www
-zip -q -0 ../../output/TiTS-Nest-unsigned.apk resources.arsc AndroidManifest.xml
+zip -q -0 ../../output/TiTS-Nest-unsigned.apk -@ < TITSI-files.txt
 cd ../..
 ```
 
-The second `zip` line is safe without the app name tool too: it puts the original two files back as they were. Keep the `-0`: Android won't install an APK whose `resources.arsc` is compressed.
+The second `zip` line needs `TITSI-files.txt`, which the tool writes. Not using the TITSI name and icon? Leave that line out. Keep the `-0`: Android won't install an APK whose `resources.arsc` is compressed.
 
 Check the patched files are inside:
 
@@ -388,7 +388,7 @@ cp original/*.apk output/TiTS-Nest-unsigned.apk
 
 cd extracted/apk
 zip -q -r -u ../../output/TiTS-Nest-unsigned.apk assets/www
-zip -q -0 ../../output/TiTS-Nest-unsigned.apk resources.arsc AndroidManifest.xml
+zip -q -0 ../../output/TiTS-Nest-unsigned.apk -@ < TITSI-files.txt
 cd ../..
 
 zipalign -f -v 4 output/TiTS-Nest-unsigned.apk output/TiTS-Nest-aligned.apk
@@ -397,7 +397,7 @@ zipalign -c -v 4 output/TiTS-Nest-aligned.apk
 proot-distro login debian --bind /storage/emulated/0/git.gay-repos/TITS-Modding:/work --work-dir /work
 ```
 
-(The TITSI app name stays in `extracted/apk` between rebuilds; run `python mods/TN_AppName_v3.1.py` again only after you unpack a new APK. Only run the second `python` line if the first one is clean. Using the app? Do its Test and Patch instead of the two `python` lines.)
+(The TITSI app name and icon stay in `extracted/apk` between rebuilds; run `python mods/TN_AppName_v3.1.py` again only after you unpack a new APK. Only run the second `python` line if the first one is clean. Using the app? Do its Test and Patch instead of the two `python` lines.)
 
 **Debian** (your prompt now says `root@localhost`):
 
