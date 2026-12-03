@@ -18,7 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macos-latest is off for now: GitHub's hosted Mac runners keep failing to start
+        # ("job was not acquired by Runner"). Add it back here to run the Mac steps again.
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -97,7 +99,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y squashfs-tools gcc-mingw-w64-x86-64 zip
+        timeout-minutes: 10   # normally under a minute; a stuck package mirror fails fast instead of hanging
+        run: |
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y squashfs-tools gcc-mingw-w64-x86-64 zip
       - name: Build AppImage and Windows zip
         run: packaging/build_bundles.sh
       - name: Smoke test the AppImage's bundled Python and Node.js
