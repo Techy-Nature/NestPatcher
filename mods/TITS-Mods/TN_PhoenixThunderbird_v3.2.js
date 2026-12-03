@@ -414,7 +414,10 @@
     var g = G();
     if (pc.faceType === g.TYPE_AVIAN) return null;
     return function () {
-      output("\n\nSomething tugs at your [pc.face], and your nose and mouth flow forward together into a single smooth, hooked shape. It looks like a proper beak, but it moves like lips, and your teeth are still there, tucked out of sight. <b>You now have a beak-like muzzle!</b>");
+      // Modv3.2: TN Real Beaks (if loaded and on) makes this a real beak.
+      var tnBeak = " It looks like a proper beak, but it moves like lips, and your teeth are still there, tucked out of sight. <b>You now have a beak-like muzzle!</b>";
+      if (typeof window.tnRealBeakTf === "function") tnBeak = window.tnRealBeakTf("phoenix", tnBeak);
+      output("\n\nSomething tugs at your [pc.face], and your nose and mouth flow forward together into a single smooth, hooked shape." + tnBeak);
       pc.faceType = g.TYPE_AVIAN;
       pc.faceFlags = [g.FLAG_MUZZLED, g.FLAG_BEAK];
     };
