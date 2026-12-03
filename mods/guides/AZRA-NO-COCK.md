@@ -1,8 +1,8 @@
 # Azra No Cock
 
 Once Steele is Azra's stud, Steele can ask Azra to give up her cock and balls. She keeps her
-pussy, and she can grow them back later. Files: `TN_AzraNoCock_v3.1.mod`,
-`TN_AzraNoCock_v3.1.js` and `TN_AzraNoCockBusts.js` (all three go in `enabled.txt`).
+pussy, and she can grow them back later. Files: `TN_AzraNoCock_v3.1.mod` and
+`TN_AzraNoCock_v3.1.js` (both go in `enabled.txt`).
 
 ## When you can ask
 
@@ -44,9 +44,9 @@ Options > **Android Mods** / **TN Mod Settings** > **Azra No Cock**.
 - **On / Off:** off hides **Her Cock**. If she already has no cock, she stays that way, **Regrow It**
   still shows, and her scenes still describe her body as it is.
 - **Pictures:** the game's nude pictures of Azra show her cock, so while she has none the mod
-  shows Nest's edited nude art of her without one instead (from `TN_AzraNoCockBusts.js`), and a
-  pregnant, lactating version once she's visibly pregnant. Switch it to **Clothed** to show her
-  clothed picture instead. Without `TN_AzraNoCockBusts.js` her clothed picture is used.
+  shows Nest's edited nude art of her without one instead (stored inside `TN_AzraNoCock_v3.1.js`),
+  and a pregnant, lactating version once she's visibly pregnant. Switch it to **Clothed** to show
+  her clothed picture instead.
 
 ## Before you remove the mod
 
