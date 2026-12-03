@@ -79,6 +79,7 @@ On Android you can update the pack before you have the 0.9.169 APK: these files 
   With TITSI added: 860 replacements, no MISS, on 0.9.169 (a real Linux 1.13 patch and an Android 1.6 dry run). `TN_AppName_v3.1.py` was checked on a real APK (the NestPatcher Android app's) for both kinds of app name, read back with androguard; not on the TiTS APK, and not installed on a phone.
   With CleanWipes added: 860 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs; the new file has no patches, only a runtime script). Its logic was checked in a mock game, not in the running game.
   With Clothing Slot added: 881 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs; 895 with Second Accessory also on, in either order). Its logic was checked in a mock game, not in the running game.
+  With Azra No Cock added: 888 replacements, no MISS, on 0.9.169 (Linux 1.13 and Android 1.6 dry runs). Its menus, scenes and remove/regrow were checked in a mock game, not in the running game.
 - A real desktop patch of 0.9.169 with the launcher fixes on: 666 replacements, every patched
   file passed the syntax check, and each renamed spot was checked by hand in the patched files.
 - Android patcher 1.6 dry run on the 0.9.169 game files: 656 replacements, no MISS.
