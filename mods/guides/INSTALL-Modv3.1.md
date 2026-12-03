@@ -26,6 +26,7 @@ those names by themselves.
 | `TN_HeatRutCycle_v3.1.js` | New: HeatRutCycle, a J'ejune pill that gives Steele or a crew member the behemoths' natural heat and rut cycle. See `HEAT-RUT-CYCLE.md`. |
 | `TN_CleanWipes_v3.1.js` | New: CleanWipes, a J'ejune pack of five wipes that takes cum, girlcum, milk, sweat and slime off Steele. See `CLEAN-WIPES.md`. |
 | `TN_ClothingSlot_v3.1.mod`, `TN_ClothingSlot_v3.1.js` | New: Clothing Slot adds a Clothing box under Tent so clothes can be worn under armor, or a coat over it. See `CLOTHING-SLOT.md`. Take off what's in the slot before removing it. |
+| `TN_AzraNoCock_v3.1.mod`, `TN_AzraNoCock_v3.1.js` | New: Azra No Cock lets Azra give up her cock and balls once Steele is her stud, and grow them back later. See `AZRA-NO-COCK.md`. Regrow it before removing the mod. |
 | `TN_TITSI_v3.1.mod` | New: TITSI (TITS Improvements). The title screen shows TITSI under the logo, the desktop window title is TITSI (TITS Improvements), and Credits gets a TITSI section with Nest and Claude after the game's own credits. Saves aren't touched. See `TITSI.md`. |
 | `TN_AppName_v3.1.py` | New, Android only: a small tool (not a mod, the patcher skips it) that gives the app the TITSI name and Nest's TITSI icon before you pack the APK. See `TITSI.md`. |
 | `TN_ExeIcon_v3.1.py` | New, Windows only: a small tool (not a mod) that gives the game's `.exe` the TITSI icon, keeping an untouched copy for `--undo`. See `TITSI.md`. |
