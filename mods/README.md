@@ -1,6 +1,6 @@
 # TN mod pack (Modv3.1)
 
-Neston's mods for **Trials in Tainted Space 0.9.169** (they still work on 0.9.168), ready to use with NestPatcher 1.4 (PC), the Android patcher 1.3, GUI 0.5 or the Android app 0.3, or newer. Older patchers can't read the `@@name@@` wildcards in `TN_TattooParlor_v2.6.mod` and `TN_HoloChastity_v2.6.mod`.
+Neston's mods for **Trials in Tainted Space 0.9.169** (they still work on 0.9.168), ready to use with NestPatcher 1.4 (PC), the Android patcher 1.3, GUI 0.5 or the Android app 0.3, or newer. Older patchers can't read the `@@name@@` wildcards in `TN_TattooParlor_v3.2.mod` and `TN_HoloChastity_v2.6.mod`.
 
 | Folder | What's in it |
 |---|---|

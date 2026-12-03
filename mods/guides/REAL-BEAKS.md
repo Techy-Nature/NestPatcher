@@ -47,3 +47,11 @@ Options > **Android Mods** / **TN Mod Settings** > **Real Beaks**:
 4. Patch as usual.
 
 Checked on the TiTS 0.9.169 Android files: 890 replacements, no MISS, validation passed.
+
+## Also in Modv3.2: Treetop Tattoo and bird-like arms
+
+`TN_TattooParlor_v3.2.mod` replaces `TN_TattooParlor_v2.6.mod` (delete the old one). Bird-like
+(avian) arms only have a feathery fringe down to the elbows, and the hands stay bare, so Catalina
+can now ink **Hand**, **Right/Left Lower Arm** and **Right/Left Wrist** on them. Upper arms, Middle
+Arm and the sleeves stay greyed out because they're feathered. If the fringe reaches your wrists
+(fluffy), only **Hand** opens up. **Right/Left Palm** were already open.
