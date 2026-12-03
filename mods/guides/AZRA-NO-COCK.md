@@ -1,8 +1,8 @@
 # Azra No Cock
 
 Once Steele is Azra's stud, Steele can ask Azra to give up her cock and balls. She keeps her
-pussy, and she can grow them back later. Files: `TN_AzraNoCock_v3.1.mod` and
-`TN_AzraNoCock_v3.1.js` (both go in `enabled.txt`).
+pussy, and she can grow them back later. Files: `TN_AzraNoCock_v3.1.mod`,
+`TN_AzraNoCock_v3.1.js` and `TN_AzraNoCockBusts.js` (all three go in `enabled.txt`).
 
 ## When you can ask
 
@@ -43,8 +43,10 @@ Options > **Android Mods** / **TN Mod Settings** > **Azra No Cock**.
 
 - **On / Off:** off hides **Her Cock**. If she already has no cock, she stays that way, **Regrow It**
   still shows, and her scenes still describe her body as it is.
-- **Nude bust:** the game's nude picture of Azra shows her cock. By default the mod shows her
-  clothed picture instead while she has none. Switch it to show the nude picture anyway.
+- **Pictures:** the game's nude pictures of Azra show her cock, so while she has none the mod
+  shows Nest's edited nude art of her without one instead (from `TN_AzraNoCockBusts.js`), and a
+  pregnant, lactating version once she's visibly pregnant. Switch it to **Clothed** to show her
+  clothed picture instead. Without `TN_AzraNoCockBusts.js` her clothed picture is used.
 
 ## Before you remove the mod
 
@@ -57,4 +59,7 @@ cock, she stays without one and the game's own scenes will talk about a cock she
 - `flags.TN_AZRA_NOCOCK_BODY` holds her cocks and balls as JSON, for Regrow It.
 - `flags.TN_AZRA_NOCOCK_TIMES` counts how many times she's taken the serum.
 - `window.tnAzraNC.on()` tells you whether she's de-cocked right now.
+- Her nude busts become `AZRA_NC_NUDE` and `AZRA_NC_PREG_NUDE`, shown through the game's
+  custom-bust feature (`flags.artistOverrides` / `flags.pathOverrides`). Your own custom art for
+  those names wins.
 - Her scene text is rewritten through `window.output`, only while `on()` is true.

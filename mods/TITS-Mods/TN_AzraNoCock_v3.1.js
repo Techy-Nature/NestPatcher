@@ -15,7 +15,10 @@
        Her "sneaks into your bed" morning is a new scene where she rides you instead.
        The random "Azra is feeding the tentacles" visit doesn't happen (it's all about her cock).
    - Busts: the game's nude Azra art shows her cock. While she has none, her nude busts use
-     her clothed art instead (setting: Clothed, the default, or Nude to keep the game's art).
+     Techy-Nest's edited art from TN_AzraNoCockBusts.js (azra_nc_nude, and azra_nc_preg_nude
+     once she's visibly pregnant), shown through the game's custom-bust feature
+     (flags.artistOverrides / flags.pathOverrides). Setting: Edited art (the default) or
+     Clothed. Without TN_AzraNoCockBusts.js her clothed art is used.
    - Flags: TN_AZRA_NOCOCK (1 = she took the serum), TN_AZRA_NOCOCK_BODY (her old cock and
      balls, as text, for Regrow It), TN_AZRA_NOCOCK_TIMES (how many times she took it).
    - Turned off (Android switch): the "Her Cock" offer goes away. If she already has no cock,
@@ -51,10 +54,10 @@
     // Settings (device-wide, like the other TN mods)
     // ---------------------------------------------------------------------------
     var settings = (function load() {
-        var s = { bust: "clothed" };
+        var s = { bust: "art" };
         try {
             var saved = JSON.parse(window.localStorage.getItem(STORE) || "{}");
-            if (saved && saved.bust === "nude") s.bust = "nude";
+            if (saved && saved.bust === "clothed") s.bust = "clothed";
         } catch (err) {}
         return s;
     })();
@@ -139,6 +142,46 @@
     // ---------------------------------------------------------------------------
     // Busts: the game's nude Azra art shows her cock
     // ---------------------------------------------------------------------------
+    // Nude busts without her cock (TN_AzraNoCockBusts.js), shown through the game's
+    // custom-bust feature with blob URLs, like the Azra Family pregnant busts.
+    var bustUrls = {};
+    function bustUrl(key) {
+        if (bustUrls[key]) return bustUrls[key];
+        var data = window.tnAzraNCBustData && window.tnAzraNCBustData[key];
+        if (!data) return null;
+        try {
+            var bin = atob(data.slice(data.indexOf(",") + 1)), bytes = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            bustUrls[key] = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
+        } catch (err) {
+            bustUrls[key] = data;
+        }
+        return bustUrls[key];
+    }
+    // Points the bust name at our picture. Returns false if the picture is missing or the
+    // player set their own custom art for that name (theirs wins).
+    function useArt(name) {
+        var f = window.flags, url = bustUrl(name);
+        if (!f || !url) return false;
+        if (!f.artistOverrides) f.artistOverrides = {};
+        if (!f.pathOverrides) f.pathOverrides = {};
+        var cur = f.pathOverrides[name];
+        if (cur && !cur.tnAzraNC) return f.artistOverrides[name] === "custom";
+        if (!(cur && cur.x1 === url && f.artistOverrides[name] === "custom")) {
+            f.artistOverrides[name] = "custom";
+            f.pathOverrides[name] = { tnAzraNC: true, x1: url, x2: url, x4: url, originalWidth: 1550, originalHeight: 1500,
+                artist: "Adjatha (edit: Techy-Nest)", title: name === "azra_nc_preg_nude" ? "Azra (Pregnant Nude)" : "Azra (Nude)", description: "" };
+        }
+        return true;
+    }
+    function clothedBust(self, orig) {
+        var r = orig.call(self, false);
+        if (typeof r === "string" && /_NUDE$/.test(r)) {
+            r = "AZRA_BIG";
+            if (P(function () { return self.isCrew() && self.inSteelesuit(); }, false)) r += "_STEELE";
+        }
+        return r;
+    }
     function hookBust() {
         var a = A();
         if (!a) return false;
@@ -146,11 +189,18 @@
         if (!proto || typeof proto.bustString !== "function") return false;
         if (proto.bustString.__tnAzraNC) return true;
         var orig = proto.bustString;
-        var w = function (nude) {
-            if (nude && on() && settings.bust !== "nude") return orig.call(this, false);
-            return orig.apply(this, arguments);
+        var w = function () {
+            var r = orig.apply(this, arguments);
+            if (typeof r !== "string" || !/_NUDE$/.test(r) || !on()) return r;
+            var preg = /_PREG_NUDE$/.test(r);
+            if (settings.bust !== "clothed") {
+                var name = preg ? "azra_nc_preg_nude" : "azra_nc_nude";
+                if (P(function () { return useArt(name); }, false)) return name.toUpperCase();
+            }
+            return clothedBust(this, orig);
         };
         w.__tnAzraNC = true;
+        w.__tnOriginal = orig;
         proto.bustString = w;
         return true;
     }
@@ -587,10 +637,12 @@
         else state = "The option shows up in Azra's crew menu once you're her stud and have slept with her.";
         var html = "Once Steele is Azra's stud, Steele can ask her to give up her cock. She makes a serum in her lab: her cock and balls go, her pussy stays, and she keeps a sample so she can grow them back (Regrow It)." +
             "\n\n<b>Now</b>\n" + state +
-            "\n\n<b>Nude busts while she has no cock: " + (settings.bust === "nude" ? "Nude" : "Clothed") + "</b>\n" +
-            (settings.bust === "nude" ? "Shows the game's nude Azra art, which still has her cock." : "Shows her clothed art instead, since the game's nude Azra art has her cock.") +
+            "\n\n<b>Nude pictures while she has no cock: " + (settings.bust === "clothed" ? "Clothed" : "Edited art") + "</b>\n" +
+            (settings.bust === "clothed" ? "Shows her clothed picture instead of a nude one." :
+                (window.tnAzraNCBustData ? "Shows Nest's edited nude art of her without a cock, and a pregnant version once she's showing." :
+                    "TN_AzraNoCockBusts.js isn't installed, so her clothed picture is shown instead.")) +
             "\n\nRemove this mod only after Regrow It: her body change is saved in your save.";
-        html += '<button type="button" data-mod-act="bust">Busts: ' + (settings.bust === "nude" ? "Nude" : "Clothed") + "</button>";
+        html += '<button type="button" data-mod-act="bust">Pictures: ' + (settings.bust === "clothed" ? "Clothed" : "Edited art") + "</button>";
         return html;
     }
     function register() {
@@ -603,7 +655,7 @@
             supportsToggle: true,
             getHtml: pageHtml,
             onAct: function (act) {
-                if (act === "bust") { settings.bust = settings.bust === "nude" ? "clothed" : "nude"; save(); return true; }
+                if (act === "bust") { settings.bust = settings.bust === "clothed" ? "art" : "clothed"; save(); return true; }
                 return false;
             }
         });
