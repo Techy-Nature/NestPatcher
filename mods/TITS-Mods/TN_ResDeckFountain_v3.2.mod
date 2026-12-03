@@ -1,6 +1,8 @@
 Name: Residential Deck Wishing Fountain
 Author: Neston
-# TN_ResDeckFountain - NestPatcher mod (TiTS 0.9.168), Modv2.9
+# TN_ResDeckFountain - NestPatcher mod (TiTS 0.9.168/0.9.169), Modv2.9, fixed in Modv3.2
+# v3.2: Make a Wish and Aina's Cache now show their own header (no leftover NPC name or
+#       bust from an earlier scene), and Make a Wish actually prints its text.
 # Adds a small rock wishing fountain to Tavros' residential deck, in the North-East Plaza
 # (Fisianna's corner, by the benches farthest from the elevators).
 #   - Stacked river rock, a bubbling spring, koi fish and dwarf banana plants. It bubbles
@@ -96,9 +98,14 @@ Add Javascript:
             if (flags.TN_AINA_FOUNTAIN === 1) addButton(2, "Aina’s Cache", F.cache, "Aina’s Cache", "Check the astrocache Aina hid under the rocks.");
         } catch (err) { console.warn("[TN] Wishing fountain", err); }
     };
-    F.wish = function () {
+    function fountainScene() {
         clearOutput();
+        try { clearBust(); } catch (err) {}
+        try { showName("WISHING\nFOUNTAIN"); } catch (err) {}
         author("Neston");
+    }
+    F.wish = function () {
+        fountainScene();
         var lines = [];
         if (pc.credits < 1) {
             lines.push("You pat your pockets. Not a single credit. The koi look at you with what you’re pretty sure is pity.");
@@ -117,13 +124,13 @@ Add Javascript:
             ]));
             IncrementFlag("TN_FOUNTAIN_WISHES");
         }
+        say(lines);
         processTime(2);
         clearMenu();
         addButton(0, "Next", mainGameMenu);
     };
     F.cache = function () {
-        clearOutput();
-        author("Neston");
+        fountainScene();
         var n = Number(flags.TN_FOUNTAIN_CACHE) || 0;
         var lines = [
             body({
