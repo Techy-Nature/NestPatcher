@@ -22,7 +22,7 @@ CheatItemRegistry_TN.mod
 TN_UpperBodyFix_v2.4.mod
 TN_Draconilum_v2.4.mod
 TN_LaneDetoxWeights_v2.4.mod
-TN_PhoenixThunderbird_v2.5.js
+TN_PhoenixThunderbird_v3.2.js
 TN_Gryphonix_v2.4.mod
 TN_ShellyCureBusts.js
 TN_ShellyCureQuest_v2.9.mod
@@ -33,7 +33,7 @@ TN_AzraFamilyBusts.js
 TN_QuadWingPop_v2.4.mod
 TN_ShellyFamily_v2.4.mod
 TN_ShellyFamilyBusts.js
-TN_TattooParlor_v2.6.mod
+TN_TattooParlor_v3.2.mod
 TN_BustGenderFilter_v3.0.js
 TN_taur-naga_text_v2.8.mod
 TN_CombatHooks.mod
@@ -99,3 +99,5 @@ TN_ClothingSlot_v3.1.mod
 TN_ClothingSlot_v3.1.js
 TN_AzraNoCock_v3.1.mod
 TN_AzraNoCock_v3.1.js
+TN_RealBeaks_v3.2.mod
+TN_RealBeaks_v3.2.js
