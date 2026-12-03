@@ -97,3 +97,5 @@ TN_CleanWipes_v3.1.js
 TN_TITSI_v3.1.mod
 TN_ClothingSlot_v3.1.mod
 TN_ClothingSlot_v3.1.js
+TN_AzraNoCock_v3.1.mod
+TN_AzraNoCock_v3.1.js
