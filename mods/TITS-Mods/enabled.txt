@@ -2,7 +2,7 @@
 AndroidModMenu_v2.9.js
 TN_Desktop_Menu_v2.9.js
 ShellyRecruit.mod
-TN_Save_Editor_v2.9.js
+TN_Save_Editor_v3.2.js
 Shelly-Custom-Talk-Menu_v2.4.js
 CrewSize_v2.4.js
 Drakongarune_Lessau_v2.4.mod
