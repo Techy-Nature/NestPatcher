@@ -12,7 +12,9 @@
    Modv3.2: a Debug Mode switch at the top of TN Mod Settings, like the one in Android Mods.
    Off by default, saved on this computer. While it's on, the floating TN DEBUG log shows
    (bottom right), the same as on Android: mods write to it with window.tnDebugLog().
-   Mods ask for it with window.isTnDebugEnabled(); TN_DevTools uses it (DevTools window, F12). */
+   Mods ask for it with window.isTnDebugEnabled(); TN_DevTools uses it (DevTools window, F12).
+   Modv3.2: quick switches under Debug Mode. A mod adds { id, name, text, get(), set(on) } to
+   window.tnQuickSwitches and gets a one-click On/Off row there (Hide Nude Pictures). */
 (function () {
     "use strict";
 
@@ -277,6 +279,7 @@
                 "put # in front of it in enabled.txt and patch again. Press Escape or click outside to close.";
             panel.appendChild(intro);
             panel.appendChild(debugCard());
+            quickCards().forEach(function (c) { panel.appendChild(c); });
         }
 
         var list = mod ? [mod] : menus.filter(hasSettings).sort(function (a, b) {
@@ -318,6 +321,47 @@
             "DevTools (F12). Off by default; saved on this computer.";
         box.appendChild(desc);
         return box;
+    }
+
+    // Quick switches other mods put in window.tnQuickSwitches ({ id, name, text, get(), set(on) }),
+    // drawn under Debug Mode so they are one click away (Hide Nude Pictures uses this).
+    function quickCards() {
+        var list = Array.isArray(window.tnQuickSwitches) ? window.tnQuickSwitches : [];
+        return list.filter(function (q) {
+            return q && q.id && typeof q.get === "function" && typeof q.set === "function";
+        }).map(function (q) {
+            var box = document.createElement("section");
+            box.className = "tnd-card";
+            var top = document.createElement("div");
+            top.className = "tnd-debug-row";
+            var name = document.createElement("strong");
+            name.textContent = q.name || q.id;
+            top.appendChild(name);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tnd-debug-btn";
+            function draw() {
+                var on = false;
+                try { on = !!q.get(); } catch (err) {}
+                btn.textContent = on ? "On \u2014 Turn off" : "Off \u2014 Turn on";
+                btn.setAttribute("aria-pressed", String(on));
+                btn.classList.toggle("tnd-on", on);
+            }
+            btn.addEventListener("click", function () {
+                try { q.set(!q.get()); } catch (err) { console.error("[TN Desktop Menu] quick switch failed for", q.id, err); }
+                draw();
+            });
+            draw();
+            top.appendChild(btn);
+            box.appendChild(top);
+            if (q.text) {
+                var desc = document.createElement("p");
+                desc.className = "tnd-desc";
+                desc.textContent = q.text;
+                box.appendChild(desc);
+            }
+            return box;
+        });
     }
 
     function card(mod, detailed) {
