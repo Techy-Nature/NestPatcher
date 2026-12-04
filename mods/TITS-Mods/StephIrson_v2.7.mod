@@ -1,6 +1,6 @@
 Name: Steph Irson on Tavros
 Author: Kitty
-# Needles updated for TiTS 0.9.168 (2026-11-01: ED->ND, Bj->Ej, vj->Ij); needs StephIrson_v2.9.js (was _v2.7.js).
+# Needles updated for TiTS 0.9.168 (2026-11-01: ED->ND, Bj->Ej, vj->Ij); needs StephIrson_v3.2.js (was _v2.9.js, before that _v2.7.js).
 # Modv3.1: the names are @@wildcards@@ now, so it works on 0.9.168 and 0.9.169.
 # First meeting is automatic on MERCHANT'S THOROUGHFARE2, the tile east of the Merchant Deck lift. Sex scenes are added when the scene writer finishes.
 

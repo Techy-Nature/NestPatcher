@@ -1,6 +1,6 @@
 Name: Roo Crew
 Author: William (text), Techy-Nest (port, sex scenes)
-# v2.9 (2026-11-09): hooks for TN_RooCrew_v2.9.js. Roo's blackjack table on Zheng Shi, Roo in the
+# v2.9 (2026-11-09): hooks for TN_RooCrew_v3.2.js (was v2.9.js). Roo's blackjack table on Zheng Shi, Roo in the
 #   crew list, her Ship button, travel blurbs, Sleep With, mornings, ship-return events, Fetina B in
 #   the Fly menu and Reunite in Anno's crew menu. Codex > Extra > Roo uses TN_DaneCrew_v2.8.mod's hook.
 #   @@x@@ names stand for minified names, so these should match on PC and Android builds of 0.9.168.

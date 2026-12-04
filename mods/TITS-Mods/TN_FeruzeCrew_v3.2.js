@@ -1,4 +1,4 @@
-/* TN Feruze Crew v2.8 (Techy-Nest, 2026-11-02)
+/* TN Feruze Crew v3.2 (Techy-Nest, 2026-11-02; Goopleroozer support 2026-12-04)
    Feruze Vraqquis, the suula merc your cousin hired for Zheng Shi and Dhaal, shows up in the
    Crash Landing (the underground milk bar off the Mean Streets on Dhaal) once the Farrow job
    is over (flags.DHAAL_PROBE === 1). Canon says your cousin fired her after Dhaal; here she is
@@ -9,8 +9,13 @@
           TN_FERUZE_PAID (retainer paid once), TN_FERUZE_CREAMPIES (our own counter).
    Also bumps the game's FERUZE_SEXED. It never touches FERUZE_CAME_INSIDE, so the game's own
    MaxCorp/Briget pregnancy event is left alone.
-   Sex: Fuck Her Puss, Scissor, Titfuck, Shark Seat. Each has taur and naga versions.
-   Other mods: window.tnFeruzeAboard() returns true while she is crew. */
+   Sex: Fuck Her Puss, Scissor, Titfuck, Shark Seat, and Double Dick (two or more cocks, needs
+   TN_MultiDick_v3.2.js; flag TN_FERUZE_DD). Each has taur and naga versions.
+   Other mods: window.tnFeruzeAboard() returns true while she is crew.
+   v3.2: works with TN_Goopleroozer_v3.2.js. While flags.TN_GOOP_FERUZE === 1 she is stuck inside
+   the Goopleroozer, so she is not at the bar and can't be hired. Once you free her
+   (flags.TN_FERUZE_RESCUED = 1) her retainer is waived and she has a talk topic about it.
+   window.tnFeruzeCrewOn() and window.tnFeruzeRoomAboard() are for the Goopleroozer mod. */
 (function () {
     var MOD_ID = "tn-feruze-crew";
     var FEE = 5000;
@@ -70,8 +75,13 @@
     function aboard() { return ready() && flags.TN_FERUZE_CREW === 1; }
     window.tnFeruzeAboard = function () { return aboard(); };
 
-    function atBar() { return ready() && modOn() && flags.DHAAL_PROBE === 1 && flags.TN_FERUZE_CREW !== 1; }
+    function stuck() { return ready() && flags.TN_GOOP_FERUZE === 1; }
+    function rescued() { return ready() && flags.TN_FERUZE_RESCUED === 1; }
+
+    function atBar() { return ready() && modOn() && flags.DHAAL_PROBE === 1 && flags.TN_FERUZE_CREW !== 1 && !stuck(); }
     window.tnFeruzeAtBar = function () { return atBar(); };
+    window.tnFeruzeCrewOn = function () { return modOn(); };
+    window.tnFeruzeRoomAboard = function () { return roomForHer(); };
 
     function sexed() { return ready() && !!flags.FERUZE_SEXED; }
 
@@ -203,6 +213,7 @@
         addButton(3, "Suula Stuff", window.tnFeruzeTalkSuula, "Suula Stuff", "Wings, feathers, venom. Ask about being a suula.");
         if (flags.FERUZE_TOTAL_KIDS > 0) addButton(4, "The Kid", window.tnFeruzeTalkKid, "The Kid", "Ask about your daughter.");
         if (aboard()) addButton(5, "Ship Life", window.tnFeruzeTalkShip, "Ship Life", "Ask how she likes it aboard.");
+        if (rescued()) addButton(6, "The Goo", window.tnFeruzeTalkGoo, "The Goo", "Ask about her time inside the Goopleroozer.");
         addButton(14, "Back", function () { clearOutput(); showHer(); writer(); output("Feruze shrugs a wing. <i>“Sure.”</i>"); talkBack()(); });
     };
 
@@ -210,6 +221,17 @@
         clearOutput();
         showHer();
         writer();
+        if (rescued()) {
+            say([
+                "<i>“Why’d [rival.name] fire you, really?”</i>",
+                "Feruze rolls her glass between her palms. <i>“You were there. Well, you were there for the part where [rival.heShe] walked out of the Utopian Skies tower and left me rolling around inside a ball of goo.”</i> Her lip curls back. <i>“Codex pinged while I was still in it. Couldn’t even read it. Had to wait till you dug me out to find out I’d been fired. ‘Repeated failure to protect the principal.’ From inside a <b>blob</b>.”</i>",
+                "<i>“Do you miss the job?”</i>",
+                "<i>“I miss the pay.”</i> She thinks about it longer than you expect. <i>“And having somebody to stand in front of. That’s the whole job, Steele. You stand in front of someone, and you make sure whatever comes at them hits you first.”</i> She looks at you sidelong. <i>“[rival.name] left. You came back for me. I know which one of you I’d rather stand in front of.”</i>"
+            ]);
+            processTime(10);
+            window.tnFeruzeTalkMenu();
+            return;
+        }
         say([
             "<i>“Why’d [rival.name] fire you, really?”</i>",
             "Feruze rolls her glass between her palms. <i>“Officially? ‘Repeated failure to protect the principal.’ Which, okay. I lost [rival.himHer] once on Dhaal. One time. And in my defence, [rival.heShe] snuck off to meet a spy without telling me.”</i>",
@@ -297,10 +319,28 @@
         window.tnFeruzeTalkMenu();
     };
 
+    window.tnFeruzeTalkGoo = function () {
+        clearOutput();
+        showHer();
+        writer();
+        var p = [
+            "<i>“What was it like in there? Inside the Goopleroozer.”</i>",
+            "Feruze shudders, all the way down to the tip of her tail. <i>“Warm. Wet. Dark, mostly, except when it got bored and let me look out. Like being swallowed by a waterbed that won’t stop <b>talking</b>.”</i>",
+            "<i>“Talking?”</i>",
+            "<i>“Not with words. You can feel ‘em thinking. A dozen half-baked Corellah copies, all humming the same song, and the song was ‘hold on.’ That’s all she ever told ‘em. Hold the shark. So they held the shark.”</i> She drains her glass. <i>“Nobody ever told ‘em to stop.”</i>"
+        ];
+        if (flags.TN_GOOP_STATE === 3) p.push("Her eyes flick toward the hold, where you both know the blob is probably curled up in a corner pretending to be a puddle. <i>“And now it lives on your ship. Great. Love that for me.”</i> A pause. <i>“...It’s not the worst roommate. It’s quiet, and it doesn’t steal my food. It just looks at me like it wants a hug.”</i>");
+        p.push("She looks at you for a long moment. <i>“You came and got me. You didn’t have to. Don’t think I don’t know that.”</i>");
+        say(p);
+        processTime(10);
+        window.tnFeruzeTalkMenu();
+    };
+
     /* ---------------- Recruit ---------------- */
 
     function fee() {
         if (flags.TN_FERUZE_PAID) return 0;
+        if (rescued()) return 0;
         return sexed() ? FEE_FRIEND : FEE;
     }
 
@@ -326,6 +366,8 @@
         if (cost > 0) {
             if (cost === FEE_FRIEND) p.push("<i>“Guild rate’s " + FEE + " up front,”</i> she says. Then her eyes drop to your mouth, and back up. <i>“But I like you. Call it " + FEE_FRIEND + ". Retainer. Then room, board, and you don’t fire me by text.”</i>");
             else p.push("<i>“Guild rate’s " + FEE + " up front,”</i> she says. <i>“Retainer. After that it’s room, board, and you don’t fire me by text. Deal?”</i>");
+        } else if (!flags.TN_FERUZE_PAID && rescued()) {
+            p.push("<i>“Retainer?”</i> she says. <i>“You dug me out of a ball of goo, Steele. I’m not charging you. Room, board, and you don’t fire me by text. That’s the deal.”</i>");
         } else {
             p.push("<i>“You already paid me once,”</i> she says. <i>“Retainer still counts. Just don’t make me hike back down here again.”</i>");
         }
@@ -478,6 +520,9 @@
         if (pc.hasCock()) addButton(2, "Titfuck", window.tnFeruzeTitfuck, "Titfuck", "Those tits are big enough to lose yourself in.");
         else addDisabledButton(2, "Titfuck", "Titfuck", "You need a penis for this.");
         addButton(3, "Shark Seat", window.tnFeruzeSeat, "Shark Seat", "Lie back and let her sit on your face. She will. Happily.");
+        try {
+            if (window.tnMultiDick) window.tnMultiDick.offer(4, "Double Dick", window.tnFeruzeDoubleDick, "Both her holes at once. She’ll want it as rough as you can give it.");
+        } catch (err) {}
         if (WHERE === "ship") addButton(14, "Back", window.tnFeruzeShipMenu, "Back", "Not now.");
         else addButton(14, "Back", function () { clearOutput(); showHer(); writer(); output("You change your mind. Feruze groans, loud and long, and stomps back to her booth."); window.tnFeruzeBarMenu(); }, "Back", "Not now.");
     };
@@ -523,6 +568,45 @@
         bumpSexed();
         flags.TN_FERUZE_CREAMPIES = (flags.TN_FERUZE_CREAMPIES || 0) + 1;
         processTime(30);
+        pc.orgasm();
+        after();
+    };
+
+    /* Double Dick (needs TN_MultiDick_v3.2.js and two or more cocks): her pussy and her ass. */
+    window.tnFeruzeDoubleDick = function () {
+        clearOutput();
+        showHer(true);
+        writer();
+        var MD = window.tnMultiDick;
+        var d = MD.pick(capacity(), (function () { try { return feruze.analCapacity(); } catch (err) { return Math.round(capacity() * 0.6); } })());
+        var a = d.a, b = d.b, extra = MD.extraCount(d), first = !flags.TN_FERUZE_DD, knot = false;
+        try { knot = pc.hasKnot(a); } catch (err) {}
+        var furn = WHERE === "ship" ? "bunk" : "pallets";
+        var t = [];
+        if (first) {
+            t.push((WHERE === "ship" ? "Feruze has her armor halfway off before the cabin door shuts" : "On the empty platform, Feruze has her armor halfway off before you’ve stopped walking") + ", and then she gets a look at what’s under your gear and freezes with it bunched around her knees. <i>“Huh,”</i> she says. <i>“" + (MD.n() > 2 ? MD.word(MD.n()).charAt(0).toUpperCase() + MD.word(MD.n()).slice(1) + "? You’re packing " + MD.word(MD.n()) : "Two? You’re packing two") + ", Steele?”</i>");
+            t.push("Then she grins, all teeth, and kicks the armor the rest of the way off. <i>“Good. I’ve got two holes and neither of ‘em’s busy.”</i>");
+        } else {
+            t.push((WHERE === "ship" ? "Feruze is out of her armor before the cabin door shuts" : "Feruze shoves you against a graffiti-covered pillar and peels out of her armor in one rough motion") + ". She eyes your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and licks her lips. <i>“Both again. Don’t you dare go easy on me.”</i>");
+        }
+        t.push("She drops onto her hands and knees on the " + furn + " and spreads her dark wings out over " + (WHERE === "ship" ? "it" : "them") + " like a blanket, gold-scaled ass up in the air and tail lashing. Her pussy is already soaked, and her tight back hole twitches when you run your thumb over it. She looks back over her shoulder, and her crest feathers brush your arm. Your skin tingles, and the venom goes straight to your groin: " + (MD.n() > 2 ? "every one of your cocks stands" : "both of your cocks stand") + " up so hard it aches.");
+        t.push("<i>“That’s for stamina,”</i> she purrs. <i>“You’re gonna need it.”</i>");
+        if (body() === "taur") t.push("You rear up and bring your forelegs down on either side of her, and she reaches back between her own legs to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+        else if (body() === "naga") t.push("You coil around her legs and hips and lift her right where you want her, and she reaches back to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+        else t.push("You grab her hips, and she reaches back between her own legs to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+        t.push("<i>“Now,”</i> she snarls, and shoves back onto both of you.");
+        t.push("Her pussy takes your " + MD.ckh(a) + " in one hungry gulp. Her ass fights for a second, then gives all at once, and you sink into both of her at the same time. Feruze howls loud enough to echo around " + place() + ", wings beating so hard the air gusts around you.");
+        if (!d.fitA || !d.fitB) t.push("You’re stretching her past anything she’s used to, and she doesn’t care. <i>“Don’t you fucking stop,”</i> she growls, claws gouging the " + furn + ". <i>“I can take it. I can take </i>anything<i>.”</i>");
+        if (extra) t.push("That still leaves " + MD.others(d) + ". Feruze’s thick tail wraps around " + MD.s(d, "it", "them") + ", scales slick and warm, and squeezes in time with the rest of her. <i>“Mine too,”</i> she pants. <i>“All of it’s mine.”</i>");
+        t.push("There’s no slow start with Feruze. She slams back against every thrust, and you give it to her as hard as you can, both shafts pounding into her until the " + furn + " is banging and she’s yelling things that might be words in a language you don’t know, and might just be noise. The venom keeps you hard no matter how close you get. Every time you think you’re about to go, both of her holes ripple around you and pull you right back from the edge.");
+        if (knot) t.push("Your knot swells at the base of your " + MD.ck(a) + ", and you ram it into her. Feruze’s howl cracks into a laugh. <i>“Oh, fuck yes. Lock it in.”</i>");
+        t.push("She cums twice, back to back, both holes clamping down on you so hard you see stars. On the third she finally lets you go, and you bury yourself in her to the hilt and flood her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "erupts", "erupt") + " in the coils of her tail and paint" + MD.s(d, "s", "") + " her back" : "") + ".");
+        t.push("Afterwards she sprawls face-down across the " + furn + " with you collapsed on top of her" + (knot ? ", still tied," : "") + " and her wings folded over you both. Her whole body is shaking with laughter. <i>“Fuck,”</i> she says into the " + (WHERE === "ship" ? "mattress" : "wood") + ". <i>“Fuck. Every merc I know is gonna be jealous and I can’t tell a single one of ‘em.”</i>");
+        say(t);
+        bumpSexed();
+        IncrementFlag("TN_FERUZE_DD");
+        flags.TN_FERUZE_CREAMPIES = (flags.TN_FERUZE_CREAMPIES || 0) + 1;
+        processTime(35);
         pc.orgasm();
         after();
     };
@@ -652,10 +736,11 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: function () {
-                var s = "Where: Crash Landing bar room, Dhaal (button slot 6).\nUnlock: finish the Farrow quest (probe found).\nRetainer: " + FEE + " credits, " + FEE_FRIEND + " if you've slept with her.";
+                var s = "Where: Crash Landing bar room, Dhaal (button slot 6).\nUnlock: finish the Farrow quest (probe found).\nRetainer: " + FEE + " credits, " + FEE_FRIEND + " if you've slept with her, free if you freed her from the Goopleroozer.";
                 try {
                     if (typeof flags !== "undefined") {
-                        if (flags.TN_FERUZE_CREW === 1) s += "\n\nStatus: aboard your ship.";
+                        if (flags.TN_GOOP_FERUZE === 1) s += "\n\nStatus: stuck inside the Goopleroozer (Goopleroozer mod). Free her first.";
+                        else if (flags.TN_FERUZE_CREW === 1) s += "\n\nStatus: aboard your ship.";
                         else if (flags.DHAAL_PROBE === 1) s += "\n\nStatus: at the Crash Landing.";
                         else s += "\n\nStatus: still busy with your cousin's mess (Farrow quest not done).";
                     }
