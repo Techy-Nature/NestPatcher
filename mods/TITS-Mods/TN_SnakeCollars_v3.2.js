@@ -1,4 +1,7 @@
-/* TN Snake Collars for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
+/* TN Snake Collars for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
+   v3.2: "Double Dick" for Steeles with two or more cocks (needs TN_MultiDick_v3.2.js): in the
+   Blue Viper's crew menu (slot 4) and next to your slavebreaker's Breed Her (slot 8, obedience
+   33+). Her pussy and her ass at once. It doesn't count as Breed Her, so no egg comes of it.
    Collar the Blue Viper with Urbolg's slave collar, and keep the slavebreaker's own collar
    scene working when the Blue Viper got the collar first.
 
@@ -470,6 +473,7 @@
         else window.addDisabledButton(1, "Suck Me", "Suck Me", "You need a cock for this.");
         window.addButton(2, "Tongue", viperTongue, "Tongue", P(function () { return pc.hasVagina(); }, false) ? "Have that long, grooved tongue on your [pc.pussiesLight]." : "Have that long, grooved tongue on your [pc.asshole].");
         breedButton("bv", 3, function () { window.mainGameMenu(); });
+        ddButton("bv", 4, function () { window.mainGameMenu(); });
         window.addButton(10, "Send Away", sendAway, "Send Away", "Tell her to wait for you at Cherry’s Tap-Hall on Zhèng Shi. You can pick her up there later.");
         window.addButton(14, "Back", window.mainGameMenu);
     }
@@ -685,6 +689,7 @@
     function sbBreedButton(slot) {
         if (!on() || !sbCrew()) return;
         breedButton("sb", slot, function () { P(function () { window.slyv.showAll(); }); window.mainGameMenu(); });
+        ddButton("sb", slot + 1, function () { P(function () { window.slyv.showAll(); }); window.mainGameMenu(); });
     }
     function breedScene(m, back) {
         window.clearOutput();
@@ -713,6 +718,62 @@
         window.clearMenu();
         window.addButton(0, "Next", back || window.mainGameMenu);
     }
+    // Double Dick (v3.2, needs TN_MultiDick_v3.2.js and two or more cocks): her pussy and her
+    // ass at once. Not a breeding: no egg comes of it.
+    function ddButton(m, slot, back) {
+        if (!on() || !window.tnMultiDick) return;
+        var need = null;
+        if (due(m)) return;
+        if (m === "sb" && sbObedience() < 33) need = "She isn’t obedient enough for this yet.";
+        window.tnMultiDick.offer(slot, "Double Dick", function () { ddScene(m, back); },
+            m === "bv" ? "She’s got two holes and you’ve got more than one cock. She’ll be thrilled." : "Put both of her holes to use at once.", need);
+    }
+    function ddScene(m, back) {
+        window.clearOutput();
+        var MD = window.tnMultiDick;
+        var cap = P(function () { return m === "sb" ? window.slyv.vaginalCapacity(0) : 600; }, 600);
+        var acap = P(function () { return m === "sb" ? window.slyv.analCapacity() : 400; }, 400);
+        var d = MD.pick(cap, acap), a = d.a, b = d.b, extra = MD.extraCount(d);
+        var key = m === "bv" ? "TN_BV_DD" : "TN_SB_DD", first = !num(F()[key]);
+        var knot = P(function () { return pc.hasKnot(a); }, false);
+        var big = (!d.fitA || !d.fitB);
+        if (m === "bv") {
+            viperShow();
+            if (first) {
+                out((P(function () { return pc.isCrotchExposed(); }, false) ? "Your " + (MD.n() > 2 ? "[pc.cocksLight] are" : "cocks are") + " already out" : "You strip") + ", and the Blue Viper’s sapphire eyes go wide. Her hood flares. <i>“Master,”</i> she breathes, <i>“there are " + MD.word(MD.n()) + " of you.”</i> Her tail tip starts to tremble. <i>“Are they all for me?”</i>");
+                para("You tell her two of them are going in her, at the same time, one in each hole.");
+                para("She makes a sound you’ve never heard from her, a high, thin little whine, and rolls onto her back across her bunk so fast her coils slither off the edge. <i>“Yes, Master. Please, Master.”</i>");
+            } else {
+                out("The Blue Viper sees your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and is on her back across her bunk before you’ve said a word, coils spilling off the edge and hood spread wide. <i>“Both of my holes again, Master?”</i>");
+            }
+            para("Her slit is already parted and glistening in the smooth blue scales of her belly, and just below it, her tight back passage. You settle between her coils" + (P(function () { return pc.isTaur(); }, false) ? ", forelegs braced on either side of her," : (P(function () { return pc.isNaga(); }, false) ? ", your tail winding through hers," : "")) + " and line up both: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+            para("You push in slowly, the way you’ve taught her to like it. She’s hot and tight and so wet it’s almost obscene, and her ass resists, then opens all at once, and she sobs out a long, shuddering <i>“Master”</i> as you sink into both of her together." + (big ? " You’re stretching her far past anything she’s taken, and she doesn’t care at all. <i>“More,”</i> she begs. <i>“I was made to take you. Please.”</i>" : ""));
+            if (extra) para("That still leaves " + MD.others(d) + ". Her heavy breasts are right there, and she presses them together around " + MD.s(d, "your spare shaft", "as much of the rest of you as they’ll hold") + " without being told, her long, grooved tongue flicking out to lap at " + MD.s(d, "it", "them") + ".");
+            para("She whispers to you the whole time, a soft, ragged stream of <i>“yes, Master”</i> and <i>“deeper, Master”</i> and <i>“both of them, Master, both,”</i> and her coils wrap around you tighter and tighter with every stroke until you’re both wound up in a single glittering knot of blue scales." + (knot ? " When your knot swells at the base of your " + MD.ck(a) + ", she pushes down onto it with a desperate little cry and locks it inside her." : ""));
+            para("She cums first, her whole body shuddering in your arms and her hood flaring wide, both holes clenching around you in long, rippling waves. You bury yourself in her to the hilt and flood her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "spurts", "spurt") + " across her breasts and her throat" : "") + ".");
+            para("Afterwards she won’t let you go. She keeps you wrapped in her coils" + (knot ? ", still tied," : "") + " and nuzzles your neck. <i>“Thank you, Master,”</i> she murmurs. <i>“Thank you, thank you.”</i>");
+        } else {
+            sbShow();
+            if (first) {
+                out("<i>“Present yourself,”</i> you tell her, and free your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + ".");
+                para("Your slavebreaker’s eyes flick down and go wide. " + (sbObedience() < 66 ? "For a moment the pirate she used to be is right there behind them, doing the arithmetic. Then she lowers her gaze and sinks to the deck, raising her black-scaled hips for you. <i>“Yes, [slyv.pcTitle].”</i>" : "Her tail lashes once, eager. <i>“All of them, [slyv.pcTitle]?”</i> She’s already sinking to the deck, raising her black-scaled hips for you. <i>“Use me however you like.”</i>"));
+            } else {
+                out("<i>“Present yourself,”</i> you tell her, and your slavebreaker is on the deck with her hips raised before you’ve finished freeing your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + ". <i>“Both holes, [slyv.pcTitle]?”</i>");
+            }
+            para("You take her by the hips and line up both: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass. Then you push in, and keep pushing. Her pussy takes you easily, but her ass fights you every inch, and she hisses through her teeth until it gives and you’re buried in both of her." + (big ? " It’s more than she can take, and she takes it anyway, claws scraping the deck plating." : ""));
+            if (extra) para("That still leaves " + MD.others(d) + ". Her tail wraps around " + MD.s(d, "it", "them") + " in a tight coil of black scales, squeezing in time with the rest of her.");
+            para("You fuck her hard, the way she learned to like it, and she stops hissing and starts moaning, pushing back onto both of your shafts on every stroke." + (knot ? " Your knot swells at the base of your " + MD.ck(a) + ", and you lock it into her with one last brutal thrust." : "") + " <i>“Cum, [slyv.pcTitle],”</i> she gasps. <i>“Please. In both. All of it.”</i>");
+            para("You give her exactly that. You hilt yourself inside her and flood her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "erupts", "erupt") + " in the coils of her tail" : "") + ", and she shudders through her own climax underneath you, milking every last drop out of you.");
+            para("Afterwards she lies curled on the deck, dripping from both holes, and looks up at you with something you’ve never seen on her face before: plain, simple contentment.");
+        }
+        P(function () { pc.orgasm(); });
+        if (m === "sb") P(function () { window.slyv.orgasm(); });
+        window.processTime(40 + Math.floor(Math.random() * 15));
+        bumpFlag(key);
+        window.clearMenu();
+        window.addButton(0, "Next", back || window.mainGameMenu);
+    }
+
     function layScene(m, back) {
         window.clearOutput();
         if (m === "bv") {
@@ -845,6 +906,7 @@
         slavebreakerHas: slavebreakerHas,
         slavebreakerUse: slavebreakerUse,
         sbBreedButton: sbBreedButton,
+        _dd: function (m) { ddScene(m || "bv"); },
         eggTick: eggTick,
         pregnant: pregnant,
         statsLine: statsLine

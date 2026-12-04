@@ -1,5 +1,5 @@
 /*
- * TN_ShekkaEggs_v3.0.js - "Shekka's Eggs" (NestPatcher runtime mod, TiTS 0.9.168), Modv3.0
+ * TN_ShekkaEggs_v3.2.js - "Shekka's Eggs" (NestPatcher runtime mod, TiTS 0.9.169), Modv3.2
  * Author: Neston
  *
  * The happy ending for Shekka's Gene Talk (TN_ShekkaGeneTalk_v3.0.mod + .js, needed).
@@ -17,7 +17,11 @@
  *   - Shekka's own sex scenes from the game can get her pregnant too: whenever you cum in her
  *     pussy (the game's shekka.loadInCunt), there's a chance it takes (25% x your cum quality, max 80%; none while sterile or on Sterilex),
  *     once she's ready and isn't already carrying or recovering. She tells you next time you talk.
- * Flags (in your save): TN_SKE_ASKED, TN_SKE_PREG_TS, TN_SKE_SOLO, TN_SKE_LAID, TN_SKE_LAY_TS,
+ *   - v3.2: "Double Dick" (slot 7 of her Talk menu, once she has asked, and while she carries): her pussy and
+ *     her ass at once, for a Steele with two or more cocks (needs TN_MultiDick_v3.2.js). When she's ready
+ *     to try and your pussy cock fits and is virile, it takes like Try for Eggs. While she carries, it's gentle.
+ *     Replaces TN_ShekkaEggs_v3.0.js (delete that one).
+ * Flags (in your save): TN_SKE_DD (Double Dick count), TN_SKE_ASKED, TN_SKE_PREG_TS, TN_SKE_SOLO, TN_SKE_LAID, TN_SKE_LAY_TS,
  *   TN_SKE_EGG_TS, TN_SKE_HATCHED, TN_SKE_SEX_<n> (1 boy, 2 girl, 3 herm), TN_SKE_SURPRISE,
  *   TN_SKE_PAUSE_TS (paused from the Pregnancy mod).
  * Pregnancy mod: while she carries, she shows in its list with +time, Birth (she lays it now,
@@ -129,6 +133,10 @@
 
     /* ---------- Shekka's Talk menu (slot 6, from Shekka's Gene Talk) ---------- */
     window.tnShekkaTalkExtra = function (slot, talkMenu) {
+        eggButton(slot, talkMenu);
+        ddButton(slot + 1, talkMenu);
+    };
+    function eggButton(slot, talkMenu) {
         try {
             if (!live()) return;
             if (num("TN_SKE_SURPRISE") === 1 && pregnant()) { addButton(slot, "Eggs", function () { surpriseScene(talkMenu); }, "Eggs", "Shekka has something to tell you."); return; }
@@ -143,7 +151,7 @@
             if (why) addDisabledButton(slot, "Try for Eggs", "Try for Eggs", why);
             else addButton(slot, "Try for Eggs", function () { breedScene(talkMenu); }, "Try for Eggs", tip);
         } catch (err) {}
-    };
+    }
     function needWhy() {
         if (!safe(function () { return pc.hasCock(); }, false)) return "You’ll need a cock to give Shekka eggs.";
         if (cockIdx() < 0) return "Your cock is too big for Shekka to take.";
@@ -227,6 +235,81 @@
         say(lines);
         flags.TN_SKE_PREG_TS = now();
         flags.TN_SKE_ASKED = 1;
+        safe(function () { pc.orgasm(); });
+        safe(function () { shekka.orgasm(); });
+        safe(function () { processTime(45 + rand(15)); });
+        safe(function () { flags.TIMES_SEXED_SHEKKA = (Number(flags.TIMES_SEXED_SHEKKA) || 0) + 1; });
+        backTo(talkMenu);
+    }
+
+    /* ---------- Double Dick (v3.2; needs TN_MultiDick_v3.2.js and two or more cocks) ---------- */
+    // Slot 7 of her Talk menu, once she's asked you for eggs (and while she carries), but not while
+    // she has news for you or her egg is coming.
+    function ddButton(slot, talkMenu) {
+        try {
+            if (!live() || !window.tnMultiDick) return;
+            if (num("TN_SKE_SURPRISE") === 1 && pregnant()) return;
+            if (num("TN_SKE_SOLO") === 1 || due()) return;
+            if (!pregnant() && (!ready() || !num("TN_SKE_ASKED"))) return;
+            var tip = pregnant() ? "Both of her holes, slow and careful around the egg she’s carrying."
+                : ddBreeds() ? "Both of her holes at once, and an egg if it takes."
+                : "Both of her holes at once.";
+            window.tnMultiDick.offer(slot, "Double Dick", function () { ddScene(talkMenu); }, tip);
+        } catch (err) {}
+    }
+    function analCap() { return safe(function () { return shekka.analCapacity(); }, safe(function () { return Math.round(shekka.vaginalCapacity(0) * 0.6); }, 60)); }
+    function vagCap() { return safe(function () { return shekka.vaginalCapacity(0); }, 100); }
+    // It can take when she's ready to try, and the cock in her pussy fits and is virile.
+    function ddBreeds() { return canCatch() && virile() && cockIdx() >= 0; }
+    function ddScene(talkMenu) {
+        start();
+        var MD = window.tnMultiDick;
+        var d = MD.pick(vagCap(), analCap());
+        var a = d.a, b = d.b, extra = MD.extraCount(d);
+        var carrying = pregnant(), breeds = !carrying && ddBreeds() && d.fitA;
+        var first = !num("TN_SKE_DD"), t = bodyType(), many = MD.n() > 2;
+        var lines = [];
+        if (first) {
+            lines.push(
+                "Shekka is halfway out of her jumpsuit when she gets her first proper look at what’s under your gear, and she stops with it bunched around her hips. Her ears shoot straight up and jingle. " + q(many ? "Okay, I knew you were packing more than one, but " + MD.word(MD.n()) + "? That’s a whole toolkit." : "Two. You’ve got <i>two.</i>"),
+                "She bites her lip, and her tail starts to swish. " + q("You know raskvel girls have got two holes back there and both of ‘em work, right? I’m just saying. As an engineer. It’d be a waste not to use the whole system.")
+            );
+        } else {
+            lines.push("Shekka’s grin is all teeth when she sees where your hands are going. " + q("Both again? Oh, <i>yes.</i> Full system test.") + " She has her jumpsuit off and kicked into a corner before you’ve finished with yours.");
+        }
+        if (carrying) lines.push("She’s " + (pregDay() > 10 ? "round and heavy with the egg now, her belly jutting out between her broad hips" : pregDay() > 4 ? "showing now, a firm little bump between her wide hips" : "not showing yet, but she keeps one hand on her belly anyway") + ". " + q("Doc says it’s fine,") + " she tells you, before you can ask. " + q("Just go easy on the bump. Everything else is open for business."));
+        if (shekkaCock()) lines.push("Her own horsecock is already standing up against her belly, flared and leaking, but she shoves it out of the way. " + q("Not that one. Tonight’s all about yours."));
+        if (t === "taur") {
+            lines.push("She drags her padded crate over to the bunk again, climbs up and bends over the mattress" + (carrying ? ", her belly cushioned on a pile of pillows," : "") + " with her ass high and her tail flagged out of the way. You step up over her, forelegs planted either side of the crate, and she vanishes under your barrel. Her little hands reach back between her legs and find you, one cock in each fist, and she lines you up herself: your " + MD.ck(a) + " against her puffy pussy, your " + MD.ck(b) + " against the tight pucker above it.");
+        } else if (t === "naga") {
+            lines.push("You wrap her up in your coils" + (carrying ? ", careful to keep them high and loose around her belly," : "") + " and lift her hips just so. She wriggles in your grip until she’s where she wants to be, then reaches down with both little hands and lines you up herself: your " + MD.ck(a) + " against her puffy pussy, your " + MD.ck(b) + " against the tight pucker behind it.");
+        } else {
+            lines.push((carrying ? "She rolls onto her side on the bunk and hooks a thick thigh up over your hip, so nothing presses on the egg. " : "She lies back on her bunk, pulls her thick thighs up to her chest and grins at you between her knees. ") + "Her little hands reach down and line you up herself: your " + MD.ck(a) + " against her puffy pussy, your " + MD.ck(b) + " against the tight pucker " + (carrying ? "behind it" : "below it") + ".");
+        }
+        lines.push(
+            q("Slow,") + " she breathes. " + q("Slow for the back one. Then don’t you dare be slow.") + " You push in. Her pussy is soaking and swallows your " + MD.ckh(a) + " in one easy slide, her twin clits throbbing against you, but her ass squeezes hard and makes you work for every inch. Shekka hisses through her teeth, then moans so loud something rattles in the bulkhead, and then you’re all the way inside both of her at once.",
+            (!d.fitA || !d.fitB) ? "It’s more than she should be able to take, and she knows it. " + q("Oh, rust. Oh, that’s <i>big.</i>") + " Her claws scrabble at the sheets. " + q("No, no, don’t pull out, I’m fine, I’m <i>so</i> fine. Just... give me a second to recalibrate.") : ""
+        );
+        if (extra) lines.push("That leaves " + MD.others(d) + " out in the cold, and Shekka won’t stand for it. She grabs " + MD.s(d, "it", "them") + " in her little hands, slick fingers working " + MD.s(d, "it", "them") + " in time with your hips. " + q("No idle parts on my ship,") + " she pants.");
+        lines.push(
+            carrying
+                ? "You keep it slow and deep, both shafts rocking into her together, never pressing on the egg, and Shekka melts into it. Her ears jingle with every stroke. She talks the whole time, telling you how full she is, how good it is, how the egg is going to think its parents are a pair of perverts, and then she laughs so hard she clenches around both of you and you nearly lose it right there."
+                : "Once she’s used to you, she wants it hard, and you give it to her: both shafts pounding into her together, her ears jingling like a bell every time you bottom out. She meets every thrust, yelling encouragement that turns into technical jargon and then into nothing at all.",
+            "She cums with a shriek, both holes clamping down on you at once, and that’s it for you. You bury yourself in her and let go, flooding her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "erupts", "erupt") + " in her hands and splatter" + MD.s(d, "s", "") + " her belly and breasts" : "") + ". Shekka holds on through every throb, eyes squeezed shut, ears trembling."
+        );
+        if (breeds) {
+            lines.push(
+                "Afterwards she lies tangled up with you in the damp sheets with one hand pressed low on her belly. " + q("That one counts, right?") + " she whispers. " + q("I think it took. Don’t ask me how I know. Engineer’s intuition."),
+                "<b>Shekka is pregnant with your egg.</b>"
+            );
+        } else if (carrying) {
+            lines.push("Afterwards she curls up against you with both hands on her belly, purring. " + q("Best. Captain.") + " She yawns. " + q("Don’t tell the egg about this. It’s too young.") );
+        } else {
+            lines.push("Afterwards she sprawls across the bunk on top of you, sticky and boneless, ears drooping. " + q("Okay,") + " she mumbles into your " + body({ biped: "chest", taur: "flank", naga: "coils" }) + ". " + q("Full system test: passed. Gonna need a nap before the next one."));
+        }
+        say(lines);
+        if (breeds) { flags.TN_SKE_PREG_TS = now(); flags.TN_SKE_ASKED = 1; }
+        flags.TN_SKE_DD = num("TN_SKE_DD") + 1;
         safe(function () { pc.orgasm(); });
         safe(function () { shekka.orgasm(); });
         safe(function () { processTime(45 + rand(15)); });
@@ -511,5 +594,5 @@
         }
     });
 
-    window.tnShekkaEggs = { ready: ready, pregnant: pregnant, due: due, hatch: hatch, tick: tick, wrap: wrapShekka };
+    window.tnShekkaEggs = { ready: ready, pregnant: pregnant, due: due, hatch: hatch, tick: tick, wrap: wrapShekka, _dd: ddScene };
 })();
