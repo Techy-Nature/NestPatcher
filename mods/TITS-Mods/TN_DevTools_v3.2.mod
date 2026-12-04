@@ -1,7 +1,7 @@
 # TN_DevTools (Modv3.2) - NestPatcher mod (TiTS 0.9.166 to 0.9.169). Desktop only (Windows,
 # Linux, Mac): it patches the desktop launcher's main.js, which the Android game doesn't
 # have, so leave it off (#) on Android, like TN_LauncherFixes. On Android, use
-# TN_DevTools_v3.2.js instead (a console panel inside the game).
+# DEVToolsAndroid_v3.2.js instead (a console panel inside the game).
 # Opens Chromium's DevTools in their own window, separate from the game. It only works
 # while Debug Mode is on: Options > TN Mod Settings > Debug Mode (TN Desktop Menu, the
 # copy from Modv3.2 or later). With Debug Mode off, nothing opens and F12 does nothing.
