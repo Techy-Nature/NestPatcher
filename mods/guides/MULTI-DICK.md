@@ -25,10 +25,12 @@ that mod's other scenes. With three or more cocks, the extra ones get their own 
 | `OverqueenRecruit_v2.5.mod` (same name, replace it) | |
 | `TN_ShellyCureQuest_v2.9.mod` (same name, replace it) | |
 | `TN_SiegwulfeSub_v3.0.mod` (same name, replace it) | |
+| `TN_WildDoubleDick_v3.2.js` (new: wild encounters) | |
+| `TN_StackEmAnyCocks_v3.2.mod` (new: Zheng Shi's Stack 'Em) | |
 
 Apart from the three `.mod` files in the table, you don't need to replace any `.mod` files: only a comment in some of them changed. The `enabled.txt` in this pack already lists the
 new names. If you keep your own `enabled.txt`, change the old names to the new ones and add
-`TN_MultiDick_v3.2.js` anywhere in the list.
+`TN_MultiDick_v3.2.js`, `TN_WildDoubleDick_v3.2.js` and `TN_StackEmAnyCocks_v3.2.mod` anywhere in the list.
 
 Then re-patch as usual.
 
@@ -51,21 +53,32 @@ Then re-patch as usual.
 | Overqueen Recruit | Double Dick | Mel'Ysolte's cabin | Both cocks in her slit at once. Not a breeding, so no clutch. Taurs need the taur/naga bypass, as for her Body scenes. |
 | Shelly Cure Quest | Double Dick | Shelly's Sex menu, once she's cured | Her pussy and ass. With Shelly's Family, it can get her pregnant like Make Love. |
 | Bimbo-Sub Siegwulfe | Double Dick | Her Sex menu | Her pussy and ass. Her three-tendril tail takes any extra cocks. |
+| Wild Double Dick | Double Dick | The victory menu after you beat a female enemy on any planet | One enemy, she has a pussy, the game offers sex there, lust 33 or more. Skipped where the game already has its own multi-cock scene. Ends with the usual loot and XP. |
 
-Each mod's own switch still has to be on. Azra's Family needs nothing new: the Double Dick in Azra's Sex menu (Azra No Cock) cums in her pussy, so it can get her pregnant once you're her stud. All scenes have taur and naga versions, and a knot on
+Each mod's own switch still has to be on. Azra's Family needs nothing new: the Double Dick in Azra's Sex menu (Azra No Cock) cums in her pussy, so it can get her pregnant once you're her stud. All scenes have taur and naga versions (the wild one also has goo, taur and naga enemies), and a knot on
 the cock in her pussy gets a line of its own.
+
+## The wilds
+
+The game's planet encounters have only one real cock-count check: Zheng Shi's Rat's Raiders
+**Stack 'Em**, which needed three cocks over 12 inches each. `TN_StackEmAnyCocks_v3.2.mod`
+makes any three cocks do. The other multi-cock checks in the wilds only change a line of text,
+so `TN_WildDoubleDick_v3.2.js` adds a **Double Dick** button to the victory menu of every
+one-on-one fight against a female enemy instead. It goes in the first free slot. It also shows
+after one-on-one boss fights with a sex menu.
 
 ## Settings
 
 Options > **Android Mods** / **TN Mod Settings** > **Multi-Dick Scenes**.
 
 - **The switch:** off hides every Double Dick button.
+- **Wild Double Dick** has its own switch in the same list, for the wilds button only.
 - **Without two cocks:** **Greyed out** (default) shows the buttons greyed out with a tip, so
   you know where they are. **Hidden** shows them only when you have two or more cocks.
 
 ## Removing it
 
-Delete `TN_MultiDick_v3.2.js` and the buttons go away. The v3.2 files of the other mods work
+Delete `TN_MultiDick_v3.2.js` and the buttons go away. Delete `TN_StackEmAnyCocks_v3.2.mod` and re-patch to put Stack 'Em back to the 12-inch rule. The v3.2 files of the other mods work
 fine without it. Nothing in your save depends on it except a few counters
 (`TN_SAEN_DD`, `TN_BX_DD`, `TN_AB_DD`, `TN_ANYX_DD`, `TN_AZRA_DD`, `TN_OLYMPIA_DD`,
-`TN_STEPH_DD`, `TN_BB_DD`, `TN_FERUZE_DD`, `TN_BV_DD`, `TN_SB_DD`, `TN_ROO_DD`, `TN_SKE_DD`, `TN_YSOLTE_DD`, `TN_SCQ_DD`, `TN_WULFE_SUB_DD`), which only decide whether a scene plays its first-time lines.
+`TN_STEPH_DD`, `TN_BB_DD`, `TN_FERUZE_DD`, `TN_BV_DD`, `TN_SB_DD`, `TN_ROO_DD`, `TN_SKE_DD`, `TN_YSOLTE_DD`, `TN_SCQ_DD`, `TN_WULFE_SUB_DD`, `TN_WILD_DD`), which only decide whether a scene plays its first-time lines.
