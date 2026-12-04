@@ -15,7 +15,7 @@ Game version: **TiTS 0.9.168** (Modv2.8). Librakitty's pack was made for 0.9.166
 | Stella | **Neston** | `Stella_v2.7.mod`, `Stella_v2.5.js` | Updated for 0.9.168. Librakitty's version misses on 0.9.167 and 0.9.168. |
 | Steph Irson | **Neston** | `StephIrson_v2.7.mod`, `StephIrson_v2.9.js` | Steph's scenes are Librakitty's, with the patches fixed for 0.9.168 and her dialogue toned down (far fewer "Oi, mate!" lines). |
 | Overqueen Recruit | **Neston** | `OverqueenRecruit_v2.5.mod` | v2.1: Recruit after every ending, works for taurs. Replaces `OverqueenRecruit.mod`. |
-| Crew Size | **Neston** | `CrewSize_v2.4.js` | Has Librakitty's Bypass crew limit checkbox merged in. |
+| Crew Size | **Neston** | `CrewSize_v3.2.js` | Has Librakitty’s Bypass crew limit checkbox merged in. Delete `CrewSize_v2.4.js`. |
 | No Dick Limits | **Neston** | `NoDickLimits_v2.4.js` | Newer, with an on/off switch. |
 | Wiki Browser | **Neston** | `WikiBrowser_v2.8.js` | Newer. It lives in the sidebar's Info section, not on the main menu, and also adds Wiki buttons to the Codex sidebar. |
 | Zheniya | **Librakitty's, via Neston's pack** | `Zheniya_v2.7.mod`, `Zheniya.js` | Librakitty's mod with TN names, patches fixed for 0.9.168. |
