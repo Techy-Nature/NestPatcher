@@ -9,7 +9,8 @@
           TN_FERUZE_PAID (retainer paid once), TN_FERUZE_CREAMPIES (our own counter).
    Also bumps the game's FERUZE_SEXED. It never touches FERUZE_CAME_INSIDE, so the game's own
    MaxCorp/Briget pregnancy event is left alone.
-   Sex: Fuck Her Puss, Scissor, Titfuck, Shark Seat. Each has taur and naga versions.
+   Sex: Fuck Her Puss, Scissor, Titfuck, Shark Seat, and Double Dick (two or more cocks, needs
+   TN_MultiDick_v3.2.js; flag TN_FERUZE_DD). Each has taur and naga versions.
    Other mods: window.tnFeruzeAboard() returns true while she is crew.
    v3.2: works with TN_Goopleroozer_v3.2.js. While flags.TN_GOOP_FERUZE === 1 she is stuck inside
    the Goopleroozer, so she is not at the bar and can't be hired. Once you free her
@@ -519,6 +520,9 @@
         if (pc.hasCock()) addButton(2, "Titfuck", window.tnFeruzeTitfuck, "Titfuck", "Those tits are big enough to lose yourself in.");
         else addDisabledButton(2, "Titfuck", "Titfuck", "You need a penis for this.");
         addButton(3, "Shark Seat", window.tnFeruzeSeat, "Shark Seat", "Lie back and let her sit on your face. She will. Happily.");
+        try {
+            if (window.tnMultiDick) window.tnMultiDick.offer(4, "Double Dick", window.tnFeruzeDoubleDick, "Both her holes at once. She’ll want it as rough as you can give it.");
+        } catch (err) {}
         if (WHERE === "ship") addButton(14, "Back", window.tnFeruzeShipMenu, "Back", "Not now.");
         else addButton(14, "Back", function () { clearOutput(); showHer(); writer(); output("You change your mind. Feruze groans, loud and long, and stomps back to her booth."); window.tnFeruzeBarMenu(); }, "Back", "Not now.");
     };
@@ -564,6 +568,45 @@
         bumpSexed();
         flags.TN_FERUZE_CREAMPIES = (flags.TN_FERUZE_CREAMPIES || 0) + 1;
         processTime(30);
+        pc.orgasm();
+        after();
+    };
+
+    /* Double Dick (needs TN_MultiDick_v3.2.js and two or more cocks): her pussy and her ass. */
+    window.tnFeruzeDoubleDick = function () {
+        clearOutput();
+        showHer(true);
+        writer();
+        var MD = window.tnMultiDick;
+        var d = MD.pick(capacity(), (function () { try { return feruze.analCapacity(); } catch (err) { return Math.round(capacity() * 0.6); } })());
+        var a = d.a, b = d.b, extra = MD.extraCount(d), first = !flags.TN_FERUZE_DD, knot = false;
+        try { knot = pc.hasKnot(a); } catch (err) {}
+        var furn = WHERE === "ship" ? "bunk" : "pallets";
+        var t = [];
+        if (first) {
+            t.push((WHERE === "ship" ? "Feruze has her armor halfway off before the cabin door shuts" : "On the empty platform, Feruze has her armor halfway off before you’ve stopped walking") + ", and then she gets a look at what’s under your gear and freezes with it bunched around her knees. <i>“Huh,”</i> she says. <i>“" + (MD.n() > 2 ? MD.word(MD.n()).charAt(0).toUpperCase() + MD.word(MD.n()).slice(1) + "? You’re packing " + MD.word(MD.n()) : "Two? You’re packing two") + ", Steele?”</i>");
+            t.push("Then she grins, all teeth, and kicks the armor the rest of the way off. <i>“Good. I’ve got two holes and neither of ‘em’s busy.”</i>");
+        } else {
+            t.push((WHERE === "ship" ? "Feruze is out of her armor before the cabin door shuts" : "Feruze shoves you against a graffiti-covered pillar and peels out of her armor in one rough motion") + ". She eyes your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and licks her lips. <i>“Both again. Don’t you dare go easy on me.”</i>");
+        }
+        t.push("She drops onto her hands and knees on the " + furn + " and spreads her dark wings out over " + (WHERE === "ship" ? "it" : "them") + " like a blanket, gold-scaled ass up in the air and tail lashing. Her pussy is already soaked, and her tight back hole twitches when you run your thumb over it. She looks back over her shoulder, and her crest feathers brush your arm. Your skin tingles, and the venom goes straight to your groin: " + (MD.n() > 2 ? "every one of your cocks stands" : "both of your cocks stand") + " up so hard it aches.");
+        t.push("<i>“That’s for stamina,”</i> she purrs. <i>“You’re gonna need it.”</i>");
+        if (body() === "taur") t.push("You rear up and bring your forelegs down on either side of her, and she reaches back between her own legs to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+        else if (body() === "naga") t.push("You coil around her legs and hips and lift her right where you want her, and she reaches back to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+        else t.push("You grab her hips, and she reaches back between her own legs to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+        t.push("<i>“Now,”</i> she snarls, and shoves back onto both of you.");
+        t.push("Her pussy takes your " + MD.ckh(a) + " in one hungry gulp. Her ass fights for a second, then gives all at once, and you sink into both of her at the same time. Feruze howls loud enough to echo around " + place() + ", wings beating so hard the air gusts around you.");
+        if (!d.fitA || !d.fitB) t.push("You’re stretching her past anything she’s used to, and she doesn’t care. <i>“Don’t you fucking stop,”</i> she growls, claws gouging the " + furn + ". <i>“I can take it. I can take </i>anything<i>.”</i>");
+        if (extra) t.push("That still leaves " + MD.others(d) + ". Feruze’s thick tail wraps around " + MD.s(d, "it", "them") + ", scales slick and warm, and squeezes in time with the rest of her. <i>“Mine too,”</i> she pants. <i>“All of it’s mine.”</i>");
+        t.push("There’s no slow start with Feruze. She slams back against every thrust, and you give it to her as hard as you can, both shafts pounding into her until the " + furn + " is banging and she’s yelling things that might be words in a language you don’t know, and might just be noise. The venom keeps you hard no matter how close you get. Every time you think you’re about to go, both of her holes ripple around you and pull you right back from the edge.");
+        if (knot) t.push("Your knot swells at the base of your " + MD.ck(a) + ", and you ram it into her. Feruze’s howl cracks into a laugh. <i>“Oh, fuck yes. Lock it in.”</i>");
+        t.push("She cums twice, back to back, both holes clamping down on you so hard you see stars. On the third she finally lets you go, and you bury yourself in her to the hilt and flood her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "erupts", "erupt") + " in the coils of her tail and paint" + MD.s(d, "s", "") + " her back" : "") + ".");
+        t.push("Afterwards she sprawls face-down across the " + furn + " with you collapsed on top of her" + (knot ? ", still tied," : "") + " and her wings folded over you both. Her whole body is shaking with laughter. <i>“Fuck,”</i> she says into the " + (WHERE === "ship" ? "mattress" : "wood") + ". <i>“Fuck. Every merc I know is gonna be jealous and I can’t tell a single one of ‘em.”</i>");
+        say(t);
+        bumpSexed();
+        IncrementFlag("TN_FERUZE_DD");
+        flags.TN_FERUZE_CREAMPIES = (flags.TN_FERUZE_CREAMPIES || 0) + 1;
+        processTime(35);
         pc.orgasm();
         after();
     };
