@@ -22,8 +22,11 @@ that mod's other scenes. With three or more cocks, the extra ones get their own 
 | `TN_SnakeCollars_v3.2.js` | `TN_SnakeCollars_v3.1.js` |
 | `TN_RooCrew_v3.2.js` | `TN_RooCrew_v2.9.js` |
 | `TN_ShekkaEggs_v3.2.js` | `TN_ShekkaEggs_v3.0.js` |
+| `OverqueenRecruit_v2.5.mod` (same name, replace it) | |
+| `TN_ShellyCureQuest_v2.9.mod` (same name, replace it) | |
+| `TN_SiegwulfeSub_v3.0.mod` (same name, replace it) | |
 
-You don't need to replace any `.mod` files: only a comment in some of them changed. The `enabled.txt` in this pack already lists the
+Apart from the three `.mod` files in the table, you don't need to replace any `.mod` files: only a comment in some of them changed. The `enabled.txt` in this pack already lists the
 new names. If you keep your own `enabled.txt`, change the old names to the new ones and add
 `TN_MultiDick_v3.2.js` anywhere in the list.
 
@@ -45,8 +48,11 @@ Then re-patch as usual.
 | Snake Collars | Double Dick | The Blue Viper's crew menu, and the Slavebreaker's (next to Breed) | Slavebreaker: obedience 33 or more. It isn't a breeding, so no egg. |
 | Roo Crew | Double Dick | Roo's Sex menu | Greyed out while she's saving herself for Missionary (until her pill has done its work). |
 | Shekka's Eggs | Double Dick | Shekka's Talk menu, next to Try for Eggs | She has asked you for eggs (or is carrying one). When she's ready to try and the cock in her pussy fits and is virile, it gives her an egg like Try for Eggs. While she carries, it's slow and careful. |
+| Overqueen Recruit | Double Dick | Mel'Ysolte's cabin | Both cocks in her slit at once. Not a breeding, so no clutch. Taurs need the taur/naga bypass, as for her Body scenes. |
+| Shelly Cure Quest | Double Dick | Shelly's Sex menu, once she's cured | Her pussy and ass. With Shelly's Family, it can get her pregnant like Make Love. |
+| Bimbo-Sub Siegwulfe | Double Dick | Her Sex menu | Her pussy and ass. Her three-tendril tail takes any extra cocks. |
 
-Each mod's own switch still has to be on. All scenes have taur and naga versions, and a knot on
+Each mod's own switch still has to be on. Azra's Family needs nothing new: the Double Dick in Azra's Sex menu (Azra No Cock) cums in her pussy, so it can get her pregnant once you're her stud. All scenes have taur and naga versions, and a knot on
 the cock in her pussy gets a line of its own.
 
 ## Settings
@@ -62,4 +68,4 @@ Options > **Android Mods** / **TN Mod Settings** > **Multi-Dick Scenes**.
 Delete `TN_MultiDick_v3.2.js` and the buttons go away. The v3.2 files of the other mods work
 fine without it. Nothing in your save depends on it except a few counters
 (`TN_SAEN_DD`, `TN_BX_DD`, `TN_AB_DD`, `TN_ANYX_DD`, `TN_AZRA_DD`, `TN_OLYMPIA_DD`,
-`TN_STEPH_DD`, `TN_BB_DD`, `TN_FERUZE_DD`, `TN_BV_DD`, `TN_SB_DD`, `TN_ROO_DD`, `TN_SKE_DD`), which only decide whether a scene plays its first-time lines.
+`TN_STEPH_DD`, `TN_BB_DD`, `TN_FERUZE_DD`, `TN_BV_DD`, `TN_SB_DD`, `TN_ROO_DD`, `TN_SKE_DD`, `TN_YSOLTE_DD`, `TN_SCQ_DD`, `TN_WULFE_SUB_DD`), which only decide whether a scene plays its first-time lines.
