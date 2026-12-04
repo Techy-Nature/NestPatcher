@@ -14,7 +14,7 @@
      "Hailey Harum" is the name on the credits, and both exist because her real name is so
      common. On the ship she goes by Jenna.
    - On the ship: a "Jenna" button in the crew list, with Talk (seven topics), Titfuck (needs a
-     cock), Pillow (anyone), and Send Away (she waits on her bench by the fountain, where
+     cock), Nap on Her Pillows (anyone), and Send Away (she waits on her bench by the fountain, where
      "Come Aboard" brings her back). She counts toward your crew capacity.
    - Flags (in your save): TN_BB_MET (1), TN_BB_CREW (1 = aboard, 0 = waiting on Tavros),
      TN_BB_RECRUITED_TS, TN_BB_TALKS, TN_BB_TITFUCK, TN_BB_PILLOW.
@@ -283,7 +283,7 @@
         window.addButton(0, "Talk", talkMenu, "Talk", "Chat with Jenna.");
         if (P(function () { return pc.hasCock(); }, false)) window.addButton(1, "Titfuck", titfuck, "Titfuck", "Six years of the galaxy wondering what it’d be like. Find out.");
         else window.addDisabledButton(1, "Titfuck", "Titfuck", "You need a cock for this.");
-        window.addButton(2, "Pillow", pillow, "Pillow", "Let her pull you into the softest place on the ship.");
+        window.addButton(2, "Nap on Her Pillows", pillow, "Nap on Her Pillows", "Rest your head on her chest and doze off. She helps you unwind first. Restores some HP and energy.");
         window.addButton(10, "Send Away", sendAway, "Send Away", "Ask her to wait for you on Tavros, by the " + spot("fountain", "palms") + " on the Residential Deck. You can pick her up there later.");
         window.addButton(14, "Back", window.mainGameMenu);
     }

@@ -32,7 +32,8 @@ Press **Jenna** in the crew list. She counts toward your crew capacity.
 
 - **Talk:** The Show, Her Chest, Cocksure, Det. Trixie, Cliffhanger, Her Name, Ship Life.
 - **Titfuck:** needs a cock. Has taur and naga versions.
-- **Pillow:** anyone. You rest your head on her chest; it restores some HP and energy.
+- **Nap on Her Pillows:** anyone. You rest your head on her chest, she gets you off by hand (or rubs
+  your back if there's nothing to get off), and you nap there. Restores some HP and energy.
 - **Send Away:** she waits on Tavros at the plaza. Press **Jenna**, then **Come Aboard**, to bring
   her back (needs a free crew slot).
 
