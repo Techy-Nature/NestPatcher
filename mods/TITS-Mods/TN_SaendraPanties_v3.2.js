@@ -25,6 +25,10 @@
    - Flags (saved in your save): TN_SAEN_PUSSY (times you've had her pussy),
      TN_SAEN_PUSSY_ASKED (1 = she's told you why). Setting (this device): tn.saendraPanties.v1.
    - Turned off (Android switch): the button goes away. The panties stay yours.
+   - Double Dick (slot 13, needs TN_MultiDick_v3.2.js and two or more cocks): before you've
+     had her pussy, one cock in her ass while both her tails wrap around the other; after,
+     one in her pussy and one in her ass. Extra cocks get her chrome hand and her butt.
+     Counts as sex with her. Flag: TN_SAEN_DD (times).
 
    Written by Claude at TechyNest's behest. */
 (function () {
@@ -101,6 +105,13 @@
                 " (Affection " + Math.floor(affection()) + "% of " + needed() + "%" +
                 (needed() > cap() ? "; she can’t go past " + cap() + "% until her ship is sorted out" : "") + ".)");
         }
+        // Double Dick (TN_MultiDick_v3.2.js): slot 13.
+        P(function () {
+            if (!window.tnMultiDick) return;
+            window.tnMultiDick.offer(13, "Double Dick", doubleDick,
+                times() > 0 ? "Two cocks, two holes, and one very lucky captain. Take her pussy and her ass at the same time." :
+                    "Two cocks and one back door. Saen’s tails might have an idea about where the other one goes.");
+        });
     }
 
     function head() {
@@ -306,6 +317,83 @@
     }
 
     // ---------------------------------------------------------------------------
+    // Double Dick (needs TN_MultiDick_v3.2.js and two or more cocks)
+    // ---------------------------------------------------------------------------
+    function doubleDick() {
+        var pc = PC(), s = S(), MD = window.tnMultiDick;
+        var pussy = times() > 0;
+        var p = MD.pick(P(function () { return pussy ? s.vaginalCapacity(0) : s.analCapacity(); }, 400),
+            P(function () { return s.analCapacity(); }, 300));
+        var a = p.a, b = p.b, more = MD.others(p);
+        var taur = P(function () { return pc.isTaur(); }, false);
+        var naga = !taur && P(function () { return pc.isNaga(); }, false);
+        var herCock = P(function () { return s.hasCock(); }, false);
+        head();
+        out("Saen catches you looking at the " + (pc.cockTotal() > 2 ? "whole bundle" : "pair") + " of cocks " + (taur ? "hanging under your barrel" : "jutting from your crotch") + " and lets out a long, low whistle. " + say("Look at you, hero. Packin’ spares.") + " She rolls onto her side and props her head up on her chrome hand, grinning like she just found credits in her couch. " + say("Bet you’ve been dying to use ‘em " + (pc.cockTotal() > 2 ? "all" : "both") + " at once, huh?"));
+        if (pussy) {
+            out("\n\nYou tell her you have, and that you know exactly where.");
+            out("\n\nHer ears go flat and pink at the tips. " + say("Both? Like... both both?") + " She chews her lip, then laughs and flops onto her back. " + say("Okay. Okay, yeah. Only you get the front door anyway. Might as well get the whole house."));
+        } else {
+            out("\n\nYou tell her you have. She snorts and reaches back to give her own soft butt a smack. " + say("Back door’s open, like always. That covers one of ‘em.") + " Two fluffy tails sweep up off the bed and curl in the air, flicking at you. " + say("And I got a couple of fuzzy friends who’d love to take care of the other."));
+        }
+
+        // The setup
+        if (taur) {
+            out("\n\nShe crawls to the edge of the bed on all fours and hikes her hips up for you. You step up over her, forelegs braced on either side of the mattress, and feel your way forward blind until your " + MD.ckh(a) + " nudges " + (pussy ? "her slick, waiting lips and your " + MD.ckh(b) + " finds the pucker right above them" : "the snug pucker of her ass") + ".");
+        } else if (naga) {
+            out("\n\nYou pull her into your lap and let your tail do the rest, winding loop after warm loop around her legs and waist until she’s cradled in your coils with her back against your [pc.chest]. She reaches down and lines you up herself: your " + MD.ckh(a) + " " + (pussy ? "pressed against her slick pussy, and your " + MD.ckh(b) + " against the pucker of her ass" : "pressed against the pucker of her ass") + ".");
+        } else {
+            out("\n\nYou roll her onto her side and spoon up behind her, one arm under her head and the other wrapped around her soft middle. She hooks a leg back over your [pc.hips] to open herself up, and reaches down to line you up herself: your " + MD.ckh(a) + " " + (pussy ? "pressed against her slick pussy, and your " + MD.ckh(b) + " against the pucker of her ass" : "pressed against the pucker of her ass") + ".");
+        }
+        if (!pussy) {
+            out(" Her tails find your " + MD.ck(b) + " a second later. They coil around it from root to tip, one twisting up from the base and the other wrapping down from the head, until it’s buried in a tight sleeve of soft, warm fur.");
+        }
+
+        // In
+        if (pussy) {
+            out("\n\nThen she pushes back, and you push forward, and you sink into both of her at once.");
+            out("\n\nSaen’s mouth falls open, but nothing comes out of it for a good long while. She’s tight everywhere, stretched snug around two shafts at once, and you can feel them sliding against each other through the thin wall between her holes. " + say("Holy... fuck...") + " she manages finally, in a voice about two octaves higher than usual. " + say("Okay. Okay, that’s a lot of hero. Gimme a sec."));
+            if (!p.fitA || !p.fitB) out(" It’s a stretch even for her, and her toes curl hard while she adjusts, chrome fingers clenching in the sheets.");
+            out("\n\nYou give her the second. Then she wiggles her butt against you, and you take that as a yes.");
+        } else {
+            out("\n\nThen she pushes back, and you push forward, and your " + MD.ck(a) + " sinks into her ass with the ease of long practice. Saen moans happily, a deep, purring sound that rumbles right through her. " + say("Mmm, there we go. Now the fun part."));
+            out("\n\nHer tails squeeze. Then they start to <i>move</i>, stroking up and down your " + MD.ck(b) + " in long, rippling pulls that are twice as soft as any hand and somehow twice as dirty. " + say("Told you,") + " she purrs over her shoulder. " + say("Fuzzy friends."));
+        }
+        if (more) out("\n\nThat still leaves " + more + ", and Saen isn’t about to leave " + MD.s(p, "it", "them") + " out. Her chrome hand " + (taur ? "reaches back between her legs" : "snakes back between you") + " and finds " + MD.s(p, "it", "the closest one") + ", wrapping cool metal fingers around it and pumping in time with your hips" + (MD.extraCount(p) > 1 ? ", while the rest slap and grind against the soft swell of her butt" : "") + ". " + say("Seriously, hero. How many’ve you <i>got</i>?"));
+
+        // The fuck
+        out("\n\nYou start to move. Slow at first, then harder, " + (pussy ? "pumping both shafts in and out of her together until the bed is creaking and the little golden bells on her choker are jingling nonstop" : "pumping her ass while her tails jerk you off in perfect rhythm, until the bed is creaking and the little golden bells on her choker are jingling nonstop") + ". Saen gives as good as she gets, slamming her hips back against you and cursing a blue streak in three languages. " + say("Don’t stop. Don’t you dare stop. Fuck, fuck, <i>fuck</i>, that’s good..."));
+        if (herCock) out(" Her bristly kitty-cock bobs and slaps against her belly with every thrust, drooling a steady stream of pre onto the sheets.");
+        out("\n\nShe goes over first, with a yowl that probably carries right down the stairs to the bar. " + (pussy ? "Both of her holes clamp down on you at once" : "Her ass clamps down hard around your " + MD.ck(a) + " and her tails squeeze so tight it almost hurts") + ", and her whole body shakes with it");
+        if (herCock) out(", her cock spraying thick, untouched ropes of cum across the bedspread");
+        out(".");
+        out("\n\nThat’s all it takes. You bury yourself as deep as she’ll take you and let go, " + (pussy ? "flooding her pussy and her ass at the same time with your [pc.cumNoun]" : "pumping her ass full of [pc.cumNoun] while your other cock erupts into the tight sleeve of her tails, soaking her fur through") + (more ? ". " + MD.s(p, "Your extra cock goes off too, painting", "Your extra cocks go off too, painting") + " her back and her butt and her chrome hand with sticky white ribbons" : "") + ". Saen whimpers and wriggles through every pulse of it, milking you dry.");
+        P(function () { s.loadInAss(pc); });
+        if (pussy) P(function () { s.loadInCunt(pc, 0); });
+        P(function () { pc.orgasm(); });
+        P(function () { s.orgasm(); });
+
+        out("\n\nAfterwards, she lies sprawled across the bed with her tails twitching and leaking you from " + (pussy ? "both ends" : "behind") + ". " + say("Okay,") + " she says to the ceiling. " + say("Okay. New rule. You grow any more of those, you tell me <i>first</i>.") + " A lazy, sated grin spreads across her freckled face. " + say("So I can clear my schedule."));
+        if (!pussy) out(" She picks up one tail, looks at the sticky, matted mess you made of it, and sighs. " + say("And I just had these done."));
+        F().TN_SAEN_DD = (Number(F().TN_SAEN_DD) || 0) + 1;
+        P(function () {
+            if (F()["SAENDRA TIMES SEXED"] === undefined) F()["SAENDRA TIMES SEXED"] = 0;
+            F()["SAENDRA TIMES SEXED"]++;
+        });
+        P(function () { processTime(35 + rand(15)); });
+        clearMenu();
+        addButton(0, "Next", ddAfter);
+    }
+    function ddAfter() {
+        head();
+        out("You doze together for a while, until Saen kicks you lightly in the shin and announces that if she doesn’t get a shower right now she’s going to be stuck to these sheets forever. She drags herself up, wobbles, and has to grab the dresser. " + say("...Yeah. Gonna be walkin’ funny tonight. Thanks for that, hero.") + " She doesn’t sound sorry about it at all.");
+        out("\n\nYou gather your things");
+        if (!P(function () { return PC().isNude(); }, false)) out(" and dress");
+        out(" while the water runs, and head back down to the bar.");
+        finish();
+    }
+
+    // ---------------------------------------------------------------------------
     // Settings page
     // ---------------------------------------------------------------------------
     function pageHtml() {
@@ -352,6 +440,7 @@
         _herPussy: herPussy,
         _makeLove: makeLove,
         _morningFirst: morningFirst,
+        _doubleDick: doubleDick,
         _page: pageHtml
     };
 })();

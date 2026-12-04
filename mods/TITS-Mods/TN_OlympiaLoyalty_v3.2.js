@@ -1,4 +1,6 @@
-/* TN Olympia's Loyalty for Trials in Tainted Space (Modv3.1, TiTS 0.9.168 / 0.9.169).
+/* TN Olympia's Loyalty for Trials in Tainted Space (Modv3.2, TiTS 0.9.168 / 0.9.169).
+   v3.2: "Double Dick" (slot 7) in her crew menu once she's loyal, for Steeles with two or
+   more cocks. Needs TN_MultiDick_v3.2.js; without it the button doesn't show.
    Dr. Teyaal wired Olympia's reward loop to the Sidewinder. Her "Current Work" talk says
    she would rewrite those parameters if she could. Steele can help her do it.
 
@@ -15,7 +17,8 @@
    Flags: TN_OLYMPIA_WORK_TALK (heard Current Work), TN_OLYMPIA_LOYAL (1 = reprogrammed),
    TN_OLYMPIA_STAY (ship key "Class|Name" she stays with; unset = follows Steele),
    TN_OLYMPIA_LASTSHIP (ship key she was last aboard), TN_OLYMPIA_MOVES (times she moved
-   ship with Steele), TN_OLYMPIA_TESTED (did the Test It scene).
+   ship with Steele), TN_OLYMPIA_TESTED (did the Test It scene), TN_OLYMPIA_DD (Double
+   Dick count).
    Toggle: Options > Android Mods > "Olympia's Loyalty". Off hides Your Code only; a done
    reprogram stays (her ship behaviour is save data, not a switch).
    Patches: TN_OlympiaLoyalty_v3.1.mod.
@@ -156,6 +159,58 @@
     function menuButtons() {
         if (!free() || !isCrew()) return;
         addButton(6, "Posting", posting, "Posting", "She follows you now, not a ship. Tell her where you want her.");
+        P(function () {
+            if (window.tnMultiDick) window.tnMultiDick.offer(7, "Double Dick", doubleDick, "Take her to her workbench and fill both of her holes at once. See what that does to her numbers.",
+                olyVag() ? null : "Olympia doesn’t have a pussy right now.");
+            return true;
+        }, false);
+    }
+
+    // Double Dick (v3.2): her pussy and her ass at once, on her workbench.
+    var DD = null;
+    function doubleDick() {
+        var MD = window.tnMultiDick, b = body();
+        DD = MD.pick(P(function () { return olympia.vaginalCapacity(0); }, 500), P(function () { return olympia.analCapacity(); }, 400));
+        var x = DD.a, y = DD.b, extra = MD.extraCount(DD), first = !flags.TN_OLYMPIA_DD;
+        clearOutput();
+        head();
+        if (first) {
+            o("Olympia’s golden eyes flick down to your " + (MD.n() > 2 ? "[pc.cocksLight]" : "pair of cocks") + " and go very bright. You can practically hear her running numbers. <i>“Captain,”</i> she says slowly, <i>“I have a hypothesis. If one cock puts me at sixty percent over baseline...”</i>");
+            p("<i>“Then " + (MD.n() > 2 ? "more" : "two") + " of me ought to do better,”</i> you finish for her.");
+            p("Her tail lashes once, hard enough to knock a wrench off the bench. <i>“For science,”</i> she agrees, already shrugging out of her coat.");
+        } else {
+            o("Olympia sees the look on your face and the state of your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and starts clearing the workbench before you say a word. <i>“Repeating the experiment, captain?”</i> Her eyes are already flaring gold. <i>“Good. My last results were... difficult to believe.”</i>");
+        }
+        if (b === "taur") p("She hops up onto the workbench and rolls onto her back, heels up, tail hanging off the edge. You rear up over her and plant your forelegs on either side, and she reaches down between you and lines you both up herself: your " + MD.ck(x) + " against her slick slit, your " + MD.ck(y) + " lower, against her tight, scaled pucker.");
+        else if (b === "naga") p("Your coils get to her first, wrapping her waist and thighs and lifting all seven feet of her off the deck. She braces her tail against your scales and reaches down to line you both up herself: your " + MD.ck(x) + " against her slick slit, your " + MD.ck(y) + " lower, against her tight, scaled pucker.");
+        else p("She bends over the workbench and plants both big hands flat on it, tail lifted high out of your way, and looks back over her shoulder at you. You line up both: your " + MD.ck(x) + " against her slick slit, your " + MD.ck(y) + " against her tight, scaled pucker.");
+        p("Her own lube is already dripping. She makes it on demand, and right now she’s demanding a lot of it. You push in, and both of her holes open for you at once, the rings of pleasure-nubs in her pussy rippling over your " + MD.ckh(x) + " while her ass squeezes your " + MD.ck(y) + " in one long, tight, silky clench.");
+        p("<i>“Ninety,”</i> Olympia chokes out. <i>“Ninety percent over... Captain, that’s </i>outside my rated tolerances<i>.”</i>");
+        if (!DD.fitA || !DD.fitB) p("You ask if she wants you to stop. <i>“Absolutely not,”</i> she says through her teeth, her claws scraping grooves into the bench. <i>“I was built to take punishment. Let me take this.”</i>");
+        if (extra) p("That still leaves " + MD.others(DD) + ". Olympia’s thick tail curls around " + MD.s(DD, "it", "them") + " without being asked, scales warm and smooth, squeezing in time with the rest of her. <i>“Can’t waste the data,”</i> she pants.");
+        processTime(15);
+        pc.changeLust(40);
+        next(doubleDick2);
+    }
+    function doubleDick2() {
+        var MD = window.tnMultiDick, x = DD ? DD.a : 0, extra = DD ? MD.extraCount(DD) : 0;
+        var knot = P(function () { return pc.hasKnot(x); }, false);
+        clearOutput();
+        head();
+        o("You start to move, and Olympia stops counting.");
+        p("She learns the rhythm fast, the way she learns everything, and then she starts meeting you on every stroke, slamming herself back onto both of your shafts until the whole workbench is rattling and the tools on it are dancing toward the edge. Every groan you let out lands on her like a jolt, and you can see it, her eyes flaring brighter and brighter gold, her frill fanning wide." + (olyCock() ? " Her foot-long draconic cock is swinging under her, rock-hard and drooling onto the deck." : ""));
+        p("<i>“Captain. Captain, I’m going to, I can’t hold the...”</i>");
+        if (knot) p("Your knot swells at the base of your " + MD.ck(x) + ", and you push it into her with one last hard thrust. Olympia’s whole body locks up around it.");
+        p("She roars. A proper dragon’s roar, loud enough to rattle the engine housing, and both of her holes clamp down on you like vices" + (olyCock() ? ", her cock spurting thick ropes of synthetic seed across the deck" : "") + ". That’s all it takes. You bury yourself in her to the hilt and cum, flooding her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(DD) + " " + MD.s(DD, "spurts", "spurt") + " all over her tail and the small of her back" : "") + ".");
+        p("Afterwards she slumps against the bench" + (knot ? ", still tied to you," : "") + " and laughs, breathless and dazed. <i>“I lost the reading,”</i> she admits. <i>“Somewhere past a hundred and twenty. I’ll need to run the test again.”</i> She looks back at you, eyes still glowing. <i>“Many, many times. For accuracy, captain.”</i>");
+        processTime(25);
+        pc.orgasm();
+        P(function () { olympia.orgasm(); return true; }, false);
+        P(function () { olympia.loadInCunt(pc, 0); return true; }, false);
+        P(function () { olympia.loadInAss(pc); return true; }, false);
+        IncrementFlag("TN_OLYMPIA_DD");
+        DD = null;
+        next(toMenu);
     }
 
     // ---------------------------------------------------------------------------
@@ -439,7 +494,7 @@
     window.tnOlympiaWork = wrapWork;
     window.tnOlympiaTalkButtons = function () { try { talkButtons(); } catch (e) { dbg("talk buttons: " + e); } };
     window.tnOlympiaMenuButtons = function () { try { menuButtons(); } catch (e) { dbg("menu buttons: " + e); } };
-    window.tnOlympiaLoyalty = { on: active, free: free, gate: gate, shipKey: shipKey, testIt: testIt };
+    window.tnOlympiaLoyalty = { on: active, free: free, gate: gate, shipKey: shipKey, testIt: testIt, _doubleDick: function () { doubleDick(); } };
 
     function register() {
         if (window.tnModMenuActive !== true || typeof window.registerModMenu !== "function") return false;

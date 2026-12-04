@@ -3,7 +3,7 @@ Author: TN
 # TN_AzraNoCock (Modv3.1) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
 # Once Steele is Azra's stud, Azra can give up her cock (and her balls) for good, and grow
 # them back later if you both change your minds.
-# Needs TN_AzraNoCock_v3.1.js (the scenes, the text rewrites and the settings).
+# Needs TN_AzraNoCock_v3.2.js (or the older v3.1.js) (the scenes, the text rewrites and the settings).
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 #
 # Where it shows up: Azra's crew menu on your ship, a "Her Cock" button (slot 9), once she's
