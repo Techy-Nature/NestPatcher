@@ -12,24 +12,32 @@
        Burt's on Mhen'ga: Syri's menu > "A Pussy?" (slot 10).
      Only once she's your lover (you told her you love her too in the Love? talk after her
      quest: flags.SYRIQUEST_POST_GAME_TALK_LOVE == 1).
-   - The talk: she bristles ("the dick's mine"), Steele says as well as, not instead of, and
-     she explains what she didn't miss. If you gave her the Cunt Sleeve, she admits it stuck
-     with her. Then she asks if you really want it:
-       If You Want It: you leave it her call; she decides she wants it.
-         Book It: Steele BioMed fits it (a few hours), then the reveal.
-         Not Yet: she can sleep on it; ask again any time.
-       Forget I Asked: no harm done; ask again any time.
+   - The talk: she says no at first, because she likes her dick as it is. Steele can Drop It, or
+     Hear Her Out, and then ease her three worries: As Well As (she keeps her cock), No Heat
+     (no heat, no pups) and Not Forever (it can come out again). Encourage Her unlocks after
+     all three; then she says yes:
+       Book It: Steele BioMed fits it (a few hours), then the reveal.
+       Not Yet: she can sleep on it; ask again any time.
    - After: her Appearance (crew, Burt's and the Freezer) describes her pussy behind her balls.
      The same button reads "Her Pussy": How Is It? (a short chat) or Go Back? (she has it
      taken out again, and the button goes back to "A Pussy?").
-   - Nothing in the game's own scenes checks whether Syri has a vagina, so they play as usual
-     (they just don't mention it). This mod adds no new sex scene.
+   - Sex: from the day after it's fitted (doctor's orders), her sex menus on your ship, at
+     Burt's and at the Freezer get:
+       Eat Her Out (any Steele; she stays a virgin),
+       Her First Time (takes her virginity; needs a cock that fits her),
+       then Fuck Her Pussy and She Rides You (not for taurs),
+       Scissor (needs a pussy of your own; not for taurs).
+     On your ship, Next goes to the main menu; at Burt's and the Freezer, to the game's own
+     wake-up scene that follows her other scenes there. If she has it taken out and fitted again,
+     she's a virgin again.
    - Flags (saved in your save): TN_SYRI_PUSSY (1 = she has it from this mod),
      TN_SYRI_PUSSY_ASKED (1 = you've talked about it), TN_SYRI_PUSSY_TIMES (times fitted),
-     TN_SYRI_PUSSY_BODY (her old vagina-related numbers, for Go Back?).
+     TN_SYRI_PUSSY_BODY (her old vagina-related numbers, for Go Back?), TN_SYRI_PUSSY_DAY (the
+     day it was fitted), TN_SYRI_PUSSY_ORAL and TN_SYRI_PUSSY_SEX (scene counts). The sex
+     scenes also add to the game's own FUCKED_SYRI_COUNT.
    - Turned off (Android switch): "A Pussy?" goes away. If she already has one, she keeps it,
-     her Appearance still mentions it, and Her Pussy (with Go Back?) stays, so nothing breaks.
-     Remove the mod only after Go Back?: her body change is in your save.
+     her Appearance still mentions it, and Her Pussy (with Go Back?) and the sex scenes stay,
+     so nothing breaks. Remove the mod only after Go Back?: her body change is in your save.
 
    Written by Claude at TechyNest's behest. */
 (function () {
@@ -88,6 +96,7 @@
         P(function () { s.vaginalVirgin = true; });
         P(function () { s.resetDefaultGenitalia(); });
         f.TN_SYRI_PUSSY = 1;
+        f.TN_SYRI_PUSSY_DAY = P(function () { return window.days; }, 0);
         f.TN_SYRI_PUSSY_TIMES = (f.TN_SYRI_PUSSY_TIMES || 0) + 1;
         dbg("fitted, vaginas: " + P(function () { return s.vaginas.length; }, "?"));
         return true;
@@ -103,6 +112,7 @@
         P(function () { s.resetDefaultGenitalia(); });
         delete f.TN_SYRI_PUSSY;
         delete f.TN_SYRI_PUSSY_BODY;
+        delete f.TN_SYRI_PUSSY_DAY;
         dbg("removed, vaginas: " + P(function () { return s.vaginas.length; }, "?"));
         return true;
     }
@@ -367,16 +377,205 @@
     }
 
     // ---------------------------------------------------------------------------
+    // Sex: her new pussy (TN_SyriPussy_v3.2.mod adds these to the end of her sex menus)
+    //   Crew (your ship): window.SyriCrewSexMenu. Afterwards: the main menu.
+    //   Burt's and the Freezer: window.syriSexMenu. Afterwards: the game's own wake-up scene.
+    // ---------------------------------------------------------------------------
+    function today() { return P(function () { return window.days; }, 0); }
+    // Doctor's orders: no breaking it in on the day it's fitted.
+    function healed() { var d = F().TN_SYRI_PUSSY_DAY; return d === undefined || today() > d; }
+    function virgin() { return P(function () { return S().vaginalVirgin; }, true) !== false; }
+    function hell() { return P(function () { return S().isHellhound(); }, false); }
+    function isTaur() { return P(function () { return PC().isTaur(); }, false); }
+    function isNaga() { return !isTaur() && P(function () { return PC().isNaga(); }, false); }
+    function hasCock() { return P(function () { return PC().hasCock(); }, false); }
+    function hasCunt() { return P(function () { return PC().hasVagina(); }, false); }
+    function cap() { return P(function () { return S().vaginalCapacity(0); }, 300); }
+    function fitIdx() { return hasCock() ? P(function () { return PC().cockThatFits(cap()); }, -1) : -1; }
+    function bump(key) { try { window.IncrementFlag(key); } catch (err) { F()[key] = (F()[key] || 0) + 1; } }
+    function legs() { return isNaga() ? "coils" : (isTaur() ? "flanks" : "[pc.legOrLegs]"); }
+
+    var after = null;     // what Next does after a scene
+    var crewBed = false;  // true on your ship (crew menu), false at Burt's / the Freezer
+    function sexButtons(i) {
+        if (!on() || !S()) return;
+        if (!healed()) {
+            var wait = "Doctor’s orders: her new pussy needs a day to settle. Tomorrow, she said.";
+            addDisabledButton(i++, "Eat Her Out", "Eat Her Out", wait);
+            addDisabledButton(i++, virgin() ? "Her First Time" : "Fuck Her Pussy", "Her Pussy", wait);
+            return;
+        }
+        addButton(i++, "Eat Her Out", eatHerOut, "Eat Her Out",
+            "Go down on Syri and get acquainted with her newest addition, tongue first." + (virgin() ? " Gentle enough that she’ll still be a virgin after." : ""));
+        var x = fitIdx();
+        if (virgin()) {
+            if (x >= 0) addButton(i++, "Her First Time", firstTime, "Her First Time", "Syri’s new pussy has never had anything in it. Be her first.");
+            else addDisabledButton(i++, "Her First Time", "Her First Time", hasCock() ? "You’re too big for her brand-new pussy." : "You need a cock to take her virginity.");
+        } else {
+            if (x >= 0) addButton(i++, "Fuck Her Pussy", fuckHer, "Fuck Her Pussy", "Lay Syri down and fuck her pussy while her cock bounces between you.");
+            else addDisabledButton(i++, "Fuck Her Pussy", "Fuck Her Pussy", hasCock() ? "You’re too big for her pussy." : "You need a cock for this.");
+            if (x >= 0 && !isTaur()) addButton(i++, "She Rides You", rideYou, "She Rides You", "Lie back and let Syri ride your cock with her pussy, at her own pace.");
+            else addDisabledButton(i++, "She Rides You", "She Rides You", isTaur() ? "She can’t ride you like this with your tauric body." : (hasCock() ? "You’re too big for her pussy." : "You need a cock for this."));
+        }
+        if (hasCunt() && !isTaur()) addButton(i++, "Scissor", scissor, "Scissor", "Grind your pussy against her new one until you both come.");
+        else addDisabledButton(i++, "Scissor", "Scissor", isTaur() ? "Scissoring doesn’t really work with your tauric body." : "You need a pussy of your own for this.");
+    }
+    function crewSex(i) {
+        crewBed = true;
+        after = function () { window.mainGameMenu(); };
+        sexButtons(i);
+    }
+    function burtsSex(i, wake) {
+        crewBed = false;
+        after = typeof wake === "function" ? wake : function () { window.mainGameMenu(); };
+        sexButtons(i);
+    }
+    function sexHead() {
+        clearOutput();
+        P(function () { S().showAll(true); });
+        P(function () { author(AUTHOR); });
+    }
+    function sexEnd(minutes) {
+        P(function () { processTime(minutes + rand(15)); });
+        clearMenu();
+        addButton(0, "Next", function () { if (typeof after === "function") after(); else window.mainGameMenu(); });
+    }
+    function cuddle() {
+        return crewBed ?
+            " The two of you stay tangled up together for a good long while before either of you feels like moving." :
+            " Before long, the two of you drift off together.";
+    }
+
+    // Eat Her Out (any Steele; doesn't take her virginity)
+    function eatHerOut() {
+        var pc = PC(), s = S(), first = !F().TN_SYRI_PUSSY_ORAL, v = virgin(), taur = isTaur();
+        sexHead();
+        out("You push Syri back onto the bed and tell her you’d like a proper look at her new toy. " + say(first ? "Oh, it’s <i>inspection</i> time, is it?" : "Again? You’re obsessed.") + " She grins, but she lies back and spreads her " + (hell() ? "thick, muscle-packed" : "long, toned") + " thighs for you all the same, tail thumping happily against the sheets.");
+        if (taur) out("\n\nYou fold your forelegs and kneel by the side of the bed, and she gets the idea at once, scooting her butt to the very edge of the mattress and hooking her legs over your shoulders.");
+        else out("\n\nYou settle down between her legs, kissing your way up the inside of one furry thigh.");
+        out(" Her knotty red dog-cock is already stiffening in front of you, and her balls hang heavy beneath it. When you lift them gently out of the way, there it is: a plump little pussy with soft, dusky lips, a slick glimpse of pink between them, and a small clit perking up as you look.");
+        if (first) out("\n\n" + say("Be nice to it,") + " she says, and her voice catches a little. " + say("It’s, uh. Kind of a fresh install."));
+        out("\n\nYou start slow, just a long, flat lick from the bottom of her slit up to her clit. Syri’s whole body jolts. " + say("Oh <i>fuck</i>.") + " Her claws dig into the sheets. " + say("Okay. Okay, that’s... that’s a lot more than I remember."));
+        out("\n\nYou take your time. You trace her lips with the tip of your [pc.tongue], swirl it around her clit until her hips start rocking up into your face, and slip it into her, just a little, just enough that she yelps and then laughs at herself for yelping. She tastes clean and musky and new, and she’s getting wetter by the second, until her juices are running down over your chin.");
+        if (v) out(" You keep it gentle. She’s still a virgin there, and you can feel how tight she is around the tip of your tongue.");
+        out("\n\nHer cock throbs against " + (taur ? "your cheek" : "your forehead") + ", drooling a steady stream of pre down her shaft and over her balls. Syri grabs it and starts to pump, fast and rough, then stops, then grabs it again, like she can’t decide which half of her to pay attention to. " + say("This is so <i>unfair</i>,") + " she whines. " + say("Two buttons at once and I only have one controller. Don’t stop. Do <i>not</i> stop."));
+        out("\n\nYou don’t stop. You wrap your lips around her clit and suck, and Syri comes apart. Her thighs clamp around your head and her back arches right off the bed with a howl that rattles the walls. Her pussy clenches and gushes against your mouth while her knot swells up fat in her fist and her cock fires thick ropes of cum all over her own " + (hell() ? "rock-hard abs" : "heaving tits") + ". You lick her through every aftershock, until she’s twitching and giggling and pushing weakly at your head.");
+        P(function () { pc.girlCumInMouth(s); });
+        P(function () { s.orgasm(); });
+        out("\n\n" + (first ? say("Holy shit,") + " she pants, staring at the ceiling. " + say("Best. Patch. Ever.") : say("Mmm. You’re way too good at that,") + " she pants.") + " Then she grabs you by the " + (P(function () { return pc.hasHair(); }, true) ? "[pc.hair]" : "back of the neck") + " and drags you up into a messy kiss, licking her own taste off your lips.");
+        if (hasCock() || hasCunt()) {
+            out(" Her hand finds your " + (hasCock() ? "[pc.cock]" : "[pc.cunt]") + " a moment later. " + say("Can’t leave you hanging, Steele.") + " She doesn’t let up until you’re cumming too, gasping into her shoulder.");
+            P(function () { pc.orgasm(); });
+        } else {
+            P(function () { pc.changeLust(20); });
+        }
+        out(cuddle());
+        F().TN_SYRI_PUSSY_ORAL = (F().TN_SYRI_PUSSY_ORAL || 0) + 1;
+        sexEnd(30);
+    }
+
+    // Her First Time (takes her virginity)
+    function firstTime() {
+        var pc = PC(), s = S(), x = fitIdx(), taur = isTaur(), naga = isNaga();
+        if (x < 0) x = 0;
+        sexHead();
+        out("Syri’s already naked and sprawled across the bed when you tell her what you have in mind, and for once, the ausar loudmouth goes quiet. Her ears twitch. Her tail stops wagging, then starts again, slower.");
+        out("\n\n" + say("Yeah,") + " she says after a second. " + say("Yeah, okay. I want it to be you.") + " She huffs out a laugh. " + say("Not like there was a line. But you know what I mean."));
+        out("\n\nYou kiss her, slow and deep, and take your time getting her ready. You kiss her throat and her " + (hell() ? "broad, heaving" : "perky") + " breasts, and stroke her cock just enough to make her squirm, then lift her balls and rub two fingers through her slick folds until she’s soaking and pushing up into your hand.");
+        if (taur) {
+            out("\n\nWhen she’s ready, she rolls over onto her hands and knees and hikes her tail aside, looking back over her shoulder at your tauric body. " + say("Kinda the only way this works with you, huh? Fine. Just... go slow.") + " You step up over her, forelegs planted on either side of her, and feel your way forward until your [pc.cockHead " + x + "] presses up against her lips, just below her hanging balls.");
+        } else {
+            out("\n\nWhen she’s ready, you settle between her legs, and Syri wraps them loosely around your " + (naga ? "coils" : "[pc.hips]") + ". Her cock lies hard across her belly, and she holds her balls up out of the way with one hand, leaving her pussy bare for you. You line your [pc.cockHead " + x + "] up with her lips. She swallows. " + say("Slow,") + " she says. " + say("Like, tutorial-level slow.") + "");
+            if (naga) out(" Your long tail curls around her legs, holding her close.");
+        }
+        out("\n\nYou press in. There’s nothing for you to break; the clinic saw to that. But she’s tight, almost impossibly tight, and her breath catches hard as her pussy stretches around your crown. You stop and hold still. Syri’s " + (taur ? "claws knead the sheets" : "claws dig into your back") + " and her eyes squeeze shut, and for a long moment neither of you moves.");
+        out("\n\n" + say("Okay,") + " she whispers. " + say("Okay. It doesn’t hurt. It’s just... a lot. Keep going."));
+        out("\n\nInch by slow inch, you sink into her, until your [pc.cock " + x + "] is buried as deep inside her as it’ll go and her pussy is squeezing you from base to tip. Syri lets out a long, shaky breath that turns into a moan halfway through. " + say("Oh. Oh, stars. I forgot what that... no, I never had <i>this</i>. This is new.") + " Her cock twitches against " + (taur ? "the sheets" : "your belly") + ", oozing pre.");
+        out("\n\nYou start to move, gentle and shallow at first. Syri holds on and lets you lead, gasping a little at every thrust, until her hips start rising to meet yours and her gasps turn into needy little whines. " + say("Faster,") + " she breathes. " + say("Okay, tutorial’s over. Faster.") + " You give her what she wants. The bed creaks, her tail thrashes, and her pussy gets wetter and wetter around you, until the slap of your hips against her is all either of you can hear.");
+        out("\n\nShe goes over first, with a cry she muffles " + (taur ? "in the pillow" : "against your shoulder") + ". Her new pussy clamps down and ripples around your cock in long, hard waves, and her knot swells up fat and red at the base of her untouched prick, which erupts all " + (taur ? "over the sheets beneath her" : "over both of your bellies") + ". The feeling of her cumming around you drags you right over with her: you bury yourself deep and pump your [pc.cumNoun] into her, the very first load her new pussy has ever taken, while she shivers and moans through every pulse.");
+        P(function () { s.vaginalVirgin = false; });
+        P(function () { pc.orgasm(); });
+        P(function () { s.orgasm(); });
+        P(function () { if (!taur) pc.applyCumSoaked(); });
+        bump("FUCKED_SYRI_COUNT");
+        F().TN_SYRI_PUSSY_SEX = (F().TN_SYRI_PUSSY_SEX || 0) + 1;
+        out("\n\nAfterwards, " + (taur ? "she slides out from under you and pulls you down beside her as best she can" : "you collapse together in a sticky, panting heap") + ". Syri buries her face in your neck and laughs, a little shakily. " + say("Okay. So. Virginity: lost. Again.") + " She noses at your jaw. " + say("Better the second time. Way better.") + " She tucks herself against you, her tail draped across your " + legs() + "." + cuddle());
+        out("\n\n<b>You took the virginity of Syri’s new pussy.</b>");
+        sexEnd(45);
+    }
+
+    // Fuck Her Pussy (after her first time)
+    function fuckHer() {
+        var pc = PC(), s = S(), x = fitIdx(), taur = isTaur(), naga = isNaga();
+        if (x < 0) x = 0;
+        var tooTight = P(function () { return pc.cockVolume(x) > cap() * 0.8; }, false);
+        sexHead();
+        out("You don’t even have to ask. Syri catches you looking at her and rolls onto her back with a wolfish grin, already spreading her legs and lifting her balls out of the way for you. " + say("Yeah, yeah, I know what you came for. Come get it, Steele."));
+        if (taur) {
+            out("\n\nShe laughs and flips over onto her hands and knees instead, the second she remembers your body. " + say("Right. Doggy. Very on-brand for me.") + " You mount her from behind, forelegs planted on either side of her, and your [pc.cockHead " + x + "] finds her slick lips just below her swinging balls. She shoves back against you, and you slide into her in one long, smooth stroke.");
+        } else {
+            out("\n\nYou settle between her thighs, and she hooks her legs around your " + (naga ? "coils" : "[pc.hips]") + " and pulls you right in. Your [pc.cockHead " + x + "] parts her soaked lips, and she takes you in one long, smooth stroke, groaning happily as you bottom out.");
+            if (naga) out(" Your tail winds around her legs, loop after loop, until she’s wrapped up in you from the hips down.");
+        }
+        if (tooTight) out(" She’s stretched taut around your girth, squeezing you like a vice, but she only grins wider. " + say("Fuck, you’re big. Good. Don’t you dare go easy."));
+        out("\n\nYou fuck her hard and deep, and Syri gives as good as she gets, " + (taur ? "slamming her " + (hell() ? "big, muscled" : "pert") + " ass back into your hindquarters" : "meeting every thrust and dragging her claws down your back") + ". Her pussy is hot and tight and dripping, and her cock " + (taur ? "bounces under her with every thrust, slapping her own belly and spattering the sheets with pre" : "is trapped between your bellies, smearing pre over both of you") + ". " + say("Fuck, yes. Best upgrade I ever got,") + " she pants. " + say("Harder. Wreck my new pussy, [pc.name]."));
+        out("\n\nYou do your best. Before long, she’s howling, her pussy clamping down hard and rippling around your [pc.cock " + x + "] as she cums, while her knot swells and her red rocket fires off rope after rope " + (taur ? "all over the bed" : "between you, painting your chests") + ". You give her a few more deep strokes through it and then bury yourself to the hilt, flooding her with your [pc.cumNoun]");
+        if (P(function () { return pc.cumQ() >= 1000; }, false)) out(" until it gushes back out around your shaft and soaks the sheets");
+        out(". " + say("Mmm,") + " Syri moans, shivering. " + say("Ohhh, that’s the good stuff."));
+        P(function () { pc.orgasm(); });
+        P(function () { s.orgasm(); });
+        P(function () { if (!taur) pc.applyCumSoaked(); });
+        bump("FUCKED_SYRI_COUNT");
+        F().TN_SYRI_PUSSY_SEX = (F().TN_SYRI_PUSSY_SEX || 0) + 1;
+        out("\n\nWhen you finally pull out, she flops back with a satisfied sigh and pats her dripping crotch. " + say("Ten out of ten. Would get fucked again.") + " She drags you down next to her, her tail curling over your " + legs() + "." + cuddle());
+        sexEnd(40);
+    }
+
+    // She Rides You (after her first time; not for taurs)
+    function rideYou() {
+        var pc = PC(), s = S(), x = fitIdx(), naga = isNaga();
+        if (x < 0) x = 0;
+        sexHead();
+        out("You lie back on the bed and tell Syri that tonight, she’s driving. " + say("Oh, I am <i>so</i> driving,") + " she says, climbing on top of you and straddling your " + (naga ? "coils" : "[pc.hips]") + ". Her cock bobs over your [pc.belly], stiff and drooling, and her " + (hell() ? "heavy, muscled" : "toned") + " thighs squeeze your sides.");
+        out("\n\nShe reaches back, wraps her fingers around your [pc.cock " + x + "] and holds it steady, rubbing your [pc.cockHead " + x + "] back and forth through her wet lips just to watch your face. Then she sinks down, slow and deliberate, until she’s sitting all the way down on you with a long, contented groan. " + say("Mmmm. There we go. Perfect fit."));
+        out("\n\nSyri rides you at her own pace: slow, rolling grinds at first, her hips rocking back and forth with your cock buried in her, then faster, bouncing in your lap until her " + (hell() ? "huge tits" : "breasts") + " jiggle and her balls slap against your [pc.belly]. Her cock bobs in front of you with every bounce, slinging pre across your chest. " + say("Look at you,") + " she grins down at you, panting. " + say("All mine. Hands on my hips, Steele. And don’t you dare touch my dick. I wanna cum from this.") + " You do as you’re told.");
+        out("\n\nShe gets there fast. Her rhythm stutters, she grinds down hard and holds there, and her pussy squeezes you in long, rippling waves while her knot puffs up and her cock blasts thick ropes of cum all over your chest and face, completely untouched. It’s too much: you grab her hips, thrust up into her, and cum hard, pumping her full of your [pc.cumNoun] while she shudders and whines on top of you.");
+        P(function () { pc.orgasm(); });
+        P(function () { s.orgasm(); });
+        P(function () { pc.applyCumSoaked(); });
+        bump("FUCKED_SYRI_COUNT");
+        F().TN_SYRI_PUSSY_SEX = (F().TN_SYRI_PUSSY_SEX || 0) + 1;
+        out("\n\nSyri collapses forward onto your chest, right into her own mess, and doesn’t seem to care in the slightest. " + say("Oops,") + " she giggles, licking a streak of her cum off your cheek. " + say("Friendly fire.") + " She stays right where she is, with you still inside her, and wraps her tail around your " + legs() + "." + cuddle());
+        sexEnd(40);
+    }
+
+    // Scissor (Steele with a pussy; not for taurs)
+    function scissor() {
+        var pc = PC(), s = S(), naga = isNaga();
+        sexHead();
+        out("You pull Syri down onto the bed with you, kissing her, and tell her you want to feel her new pussy against yours. Her ears perk right up. " + say("Oh, okay, <i>that’s</i> a fun idea. Hang on, gotta, uh... move some stuff out of the way.") + " She grabs her balls and her half-hard cock and hauls them up onto her belly, giggling.");
+        if (naga) out("\n\nIt takes a little shuffling with your long tail, but soon she’s straddling your coils, one leg hooked over you, and her pussy is pressed flush against yours.");
+        else out("\n\nIt takes a little shuffling, a few elbows in the wrong places and one knee to the ribs (" + say("Sorry! Sorry.") + "), but soon your legs are scissored together and her pussy is pressed flush against your [pc.cunt].");
+        out("\n\nThe first slow grind makes you both gasp. She’s hot and slick, and her little clit rubs right against yours. Syri starts to rock her hips, and you rock back, and soon you’ve found a rhythm, your wet lips sliding together, your juices mixing and running down your thighs. Her cock lies hard across her stomach, twitching and drooling pre into her fur with every grind. " + say("Fuck, this is so <i>weird</i>,") + " she moans. " + say("Weird good. Real good. Don’t stop."));
+        out("\n\nYou both grind harder and faster, until the bed’s shaking and she’s got a fistful of your " + (naga ? "tail" : "[pc.leg]") + " for leverage. You cum first, pussy spasming against hers, and Syri follows right after with a howl, her new pussy fluttering against yours while her knot swells and her cock sprays cum across her chest and up onto your " + (naga ? "scales" : "[pc.legOrLegs]") + ".");
+        P(function () { pc.orgasm(); });
+        P(function () { s.orgasm(); });
+        out("\n\nAfterwards, she crawls up beside you, still twitching, and flops into your arms. " + say("Okay, that’s going on the list,") + " she mumbles. " + say("The good list.") + cuddle());
+        sexEnd(35);
+    }
+
+    // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
     function pageHtml() {
         var f = F(), state;
         if (!S()) state = "No game loaded.";
-        else if (on()) state = "Syri has a pussy right now (fitted " + (f.TN_SYRI_PUSSY_TIMES || 1) + " time" + ((f.TN_SYRI_PUSSY_TIMES || 1) === 1 ? "" : "s") + "). Her Pussy in her menu has Go Back? to remove it.";
+        else if (on()) state = "Syri has a pussy right now (fitted " + (f.TN_SYRI_PUSSY_TIMES || 1) + " time" + ((f.TN_SYRI_PUSSY_TIMES || 1) === 1 ? "" : "s") + "). Her Pussy in her menu has Go Back? to remove it." +
+            (healed() ? " Her sex menu has Eat Her Out, " + (virgin() ? "Her First Time" : "Fuck Her Pussy, She Rides You") + " and Scissor." : " Her sex scenes unlock tomorrow (doctor’s orders).");
         else if (hasVagina()) state = "Syri already has a pussy from something else, so this mod stays out of it.";
         else if (lover()) state = "Syri's your lover: ask her with A Pussy? (Talk on your ship or at the Freezer, or her menu at Burt's).";
         else state = "Shows up once Syri is your lover (after her quest, tell her you love her too in the Love? talk).";
-        return "Once Syri is your lover, Steele can talk to her about getting a pussy as well as her cock. She decides for herself; if she says yes, Steele BioMed fits one (no heat, no pups), and she can have it taken out again." +
+        return "Once Syri is your lover, Steele can talk to her about getting a pussy as well as her cock. She says no at first; talk her round and Steele BioMed fits one (no heat, no pups), and she can have it taken out again. From the next day, her sex menus get new scenes for it." +
             "\n\n<b>Now</b>\n" + state +
             "\n\nRemove this mod only after Go Back?: her body change is saved in your save.";
     }
@@ -386,7 +585,7 @@
             id: MOD_ID,
             name: NAME,
             author: "TN",
-            description: "Once Syri is your lover, talk to her about getting a pussy as well as her cock (and taking it out again).",
+            description: "Once Syri is your lover, talk her round to getting a pussy as well as her cock, with sex scenes for it (and taking it out again).",
             supportsToggle: true,
             getHtml: pageHtml
         });
@@ -404,11 +603,18 @@
         freezerTalk: freezerTalk,
         burtsSlot: burtsSlot,
         burtsCrotch: burtsCrotch,
+        crewSex: crewSex,
+        burtsSex: burtsSex,
         // for testing from the console
         _grow: grow,
         _remove: removeIt,
         _ask: askFirst,
         _reveal: reveal,
-        _page: pageHtml
+        _page: pageHtml,
+        _eat: eatHerOut,
+        _first: firstTime,
+        _fuck: fuckHer,
+        _ride: rideYou,
+        _scissor: scissor
     };
 })();

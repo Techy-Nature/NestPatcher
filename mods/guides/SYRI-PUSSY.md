@@ -36,15 +36,32 @@ Uveto and answer **Love Her Too**. (If you picked Hold On There, the option does
 - Her **Appearance** (ship, Burt's, the Freezer) describes her pussy behind her balls.
 - The button reads **Her Pussy**: **How Is It?** (a short chat) or **Go Back?** > **Remove It**
   (she has it taken out; her cock and balls stay) or **Keep It**.
-- The game's own sex scenes still play as usual; they just don't mention it. This mod adds no
-  new sex scene.
+- The game's own sex scenes still play as usual; they just don't mention it.
 - If you gave her the Cunt Sleeve from the Akkadi base, the clinic copies her old pussy from it,
   birthmark and all.
+
+## Sex scenes
+
+From the day after she has it fitted (doctor's orders: "no breaking it in till tomorrow"), her
+**sex menu** on your ship, at Burt's and at the Freezer gets these buttons at the end. Before then
+they show greyed out.
+
+1. **Eat Her Out:** any Steele. Go down on her; she still counts as a virgin afterwards.
+2. **Her First Time:** needs a cock that fits her. A slow, gentle scene that takes her virginity.
+3. After her first time, that button becomes **Fuck Her Pussy** (regular sex), and
+   **She Rides You** shows up next to it. Neither works for a tauric Steele; Fuck Her Pussy has a
+   taur version (from behind).
+4. **Scissor:** needs a pussy of your own. Not for a tauric Steele.
+
+On your ship, **Next** goes back to the main menu. At Burt's and the Freezer, it goes to the
+game's own wake-up scene, the same as her other scenes there. If she has her pussy taken out and
+fitted again, she's a virgin again.
 
 ## Settings
 
 Options > **Android Mods** / **TN Mod Settings** > **Syri's Pussy**: **On / Off**. Off hides
-**A Pussy?**. If she already has one, she keeps it and **Her Pussy** (with Go Back?) stays.
+**A Pussy?**. If she already has one, she keeps it, and **Her Pussy** (with Go Back?) and the
+sex scenes stay.
 
 **Remove the mod only after Go Back? > Remove It:** her body change is saved in your save.
 
@@ -54,3 +71,10 @@ Options > **Android Mods** / **TN Mod Settings** > **Syri's Pussy**: **On / Off*
 - `flags.TN_SYRI_PUSSY_ASKED` is `1` once you've brought it up.
 - `flags.TN_SYRI_PUSSY_TIMES` counts how many times it's been fitted.
 - `flags.TN_SYRI_PUSSY_BODY` holds her old numbers for Remove It.
+- `flags.TN_SYRI_PUSSY_DAY` is the day it was fitted (sex unlocks the day after).
+- `flags.TN_SYRI_PUSSY_ORAL` and `flags.TN_SYRI_PUSSY_SEX` count her pussy scenes; the sex scenes
+  also add to the game's `FUCKED_SYRI_COUNT`. Her virginity is the game's own
+  `syri.vaginalVirgin`.
+- Hooks: `window.tnSyriPussy.crewSex(i)` (end of `window.SyriCrewSexMenu`) and
+  `window.tnSyriPussy.burtsSex(i, wakeUp)` (end of `window.syriSexMenu`) add the buttons from
+  slot `i` on.
