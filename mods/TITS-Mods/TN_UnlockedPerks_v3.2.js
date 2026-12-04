@@ -98,6 +98,23 @@
         document.head.appendChild(style);
     }
 
+    // The level-up lists were built for 2-3 buttons per level (fixed row height, one line).
+    // With every class there are 4-8, so those rows wrap two per line. Vanilla rows (<= 3)
+    // aren't touched.
+    function ensureRowStyle() {
+        if (document.getElementById("tnUPRowStyle") || !document.head) return;
+        var rows = [];
+        for (var n = 4; n <= 24; n++) rows.push('.listRow[data-buttoncount="' + n + '"]');
+        function each(suffix) { return rows.map(function (r) { return r + suffix; }).join(","); }
+        var style = document.createElement("style");
+        style.id = "tnUPRowStyle";
+        style.textContent = each("") + "{height:auto!important;min-height:7.2em;}"
+            + each(" .buttonContainer") + "{flex-wrap:wrap!important;height:auto!important;align-content:center;padding:0.4em 0 0.6em;}"
+            + each(" .buttonContainer > *") + "{flex:0 0 calc(50% - 1em)!important;max-width:calc(50% - 1em);margin:0.15em 0.5em!important;box-sizing:border-box;}"
+            + each(" .buttonContainer button") + "{height:2.6em!important;min-height:2.6em;width:100%!important;}";
+        document.head.appendChild(style);
+    }
+
     function register() {
         if (window.tnModMenuActive !== true || typeof window.registerModMenu !== "function") return;
         if (window.registerModMenu.__tnUP) return;
@@ -139,4 +156,6 @@
         if (window.registerModMenu && window.registerModMenu.__tnUP) clearInterval(timer);
     }, 1000);
     try { register(); } catch (err) {}
+    try { ensureRowStyle(); } catch (err) {}
+    document.addEventListener("DOMContentLoaded", function () { try { ensureRowStyle(); } catch (err) {} });
 })();
