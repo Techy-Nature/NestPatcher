@@ -4,6 +4,7 @@ Description: Split Mel’Ysolte’s farewell, let you recruit her to the ship, t
 # v2.1 (2026-10-25): every sex ending (both Mouth scenes and both Body scenes) now offers Continue + Recruit, so taurs (who only get the Mouth scenes without the gates mod) can recruit her too.
 # v2.6 (2026-11-28): Talk menu in her cabin (clan, crews, FIRST-14, why she stays, the crew), ship-mode openings and endings for all four sex scenes, typo and double-space fixes.
 # v2.7 (2026-11-28): Sleep With (the ship bed's own partner slot, with night and morning scenes) and Breed Her (a clutch of 1 to 3 eggs, two weeks to lay, to the Tavros nursery, listed in the Pregnancy mod).
+# v3.2 (2026-12-04): Double Dick in her cabin (slot 8), both of your cocks in her slit at once, for a Steele with two or more (needs TN_MultiDick_v3.2.js). Not a breeding, so no clutch. Written by Neston.
 # Crew flag, Crew button, and slot count are real. Ship sex is not: it replays the FIRST-14 victory scenes by putting a temporary, unsaved Overqueen in enemy so loadInCunt and the other combat calls have someone to use. She is not a crew creature like Anno. YSOLTE_ON_SHIP only swaps a few station lines while a scene runs.
 
 Replace [content_first14.js]:
@@ -408,6 +409,7 @@ window.tnYsolteCabin = function () {
         addButton(0, "Back", mainGameMenu, "Back", "Leave her cabin.");
         addButton(5, "Talk", window.tnYsolteTalk, "Talk", "Talk with her about her clan, how she came to FIRST-14, and the rest of your crew.");
         if (eggs) { eggs.sleepButton(6); eggs.breedButton(7, window.tnYsolteCabin); }
+        if (typeof window.tnYsolteDDButton === "function") window.tnYsolteDDButton(8);
         return;
     }
     if (pc.hasCock()) addButton(0, "Mouth(Cock)", function () { window.tnYsolteRun(window.tnYsolteMouthCock, false); }, "Her Mouth (Cock)", "Her tongue, on your cock, in her cabin.");
@@ -423,8 +425,64 @@ window.tnYsolteCabin = function () {
     addButton(4, "Unrecruit", window.tnYsolteUnrecruit, "Unrecruit", "Send her back to the maintenance storage where you met her.");
     addButton(5, "Talk", window.tnYsolteTalk, "Talk", "Talk with her about her clan, how she came to FIRST-14, and the rest of your crew.");
     if (eggs) { eggs.sleepButton(6); eggs.breedButton(7, window.tnYsolteCabin); }
+    if (typeof window.tnYsolteDDButton === "function") window.tnYsolteDDButton(8);
     addButton(14, "Back", mainGameMenu, "Back", "Leave her to her coils.");
 };
+
+// ---------- v3.2 (2026-12-04): Double Dick (needs TN_MultiDick_v3.2.js and two or more cocks). Written by Neston. ----------
+(function () {
+    function q(t) { return "<i>“" + t + "”</i>"; }
+    function safe(fn, dflt) { try { var v = fn(); return v === undefined ? dflt : v; } catch (err) { return dflt; } }
+    function taurBlock() { return safe(function () { return pc.isTaur() && !(typeof window.tnBB === "function" && window.tnBB(pc)); }, false); }
+    function carrying() { return safe(function () { return flags.TN_YSOLTE_PREG_TS !== undefined && GetGameTimestamp() - Number(flags.TN_YSOLTE_PREG_TS) >= 3 * 1440; }, false); }
+    window.tnYsolteDDButton = function (slot) {
+        try {
+            if (!window.tnMultiDick) return;
+            window.tnMultiDick.offer(slot, "Double Dick", window.tnYsolteDoubleDick,
+                "Both of your cocks in her slit at once. A queen takes tribute in full.",
+                taurBlock() ? "Your body configuration makes this impossible." : "");
+        } catch (err) {}
+    };
+    window.tnYsolteDoubleDick = function () {
+        var MD = window.tnMultiDick;
+        clearOutput();
+        clearBust();
+        showBust("OVERQUEEN");
+        if (typeof showName === "function") showName("Mel’Ysolte");
+        author("Neston");
+        var d = MD.pick(800, 800), a = d.a, b = d.b, extra = MD.extraCount(d);
+        var first = !(Number(flags.TN_YSOLTE_DD) > 0), many = MD.n() > 2, naga = safe(function () { return pc.isNaga(); }, false);
+        var taur = safe(function () { return pc.isTaur(); }, false);
+        var t = [];
+        if (first) {
+            t.push("You strip, and Mel’Ysolte’s hood flares all the way open. Her forked tongue flickers out, tastes the air, and stays out a moment too long. " + q(many ? "Sssavior. You hid " + MD.word(MD.n()) + " of them from me on FIRST-14?" : "Two. You hid two from me on FIRST-14?") + " Her coils are already sliding across the bunk toward you. " + q("Every one of them is tribute owed to your queen. I will collect it. All at once."));
+        } else {
+            t.push("Mel’Ysolte’s hood flares the moment you start undressing. " + q("Both again,") + " she says. It isn’t a question. " + q("Good. A queen does not take her tribute in installments."));
+        }
+        if (carrying()) t.push("Her belly is round and heavy with your clutch, and she arranges her coils around it with great care before she reaches for you. " + q("Gently near the eggsss. Nowhere else."));
+        if (taur) {
+            t.push("She has you stand over the bunk, and then she rises up beneath you, a column of scales and muscle sliding along your belly until her slit is pressed to your " + MD.ckh(a) + " and your " + MD.ckh(b) + " at once. Her clawed hands find both shafts and hold them together.");
+        } else if (naga) {
+            t.push("Your coils and hers find each other on the bunk, loop over loop, until it’s impossible to tell where you end and she begins. She guides your " + MD.ck(a) + " and your " + MD.ck(b) + " together with both clawed hands, pressing their heads against her slit side by side.");
+        } else {
+            t.push("She pushes you down onto your back and rises over you, her lower coils looping around your [pc.legOrLegs] and your waist. With both clawed hands she gathers your " + MD.ck(a) + " and your " + MD.ck(b) + " together and holds them upright, side by side, like a single offering.");
+        }
+        t.push("Then she lowers herself onto both at once. Her slit is hot and slick and impossibly strong, and it opens around the pair of them the way it opened around one, slowly, inch by inch, like a door that knows exactly how wide it needs to be. Your cocks are crushed together inside her, every vein of one dragging against the other. Mel’Ysolte hisses through her fangs, long and low, and doesn’t stop until she’s taken both to the root.");
+        if (!d.fitA || !d.fitB) t.push("Even she has to stop halfway. Her hood trembles, and for a moment you see her jaw tighten. " + q("Large,") + " she admits through her fangs, " + q("but not too large. Nothing is too large for an Overqueen.") + " She sinks the rest of the way to prove it.");
+        if (extra) t.push("That leaves " + MD.others(d) + ", and she isn’t about to waste " + MD.s(d, "it", "them") + ". The tip of her tail curls up out of her coils and winds around " + MD.s(d, "it", "them") + ", smooth scales squeezing in time with the rest of her.");
+        t.push("She moves the way she always does, a slow ripple from her hood down through her hips, but with two cocks inside her every wave grinds your cocks against each other as well as against her. It’s almost too much. She holds you down through it and watches your face. " + q("Look at me,") + " she orders, every time your eyes start to close. " + q("You will see your queen when you pay her."));
+        t.push("You last nowhere near as long as you’d like. When she feels both of you start to throb she clamps down and holds you at the deepest point, coils tightening all over, and you cum like that, pinned and helpless, both cocks flooding her slit with [pc.cum] at once until it spills out around them" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "jerks", "jerk") + " in the grip of her tail and paint" + MD.s(d, "s", "") + " her scales" : "") + ". She shudders through her own climax, hood quivering, and doesn’t let either cock slip free until you’re completely spent.");
+        t.push("Afterward she stays coiled around you on the bunk, tongue flickering lazily against your neck. " + q("Paid in full,") + " she murmurs. " + q("For today."));
+        if (first) t.push("<b>This isn’t Breed Her, so it won’t give her a clutch.</b>");
+        for (var i = 0; i < t.length; i++) output((i ? "\n\n" : "") + t[i]);
+        flags.TN_YSOLTE_DD = (Number(flags.TN_YSOLTE_DD) || 0) + 1;
+        flags.YSOLTE_SEXED = (flags.YSOLTE_SEXED || 0) + 1;
+        safe(function () { pc.orgasm(); });
+        processTime(40 + Math.floor(Math.random() * 10));
+        clearMenu();
+        addButton(0, "Back", window.tnYsolteCabin, "Back", "Back to her cabin on the ship.");
+    };
+})();
 
 // ---------- v2.6 (2026-11-28): Talk. Her clan, her salvage crews, FIRST-14, and the rest of your crew. Written by Neston. ----------
 (function () {

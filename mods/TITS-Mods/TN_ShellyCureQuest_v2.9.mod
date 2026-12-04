@@ -9,6 +9,7 @@ Author: Neston
 # Android Mods > Shelly Cure Quest has a setting for whether Dr. Lash's sterilization also removes Steele's genitals.
 # Once she's cured, her cabin Sex menu opens: First Time, then Make Love (affection 5+), She Rides, Eat Her Out, Her Mouth and Grind.
 # Scenes support bipedal, taur and naga Steele, herms, cockvines and cunt-snakes. Sex scenes written by Techy-Nest.
+# v3.2 (2026-12-04): Double Dick in her Sex menu (slot 5), her pussy and her ass at once, for a Steele with two or more cocks (needs TN_MultiDick_v3.2.js). Written by Neston.
 # Cured busts come from TN_ShellyCureBusts.js. List it before this mod in enabled.txt. Without it she keeps her old busts.
 # 2026-10-26: hooks for TN_ShellyFamily.mod (pill line, conception, pregnant text and busts). Harmless without it.
 # 2026-11-02 (Modv2.8 fix): Dr. Lessau now sees the eggs. The inventory check read pc.inventory as an array, but the game keeps items in pc.inventory.storage.
@@ -1146,6 +1147,7 @@ Add JS:
     else addDisabledButton(3, "Her Mouth", "Her Mouth", "You need something for her to put her mouth on.");
     if (g.vag || g.tailCunt) addButton(4, "Grind", function () { sexGrind(first); }, "Grind", "Grind against Shelly.");
     else addDisabledButton(4, "Grind", "Grind", "Requires a vagina or a tail-cunt.");
+    try { if (window.tnMultiDick) window.tnMultiDick.offer(5, "Double Dick", function () { sexDoubleDick(first); }, "Her pussy and her ass at once."); } catch (err) {}
     if (!first) addButton(14, "Back", toCabin, "Back", "Return to her cabin.");
   }
 
@@ -1323,6 +1325,49 @@ Add JS:
   }
 
   // ---------- Aftercare ----------
+  // ---------- 7. Double Dick (v3.2, needs TN_MultiDick_v3.2.js and two or more cocks; written by Neston) ----------
+  function sexDoubleDick(first) {
+    sexScene();
+    var MD = window.tnMultiDick, g = gear(), body = bodyType();
+    var npc = typeof chars !== "undefined" && chars ? chars.SHELLY : null;
+    var vc = 300, ac = 180;
+    try { if (npc && typeof npc.vaginalCapacity === "function") vc = Number(npc.vaginalCapacity(0)) || vc; } catch (err) {}
+    try { if (npc && typeof npc.analCapacity === "function") ac = Number(npc.analCapacity()) || ac; } catch (err) {}
+    var d = MD.pick(vc, ac), a = d.a, b = d.b, extra = MD.extraCount(d), many = MD.n() > 2;
+    var knot = false;
+    try { knot = !!(pc.hasKnot && pc.hasKnot(a)); } catch (err) {}
+    var seen = num("DD") > 0, t;
+    t = seen
+      ? "Shelly spots where your hands are going and bites her lip. " + say("Both again?") + " She’s already wriggling out of her clothes. " + say("Yes. Please. I’ve been thinking about it all week.")
+      : "Shelly’s eyes go wide when you undress, and she counts. Then she counts again. " + say(many ? MD.word(MD.n()).charAt(0).toUpperCase() + MD.word(MD.n()).slice(1) + "? You’ve got " + MD.word(MD.n()) + ", and you never said?" : "Two? You’ve got two, and you never said?") + " She laughs, a little breathless, and her cheeks go hot under the chocolate of her skin. " + say("I’ve never… not both at once. Not with all the eggs in the way. I want to try. Will you go slow?");
+    if (body === "taur") {
+      t = p(t, "Your tauric body won’t fit on her bunk, so Shelly scoots to the edge of the mattress, pulls her knees up to her chest and holds them there. You step over her, forelegs braced either side of the bunk, and she reaches up under your barrel with both hands to guide you herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+    } else if (body === "naga") {
+      t = p(t, "You coil your tail beneath her and lift her into a nest of warm scales, her back against one loop and her legs draped over another, spread wide. She reaches down and guides you herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+    } else {
+      t = p(t, "You sit back against the wall of her bunk, and Shelly climbs into your lap facing you, knees either side of your hips. She takes one cock in each hand and lines them up herself: your " + MD.ck(a) + " against her pussy, your " + MD.ck(b) + " against her ass.");
+    }
+    t = p(t,
+      say("Slow,") + " she reminds you, and you are. Her pussy is slick and takes your " + MD.ckh(a) + " easily, but her ass is tight and nervous, and it’s a long minute of tiny pushes, deep breaths and soft words before it lets you in. When you’re finally inside both of her, she goes still and just shakes. " + say("Oh,") + " she whispers. " + say("Oh, that’s… I’m so <i>full.</i>") + " " + byCure({
+        pink: "Her arousal smells like spun sugar, and it’s getting stronger by the second.",
+        red: "Her warm, musky scent fills the cabin, and she buries her face in your shoulder to hide how much she’s enjoying this.",
+        blue: "Without the bunny ears, every expression shows on her face, and right now that face is stunned and blissful.",
+        lash: "She’s so sensitive since the cure that she’s already trembling on the edge, and you haven’t even moved yet."
+      })
+    );
+    if (!d.fitA || !d.fitB) t = p(t, "It’s more than she should be able to take, and you both know it. She squeezes her eyes shut and breathes through it, and when you ask if you should stop she shakes her head hard. " + say("Don’t you dare. Just… give me a second."));
+    if (extra) t = p(t, "That leaves " + MD.others(d) + " pressed against her belly, and Shelly isn’t about to leave " + MD.s(d, "it", "them") + " out. She wraps her hands around " + MD.s(d, "it", "them") + " and strokes in time with your thrusts.");
+    t = p(t,
+      "You start slow, rocking both shafts in together, and she moans so loudly the first time you bottom out that she claps a hand over her own mouth. " + (bunny() ? "Her ears fold back flat, then spring up again, " : "She tosses her hair back, ") + "and she starts moving with you, faster and faster, until she’s gasping your name with every stroke." + (g.herm ? " Her free hand slips down to your [pc.vagina] and keeps it busy." : ""),
+      "She cums first, hard, both holes squeezing you at once, and it drags you over the edge right after her. You flood her pussy and her ass with [pc.cum] together" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "spurts", "spurt") + " across her belly" : "") + (knot ? ", and your knot swells and locks her down on you" : "") + ". " + pillLine()
+    );
+    if (!first) t = p(t, "Afterward she sags against you, boneless and giggling. " + say("I didn’t know I could feel like that.") + (knot ? " You stay tied together for a long while before you slip free." : ""));
+    else if (knot) t = p(t, "You stay tied together for a long while before you slip free.");
+    t = t + firstClosing(first);
+    setF("DD", num("DD") + 1);
+    if (window.tnShellyFamily) t += window.tnShellyFamily.afterCum(g);
+    finishSex(t);
+  }
   function finishSex(text, noOrgasm) {
     if (window.tnShellyFamily) text = window.tnShellyFamily.sexText(text);
     output(text);
