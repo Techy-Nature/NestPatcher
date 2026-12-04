@@ -4,7 +4,7 @@ Tools for modders: see mod errors and type JavaScript into the running game. Bot
 while **Debug Mode** is on, so players who never turn it on never see them.
 
 The desktop half (`TN_DevTools_v3.2.mod`) is by **jfmherokiller** (NestPatcher PR 118). The Debug
-Mode gate and the Android half (`TN_DevTools_v3.2.js`) were added on top of it.
+Mode gate and the Android half (`DEVToolsAndroid_v3.2.js`) were added on top of it.
 
 ## Turn on Debug Mode
 
@@ -34,7 +34,7 @@ With Debug Mode off, nothing opens and F12 does nothing. If you turn Debug Mode 
 F12 to open DevTools (no restart needed). Ctrl+Shift+I (Cmd+Opt+I on a Mac) still opens DevTools
 the way Electron always did.
 
-## Android: `TN_DevTools_v3.2.js`
+## Android: `DEVToolsAndroid_v3.2.js`
 
 On in `enabled.txt` by default; it stays hidden until Debug Mode is on. Needs `AndroidModMenu_v2.9.js`.
 

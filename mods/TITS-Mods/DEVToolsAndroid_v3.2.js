@@ -1,4 +1,4 @@
-/* TN_DevTools (Modv3.2) - NestPatcher mod for Trials in Tainted Space 0.9.169. ANDROID.
+/* DEVToolsAndroid_v3.2.js (Modv3.2) - NestPatcher mod for Trials in Tainted Space 0.9.169. ANDROID.
    The Android partner of TN_DevTools_v3.2.mod (by jfmherokiller, NestPatcher PR 118),
    which opens Chromium's DevTools on desktop. Android has no DevTools window or F12, so
    this adds a small console inside the game instead:
@@ -11,7 +11,7 @@
    floating DEV button sits above the TN DEBUG button. Debug Mode off: no button, nothing
    to tap. Needs AndroidModMenu (it is the menu that has Debug Mode).
    Desktop: does nothing. Use TN_DevTools_v3.2.mod there for the real DevTools.
-   Turn it off by putting # in front of TN_DevTools_v3.2.js in enabled.txt and patching again.
+   Turn it off by putting # in front of DEVToolsAndroid_v3.2.js in enabled.txt and patching again.
    Written by Claude at TechyNest's behest. */
 (function () {
     "use strict";
