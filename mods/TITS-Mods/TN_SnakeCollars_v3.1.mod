@@ -15,7 +15,7 @@
 #     She shows in the ship's crew list and counts toward crew capacity.
 #   - Breed Her: either viper can carry your egg; it goes to the Tavros nursery.
 #   - Stats: the Blue Viper's line says when she wears your collar and where she is.
-# Needs TN_SnakeCollars_v3.1.js (the scenes, the menus, the collar count and her crew menu).
+# Needs TN_SnakeCollars_v3.2.js (or the older v3.1.js) (the scenes, the menus, the collar count and her crew menu).
 # Parts 8 and 9 sit next to TN_RooCrew's crew-list hooks and work with or without them.
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 # Written by Claude at TechyNest's behest. Checked against the 0.9.169 desktop files.

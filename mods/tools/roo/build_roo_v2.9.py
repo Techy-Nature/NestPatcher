@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build mods/TITS-Mods/TN_RooCrew_v2.9.js from William's doc data and the part files.
+"""Build mods/TITS-Mods/TN_RooCrew_v3.2.js from William's doc data and the part files.
 
 Usage: python3 build_roo_v2.9.py [roo_doc_data_v2.9.js]
   roo_doc_data.js comes from roo_doc_convert_v2.9.py (William's Google Doc, exported as Markdown).
@@ -9,7 +9,7 @@ roo_2 reassigns txt()).
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "..", "TITS-Mods", "TN_RooCrew_v2.9.js")
+OUT = os.path.join(HERE, "..", "..", "TITS-Mods", "TN_RooCrew_v3.2.js")
 PARTS = ["roo_1_engine.js", "roo_2_keys.js", "roo_3_recruit.js", "roo_4_crew_talk.js", "roo_5_orders.js",
          "roo_6_affection.js", "roo_7_sex.js", "roo_8_events.js", "roo_9_boot.js"]
 
@@ -27,6 +27,8 @@ HEADER = """/* TN Roo Crew v2.9 (Techy-Nest, 2026-11-09)
    Price: 50,000. Both are constants at the top (UNLOCK_CREDITS, PRICE).
    Flags all start with TN_ROO_. TN_ROO_STATE: 1 at Plutus' office, 2 aboard, 3 Tavros apartment,
    4 sold to someone else, 5 stayed with her family.
+   v3.2 (2026-12-04): "Double Dick" in her Sex menu (slot 10) for Steeles with two or more cocks,
+   needs TN_MultiDick_v3.2.js. Flag TN_ROO_DD.
    Built by mods/tools/roo/build_roo_v2.9.py; edit the parts there, not this file. */
 (function () {
 """

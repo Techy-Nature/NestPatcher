@@ -17,8 +17,13 @@ that mod's other scenes. With three or more cocks, the extra ones get their own 
 | `TN_AzraNoCock_v3.2.js` | `TN_AzraNoCock_v3.1.js` |
 | `TN_OlympiaLoyalty_v3.2.js` | `TN_OlympiaLoyalty_v3.1.js` |
 | `StephIrson_v3.2.js` | `StephIrson_v2.9.js` |
+| `TN_BreastBoobily_v3.2.js` (same name, replace it) | |
+| `TN_FeruzeCrew_v3.2.js` (same name, replace it) | |
+| `TN_SnakeCollars_v3.2.js` | `TN_SnakeCollars_v3.1.js` |
+| `TN_RooCrew_v3.2.js` | `TN_RooCrew_v2.9.js` |
+| `TN_ShekkaEggs_v3.2.js` | `TN_ShekkaEggs_v3.0.js` |
 
-The `.mod` files for these mods don't change. The `enabled.txt` in this pack already lists the
+You don't need to replace any `.mod` files: only a comment in some of them changed. The `enabled.txt` in this pack already lists the
 new names. If you keep your own `enabled.txt`, change the old names to the new ones and add
 `TN_MultiDick_v3.2.js` anywhere in the list.
 
@@ -35,6 +40,11 @@ Then re-patch as usual.
 | Azra No Cock | Double Dick | Azra's Sex menu | Works whether she still has her cock or not. |
 | Olympia's Loyalty | Double Dick | Olympia's crew menu, once she's loyal | She has a pussy (she does by default). |
 | Steph Irson | Double Dick | Steph's Sex menu | Nothing extra. |
+| Breast Boobily Crew | Double Dick | Her crew menu | Nothing extra. Her pussy and ass, with any extra cocks between her breasts. |
+| Feruze Crew | Double Dick | Her Sex menu, on the ship and at her hook-ups | Nothing extra. Her pussy and ass, with her tail around any extra cocks. |
+| Snake Collars | Double Dick | The Blue Viper's crew menu, and the Slavebreaker's (next to Breed) | Slavebreaker: obedience 33 or more. It isn't a breeding, so no egg. |
+| Roo Crew | Double Dick | Roo's Sex menu | Greyed out while she's saving herself for Missionary (until her pill has done its work). |
+| Shekka's Eggs | Double Dick | Shekka's Talk menu, next to Try for Eggs | She has asked you for eggs (or is carrying one). When she's ready to try and the cock in her pussy fits and is virile, it gives her an egg like Try for Eggs. While she carries, it's slow and careful. |
 
 Each mod's own switch still has to be on. All scenes have taur and naga versions, and a knot on
 the cock in her pussy gets a line of its own.
@@ -52,4 +62,4 @@ Options > **Android Mods** / **TN Mod Settings** > **Multi-Dick Scenes**.
 Delete `TN_MultiDick_v3.2.js` and the buttons go away. The v3.2 files of the other mods work
 fine without it. Nothing in your save depends on it except a few counters
 (`TN_SAEN_DD`, `TN_BX_DD`, `TN_AB_DD`, `TN_ANYX_DD`, `TN_AZRA_DD`, `TN_OLYMPIA_DD`,
-`TN_STEPH_DD`), which only decide whether a scene plays its first-time lines.
+`TN_STEPH_DD`, `TN_BB_DD`, `TN_FERUZE_DD`, `TN_BV_DD`, `TN_SB_DD`, `TN_ROO_DD`, `TN_SKE_DD`), which only decide whether a scene plays its first-time lines.

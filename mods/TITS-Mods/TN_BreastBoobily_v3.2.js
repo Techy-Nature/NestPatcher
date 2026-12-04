@@ -14,10 +14,11 @@
      "Hailey Harum" is the name on the credits, and both exist because her real name is so
      common. On the ship she goes by Jenna.
    - On the ship: a "Jenna" button in the crew list, with Talk (seven topics), Titfuck (needs a
-     cock), Nap on Her Pillows (anyone), and Send Away (she waits on her bench by the fountain, where
+     cock), Nap on Her Pillows (anyone), Double Dick (two or more cocks, needs
+     TN_MultiDick_v3.2.js), and Send Away (she waits on her bench by the fountain, where
      "Come Aboard" brings her back). She counts toward your crew capacity.
    - Flags (in your save): TN_BB_MET (1), TN_BB_CREW (1 = aboard, 0 = waiting on Tavros),
-     TN_BB_RECRUITED_TS, TN_BB_TALKS, TN_BB_TITFUCK, TN_BB_PILLOW.
+     TN_BB_RECRUITED_TS, TN_BB_TALKS, TN_BB_TITFUCK, TN_BB_PILLOW, TN_BB_DD.
      Setting (this device): tn.breastBoobily.v1.
 
    Needs TN_BreastBoobily_v3.2.mod (the plaza hook, the crew count and the crew list button).
@@ -284,6 +285,10 @@
         if (P(function () { return pc.hasCock(); }, false)) window.addButton(1, "Titfuck", titfuck, "Titfuck", "Six years of the galaxy wondering what it’d be like. Find out.");
         else window.addDisabledButton(1, "Titfuck", "Titfuck", "You need a cock for this.");
         window.addButton(2, "Nap on Her Pillows", pillow, "Nap on Her Pillows", "Rest your head on her chest and doze off. She helps you unwind first. Restores some HP and energy.");
+        P(function () {
+            if (window.tnMultiDick) window.tnMultiDick.offer(3, "Double Dick", doubleDick, "Two of you, and she’s got two holes. Then there’s the chest.");
+            return true;
+        });
         window.addButton(10, "Send Away", sendAway, "Send Away", "Ask her to wait for you on Tavros, by the " + spot("fountain", "palms") + " on the Residential Deck. You can pick her up there later.");
         window.addButton(14, "Back", window.mainGameMenu);
     }
@@ -408,6 +413,39 @@
         next();
     }
 
+    // Double Dick (needs TN_MultiDick_v3.2.js and two or more cocks): her pussy and her ass,
+    // with any extra cocks between her breasts.
+    function doubleDick() {
+        scene("Jenna");
+        var pc = PC(), MD = window.tnMultiDick;
+        var d = MD.pick(500, 300), a = d.a, b = d.b, extra = MD.extraCount(d), first = !num(F().TN_BB_DD);
+        var knot = P(function () { return pc.hasKnot(a); }, false);
+        if (first) {
+            out("Jenna catches you undressing and does a slow double take, like someone in one of her own courtroom scenes spotting a surprise witness. " + q("Objection,") + " she says. " + q("Counsel didn’t disclose there " + (MD.n() > 2 ? "were " + MD.word(MD.n()) : "were two") + " of those."));
+            para("You ask if the objection is sustained.");
+            para("She considers your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " for a long moment, then starts pulling her hoodie off. " + q("Overruled. Obviously. I want to see where this is going."));
+        } else {
+            out("Jenna sees your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and grins, already wrestling her hoodie over her head. " + q("The defense calls both witnesses again, Captain."));
+        }
+        para("She lies back on the bunk, and her chest settles over her like a pair of pale, freckled pillows, so vast you have to lift them out of the way to get a look at the rest of her. " + q("Yeah, sorry, they do that,") + " she says. " + q("You’ll have to work around them. Everyone does.") + " She hooks her knees up and spreads them, and you find her pussy already wet and the tight pink ring of her ass just below it.");
+        para(body({
+            biped: "You kneel between her thighs and line up both: your " + MD.ck(a) + " against her pussy, your " + MD.ck(b) + " against her ass.",
+            taur: "She scoots down until her hips hang off the edge of the bunk, and you rear up and plant your forelegs on either side of her. It takes some patient shuffling, and her hands guiding you from underneath, before you’ve got both lined up: your " + MD.ck(a) + " against her pussy, your " + MD.ck(b) + " against her ass.",
+            naga: "You wind your coils under her hips and lift her right where you want her, and line up both: your " + MD.ck(a) + " against her pussy, your " + MD.ck(b) + " against her ass."
+        }));
+        para(q("Slow,") + " she says, breathless. " + q("Really slow for the second one. I’ve never done this off camera. Or on camera. At all.") + " You go slow. Her pussy takes your " + MD.ckh(a) + " in one long, slippery slide, and her ass takes a lot more coaxing, but it gives at last, and you sink into both of her together. Jenna’s mouth falls open. Her whole chest heaves, and you feel it all the way down.");
+        if (!d.fitA || !d.fitB) para("It’s a lot more than she’s used to, and she says so, in a thin, wobbly voice. Then she grabs your " + body({ biped: "[pc.butt]", taur: "forelegs", naga: "coils" }) + " and holds you there. " + q("Don’t you dare pull out. I’m a professional. I can take a note."));
+        if (extra) para("That still leaves " + MD.others(d) + ", and Jenna has the obvious answer right there on her chest. She hefts her breasts in both arms and lets them close around " + MD.s(d, "your spare shaft", "the rest of you") + ", burying " + MD.s(d, "it", "them") + " in warm, soft, impossibly heavy cleavage. " + q("Nobody,") + " she says firmly, " + q("gets left out in my courtroom."));
+        para("Then you start to move. It takes a few strokes to find a rhythm for two shafts at once, and then it doesn’t matter anymore, because she’s rocking back to meet you and both of her holes are squeezing you in time. Her chest rolls in great heavy waves with every thrust, slapping against " + body({ biped: "your arms", taur: "your belly", naga: "your coils" }) + ", and she laughs and moans and swears in a way she was definitely never allowed to on air.");
+        if (knot) para("Your knot swells at the base of your " + MD.ck(a) + ". Jenna feels it press against her lips and her eyes go huge. " + q("Is that... oh. Oh, it’s going in. Okay. Okay!"));
+        para("She cums first, with a wail that rattles the bulkhead, both of her holes clamping down on you at once. You don’t last much longer. You bury yourself in her to the hilt and flood her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "erupts", "erupt") + " up out of her cleavage, splattering her chin" : "") + ".");
+        para("Afterwards she lies there in a sweaty, sticky heap " + (knot ? "with you still tied inside her, " : "") + "and stares at the ceiling. " + q("You know what this is?") + " she says at last. " + q("Season five. That’s what this is. That’s the cliffhanger they never let me shoot."));
+        bump("TN_BB_DD");
+        window.processTime(40);
+        P(function () { pc.orgasm(); });
+        next();
+    }
+
     function pillow() {
         scene("Jenna");
         var pc = PC();
@@ -490,6 +528,7 @@
         _crewApproach: crewApproach,
         _talk: talk,
         _titfuck: titfuck,
+        _doubleDick: doubleDick,
         _pillow: pillow,
         _page: pageHtml
     };
