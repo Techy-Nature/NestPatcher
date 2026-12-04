@@ -1,0 +1,161 @@
+/* TN Unlocked Perks for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
+   Lifts the level-up limits, like the old Flash save-editor days. Three switches, saved per
+   save (flags), all on to start:
+   - Both abilities (TN_UP_BOTH): take both Special Abilities at every level. A second tap
+     on a picked ability un-picks it.
+   - All classes (TN_UP_ALL): the Abilities tab lists every class's abilities (your own class
+     first), the Perks tab every class's perks, and Accept grants every class's perks at
+     their level. Perks several classes share (Second Attack, Heroic Reserves...) show once.
+   - Class attacks (TN_UP_ATTACKS): Headbutt, Paralyzing Shock, Flash Grenade, Pocket Sand
+     and Force Darts for every class, and Desperation, Die Another Day and Unnatural Reserves
+     trigger for any class that has them.
+   Stats > Perks always lists the perks you own from other classes.
+   Level requirements stay: an ability unlocks at its level, as usual.
+   Turning a switch off later keeps what you already took.
+   Needs TN_UnlockedPerks_v3.2.mod (the hooks in the game). Settings: TN Mod Settings /
+   Android Mods > "Unlocked Perks". */
+(function () {
+    "use strict";
+    if (window.tnUP) return;
+
+    var MOD_ID = "TN_UnlockedPerks";
+    var SWITCHES = [
+        { flag: "TN_UP_BOTH", label: "Both abilities", text: "Take both Special Abilities at every level." },
+        { flag: "TN_UP_ALL", label: "All classes", text: "Every class's abilities and perks; perks are granted at their level when you tap Accept." },
+        { flag: "TN_UP_ATTACKS", label: "Class attacks", text: "Headbutt, Paralyzing Shock, Flash Grenade, Pocket Sand and Force Darts for every class; Desperation, Die Another Day and Unnatural Reserves work for any class that has them." }
+    ];
+
+    function modOn() {
+        return (window.tnModMenuActive !== true || typeof window.isTnModEnabled !== "function") ||
+            window.isTnModEnabled(MOD_ID);
+    }
+    // Missing flag = on; 0 = off.
+    function on(flag) {
+        if (!modOn()) return false;
+        try { var f = window.flags; return !!f && f[flag] !== 0; } catch (err) { return false; }
+    }
+    function isPC(c) { try { return !!c && c === window.pc; } catch (err) { return false; } }
+
+    // The record that stands for a perk name: your own class's, else the first in the game's list.
+    function canonical(t, cls, list) {
+        var first = null;
+        for (var i = 0; i < list.length; i++) {
+            var p = list[i];
+            if (p.perkName !== t.perkName || p.autoGained !== t.autoGained) continue;
+            if (p.classLimit === cls) return p;
+            if (!first) first = p;
+        }
+        return first;
+    }
+
+    var api = {
+        both: function () { return on("TN_UP_BOTH"); },
+        // Choosable abilities shown on the Abilities tab.
+        abilities: function (list, cls) {
+            if (!on("TN_UP_ALL")) return list.filter(function (t) { return !t.autoGained && t.classLimit === cls; });
+            var picked = list.filter(function (t) {
+                return !t.autoGained && t.classLimit !== -1 && canonical(t, cls, list) === t;
+            });
+            var own = picked.filter(function (t) { return t.classLimit === cls; });
+            return own.concat(picked.filter(function (t) { return t.classLimit !== cls; }));
+        },
+        // Auto perks: does this record count for the character?
+        classOk: function (t, character, list) {
+            var cls = character && character.characterClass;
+            if (t.classLimit === cls) return true;
+            if (!isPC(character) || !on("TN_UP_ALL") || t.classLimit === -1) return false;
+            return canonical(t, cls, list) === t;
+        },
+        // Stats > Perks: own class, plus one record of every other class's perk (the list is
+        // already narrowed to perks the character has).
+        sheetOk: function (t, cls, list) {
+            if (t.classLimit === cls) return true;
+            if (!modOn() || t.classLimit === -1) return false;
+            return canonical(t, cls, list) === t;
+        },
+        // Add or remove an ability from the pending picks.
+        toggle: function (picks, e) {
+            var has = picks.some(function (t) { return t.perkName === e.perkName; });
+            return has ? picks.filter(function (t) { return t.perkName !== e.perkName; }) : picks.concat([e]);
+        },
+        attacks: function (c) { return isPC(c) && on("TN_UP_ATTACKS"); },
+        isClass: function (c, cls) {
+            try { if (c.characterClass === cls) return true; } catch (err) { return false; }
+            return isPC(c) && on("TN_UP_ATTACKS");
+        }
+    };
+    window.tnUP = api;
+
+    function ensureStyle() {
+        if (document.getElementById("tnUPStyle")) return;
+        var style = document.createElement("style");
+        style.id = "tnUPStyle";
+        style.textContent = ".tnUPCheck{display:flex;align-items:center;gap:0.7em;margin:0.9em 0 0.2em;max-width:560px;font-weight:bold;cursor:pointer;}"
+            + ".tnUPCheck input{appearance:none;-webkit-appearance:none;width:1.2em;height:1.2em;margin:0;flex:0 0 auto;border:0.12em solid var(--paleColor,#53677B)!important;border-radius:0.2em;background:var(--foregroundColorB,#2C3649)!important;box-shadow:0 0.15em 0.3em 0 var(--shadowColor,#202735);}"
+            + ".tnUPCheck input:hover{border-color:var(--focusColor,#00F5EF)!important;}"
+            + ".tnUPCheck input:checked{background:var(--highlightColor,#8D31B0)!important;border-color:var(--focusColor,#00F5EF)!important;box-shadow:inset 0 0 0 0.22em var(--foregroundColorB,#2C3649);}"
+            + ".tnUPNote{margin:0 0 0 1.9em;max-width:560px;opacity:0.85;}";
+        document.head.appendChild(style);
+    }
+
+    // The level-up lists were built for 2-3 buttons per level (fixed row height, one line).
+    // With every class there are 4-8, so those rows wrap two per line. Vanilla rows (<= 3)
+    // aren't touched.
+    function ensureRowStyle() {
+        if (document.getElementById("tnUPRowStyle") || !document.head) return;
+        var rows = [];
+        for (var n = 4; n <= 24; n++) rows.push('.listRow[data-buttoncount="' + n + '"]');
+        function each(suffix) { return rows.map(function (r) { return r + suffix; }).join(","); }
+        var style = document.createElement("style");
+        style.id = "tnUPRowStyle";
+        style.textContent = each("") + "{height:auto!important;min-height:7.2em;}"
+            + each(" .buttonContainer") + "{flex-wrap:wrap!important;height:auto!important;align-content:center;padding:0.4em 0 0.6em;}"
+            + each(" .buttonContainer > *") + "{flex:0 0 calc(50% - 1em)!important;max-width:calc(50% - 1em);margin:0.15em 0.5em!important;box-sizing:border-box;}"
+            + each(" .buttonContainer button") + "{height:2.6em!important;min-height:2.6em;width:100%!important;}";
+        document.head.appendChild(style);
+    }
+
+    function register() {
+        if (window.tnModMenuActive !== true || typeof window.registerModMenu !== "function") return;
+        if (window.registerModMenu.__tnUP) return;
+        window.registerModMenu({
+            id: MOD_ID,
+            name: "Unlocked Perks",
+            author: "Techy-Nest",
+            description: "Take both abilities at every level, every class's abilities and perks, and class attacks for everyone.",
+            supportsToggle: true,
+            onEnabledChange: function () { return true; },
+            getHtml: function () {
+                ensureStyle();
+                if (!window.flags) return "Load a game first: these switches are saved in your save file.";
+                var html = "Changes the level-up screen (Level Up / your level in the sidebar). New picks need Accept. Switching something off later keeps what you already took. Save the game after you change these.";
+                SWITCHES.forEach(function (s) {
+                    html += '<label class="tnUPCheck"><input type="checkbox" data-tn-up="' + s.flag + '"' + (on(s.flag) ? " checked" : "") + "><span>" + s.label + "</span></label>"
+                        + '<div class="tnUPNote">' + s.text + "</div>";
+                });
+                return html;
+            },
+            onBind: function (root) {
+                if (!root || !root.querySelectorAll) return;
+                Array.prototype.forEach.call(root.querySelectorAll("[data-tn-up]"), function (box) {
+                    var flag = box.getAttribute("data-tn-up");
+                    box.checked = on(flag);
+                    box.addEventListener("change", function () {
+                        if (!window.flags) return;
+                        if (box.checked) delete window.flags[flag];
+                        else window.flags[flag] = 0;
+                    });
+                });
+            }
+        });
+        window.registerModMenu.__tnUP = true;
+    }
+
+    var timer = setInterval(function () {
+        try { register(); } catch (err) {}
+        if (window.registerModMenu && window.registerModMenu.__tnUP) clearInterval(timer);
+    }, 1000);
+    try { register(); } catch (err) {}
+    try { ensureRowStyle(); } catch (err) {}
+    document.addEventListener("DOMContentLoaded", function () { try { ensureRowStyle(); } catch (err) {} });
+})();
