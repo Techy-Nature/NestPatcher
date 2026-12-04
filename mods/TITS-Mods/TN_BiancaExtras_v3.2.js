@@ -1,5 +1,5 @@
 /*
- * TN_BiancaExtras_v3.1.js - "Bianca Extras" (NestPatcher runtime mod, TiTS 0.9.168 / 0.9.169), Modv3.1
+ * TN_BiancaExtras_v3.2.js - "Bianca Extras" (NestPatcher runtime mod, TiTS 0.9.168 / 0.9.169), Modv3.2
  * Author: Neston. Scene text by William (Dr. Bianca Ketria Part 1 and Part 2 docs) unless marked.
  *
  * Needs TN_BiancaExtras_v3.0.mod (the game hooks). Fills in the parts of William's two Bianca
@@ -26,6 +26,10 @@
  *   TN_BX_CONFRONT_TS, TN_BX_SHIP (nights aboard), TN_BX_MISSIONARY, TN_BX_ANAL, TN_BX_DITZY,
  *   TN_BX_TREATED, TN_BX_BOOTHCOLD, TN_BX_MET_KASE, TN_BIANCA_FAMILIARITY. Sets the game's own
  *   BIANCA_CONFRONTED and BIANCA_MET_ANNO flags.
+ * Changes (Modv3.2, 2026-12-04): Double Dick (needs TN_MultiDick_v3.2.js and two or more cocks):
+ *   both of Steele's cocks at once, one in her pussy and one in her ass, with lines for extra
+ *   cocks, knots, taurs and nagas. On your ship (slot 10) and at her apartment (slot 4), once
+ *   you've had an Anal night with her. Flag: TN_BX_DD. Written by Claude.
  * Changes (Modv3.1, 2026-11-29): when Anno stays the night, Anno & Bianca (TN_AnnoBianca_v3.1.js)
  *   adds its two threesomes next to Sleep. Without that mod, nothing changes.
  * Changes (2026-11-27): Bianca has her own apartment, #156 at the west end of the Residential
@@ -794,6 +798,72 @@
             addDisabledButton(8, "?????", "?????", "Maybe someday, if things between you get more serious.");
             addDisabledButton(9, "?????", "?????", "Maybe someday, if things between you get more serious.");
         }
+        ddButton(10, "ship");
+    }
+    /* ---------- Double Dick (TN_MultiDick_v3.2.js; written by Claude for Neston) ---------- */
+    // Both of Steele's cocks at once: her pussy and her ass. Needs two or more cocks and one
+    // Anal night with her first. On the ship (slot 10) and at her apartment (slot 4).
+    function ddButton(slot, where) {
+        safe(function () {
+            var MD = window.tnMultiDick;
+            if (!MD) return;
+            var need = !compatible() ? "Your current form is incompatible with Bianca’s." :
+                (num("TN_BX_ANAL") ? null : "Bianca will want to try Anal with you before she takes two at once.");
+            MD.offer(slot, "Double Dick", function () { ddScene(where); },
+                where === "apt" ? "Two of you and one of her, by candlelight. She’s been curious ever since that night you took her ass." :
+                    "She’s already had you in both holes, one at a time. See how she likes them both at once.", need);
+        });
+    }
+    function ddText(where) {
+        var MD = window.tnMultiDick;
+        var p = MD.pick(safe(function () { return bianca.vaginalCapacity(0); }, 400), safe(function () { return bianca.analCapacity(); }, 300));
+        var a = p.a, b = p.b, more = MD.others(p), extra = MD.extraCount(p);
+        var first = !num("TN_BX_DD"), apt = where === "apt";
+        var knotA = safe(function () { return pc.hasKnot(a); }, false);
+        var t = "";
+        // Lead-in
+        if (first) {
+            t += "Bianca’s eyes keep drifting down to your " + (MD.n() > 2 ? "[pc.cocksLight]" : "pair of cocks") + ", and you’re fairly sure she isn’t aware she’s licking her lips. When you catch her at it, her ears go straight back and pink. <i>“I’m a doctor, [pc.name],”</i> she says, with immense dignity. <i>“I’m simply making… observations.”</i>\n\nYou ask her what she’s observed.\n\n<i>“That there are " + (MD.n() > 2 ? MD.word(MD.n()) + " of them" : "two of them") + ",”</i> she says, very quietly. <i>“And that I have two… well.”</i> She covers her face with both hands and laughs into them. <i>“Oh, goodness. Ever since that night you took my bottom, I’ve wondered what it would be like to have you in both. At the same time. Is that terrible of me?”</i>\n\nYou tell her it’s the least terrible thing you’ve heard all week.";
+        } else {
+            t += "You don’t even have to ask. Bianca sees your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " stirring and lets out a soft, hungry little noise, her tails swishing against the " + (apt ? "quilt" : "sheets") + ". <i>“Both again?”</i> she asks, already reaching for you. <i>“Please say both again.”</i>";
+        }
+        t += (apt ? "\n\nThe candles on her nightstand have burned down to stubs, and their light turns her golden fur to honey." : "\n\nThe cabin lights are low, and her golden fur glows in them.") + " She lies back and draws her knees up, spreading them wide, and her tails fan out on the bed beneath her. <i>“Gently at first,”</i> she murmurs. <i>“Doctor’s orders.”</i>";
+
+        // Getting both in
+        if (C.taur()) {
+            t += "\n\nShe scoots down until her hips are right at the edge of the mattress and hooks her legs over your forelegs. When you rear up and settle your forequarters on either side of her, she reaches down between her thighs and guides you herself, one shaft at a time: your " + MD.ck(a) + " to her slick, puffy pussy, and your " + MD.ck(b) + " lower, to the tight pucker of her ass.";
+        } else if (C.naga()) {
+            t += "\n\nYou wind your tail beneath her, loop over warm loop, until her hips rest on your coils and you can lift her exactly where you want her. She reaches down between her thighs and guides you herself, one shaft at a time: your " + MD.ck(a) + " to her slick, puffy pussy, and your " + MD.ck(b) + " lower, to the tight pucker of her ass.";
+        } else {
+            t += "\n\nYou kneel between her thighs and she reaches down to guide you herself, one shaft at a time: your " + MD.ck(a) + " to her slick, puffy pussy, and your " + MD.ck(b) + " lower, to the tight pucker of her ass. Her fingers linger on both, giving each a slow, admiring squeeze.";
+        }
+        t += " <i>“Both of you,”</i> she breathes. <i>“Oh, [pc.name]. Slowly.”</i>\n\nYou push forward, slowly. Her pussy takes your " + MD.ckh(a) + " with a wet, eager kiss, but her ass resists, then gives all at once, and Bianca’s mouth falls open in a silent gasp. You keep going, inch by careful inch, until she’s stretched around both of your shafts and you can feel them pressed together through the thin wall inside her.";
+        if (!p.fitA || !p.fitB) t += " It’s more than she’s ever taken, and she tells you so, breathless and shaking, her claws digging into the " + (C.taur() ? "fur of your forelegs" : (C.naga() ? "scales of your coils" : "backs of your arms")) + ". <i>“Don’t stop. I’m a big girl. I can take it.”</i>";
+        t += "\n\n<i>“Oh, stars,”</i> she whimpers. <i>“Oh, I’m so </i>full<i>.”</i> Her tails curl up around your " + (C.taur() ? "flanks" : (C.naga() ? "coils" : "waist")) + ", trembling. <i>“Medically speaking, this should not feel this good.”</i>";
+        if (extra) t += "\n\nThat still leaves " + more + ", and Bianca isn’t about to let " + MD.s(p, "it", "them") + " go to waste. Her fluffy tails find " + MD.s(p, "it", "them") + " first, coiling around " + MD.s(p, "your spare shaft", "the closest one") + " in a sleeve of soft golden fur" + (extra > 1 ? ", and her warm palm wraps around " + (extra > 2 ? "another, while the rest grind against her belly" : "the last one") : "") + ". <i>“Nobody gets left out,”</i> she says firmly, in the same voice she uses on patients. <i>“Not in my clinic.”</i>";
+        t += "\f";
+
+        // The fuck
+        t += "You start to move. It’s awkward for the first few strokes, finding the rhythm for two shafts at once, but Bianca helps you find it. She rocks her hips with you, rolling them in long, slow circles, until both cocks are sliding in and out of her in time and every thrust drags a broken little moan out of her throat.";
+        t += "\n\nThen she starts to beg. <i>“Faster. [pc.name], please. Harder. I won’t break.”</i> She won’t, and you give her what she asks for, pumping into both of her holes until the " + (apt ? "old bed frame is knocking against her bedroom wall" : "bunk is rattling against the bulkhead") + " and her heavy breasts are bouncing with every stroke. She comes once, almost by surprise, both holes clamping down on you so hard that you have to stop and hold still, and then she grabs your [pc.butt] and pulls you right back in. <i>“Don’t you </i>dare<i> stop.”</i>";
+        t += SB("thrust");
+        if (knotA) t += "\n\nYour knot swells at the base of your " + MD.ck(a) + ", and Bianca feels it. Her eyes go wide and she nods, frantic, rocking down to meet it. <i>“Yes. Lock us together. Please.”</i>";
+        t += "\n\nThe second one hits her harder. She throws her head back and cries out your name, her tails bristling straight out, her pussy and her ass rippling and milking your shafts in long, desperate waves. You can’t hold back against that. You bury yourself in her to the hilt and cum, flooding her pussy and her ass at the same time, pumping [pc.cum] into both of her holes until it spills back out around your shafts" + (extra ? ", while " + more + " " + MD.s(p, "erupts", "erupt") + " against her fur, painting her belly and her tails and her breasts" : "") + ". Bianca shudders and gasps through every pulse, her hands stroking your back, crooning to you.";
+        t += "\n\nAfterwards she lies tangled up with you, " + (knotA ? "still locked onto your knot, " : "") + "her head on your [pc.chest] and a hand resting on her sticky, swollen belly. <i>“I’m going to feel that tomorrow,”</i> she murmurs, sounding enormously pleased about it. <i>“I may have to cancel my morning appointments.”</i> She kisses you, slow and sweet. <i>“" + (isLover() ? "I love you. Both of you. All of you." : "Thank you, [pc.name]. That was… wonderful.") + "”</i>";
+        if (first) t += "\n\nShe’s asleep a minute later, with you still inside her.";
+        return t;
+    }
+    function ddScene(where) {
+        CTX.first = !num("TN_BX_DD");
+        play([ddText(where)], function () {
+            IncrementFlag("TN_BX_DD");
+            if (where === "apt") IncrementFlag("TN_BX_APT_SEX");
+            safe(function () { bianca.loadInCunt(pc, 0); });
+            safe(function () { bianca.loadInAss(pc); });
+            cum(); sexed();
+            safe(function () { processTime(60 + rand(30)); });
+            next(where === "apt" ? aptMorning : shipMorning);
+        }, { bust: "NUDE", author: "Claude" });
     }
     function shipMorning() {
         try {
@@ -1238,6 +1308,7 @@
         gate(1, "Missionary", function () { aptSex("apt_missionary"); }, "Make love to her face to face, slowly, by candlelight.", noCock);
         gate(2, "Foxxy-Style", function () { aptSex("apt_foxxy"); }, "She’s on her hands and knees and looking back at you. Take her from behind, slow and loving tonight.", noCock);
         gate(3, "Entwined", function () { aptSex("apt_entwined"); }, "Lie with her, pussy to pussy, and take all the time in the world.", C.vagOnly() ? null : "This one is for when you have a pussy and no cock.");
+        ddButton(4, "apt");
     }
     function aptMorning() {
         try {

@@ -1,4 +1,6 @@
-/* TN Azra No Cock for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
+/* TN Azra No Cock for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
+   v3.2: "Double Dick" (slot 8) in her Sex menu for Steeles with two or more cocks, whether
+   or not she still has her own. Needs TN_MultiDick_v3.2.js; without it the button doesn't show.
    Once Steele is Azra's stud, Steele can ask her to give up her cock. If she agrees, she
    makes a resorption serum in her lab and takes it: her cock and her balls go, her pussy
    stays. Her body really changes (it's saved in your save), and she keeps a sample of the
@@ -20,7 +22,7 @@
      feature (flags.artistOverrides / flags.pathOverrides). Setting: Edited art (the
      default) or Clothed.
    - Flags: TN_AZRA_NOCOCK (1 = she took the serum), TN_AZRA_NOCOCK_BODY (her old cock and
-     balls, as text, for Regrow It), TN_AZRA_NOCOCK_TIMES (how many times she took it).
+     balls, as text, for Regrow It), TN_AZRA_NOCOCK_TIMES (how many times she took it), TN_AZRA_DD (Double Dick count).
    - Turned off (Android switch): the "Her Cock" offer goes away. If she already has no cock,
      she stays that way, the scene fixes keep working, and Regrow It stays in her menu, so
      nothing breaks. Remove the mod only after Regrow It: her body change is in your save.
@@ -426,6 +428,10 @@
 
     // Her Sex menu (end of the game's menu).
     function afterSexMenu() {
+        P(function () {
+            if (window.tnMultiDick) window.tnMultiDick.offer(8, "Double Dick", doubleDick, "Take Azra to bed and fill her pussy and her ass at the same time.");
+            return true;
+        });
         if (!on()) return;
         addDisabledButton(2, "Hyper Docking", "Hyper Docking", "There’s nothing left between Azra’s legs to dock with.");
         addButton(5, "Eat Her Out", eatOut, "Eat Her Out", "Azra is a whirl of activity in her lab. You could slip under her workbench and give her smooth, bare pussy some attention while she works.");
@@ -573,6 +579,55 @@
     }
 
     // ---------------------------------------------------------------------------
+    // Double Dick (v3.2): her pussy and her ass at once, in her bed.
+    // ---------------------------------------------------------------------------
+    var DD = null;
+    function doubleDick() {
+        var pc = PC(), a = A(), MD = window.tnMultiDick;
+        DD = MD.pick(P(function () { return a.vaginalCapacity(0); }, 600), P(function () { return a.analCapacity(); }, 400));
+        var x = DD.a, y = DD.b, extra = MD.extraCount(DD), first = !F().TN_AZRA_DD, hers = azraHasCock();
+        head(true);
+        if (first) {
+            out("Azra’s eyes drop to your crotch as you undress, and she puts on her scientist’s face, the one she wears at the microscope. " + say(MD.n() > 2 ? "Fascinating. " + MD.word(MD.n()).charAt(0).toUpperCase() + MD.word(MD.n()).slice(1) + " of them." : "Fascinating. Two of them.") + " She tilts her angular snout. " + say("You know, I’ve borne a great many eggs. I’m <i>quite</i> sure I could take two at once.") + " A beat. " + say("Purely in the interest of science, of course."));
+            out("\n\nYou ask her whether science wants them in her pussy or her ass.");
+            out("\n\nThe gold of her cheeks goes a deep, rosy bronze. " + say("...Both,") + " she says. " + say("Science wants both."));
+        } else {
+            out("Azra sees your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and lets out a happy little chirp, already shrugging out of her clothes. " + say("Another experiment?") + " she asks, and pulls you toward her bed by the hand.");
+        }
+        out("\n\nShe climbs onto the bed on her hands and knees and spreads her wings over you like a tent, tail lifting high out of the way. Her peach-scented pussy is already glistening between her thick golden thighs, the tendrils inside stirring at the scent of you" + (hers ? ", her own cock hanging heavy and half-hard beneath her" : "") + ". " + say("There’s lubricant in the drawer,") + " she says over her shoulder. " + say("Use a lot. That’s not a request."));
+        out("\n\nYou use a lot. Then you " + (P(function () { return pc.isTaur(); }, false) ? "rear up over her, settle your forelegs on the bed on either side of her," : (P(function () { return pc.isNaga(); }, false) ? "coil up behind her, lifting yourself until your hips are level with hers," : "kneel behind her,")) + " and line up both: your " + MD.ck(x) + " against her pussy, and your " + MD.ck(y) + " against the tight ring of her ass.");
+        out("\n\nHer pussy takes you first, with a wet, hungry pull, and the tendrils are on your " + MD.ckh(x) + " the instant you’re inside, coiling and squeezing and pumping their warm venom into you. Your " + MD.ck(y) + " throbs in sympathy, harder than it has any right to be, and you push it into her ass while you can still think straight. She resists, then opens all at once, and Azra lets out a long, quavering trill that rattles the feathers of her wings. You keep pressing until you’re buried in both of her, and you can feel your shafts grinding together through the thin wall between.");
+        if (!DD.fitA || !DD.fitB) out("\n\nIt’s too much, and she takes it anyway. Her claws shred the sheets and her whole tail quivers. " + say("I have pushed out eggs bigger than... no, I haven’t. I haven’t. Oh, my stars. Don’t stop."));
+        if (extra) out("\n\nThat still leaves " + MD.others(DD) + ". Azra reaches back, finds " + MD.s(DD, "it", "them") + " without looking, and wraps her long, clever fingers around " + MD.s(DD, "it", "as many as she can hold") + ". " + say("No specimen left behind,") + " she gasps.");
+        P(function () { processTime(15); });
+        P(function () { pc.changeLust(50); });
+        clearMenu();
+        addButton(0, "Next", doubleDick2);
+    }
+    function doubleDick2() {
+        var pc = PC(), a = A(), MD = window.tnMultiDick, x = DD ? DD.a : 0, extra = DD ? MD.extraCount(DD) : 0, hers = azraHasCock();
+        var knot = P(function () { return pc.hasKnot(x); }, false);
+        head(true);
+        out("You start to move, and the venom does the rest. Every stroke through her pussy drags you through another warm, buzzing squeeze of tendrils, and the heat of it spreads down both of your shafts until you’re fucking her harder than you meant to. Azra doesn’t mind. She shoves back against you, meeting every thrust, and her wings beat against the air hard enough to blow the pillows off the bed.");
+        out("\n\n" + say("Yes. Yes, my stud. Fill me up. Fill me <i>everywhere</i>."));
+        if (hers) out("\n\nHer own cock is swinging under her, rock-hard now and dribbling a long, sticky rope onto the sheets with every stroke. You reach under her and wrap your hand around it, and she makes a noise like a kettle.");
+        if (knot) out("\n\nYour knot starts to swell at the base of your " + MD.ck(x) + ". Azra feels it catch on her lips and moans, rocking back to take it. " + say("Do it. Tie us together. I want every drop."));
+        out("\n\nShe comes first, with a shriek she muffles into the mattress. Her pussy and her ass both clamp down on you at once, and the tendrils go wild, squeezing and stroking and flooding you with venom, and you don’t stand a chance. You slam into her to the hilt and cum, pumping her pussy and her ass full of [pc.cum] at the same time" + (hers ? ", while her cock sprays all over her sheets" : "") + (extra ? ", and " + MD.others(DD) + " " + MD.s(DD, "erupts", "erupt") + " in her fist, painting the small of her back" : "") + ".");
+        out("\n\nAfterwards she curls up around you, wings and tail and all, and refuses to let you go" + (knot ? ", not that you could if you wanted to" : "") + ". " + say("Results,") + " she murmurs sleepily, a hand on her full belly, " + say("conclusive. We should replicate them. Often."));
+        P(function () { processTime(30); });
+        P(function () { a.loadInCunt(pc, 0); });
+        P(function () { a.loadInAss(pc); });
+        P(function () { pc.orgasm(); });
+        P(function () { a.orgasm(); });
+        P(function () { IncrementFlag("AZRA_SEXED"); });
+        P(function () { IncrementFlag("TN_AZRA_DD"); });
+        P(function () { window.azraSexCooldown(1440); });
+        DD = null;
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+    }
+
+    // ---------------------------------------------------------------------------
     // Her bed visit (the game's morning page after "Azra sneaks into your bed")
     // ---------------------------------------------------------------------------
     function bed() {
@@ -690,6 +745,7 @@
         _ask: askRemove,
         _askRegrow: askRegrow,
         _eatOut: eatOut,
+        _doubleDick: function () { doubleDick(); },
         _hookOutput: hookOutput,
         _hookBust: hookBust,
         _page: pageHtml

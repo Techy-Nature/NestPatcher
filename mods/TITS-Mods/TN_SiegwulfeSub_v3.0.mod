@@ -21,6 +21,8 @@ Author: Neston
 #     picking the material and the tag engraving. The game's domme version (her collaring
 #     Steele) only shows while she's a domme.
 #   - Her other domme extras (leash, belly ride, treats) wait until she's flipped back.
+#   - v3.2 (2026-12-04): Sex > Double Dick, her pussy and her ass at once, for a Steele with two or more
+#     cocks (needs TN_MultiDick_v3.2.js). Her three-tendril tail takes care of any extra ones.
 # Toggle: Options -> Android Mods -> "Bimbo-Sub Siegwulfe". Turned off, she acts like her
 # domme self again (her sub setting is kept for when you turn it back on).
 # Flags: TN_WULFE_SUB (1 = sub code), TN_WULFE_SUB_PENDING, TN_WULFE_SUB_NAME, TN_WULFE_SUB_TS,
@@ -497,6 +499,7 @@ Add Javascript:
         addButton(1, "Take Her Knot", function () { takeKnot(done); }, "Take Her Knot", "Ride her hardlight cock at whatever size and pace you choose. She doesn’t get to cum until you say so.");
         if (pc.hasCock()) addButton(2, "Fuck Her", function () { fuckHer(done); }, "Fuck Her", "She’ll present herself for you, if you ask. She’s probably hoping you will.");
         else addDisabledButton(2, "Fuck Her", "Fuck Her", "You need a cock for this.");
+        try { if (window.tnMultiDick) window.tnMultiDick.offer(3, "Double Dick", function () { fuckHerDouble(done); }, "Her pussy and her ass at once. She’ll thank you for every inch."); } catch (err) {}
         addButton(14, "Back", back);
     }
 
@@ -626,6 +629,44 @@ Add Javascript:
         wulfe.orgasm();
         publicNote();
         IncrementFlag("TN_WULFE_SUB_SEXED");
+        lustCooldown(60);
+        clearMenu();
+        addButton(0, "Next", done);
+    }
+
+    // ---------- v3.2: Double Dick (needs TN_MultiDick_v3.2.js and two or more cocks) ----------
+    function fuckHerDouble(done) {
+        scene(true);
+        processTime(25 + rand(11));
+        var MD = window.tnMultiDick;
+        var vc = 400, ac = 300;
+        try { vc = Number(wulfe.vaginalCapacity(0)) || vc; } catch (err) {}
+        try { ac = Number(wulfe.analCapacity()) || ac; } catch (err) {}
+        var d = MD.pick(vc, ac), a = d.a, b = d.b, extra = MD.extraCount(d);
+        var first = !(Number(flags.TN_WULFE_SUB_DD) > 0), many = MD.n() > 2;
+        var lines = [];
+        lines.push("You run a hand down [wulfe.name]’s bare back, to where synthflesh gives way to chrome, and tell her to present for you. Both holes.");
+        lines.push(first
+            ? "She turns so fast her claws skid on the " + (InShipInterior() ? "deck" : "ground") + ", then sees what you’re working with and freezes. " + q(many ? "That’s " + MD.word(MD.n()) + ". You have " + MD.word(MD.n()) + ", " + N() + "." : "Two. You have two, " + N() + ".") + " Her visor flickers. " + q(many ? "And you want to put two of them in me. At the same time." : "And you want to put them both in me. At the same time.") + " Her tail lifts high and to the side so fast it cracks. " + q("Yes. Yes, please, right away.")
+            : "She turns so fast her claws skid on the " + (InShipInterior() ? "deck" : "ground") + ". " + q("Both, " + N() + "? Yes. Yes, please.") + " Her tail lifts high and to the side, baring the plump, dark lips of her pussy and the tight synthetic ring above them.");
+        lines.push(body({
+            biped: "Her hind legs fold down, lowering her rear until both of her holes are right at the height of your hips, and she braces her forelegs wide and waits, trembling. " + (pc.isNude() ? "" : "You shed your [pc.gear]. ") + "You line up your " + MD.ck(a) + " with her pussy and your " + MD.ck(b) + " with her ass, and rest your hands on her chrome haunches.",
+            taur: "She braces her forelegs wide and lowers her rump just a few inches, exactly enough for you. " + (pc.isNude() ? "" : "You shed your [pc.gear], then ") + "you rear up and mount her properly, your forelegs settling over her chrome back. It takes some shuffling to get your " + MD.ck(a) + " to her pussy and your " + MD.ck(b) + " to her ass, and she holds perfectly still for every bit of it.",
+            naga: "She lowers her rump a little and waits, trembling. " + (pc.isNude() ? "" : "You shed your [pc.gear] and ") + "rise up on your coils to the perfect height, winding a loop around her hind legs, and line your " + MD.ck(a) + " up with her pussy and your " + MD.ck(b) + " with her ass."
+        }));
+        lines.push("You push into both at once. Her pussy is slick and ribbed, and her ass is tighter still, smooth and warm and gripping like a fist. She moans so loud it echoes, then catches herself. " + q("S-sorry. Is that okay? I can loosen, I can-") + " You tell her she’s perfect, and she goes quiet and still at once, just shaking.");
+        if (!d.fitA || !d.fitB) lines.push("It’s more than she was built for, and her visor flashes a warning you both ignore. " + q("I’m fine, " + N() + ",") + " she whimpers. " + q("I’m rerouting. I can take it. I’ll take anything you give me."));
+        if (extra) lines.push("That leaves " + MD.others(d) + ", and her tail sees to " + MD.s(d, "it", "them") + " before you can even think about it. The three tendrils peel apart and coil around " + MD.s(d, "it", "them") + ", warm and soft and squeezing in time with your thrusts.");
+        lines.push("Every thrust gets a thank-you. She pushes back to meet you when you pull her hips, and stops the moment you stop, and when you lean over and murmur that she’s a good girl, both of her holes clench down so hard you nearly lose it right there.");
+        if (InPublicSpace()) lines.push("Even now, her visor is half-down, and her eyes keep sweeping the crowd that’s drifted close to watch. When some leering onlooker edges near enough to reach out, " + (extra ? "she hisses and stamps a forefoot at him, since her tail is busy" : "her tail whips around and cracks a hand’s width from his nose") + ". He backs off fast.");
+        lines.push("Her hardlight has switched on by itself, swinging heavy and untouched beneath her. When you tell her she can cum when you do, she sobs out her thanks, and when you bury both shafts in her and pour your [pc.cum] into her pussy and her ass at once" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "erupts", "erupt") + " in the grip of her tail" : "") + ", she clamps down on you and cums with you, splattering the " + (InShipInterior() ? "deck" : "ground") + " with synthetic seed while she cries out for her " + N() + ".");
+        lines.push("Afterward she turns and gathers you into her arms and against those enormous, soft breasts. " + q("Both at once,") + " she murmurs, dazed. " + q("Nobody else gets to have me like that. Nobody else ever, ever will."));
+        say(lines);
+        pc.orgasm();
+        wulfe.orgasm();
+        publicNote();
+        IncrementFlag("TN_WULFE_SUB_SEXED");
+        IncrementFlag("TN_WULFE_SUB_DD");
         lustCooldown(60);
         clearMenu();
         addButton(0, "Next", done);
