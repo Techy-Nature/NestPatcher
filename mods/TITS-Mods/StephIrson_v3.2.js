@@ -6,7 +6,10 @@
    voice now comes through in word choice (reckon, heaps, arvo, knackered) with only the
    odd "mate", and varied speech tags (drawls, purrs, teases). Sex scenes trimmed of repeated paragraphs and use the game's quote style.
    v2.9 (2026-11-11): doggystyle gets Steele's body lines from TN_SteeleBody_v2.9.js
-   (prehensile cock finds her g-spot and clit; suula venom doubles her pleasure). */
+   (prehensile cock finds her g-spot and clit; suula venom doubles her pleasure).
+   v3.2 (2026-12-04): "Double Dick" (Sex menu, slot 3) for Steeles with two or more cocks:
+   her pussy and her ass at once on your bunk. Needs TN_MultiDick_v3.2.js; without it the
+   button doesn't show. */
 
 window.tnStephBust = function () {
     if (flags.STEPH_DARGONED) return 5;
@@ -201,7 +204,50 @@ window.tnStephSexMenu = function () {
     }
     if (pc.hasTailCunt && pc.hasTailCunt()) addButton(2, "Snake & Vine", window.tnStephTails, "Snake & Vine", "Let your cunt tail and her cockvine tail get acquainted.");
     else addDisabledButton(2, "Snake & Vine", "Snake & Vine", "You need a cunt tail for this.");
+    try {
+        if (window.tnMultiDick) window.tnMultiDick.offer(3, "Double Dick", window.tnStephDoubleDick, "She takes you back to the ship, and she wants a hands-on look at the whole set.");
+    } catch (e) {}
     addButton(14, "Back", window.tnStephMenu, "Back", "Not now.");
+};
+
+/* v3.2: Double Dick. Her pussy and her ass at the same time. */
+window.tnStephDoubleDick = function () {
+    var MD = window.tnMultiDick;
+    var d = MD.pick(400, 250), a = d.a, b = d.b, extra = MD.extraCount(d), first = !flags.TN_STEPH_DD, body = window.tnStephBody();
+    var knot = false;
+    try { knot = pc.hasKnot(a); } catch (e) {}
+    clearOutput();
+    author("Savin");
+    stephHeader(window.tnStephBust(), true);
+    var t = [];
+    if (first) {
+        t.push("Back aboard, Steph Irson gets your gear open, takes one look and sits back on her heels with a long, low whistle. <i>“Well, would ya look at that. " + (MD.n() > 2 ? "A whole litter of ‘em" : "A matched pair") + ".”</i> She leans in for a closer inspection, eyes bright, like she’s found a rare species on one of her shows. <i>“Ya don’t see that every day. Not even on Mhen’ga.”</i>");
+        t.push("Then she glances up at you, and the grin goes wicked. <i>“Reckon I know what you want. Both holes at once, yeah?”</i> She doesn’t wait for an answer. <i>“Good. ‘Cause so do I.”</i>");
+    } else {
+        t.push("Back aboard, Steph has your gear open before the door’s even shut, and she greets your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " like old mates. <i>“G’day, boys. Missed ya heaps.”</i> She’s already wriggling out of her shorts. <i>“Both again, yeah? Course both again.”</i>");
+    }
+    if (body === "taur") {
+        t.push("She bends over the end of your bunk with her feet planted on the deck, ranger shirt shoved up, rear in the air and her cockvine tail swaying out of the way. You rear up and bring your forelegs down on either side of her, and it takes some shifting before you’ve got both lined up: your " + MD.ck(a) + " to her dripping pussy, your " + MD.ck(b) + " to the tight pucker above it.");
+    } else if (body === "naga") {
+        t.push("She drops onto her hands and knees on your bunk, ranger shirt shoved up and her cockvine tail swaying out of the way. You slide up behind her, loop a coil around her legs to hold her steady, and line up both: your " + MD.ck(a) + " to her dripping pussy, your " + MD.ck(b) + " to the tight pucker above it.");
+    } else {
+        t.push("She drops onto her hands and knees on your bunk, ranger shirt shoved up and her cockvine tail swaying out of the way, and looks back at you over her shoulder. <i>“Well? Don’t keep a girl waitin’.”</i> You kneel behind her and line up both: your " + MD.ck(a) + " to her dripping pussy, your " + MD.ck(b) + " to the tight pucker above it.");
+    }
+    t.push("<i>“Go slow on the back one, mate,”</i> she breathes. <i>“Just at first.”</i>");
+    t.push("You go slow. Her pussy swallows your " + MD.ckh(a) + " without a fight, but her ass takes some coaxing, a long, careful push until it finally gives and you slide into both of her at once. Steph’s whole body goes rigid. A moment later she lets out a sound that’s half laugh and half sob. <i>“Oh, bloody </i>hell<i>. Oh, that’s... that’s heaps. That’s so much.”</i>");
+    if (!d.fitA || !d.fitB) t.push("It’s more than she can really take, and she takes it anyway, clawing at your sheets. <i>“Don’t you stop,”</i> she grits out. <i>“I’ve wrestled bigger things than you on camera.”</i>");
+    if (extra) t.push("That still leaves " + MD.others(d) + ". Her cockvine tail sorts that out on its own: it coils back over her shoulder and wraps around " + MD.s(d, "your spare shaft", "as many as it can reach") + ", squeezing and slicking " + MD.s(d, "it", "them") + " with sap. <i>“Told ya it’s got a mind of its own,”</i> she pants.");
+    t.push("Then you start to move. It’s more enthusiasm than finesse, and Steph wouldn’t have it any other way. She shoves back to meet every thrust, both holes squeezing you in time, and every stroke drags a new noise out of her, each less coherent than the last." + (window.tnStephSteeleBody ? window.tnStephSteeleBody() : ""));
+    t.push("<i>“Harder, mate. C’mon, harder!”</i> You give it to her harder, until the bunk frame is banging against the bulkhead and she’s screaming into your pillow.");
+    if (knot) t.push("Your knot swells at the base of your " + MD.ck(a) + ", and Steph feels it catch. <i>“Oh, you’re havin’ a laugh,”</i> she gasps, and pushes back onto it anyway.");
+    t.push("She cums first, with a loud, primal howl, both holes clamping down on you so hard you see stars. That’s all you can take. You bury yourself in her to the hilt and cum, flooding her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "spurts", "spurt") + " all over her back and her tail" : "") + ".");
+    t.push("You collapse together in a sweaty, panting heap. Steph twists around to look at you, cheeks flushed and hair everywhere. <i>“Well,”</i> she rasps, <i>“that’s not goin’ in the highlight reel. That’s goin’ in the </i>private<i> collection.”</i> She nuzzles into your " + (body === "taur" ? "flank" : "chest") + ". <i>“Reckon I’ll be walkin’ funny till next arvo.”</i>");
+    window.tnStephSay(t);
+    processTime(40);
+    pc.orgasm();
+    IncrementFlag("TN_STEPH_DD");
+    clearMenu();
+    addButton(0, "Next", window.tnStephMenu, "Next", "Back to Steph.");
 };
 
 window.tnStephBlowjob = function () {

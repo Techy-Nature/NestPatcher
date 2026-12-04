@@ -1,9 +1,9 @@
 /*
- * TN_AnnoBianca_v3.1.js - "Anno & Bianca" (NestPatcher runtime mod, TiTS 0.9.168 / 0.9.169), Modv3.1
+ * TN_AnnoBianca_v3.2.js - "Anno & Bianca" (NestPatcher runtime mod, TiTS 0.9.168 / 0.9.169), Modv3.2
  * Author: Neston. Scene text written for this mod (no doc).
  *
  * Needs TN_AnnoBianca_v3.1.mod (the game hooks) and Bianca Extras (TN_BiancaExtras_v3.0.mod +
- * TN_BiancaExtras_v3.1.js) for Bianca's love track and ship nights.
+ * TN_BiancaExtras_v3.2.js) for Bianca's love track and ship nights.
  *
  * Two Steele + Anno + Bianca threesomes and one Steele + Anno + Bianca + Kase foursome:
  *   - "Fluff Sandwich": Steele between both girls, one riding (or licking) while the other sits
@@ -17,6 +17,11 @@
  *   Huskar Anno (after the game's huskar treats, ANNO_HUSKAR_COMPLETE) gets her own lines in
  *   every scene and lead-in: her bigger breasts, thick mane, soft belly, wide hips, huge ass and
  *   puffy, very wet pussy. Her normal ausar form reads exactly as before.
+ *
+ * Double Stack (Modv3.2, needs TN_MultiDick_v3.2.js and two or more cocks): Stack 'Em with a
+ *   cock in each girl at once from the start; extra cocks end up between their bellies. Shows
+ *   next to Stack 'Em on Bianca's night aboard (slot 3) and in Anno's "Bianca?" menu (slot 3).
+ *   Flag: TN_AB_DD. Written by Claude.
  *
  * Where they show up:
  *   - Bianca's night on your ship, when Anno stays (it only offered Sleep before).
@@ -480,6 +485,59 @@
         next(function () { morning(true); });
     }
 
+    /* ---------- Double Stack (TN_MultiDick_v3.2.js; written by Claude for Neston) ---------- */
+    // Stack 'Em with two or more cocks: one in each girl at once, the whole time.
+    var TIP_DD = "Stack the girls up and fill them both at once: one cock for Anno, one for Bianca.";
+    function ddOffer(slot, fn, why) {
+        safe(function () {
+            var MD = window.tnMultiDick;
+            if (!MD) return;
+            MD.offer(slot, "Double Stack", fn, TIP_DD, why || null);
+        });
+    }
+    function ddText() {
+        var MD = window.tnMultiDick, b = body();
+        var p = MD.pick(annoCap(), biancaCap());
+        var ai = p.a, ci = p.b, more = MD.others(p), extra = MD.extraCount(p);
+        var P = [], t = "";
+        t += "You have an idea, and this time you don’t bother explaining it. You just " + (b === "taur" ? "step up close and let them look" : "take each of them by the hand and guide it down") + " to your " + (MD.n() > 2 ? "[pc.cocksLight]" : "pair of cocks") + ", and watch it land: first Anno’s ears shoot straight up, then Bianca’s face goes pink all the way to the tips of hers.\n\n<i>“Oh, I </i>like<i> the way the boss thinks,”</i> Anno says. <i>“One each? No waiting?”</i>\n\n<i>“That’s very… efficient,”</i> Bianca manages, and swallows, and pushes her glasses up her nose. She’s already wriggling out of her panties.\n\n";
+        if (dressed()) t += "You shed your [pc.gear] while they arrange themselves. ";
+        t += "Bianca lies back across the " + (b === "taur" ? "end of the bed, hips right at the edge of the mattress" : "bed") + ", golden hair fanned out, both tails spilling off to one side. Anno climbs on top of her, chest to chest" + H(", all that soft huskar weight settling onto the doctor with an <i>“oof”</i> and a giggle", "") + ", knees planted wide on either side of Bianca’s hips. From behind, it’s a sight that deserves its own holo: two plush, fluffy asses, one " + H("snowy white and very, very wide", "snowy white") + " and one gold, and two glistening pussies stacked one atop the other, close enough to kiss.";
+        P.push(t);
+
+        t = "";
+        if (b === "taur") t += "You step up behind them, forelegs planting on the mattress on either side of the pile of fur, and lower yourself until your cocks hang right where you need them. It takes some patient shuffling to get the angle, and both girls end up reaching back to help, a hand each: Anno guides your " + MD.ck(ai) + " to her pussy, and Bianca guides your " + MD.ck(ci) + " to hers.";
+        else if (b === "naga") t += "You rear up behind them and let your coils do the work, winding loop after loop around the bed and the two women on it until they’re cinched together and held exactly where you want them. Then you line up both cocks at once: your " + MD.ck(ai) + " to Anno’s pussy on top, and your " + MD.ck(ci) + " to Bianca’s below it.";
+        else t += "You kneel behind them, grab a handful of each ass" + H(" (Anno’s is a lot more than a handful these days)") + ", and line up both cocks at once: your " + MD.ck(ai) + " to Anno’s pussy on top, and your " + MD.ck(ci) + " to Bianca’s, right below it.";
+        t += "\n\nThen you push into both of them together.\n\nThe noise they make is incredible. Anno howls into the doctor’s mouth, her tail flagging up and smacking you in the chest, and Bianca moans so low and long that you feel it through both of them." + H(" Anno’s puffy huskar pussy is so wet it squelches as you bottom out.") + " Your cocks slide home side by side, close enough that every stroke rubs them against each other through the slick, furry valley where the girls’ mounds meet.";
+        t += SB("Anno", ai, "thrust");
+        t += "\n\n<i>“Okay,”</i> Anno pants, <i>“okay, I take it back, this is </i>way<i> better than waiting.”</i>\n\n<i>“Agreed,”</i> Bianca gasps from underneath her. <i>“Medically. Very… medically agreed.”</i>";
+        if (extra) t += "\n\nThat still leaves " + more + ", and with nowhere to go " + MD.s(p, "it ends up", "they end up") + " pressed into the soft crease between their bellies, where their mounds rub together. Every thrust drags " + MD.s(p, "it", "them") + " through the slick heat of both pussies at once, and before long Anno reaches down and " + MD.s(p, "wraps her fingers around it", "grabs one, while Bianca grabs another") + " and holds on" + (extra > 2 ? ", and the rest just get trapped in a sandwich of warm, wet fur." : ".");
+        if (herm()) t += "\n\nBianca’s hand snakes back between all of your bodies and finds your [pc.vagina], and her slim, clever doctor’s fingers slip inside you in time with your thrusts.";
+        if (b === "naga") t += "\n\nThe tip of your tail, meanwhile, has found its way between Anno’s cheeks, and teases at her tailhole until she’s whining.";
+        P.push(t);
+
+        t = "You find a rhythm, and it’s a filthy one: both hips moving as one, both cocks pistoning in and out of two different pussies at once, the wet slap of it echoing through the room. The girls are a single moaning, writhing pile of fur and tails beneath you, kissing each other sloppily between gasps, Anno’s hands buried in Bianca’s golden hair and Bianca’s legs locked around Anno’s " + H("thick ", "") + "thighs.";
+        t += "\n\nAnno cums first, of course, loud and sudden, her pussy clamping down on your " + MD.ck(ai) + " so hard you have to grit your teeth. The way she shakes on top of Bianca sets the doctor off a moment later, and then you’ve got two pussies squeezing and fluttering around two cocks at once, which is more than anyone could be expected to hold out against.";
+        t += "\n\nYou bury both shafts to the hilt and let go, pumping Anno and Bianca full at the same time" + (knot(ai) || knot(ci) ? ", your knot" + (knot(ai) && knot(ci) ? "s" : "") + " swelling and locking you in" : "") + (balls() ? ", your [pc.balls] tightening and emptying into both girls at once" : "") + "." + (extra ? " " + (extra === 1 ? "Your extra cock goes off" : "Your extra cocks go off") + " between their bellies at the same moment, glazing both of them from navel to tits." : "") + " Bianca moans your name. Anno just howls.";
+        t += "\n\nAfterwards, the three of you collapse into one big, damp heap" + (b === "taur" ? " on the bed and the floor beside it" : (b === "naga" ? ", wrapped up in the warm loops of your tail" : "")) + ". Anno ends up sprawled on top of everyone, as usual. <i>“Best idea you ever had, boss,”</i> she mumbles into somebody’s fur. <i>“Make a note.”</i> Bianca, half-crushed and leaking you, only laughs and kisses her ear.";
+        P.push(t);
+        return { pages: P, ai: ai, ci: ci };
+    }
+    function finishDD(r) {
+        cum(); annoSexed(); biancaSexed(); inc("TN_AB_DD");
+        load(anno, "cunt", r.ai);
+        load(bianca, "cunt", r.ci);
+        safe(function () { processTime(50 + rand(20)); });
+        next(function () { morning(false); });
+    }
+    function startDD(lead) {
+        flags.BIANCA_MET_ANNO = 1;
+        var r = ddText();
+        if (lead) r.pages[0] = lead + "\n\n" + r.pages[0];
+        play(r.pages, function () { finishDD(r); }, false);
+    }
+
     /* ---------- Starting the scenes ---------- */
     function startSandwich(lead) {
         flags.BIANCA_MET_ANNO = 1;
@@ -520,6 +578,7 @@
             }
             addButton(1, "Fluff Sandwich", function () { startSandwich(nightIntro()); }, "Fluff Sandwich", TIP_SANDWICH);
             addButton(2, "Stack ’Em", function () { startStack(nightIntro()); }, "Stack ’Em", TIP_STACK);
+            ddOffer(3, function () { startDD(nightIntro()); }, null);
         } catch (err) { if (window.console) console.error("[Anno & Bianca] night", err); }
     };
 
@@ -538,6 +597,7 @@
             addButton(0, "Fluff Sandwich", function () { startSandwich(callIntro(false)); }, "Fluff Sandwich", TIP_SANDWICH);
             addButton(1, "Stack ’Em", function () { startStack(callIntro(false)); }, "Stack ’Em", TIP_STACK);
         }
+        ddOffer(3, function () { startDD(callIntro(false)); }, bw);
         if (!metAnno()) addButton(2, "Just Meet", justMeet, "Just Meet", "Introduce the two of them. Just talk, tonight.");
         addButton(14, "Back", function () { safe(function () { back(); }); });
     }

@@ -1,4 +1,6 @@
-/* TN Steele Leads (Anyxine) for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
+/* TN Steele Leads (Anyxine) for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
+   v3.2: "Double Dick" (slot 5) in the Take Charge office menu, for Steeles with two or more
+   cocks. Needs TN_MultiDick_v3.2.js; without it the button just doesn't show.
    A dominant-Steele version of each of Anyxine's scenes. The originals all stay; every
    new version is an extra button beside the one it mirrors.
 
@@ -7,7 +9,7 @@
      beside Yes / No. It unlocks Sex like Yes does, and she knows you'll take turns.
    - Office menu: "Take Charge" (slot 6) once Sex is unlocked. Pick one of:
        Desk Duty, Oil Her Down, Over the Desk (needs a cock), In Her Chair (On the Rug for
-       taurs), Against the Glass (after you've been on a date).
+       taurs), Against the Glass (after you've been on a date), Double Dick (2+ cocks).
    - Kaede threesome: "You Lead" beside Introduce / Sure.
    - Her sweaty after-workout visit: "Take Charge" beside Next.
    - Milking (when you're full and she's in the mood): a choice first, Let Her or Take Charge.
@@ -18,7 +20,7 @@
    Every scene keeps the original's flags and cooldowns, so nothing else in her content changes.
    Toggle: Options > Android Mods > "Steele Leads (Anyxine)". Off, the extra buttons go away.
    Flags: TN_ANYX_LED (count of led scenes), TN_ANYX_SWITCH (picked Yes, Switch),
-   TN_ANYX_LED_SAUNA, TN_ANYX_GLASS.
+   TN_ANYX_LED_SAUNA, TN_ANYX_GLASS, TN_ANYX_DD (count of Double Dick scenes).
 */
 (function () {
     "use strict";
@@ -116,6 +118,10 @@
         else addButton(3, "In Her Chair", inHerChair, "In Her Chair", "Pin her in her big chair, tie her wrists with her own jacket and ride her at your pace, not hers.");
         if (flags.ANYXINE_DATE_TS) addButton(4, "Against Glass", againstTheGlass, "Against the Glass", "Pin her against her office window, right above the station.");
         else addDisabledButton(4, "Against Glass", "Against the Glass", "Take her out on a date first.");
+        P(function () {
+            if (window.tnMultiDick) window.tnMultiDick.offer(5, "Double Dick", doubleDick, "Bend her over the desk and take her pussy and her ass at the same time.");
+            return true;
+        }, false);
         addButton(14, "Back", greet, "Back", "Maybe another time.");
     }
 
@@ -239,6 +245,61 @@
         heOrgasm();
         takeHer();
         officeDone();
+        next(leave);
+    }
+
+    // Double Dick (v3.2): her pussy and her ass at once, over her own desk.
+    var DD = null;
+    function doubleDick() {
+        var MD = window.tnMultiDick;
+        DD = MD.pick(P(function () { return anyxine.vaginalCapacity(0); }, 500), P(function () { return anyxine.analCapacity(); }, 400));
+        var a = DD.a, b = DD.b, extra = MD.extraCount(DD), first = !flags.TN_ANYX_DD;
+        clearOutput();
+        head(true);
+        if (first) {
+            o("Anyx’s eyes drop to your crotch the second your [pc.gear] comes off, and stay there. You watch her count. Then count again.");
+            p("<i>“" + (MD.n() > 2 ? "Okay, that’s " + MD.word(MD.n()) + ". That’s not fair." : "Okay, there’s two. Of course there’s two.") + "”</i> She swallows. <i>“And you want to use " + (MD.n() > 2 ? "more than one" : "both of them") + " on me, don’t you, " + pet() + ".”</i>");
+            p("<i>“At the same time,”</i> you tell her.");
+            p("The chitin along her ears flares bright yellow. <i>“...You menace,”</i> she breathes, and reaches for the clasp of her jumpsuit herself.");
+        } else {
+            o("Anyx sees your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and her tail starts lashing before you’ve said a word. <i>“Both again?”</i> She’s already out of her chair. <i>“Stars. Fine. Desk?”</i>");
+            p("<i>“Desk,”</i> you agree.");
+        }
+        p("You turn her around and bend her over her own desk, palms flat beside her terminal, and peel the jumpsuit down over the thick curve of her ass. Her tail wraps around your waist on its own and hauls you closer. Below it, her dark blue pussy is swollen and dripping, and higher up the tight, ashen ring of her ass twitches when you run your thumb over it. Her own cock hangs hard and heavy between her legs, knot already starting to fill.");
+        p("You reach into her drawer for the oil and slick up your " + MD.ck(b) + " while she watches you over her shoulder, panting.");
+        if (taur()) p("Then you rear up and plant your forelegs on the desk on either side of her, caging her under your bulk, and it takes some shifting to line up both: your " + MD.ck(a) + " to her cunt, and your " + MD.ck(b) + " to her ass.");
+        else p("Then you grab a fistful of her wine-dark hair, tip her head back, and line up both: your " + MD.ck(a) + " to her cunt, and your " + MD.ck(b) + " to her ass.");
+        p("<i>“Steele,”</i> she says, voice gone thin. <i>“Steele, Steele, </i>wait<i>...”</i> You wait. She sucks in a breath. <i>“...Okay. Go.”</i>");
+        p("You push in. Her pussy swallows your " + MD.ckh(a) + " like it’s been starving for it, that ladder of little clits rippling along your shaft, but her ass fights you, clenching hard, until all at once it gives and you sink into both of her together. Anyx makes a noise you’ve never heard out of her before, half a roar and half a whimper, and her claws gouge long lines in the desk.");
+        if (!DD.fitA || !DD.fitB) p("It’s a lot. It’s more than a lot. You can see her stomach bulging where you’re both in her, and her whole body is shaking. <i>“Don’t you dare stop,”</i> she grits out before you can ask. <i>“I’m not some delicate little flower, you ass.”</i>");
+        if (extra) p("That still leaves " + MD.others(DD) + ". You lay " + MD.s(DD, "it", "them") + " along the cleft of her ass, under the base of her tail, and the tail knows exactly what to do: it uncoils from your waist and wraps around " + MD.s(DD, "your spare shaft", "as many as it can reach") + ", squeezing in time with her heartbeat.");
+        processTime(15);
+        pc.changeLust(40);
+        next(doubleDick2);
+    }
+    function doubleDick2() {
+        var MD = window.tnMultiDick, a = DD ? DD.a : 0, extra = DD ? MD.extraCount(DD) : 0;
+        var knot = P(function () { return pc.hasKnot(a); }, false);
+        clearOutput();
+        head(true);
+        o("You start slow, because you have to. Pulling back with both at once is a long, dragging slide through two holes that don’t want to let you go, and pushing back in squeezes a groan out of her every single time. Then she starts pushing back to meet you, and slow stops being an option.");
+        p("You fuck her into her desk. Her terminal goes over. A stack of reports goes over. Every thrust slams her hips into the edge and her cock swings and slaps against the front panel, leaking all over it. You reach under her and grab it, and Anyx loses whatever composure she had left.");
+        p("<i>“Fuck, Steele, I’m gonna, I can’t...”</i>");
+        p("<i>“Not yet,”</i> you tell her, and squeeze her knot.");
+        p("She holds on. Barely. She holds on, sobbing curses into her forearm, both of her holes clenching and fluttering around you, until you can’t hold on anymore either.");
+        if (knot) p("Your knot swells at the base of your " + MD.ck(a) + " and you shove it into her pussy with one last hard thrust. She howls.");
+        p("<i>“Now,”</i> you tell her, and bury yourself in her to the hilt.");
+        p("Anyx cums so hard her legs give out. Her cock pulses in your fist and paints the front of her desk, her pussy and her ass clamp down on you in hard, rippling waves, and you flood both of them with [pc.cum] at the same time" + (extra ? ", while " + MD.others(DD) + " " + MD.s(DD, "spurts", "spurt") + " all over her tail and the small of her back" : "") + ".");
+        p("For a long while neither of you moves. " + (knot ? "You couldn’t pull out if you wanted to. " : "") + "Eventually her tail pats weakly at your [pc.butt].");
+        p("<i>“I’m gonna have to replace this desk,”</i> she rasps into the wreckage of her paperwork. <i>“And I’m not gonna be able to sit in a chair for a week.”</i> A crooked, dazed grin. <i>“Worth it. Don’t tell anyone I said that, " + pet() + ".”</i>");
+        processTime(25);
+        pc.orgasm();
+        heOrgasm();
+        takeHer();
+        P(function () { anyxine.loadInAss(pc); return true; }, false);
+        IncrementFlag("TN_ANYX_DD");
+        officeDone();
+        DD = null;
         next(leave);
     }
 
@@ -632,7 +693,8 @@
         milkAsk: milkAsk,
         coresButton: coresButton,
         couchButton: couchButton,
-        placeButton: placeButton
+        placeButton: placeButton,
+        _doubleDick: function () { doubleDick(); }
     };
 
     function register() {
