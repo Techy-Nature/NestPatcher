@@ -8,7 +8,10 @@
      registerModMenu({ id, name, author, description, getHtml, onBind, onAct })
    Settings are saved by each mod itself, so they are the same ones it uses everywhere.
    Modv2.9: the panel uses the game's color theme (Options > Color Scheme, Custom Theme included),
-   through the game's CSS variables, so a theme change shows at once. */
+   through the game's CSS variables, so a theme change shows at once.
+   Modv3.2: a Debug Mode switch at the top of TN Mod Settings, like the one in Android Mods.
+   Off by default, saved on this computer. Mods ask for it with window.isTnDebugEnabled();
+   TN_DevTools uses it (DevTools window, F12). */
 (function () {
     "use strict";
 
@@ -36,6 +39,18 @@
     var row = null;
     var ROW_ID = "tn-desktop-options-mods";
     var PANEL_ID = "tn-desktop-mods-panel";
+
+    // Debug Mode: off by default, saved on this computer.
+    var DEBUG_STORAGE_KEY = "tn.desktop.debugMode.v1";
+    var debugEnabled = false;
+    try { debugEnabled = window.localStorage.getItem(DEBUG_STORAGE_KEY) === "true"; }
+    catch (err) { console.warn("[TN Desktop Menu] Could not load the Debug Mode setting", err); }
+    function setDebugEnabled(value) {
+        debugEnabled = !!value;
+        try { window.localStorage.setItem(DEBUG_STORAGE_KEY, String(debugEnabled)); }
+        catch (err) { console.warn("[TN Desktop Menu] Could not save the Debug Mode setting", err); }
+        console.info("[TN] Debug Mode " + (debugEnabled ? "on" : "off"));
+    }
 
     function byId(id) {
         for (var i = 0; i < menus.length; i++) if (menus[i].id === id) return menus[i];
@@ -122,6 +137,10 @@
             "#" + PANEL_ID + " .tnd-close:hover,#" + PANEL_ID + " .tnd-choice:hover{outline:2px solid var(--focusColor,#00F5EF);}" +
             "#" + PANEL_ID + " .tnd-open{margin-top:10px;padding:0;background:transparent;color:var(--hyperlinkColor,#D982EF);}" +
             "#" + PANEL_ID + " .tnd-choice{margin:8px 8px 0 0;padding:8px 12px;background:var(--paleColor,#53677B);}" +
+            "#" + PANEL_ID + " .tnd-debug-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}" +
+            "#" + PANEL_ID + " .tnd-debug-btn{padding:8px 14px;background:var(--paleColor,#53677B);}" +
+            "#" + PANEL_ID + " .tnd-debug-btn.tnd-on{background:var(--highlightColor,#8D31B0);}" +
+            "#" + PANEL_ID + " .tnd-debug-btn:hover{outline:2px solid var(--focusColor,#00F5EF);}" +
             "#" + ROW_ID + ".tn-selected{outline:2px solid var(--focusColor,#00F5EF);}";
         document.head.appendChild(style);
     }
@@ -185,6 +204,7 @@
             intro.textContent = "Settings for your TN mods. Every mod here is on. To turn a mod off, " +
                 "put # in front of it in enabled.txt and patch again. Press Escape or click outside to close.";
             panel.appendChild(intro);
+            panel.appendChild(debugCard());
         }
 
         var list = mod ? [mod] : menus.filter(hasSettings).sort(function (a, b) {
@@ -197,6 +217,35 @@
         }
         list.forEach(function (item) { panel.appendChild(card(item, !!mod)); });
         document.body.appendChild(panel);
+    }
+
+    // The menu's own Debug Mode switch, above the mods.
+    function debugCard() {
+        var box = document.createElement("section");
+        box.className = "tnd-card";
+        var top = document.createElement("div");
+        top.className = "tnd-debug-row";
+        var name = document.createElement("strong");
+        name.textContent = "Debug Mode";
+        top.appendChild(name);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tnd-debug-btn";
+        function draw() {
+            btn.textContent = debugEnabled ? "On \u2014 Turn off" : "Off \u2014 Turn on";
+            btn.setAttribute("aria-pressed", String(debugEnabled));
+            btn.classList.toggle("tnd-on", debugEnabled);
+        }
+        btn.addEventListener("click", function () { setDebugEnabled(!debugEnabled); draw(); });
+        draw();
+        top.appendChild(btn);
+        box.appendChild(top);
+        var desc = document.createElement("p");
+        desc.className = "tnd-desc";
+        desc.textContent = "Tools for modders and troubleshooting, like DevTools (F12) when the DevTools mod is on. " +
+            "Off by default; saved on this computer.";
+        box.appendChild(desc);
+        return box;
     }
 
     function card(mod, detailed) {
@@ -333,7 +382,7 @@
     window.getModMenu = byId;
     window.openModMenu = function () { openPanel(); };
     window.openModMenuPage = function (id) { openPanel(id); };
-    window.isTnDebugEnabled = function () { return false; };
+    window.isTnDebugEnabled = function () { return debugEnabled; };
     window.tnDebugLog = function (message) { console.info("[TN] " + message); };
     window.ModMenu = {
         register: registerModMenu,
