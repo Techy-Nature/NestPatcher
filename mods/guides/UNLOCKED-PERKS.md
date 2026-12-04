@@ -5,8 +5,11 @@ Lifts the level-up limits, like the old Flash save-editor days. Files: `TN_Unloc
 
 ## Switches
 
-Options > **Android Mods** / **TN Mod Settings** > **Unlocked Perks**. Saved in your save file
-(flags `TN_UP_BOTH`, `TN_UP_ALL`, `TN_UP_ATTACKS`; missing = on, `0` = off), all on to start.
+Options > **Android Mods** / **TN Mod Settings** > **Unlocked Perks**. The switches are saved on
+this device, not in your save file, so they apply to every save and to a new game, and you don't need a
+game loaded to change them. **Both abilities** is on to start; **All classes** and **Class
+attacks** are off until you switch them on. Switches set in an older version (inside a save)
+aren't read any more.
 
 | Switch | What it does |
 |---|---|
@@ -21,6 +24,8 @@ class's).
 
 - Level requirements stay: an ability or perk unlocks at its level, as usual.
 - Turning a switch off later keeps what you already took.
+- Console: `tnUP.settings()` shows the switches, `tnUP.set("both" | "all" | "attacks", true | false)`
+  changes one.
 - Picks beyond the game's one-per-level don't push your class perk count below zero.
 - Class traits that aren't perks stay with your class: the Mercenary's extra HP per level, and
   quest/scene text that checks your class.

@@ -1,39 +1,47 @@
 /* TN Unlocked Perks for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
-   Lifts the level-up limits, like the old Flash save-editor days. Three switches, saved per
-   save (flags), all on to start:
-   - Both abilities (TN_UP_BOTH): take both Special Abilities at every level. A second tap
-     on a picked ability un-picks it.
-   - All classes (TN_UP_ALL): the Abilities tab lists every class's abilities (your own class
+   Lifts the level-up limits, like the old Flash save-editor days. Three switches, saved on
+   this device (localStorage "tn.unlockedPerks.v1"), so they apply to every save and to a new
+   game. Both abilities is on to start; All classes and Class attacks are off.
+   - Both abilities: take both Special Abilities at every level. A second tap on a picked
+     ability un-picks it.
+   - All classes: the Abilities tab lists every class's abilities (your own class
      first), the Perks tab every class's perks, and Accept grants every class's perks at
      their level. Perks several classes share (Second Attack, Heroic Reserves...) show once.
-   - Class attacks (TN_UP_ATTACKS): Headbutt, Paralyzing Shock, Flash Grenade, Pocket Sand
+   - Class attacks: Headbutt, Paralyzing Shock, Flash Grenade, Pocket Sand
      and Force Darts for every class, and Desperation, Die Another Day and Unnatural Reserves
      trigger for any class that has them.
    Stats > Perks always lists the perks you own from other classes.
    Level requirements stay: an ability unlocks at its level, as usual.
    Turning a switch off later keeps what you already took.
+   Old saves' TN_UP_BOTH / TN_UP_ALL / TN_UP_ATTACKS flags are no longer read.
    Needs TN_UnlockedPerks_v3.2.mod (the hooks in the game). Settings: TN Mod Settings /
-   Android Mods > "Unlocked Perks". */
+   Android Mods > "Unlocked Perks".
+   Console: tnUP.settings(), tnUP.set("both" | "all" | "attacks", true | false). */
 (function () {
     "use strict";
     if (window.tnUP) return;
 
     var MOD_ID = "TN_UnlockedPerks";
+    var STORE = "tn.unlockedPerks.v1";
     var SWITCHES = [
-        { flag: "TN_UP_BOTH", label: "Both abilities", text: "Take both Special Abilities at every level." },
-        { flag: "TN_UP_ALL", label: "All classes", text: "Every class's abilities and perks; perks are granted at their level when you tap Accept." },
-        { flag: "TN_UP_ATTACKS", label: "Class attacks", text: "Headbutt, Paralyzing Shock, Flash Grenade, Pocket Sand and Force Darts for every class; Desperation, Die Another Day and Unnatural Reserves work for any class that has them." }
+        { key: "both", label: "Both abilities", text: "Take both Special Abilities at every level." },
+        { key: "all", label: "All classes", text: "Every class's abilities and perks; perks are granted at their level when you tap Accept." },
+        { key: "attacks", label: "Class attacks", text: "Headbutt, Paralyzing Shock, Flash Grenade, Pocket Sand and Force Darts for every class; Desperation, Die Another Day and Unnatural Reserves work for any class that has them." }
     ];
+
+    // Device-wide, not per save: Both abilities on, the rest off until switched on.
+    var settings = { both: true, all: false, attacks: false };
+    try {
+        var saved = JSON.parse(window.localStorage.getItem(STORE) || "{}");
+        SWITCHES.forEach(function (s) { if (saved && typeof saved[s.key] === "boolean") settings[s.key] = saved[s.key]; });
+    } catch (err) {}
+    function save() { try { window.localStorage.setItem(STORE, JSON.stringify(settings)); } catch (err) {} }
 
     function modOn() {
         return (window.tnModMenuActive !== true || typeof window.isTnModEnabled !== "function") ||
             window.isTnModEnabled(MOD_ID);
     }
-    // Missing flag = on; 0 = off.
-    function on(flag) {
-        if (!modOn()) return false;
-        try { var f = window.flags; return !!f && f[flag] !== 0; } catch (err) { return false; }
-    }
+    function on(key) { return modOn() && settings[key] === true; }
     function isPC(c) { try { return !!c && c === window.pc; } catch (err) { return false; } }
 
     // The record that stands for a perk name: your own class's, else the first in the game's list.
@@ -49,10 +57,10 @@
     }
 
     var api = {
-        both: function () { return on("TN_UP_BOTH"); },
+        both: function () { return on("both"); },
         // Choosable abilities shown on the Abilities tab.
         abilities: function (list, cls) {
-            if (!on("TN_UP_ALL")) return list.filter(function (t) { return !t.autoGained && t.classLimit === cls; });
+            if (!on("all")) return list.filter(function (t) { return !t.autoGained && t.classLimit === cls; });
             var picked = list.filter(function (t) {
                 return !t.autoGained && t.classLimit !== -1 && canonical(t, cls, list) === t;
             });
@@ -63,7 +71,7 @@
         classOk: function (t, character, list) {
             var cls = character && character.characterClass;
             if (t.classLimit === cls) return true;
-            if (!isPC(character) || !on("TN_UP_ALL") || t.classLimit === -1) return false;
+            if (!isPC(character) || !on("all") || t.classLimit === -1) return false;
             return canonical(t, cls, list) === t;
         },
         // Stats > Perks: own class, plus one record of every other class's perk (the list is
@@ -78,10 +86,17 @@
             var has = picks.some(function (t) { return t.perkName === e.perkName; });
             return has ? picks.filter(function (t) { return t.perkName !== e.perkName; }) : picks.concat([e]);
         },
-        attacks: function (c) { return isPC(c) && on("TN_UP_ATTACKS"); },
+        attacks: function (c) { return isPC(c) && on("attacks"); },
         isClass: function (c, cls) {
             try { if (c.characterClass === cls) return true; } catch (err) { return false; }
-            return isPC(c) && on("TN_UP_ATTACKS");
+            return isPC(c) && on("attacks");
+        },
+        settings: function () { return { both: settings.both, all: settings.all, attacks: settings.attacks }; },
+        set: function (key, value) {
+            if (!Object.prototype.hasOwnProperty.call(settings, key)) return false;
+            settings[key] = !!value;
+            save();
+            return settings[key];
         }
     };
     window.tnUP = api;
@@ -127,10 +142,9 @@
             onEnabledChange: function () { return true; },
             getHtml: function () {
                 ensureStyle();
-                if (!window.flags) return "Load a game first: these switches are saved in your save file.";
-                var html = "Changes the level-up screen (Level Up / your level in the sidebar). New picks need Accept. Switching something off later keeps what you already took. Save the game after you change these.";
+                var html = "Changes the level-up screen (Level Up / your level in the sidebar). New picks need Accept. Switching something off later keeps what you already took. These switches are saved on this device and apply to every save.";
                 SWITCHES.forEach(function (s) {
-                    html += '<label class="tnUPCheck"><input type="checkbox" data-tn-up="' + s.flag + '"' + (on(s.flag) ? " checked" : "") + "><span>" + s.label + "</span></label>"
+                    html += '<label class="tnUPCheck"><input type="checkbox" data-tn-up="' + s.key + '"' + (settings[s.key] ? " checked" : "") + "><span>" + s.label + "</span></label>"
                         + '<div class="tnUPNote">' + s.text + "</div>";
                 });
                 return html;
@@ -138,13 +152,10 @@
             onBind: function (root) {
                 if (!root || !root.querySelectorAll) return;
                 Array.prototype.forEach.call(root.querySelectorAll("[data-tn-up]"), function (box) {
-                    var flag = box.getAttribute("data-tn-up");
-                    box.checked = on(flag);
-                    box.addEventListener("change", function () {
-                        if (!window.flags) return;
-                        if (box.checked) delete window.flags[flag];
-                        else window.flags[flag] = 0;
-                    });
+                    var key = box.getAttribute("data-tn-up");
+                    if (!Object.prototype.hasOwnProperty.call(settings, key)) return;
+                    box.checked = settings[key];
+                    box.addEventListener("change", function () { api.set(key, box.checked); });
                 });
             }
         });
