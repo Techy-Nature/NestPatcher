@@ -9,7 +9,10 @@ Mode gate and the Android half (`TN_DevTools_v3.2.js`) were added on top of it.
 ## Turn on Debug Mode
 
 - **Windows, Linux, Mac:** Options > **TN Mod Settings** > **Debug Mode** (top of the list).
-- **Android:** Options > **Android Mods** > **Debug Mode**. This also shows the TN DEBUG log.
+- **Android:** Options > **Android Mods** > **Debug Mode**.
+
+On both, Debug Mode also shows the floating **TN DEBUG** button (bottom right): the TN mods' own log
+lines, with a button to copy them for a bug report.
 
 It's off by default and saved on that computer or phone, not in your save file.
 

@@ -10,8 +10,9 @@
    Modv2.9: the panel uses the game's color theme (Options > Color Scheme, Custom Theme included),
    through the game's CSS variables, so a theme change shows at once.
    Modv3.2: a Debug Mode switch at the top of TN Mod Settings, like the one in Android Mods.
-   Off by default, saved on this computer. Mods ask for it with window.isTnDebugEnabled();
-   TN_DevTools uses it (DevTools window, F12). */
+   Off by default, saved on this computer. While it's on, the floating TN DEBUG log shows
+   (bottom right), the same as on Android: mods write to it with window.tnDebugLog().
+   Mods ask for it with window.isTnDebugEnabled(); TN_DevTools uses it (DevTools window, F12). */
 (function () {
     "use strict";
 
@@ -49,7 +50,78 @@
         debugEnabled = !!value;
         try { window.localStorage.setItem(DEBUG_STORAGE_KEY, String(debugEnabled)); }
         catch (err) { console.warn("[TN Desktop Menu] Could not save the Debug Mode setting", err); }
-        console.info("[TN] Debug Mode " + (debugEnabled ? "on" : "off"));
+        if (debugEnabled) ensureDebug();
+        else if (debugRoot) { debugRoot.remove(); debugRoot = null; }
+        tnDebug("Debug Mode " + (debugEnabled ? "on" : "off"));
+    }
+
+    // The floating TN DEBUG log (shown while Debug Mode is on). Keeps the last 100 lines,
+    // including the ones from before it was opened.
+    var tnLog = [];
+    var debugRoot = null;
+    function tnDebug(message) {
+        var entry = new Date().toLocaleTimeString() + "  " + message;
+        tnLog.push(entry);
+        if (tnLog.length > 100) tnLog.shift();
+        console.info("[TN] " + message);
+        if (debugRoot) {
+            var lines = debugRoot.querySelector("#tn-debug-lines");
+            if (lines) { lines.textContent = tnLog.join("\n"); lines.scrollTop = lines.scrollHeight; }
+        }
+    }
+    function ensureDebug() {
+        if (!debugEnabled || !document.body || (debugRoot && debugRoot.isConnected)) return;
+        debugRoot = null;
+        var root = document.createElement("aside");
+        root.id = "tn-debug-widget";
+        root.style.cssText = "position:fixed;z-index:2147483646;bottom:100px;right:10px;font:13px sans-serif;color:var(--textColor,#fff);max-width:min(90vw,440px);";
+        var toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.textContent = "TN DEBUG";
+        toggle.style.cssText = "display:block;margin-left:auto;cursor:pointer;background:var(--highlightColor,#8D31B0);color:var(--textColor,#fff);border:2px solid var(--focusColor,#00F5EF);border-radius:7px;padding:8px 10px;font:600 12px sans-serif;";
+        var detail = document.createElement("div");
+        detail.style.cssText = "display:none;margin-top:5px;background:var(--foregroundColorB,#2C3649);border:1px solid var(--paleColor,#53677B);border-radius:6px;padding:9px;box-shadow:0 4px 14px var(--shadowColor,#202735);";
+        var label = document.createElement("div");
+        label.textContent = "TN mods diagnostics";
+        label.style.cssText = "font-weight:bold;margin-bottom:6px;";
+        var pre = document.createElement("pre");
+        pre.id = "tn-debug-lines";
+        pre.style.cssText = "overflow:auto;max-height:40vh;white-space:pre-wrap;overflow-wrap:anywhere;font:11px monospace;margin:0 0 8px;user-select:text;";
+        pre.textContent = tnLog.join("\n");
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.textContent = "Copy log";
+        copy.style.cssText = "padding:6px;cursor:pointer;background:var(--paleColor,#53677B);color:var(--textColor,#fff);border:0;border-radius:4px;";
+        copy.addEventListener("click", function () {
+            var text = tnLog.join("\n");
+            function fallback() {
+                var area = document.createElement("textarea");
+                area.value = text;
+                area.style.cssText = "display:block;width:100%;height:110px;margin-top:8px;box-sizing:border-box;color:var(--textColor,#fff);background:var(--foregroundColorA,#333E52);border:1px solid var(--paleColor,#53677B);";
+                detail.appendChild(area);
+                area.focus(); area.select();
+            }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(function () { copy.textContent = "Copied"; }, fallback);
+                    return;
+                }
+            } catch (err) {}
+            fallback();
+        });
+        detail.appendChild(label);
+        detail.appendChild(pre);
+        detail.appendChild(copy);
+        toggle.addEventListener("click", function () {
+            detail.style.display = detail.style.display === "none" ? "block" : "none";
+            copy.textContent = "Copy log";
+            pre.scrollTop = pre.scrollHeight;
+        });
+        root.appendChild(toggle);
+        root.appendChild(detail);
+        document.body.appendChild(root);
+        debugRoot = root;
+        tnDebug("Diagnostics active. Debug Mode is in Options > TN Mod Settings.");
     }
 
     function byId(id) {
@@ -242,8 +314,8 @@
         box.appendChild(top);
         var desc = document.createElement("p");
         desc.className = "tnd-desc";
-        desc.textContent = "Tools for modders and troubleshooting, like DevTools (F12) when the DevTools mod is on. " +
-            "Off by default; saved on this computer.";
+        desc.textContent = "Shows the floating TN DEBUG log for troubleshooting, and lets the DevTools mod open " +
+            "DevTools (F12). Off by default; saved on this computer.";
         box.appendChild(desc);
         return box;
     }
@@ -364,6 +436,7 @@
             setTimeout(function () {
                 scheduled = false;
                 try { attachRow(); } catch (err) { console.warn("[TN Desktop Menu] Options hook", err); }
+                try { if (debugEnabled) ensureDebug(); } catch (err) { console.warn("[TN Desktop Menu] TN DEBUG", err); }
             }, 0);
         }
         new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
@@ -383,7 +456,8 @@
     window.openModMenu = function () { openPanel(); };
     window.openModMenuPage = function (id) { openPanel(id); };
     window.isTnDebugEnabled = function () { return debugEnabled; };
-    window.tnDebugLog = function (message) { console.info("[TN] " + message); };
+    window.tnDebugLog = function (message) { tnDebug(String(message)); };
+    window.tnDesktopDebugLog = function () { return tnLog.join("\n"); };
     window.ModMenu = {
         register: registerModMenu,
         isEnabled: isModEnabled,
