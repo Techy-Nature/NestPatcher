@@ -103,6 +103,8 @@ TN_AzraNoCock_v3.1.mod
 TN_AzraNoCock_v3.2.js
 TN_RealBeaks_v3.2.mod
 TN_RealBeaks_v3.2.js
+TN_InventorySize_v3.2.mod
+TN_InventorySize_v3.2.js
 TN_SaendraPanties_v3.2.mod
 TN_SaendraPanties_v3.2.js
 TN_BreastBoobily_v3.2.mod
