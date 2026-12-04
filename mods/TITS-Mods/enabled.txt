@@ -2,9 +2,9 @@
 AndroidModMenu_v2.9.js
 TN_Desktop_Menu_v2.9.js
 ShellyRecruit.mod
-TN_Save_Editor_v2.9.js
+TN_Save_Editor_v3.2.js
 Shelly-Custom-Talk-Menu_v2.4.js
-CrewSize_v2.4.js
+CrewSize_v3.2.js
 Drakongarune_Lessau_v2.4.mod
 ShellyShop.mod
 ShellyCabinReturns_v2.9.mod
@@ -45,7 +45,9 @@ Pregnancy_v2.9.js
 TN_Virine_v2.4.mod
 TN_HoloChastity_v2.6.mod
 TN_FeruzeCrew_v2.8.mod
-TN_FeruzeCrew_v2.8.js
+TN_FeruzeCrew_v3.2.js
+TN_Goopleroozer_v3.2.mod
+TN_Goopleroozer_v3.2.js
 TN_DaneCrew_v2.8.mod
 TN_SexGalleryScenes_v2.9.js
 TN_SexGallery_v2.9.js
@@ -103,3 +105,9 @@ TN_RealBeaks_v3.2.mod
 TN_RealBeaks_v3.2.js
 TN_InventorySize_v3.2.mod
 TN_InventorySize_v3.2.js
+TN_SaendraPanties_v3.2.mod
+TN_SaendraPanties_v3.2.js
+TN_BreastBoobily_v3.2.mod
+TN_BreastBoobily_v3.2.js
+TN_SyriPussy_v3.2.mod
+TN_SyriPussy_v3.2.js
