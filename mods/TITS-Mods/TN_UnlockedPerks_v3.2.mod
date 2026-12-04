@@ -9,7 +9,8 @@
 #     Unnatural Reserves trigger for any class that has them.
 #   - The Stats > Perks list shows perks from other classes (the game only listed your own).
 # Needs TN_UnlockedPerks_v3.2.js (settings: TN Mod Settings / Android Mods > Unlocked Perks,
-# saved per save). Without the .js every block falls back to the game's own behaviour.
+# saved on this device for every save; Both abilities on to start, the rest off).
+# Without the .js every block falls back to the game's own behaviour.
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 # Written by Claude at TechyNest's behest. Checked against the 0.9.169 desktop files.
 
