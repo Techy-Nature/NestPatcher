@@ -21,7 +21,7 @@ Game version: **TiTS 0.9.168** (Modv2.8). Librakitty's pack was made for 0.9.166
 | Zheniya | **Librakitty's, via Neston's pack** | `Zheniya_v2.7.mod`, `Zheniya.js` | Librakitty's mod with TN names, patches fixed for 0.9.168. |
 | Pregnancy | **Librakitty's, fixed in Neston's pack** | `Pregnancy_v2.9.js` | Librakitty's original never found the game's pregnancy system, so the bars stayed at 0% and Pause did nothing. Fixed. |
 | Editor | **Removed in Modv2.8** | | Librakitty's main-menu Editor wrote straight into the running game and kept breaking things. Use the Save Editor below. Delete `TitsEditor.js`. |
-| Save Editor (web) | **Neston** | `TN_Save_Editor_v2.9.js` | Opens the online save editor from the Load Game sidebar. It edits a save file, not the running game. |
+| Save Editor (web) | **Neston** | `TN_Save_Editor_v3.2.js` | Opens the online save editor from the Load Game sidebar. It loads the running game and can apply edits back to it through the game's own save loader (with Undo Apply), or edit a save file. Delete `TN_Save_Editor_v2.9.js`. |
 | Everything starting with `TN_` | **Neston** | | Neston's own mods. Librakitty's pack has no versions of these. |
 
 ## Files from Librakitty's pack to remove
