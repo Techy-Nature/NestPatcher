@@ -2,12 +2,15 @@
    If you have no vagina, your anus stands in for one: every scene, sex option and check that
    needs a vagina accepts your ass instead. Saved per save (flags), both on to start:
    - Anus as vagina (TN_AV): the stand-in itself. pc.hasVagina() is true and pc.vaginas[0] is
-     your ass (same looseness, wetness and capacity). Stretching and virginity go to your
-     anus; cum goes to your ass (anal fill, anal pregnancy where the father can do that).
+     your ass (same looseness, wetness and capacity). Stretching and virginity go to your anus.
+   - Womb pregnancy (TN_AV_PREG): vaginal cum stays vaginal, so you can get pregnant through
+     your ass exactly as through a vagina, carry to term and give birth. Off: that cum goes to
+     your ass instead (anal fill, anal pregnancy only where the father can do that).
+     While such a pregnancy lasts, the stand-in stays on even if you switch it off.
    - Describe it as your asshole (TN_AV_TEXT): [pc.vagina], [pc.pussy], [pc.cunt] and the rest
      describe your asshole. Off: the scene's own pussy words.
-   Gender, pronouns, femininity, heat, the Appearance screen, saves, pregnancies, status
-   ticks and transformatives keep seeing your real genitals, so a vagina TF still grows a
+   Gender, pronouns, femininity, heat, the Appearance screen, saves, status ticks and
+   transformatives keep seeing your real genitals, so a vagina TF still grows a
    real one and the stand-in steps aside as soon as you have one.
    Needs TN_AnusAsVagina_v3.2.mod (the hooks in the game). Settings: TN Mod Settings /
    Android Mods > "Anus as Vagina". */
@@ -39,10 +42,20 @@
         }
         return cacheOn;
     }
+    // A pregnancy carried in the stand-in (slots 0-2 with no real vagina) keeps it on until
+    // birth, even with the switch off, so the game never sees a pregnancy without a vagina.
+    function carrying(c) {
+        try {
+            var d = c.pregnancyData;
+            for (var i = 0; i < 3; i++) if (d && d[i] && d[i].pregnancyType !== "") return true;
+        } catch (err) {}
+        return false;
+    }
     function standIn(c) {
         if (held || !c || c !== window.pc) return false;
         var raw = c._tnVag;
-        return !!raw && raw.length === 0 && !!c.ass && active();
+        if (!raw || raw.length !== 0 || !c.ass) return false;
+        return active() || (modOn() && carrying(c));
     }
 
     window.tnAV = {
@@ -61,6 +74,8 @@
             return (raw === undefined || raw < 0) && standIn(c) ? 0 : raw;
         },
         need: standIn,
+        // "Womb pregnancy" off: cum in the stand-in goes to the ass.
+        analOnly: function (c) { return standIn(c) && !flagOn("TN_AV_PREG"); },
         // Run fn on the real genitals.
         real: function (fn, self, args) {
             held++;
@@ -78,7 +93,8 @@
     };
 
     var SWITCHES = [
-        { flag: "TN_AV", label: "Anus as vagina", text: "With no vagina, your ass stands in for one: scenes and sex options that need a vagina accept it. Stretching, virginity and cum go to your ass." },
+        { flag: "TN_AV", label: "Anus as vagina", text: "With no vagina, your ass stands in for one: scenes and sex options that need a vagina accept it. Stretching and virginity go to your ass." },
+        { flag: "TN_AV_PREG", label: "Womb pregnancy", text: "Cum in it counts as vaginal: you can get pregnant through your ass exactly as through a vagina, carry to term and give birth. Off: it goes to your ass (anal pregnancy only, where the father can do that)." },
         { flag: "TN_AV_TEXT", label: "Describe it as your asshole", text: "Scene text names your asshole where it would say pussy. Off: the scene's own pussy words." }
     ];
 
@@ -107,7 +123,7 @@
             getHtml: function () {
                 ensureStyle();
                 if (!window.flags) return "Load a game first: these switches are saved in your save file.";
-                var html = "Only while you have no vagina: grow a real one and the game uses that instead. Your gender, Appearance screen, pregnancies and transformatives always see your real body. Save the game after you change these.";
+                var html = "Only while you have no vagina: grow a real one and the game uses that instead. Your gender, Appearance screen and transformatives always see your real body. A pregnancy carried this way keeps it on until birth. Save the game after you change these.";
                 SWITCHES.forEach(function (s) {
                     html += '<label class="tnAVCheck"><input type="checkbox" data-tn-av="' + s.flag + '"' + (flagOn(s.flag) ? " checked" : "") + "><span>" + s.label + "</span></label>"
                         + '<div class="tnAVNote">' + s.text + "</div>";

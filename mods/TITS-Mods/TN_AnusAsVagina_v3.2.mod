@@ -3,10 +3,10 @@
 # check that needs a vagina accepts your ass instead.
 #   - pc.hasVagina() is true and pc.vaginas[0] is your ass (same looseness, wetness,
 #     capacity), so vaginal scenes open up and run without errors.
-#   - Stretching and virginity go to your anus; cum goes to your ass (anal fill, and anal
-#     pregnancy where the father can do that). No womb pregnancy without a real vagina.
+#   - Stretching and virginity go to your anus. Vaginal cum stays vaginal: you can get
+#     pregnant through it exactly like through a vagina (switchable: ass-only cum).
 #   - Text ([pc.vagina], [pc.pussy], [pc.cunt]...) describes your asshole (switchable).
-#   - Your gender, pronouns, Appearance screen, saves, pregnancies and transformatives all
+#   - Your gender, pronouns, Appearance screen, saves and transformatives all
 #     keep seeing your real genitals: a vagina TF still grows a real vagina, and as soon as
 #     you have one the stand-in steps aside.
 # Needs TN_AnusAsVagina_v3.2.js (settings: TN Mod Settings / Android Mods > Anus as Vagina,
@@ -26,11 +26,12 @@ if(-1===@@e@@)@@o@@=this.analCapacity(),@@a@@=this.ass;else{
 W:
 if(window.tnAV&&window.tnAV.need(this)&&@@e@@>=0&&(@@e@@=-1),-1===@@e@@)@@o@@=this.analCapacity(),@@a@@=this.ass;else{
 
-# AnusAsVagina part 3 of 10: cum in the stand-in goes to the ass (anal fill, anal pregnancy where the father allows it)
+# AnusAsVagina part 3 of 10: with "Womb pregnancy" off, cum in the stand-in goes to the ass instead
+# (anal fill, anal pregnancy only); on (default) it is vaginal cum and can make you pregnant
 Rep [main.js]:
 var @@n@@=@@e@@?Math.max(@@e@@.cumQ(),@@o@@?1e5:0):0;if(window.mimbraneFeed("vagina"),
 W:
-if(window.tnAV&&window.tnAV.need(this))return this.loadInAss(@@e@@,@@o@@);var @@n@@=@@e@@?Math.max(@@e@@.cumQ(),@@o@@?1e5:0):0;if(window.mimbraneFeed("vagina"),
+if(window.tnAV&&window.tnAV.analOnly(this))return this.loadInAss(@@e@@,@@o@@);var @@n@@=@@e@@?Math.max(@@e@@.cumQ(),@@o@@?1e5:0):0;if(window.mimbraneFeed("vagina"),
 
 # AnusAsVagina part 4 of 10: text: [pc.vagina], [pc.pussy], [pc.cunt] and friends describe the anus
 Rep [main.js]:
@@ -69,7 +70,7 @@ W:
 function @@sL@@(@@e@@){if(window.tnAV&&window.tnAV.need(window.pc))return window.tnAV.real(@@sL@@,this,arguments);var @@t@@="";window.creature=@@e@@;var @@o@@=@@e@@===pc;
 
 # AnusAsVagina part 10 of 10: these Creature methods run on the real genitals
-# (gender, pronouns, femininity, heat, genital TFs, pregnancy, status ticks)
+# (gender, pronouns, femininity, heat, genital TFs, status ticks)
 Rep [main.js]:
 {key:"isMale",value:function(){
 W:
@@ -150,30 +151,6 @@ Rep [main.js]:
 {key:"updateStatusEffects",value:function(@@p0@@,@@p1@@){
 W:
 {key:"updateStatusEffects",value:function tnAVf(@@p0@@,@@p1@@){if(window.tnAV&&window.tnAV.need(this))return window.tnAV.real(tnAVf,this,arguments);
-Rep [main.js]:
-{key:"isPregnant",value:function(){var @@v1@@
-W:
-{key:"isPregnant",value:function tnAVf(){if(window.tnAV&&window.tnAV.need(this))return window.tnAV.real(tnAVf,this,arguments);var @@v1@@
-Rep [main.js]:
-{key:"isFullyWombPregnant",value:function(){
-W:
-{key:"isFullyWombPregnant",value:function tnAVf(){if(window.tnAV&&window.tnAV.need(this))return window.tnAV.real(tnAVf,this,arguments);
-Rep [main.js]:
-{key:"totalWombPregnancies",value:function(){
-W:
-{key:"totalWombPregnancies",value:function tnAVf(){if(window.tnAV&&window.tnAV.need(this))return window.tnAV.real(tnAVf,this,arguments);
-Rep [main.js]:
-{key:"findEmptyPregnancySlot",value:function(@@p0@@){
-W:
-{key:"findEmptyPregnancySlot",value:function tnAVf(@@p0@@){if(window.tnAV&&window.tnAV.need(this))return window.tnAV.real(tnAVf,this,arguments);
-Rep [main.js]:
-{key:"findUsedPregnancySlot",value:function(@@p0@@){
-W:
-{key:"findUsedPregnancySlot",value:function tnAVf(@@p0@@){if(window.tnAV&&window.tnAV.need(this))return window.tnAV.real(tnAVf,this,arguments);
-Rep [main.js]:
-{key:"tryKnockUp",value:function(@@p0@@){var @@v1@@=argu
-W:
-{key:"tryKnockUp",value:function tnAVf(@@p0@@){if(window.tnAV&&window.tnAV.need(this))return window.tnAV.real(tnAVf,this,arguments);var @@v1@@=argu
 Rep [main.js]:
 {key:"createVaginaLockedMessage",value:function(){
 W:
