@@ -1,5 +1,7 @@
 /* Multiplies the current ship's crew capacity. Pick x2, x5, or x10 in the Mod Menu,
-   or tick Bypass crew limit (from Kitty's pack, merged 2026-10-30). */
+   or tick Bypass crew limit (from Kitty's pack, merged 2026-10-30).
+   Modv3.2: the Bypass checkbox now shows when it's ticked on desktop (TN Desktop Menu's
+   panel input style used to hide it; the setting itself always worked). */
 (function () {
     function multiplier() {
         var n = 1;
@@ -29,9 +31,9 @@
         var style = document.createElement("style");
         style.id = "tnCrewStyle";
         style.textContent = ".tnCrewCheck{display:flex;align-items:center;gap:0.7em;margin:0.9em 0 0.4em;max-width:520px;font-weight:bold;cursor:pointer;}"
-            + ".tnCrewCheck input{appearance:none;-webkit-appearance:none;width:1.2em;height:1.2em;margin:0;flex:0 0 auto;border:0.12em solid var(--paleColor,#53677B);border-radius:0.2em;background:var(--foregroundColorB,#2C3649);box-shadow:0 0.15em 0.3em 0 var(--shadowColor,#202735);}"
-            + ".tnCrewCheck input:hover{border-color:var(--focusColor,#00F5EF);}"
-            + ".tnCrewCheck input:checked{background:var(--highlightColor,#8D31B0);border-color:var(--focusColor,#00F5EF);box-shadow:inset 0 0 0 0.22em var(--foregroundColorB,#2C3649);}";
+            + ".tnCrewCheck input{appearance:none;-webkit-appearance:none;width:1.2em;height:1.2em;margin:0;flex:0 0 auto;border:0.12em solid var(--paleColor,#53677B)!important;border-radius:0.2em;background:var(--foregroundColorB,#2C3649)!important;box-shadow:0 0.15em 0.3em 0 var(--shadowColor,#202735);}"
+            + ".tnCrewCheck input:hover{border-color:var(--focusColor,#00F5EF)!important;}"
+            + ".tnCrewCheck input:checked{background:var(--highlightColor,#8D31B0)!important;border-color:var(--focusColor,#00F5EF)!important;box-shadow:inset 0 0 0 0.22em var(--foregroundColorB,#2C3649);}";
         document.head.appendChild(style);
     }
 
