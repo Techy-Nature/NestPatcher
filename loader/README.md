@@ -10,6 +10,8 @@ byte-identical output to the Python patcher.
 | `engine.js` | `build({app, mods})` works out every patched file in memory (no writes); `writeToDisk(result)` writes them like the Python patcher (backups, rollback). |
 | `cli.js` | `node loader/cli.js --app <resources/app> --mods <nestmods> [--dry-run \| --out <dir> \| --write] [--no-validate]` |
 | `compare.js` | Parity check against a game folder the Python patcher patched: `node loader/compare.js <vanilla app> <mods> <python-patched app>` |
+| `DESIGN.md` | How the in-memory loader works, decisions, status (work in progress). |
+| `poc-loader.js` | The proof-of-concept loader (one test replacement). |
 | `difftest.js` | Runs the Python engine functions and the JS ones on awkward inputs (CRLF, BOM, comments, odd headers, Unicode spaces, wildcards, `enabled.txt` capitalisation) and compares. `node loader/difftest.js` |
 
 ## Port notes
