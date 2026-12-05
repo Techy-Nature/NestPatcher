@@ -21,6 +21,7 @@ game, and you don't need a game loaded to change it.
 | Nude character pictures (busts), including topless and cum-covered versions | The clothed picture of the same character, by the same artist when there is one. A nude picture with no clothed version shows the game's plain grey default picture. |
 | Your Steele | The clothed picture, never the nude one. This also covers Nude Player Image and a custom nude picture you uploaded. |
 | Scene pictures (the game's inline CG art) | The game's plain default picture. All of them are hidden, because almost all are sex scenes. |
+| Ship posters (Squirrel Girl, Juice (C), Steele Tech, Mindfuck and the three Zaibatsu posters) | Nothing: each keeps its own art in Decorations and on your ship. The game files posters as scene art, but they are decorations, so they aren't hidden unless you hide one on the settings page. |
 | Scene videos (4 in 0.9.169) | An empty video box. Their Gallery thumbnail shows the plain default picture. |
 | Mod pictures added the game's custom-picture way (Azra No Cock's edited art, the Shelly and Azra pregnancy pictures) | The character's clothed picture. |
 
@@ -34,6 +35,8 @@ on the next page.
 - **Recent pictures**: the last 12 pictures the game showed, each with a **Hide** button. Use it for
   a character whose normal picture is already bare (some creatures have no clothed art). Hidden ones
   show the plain default picture while the switch is on; **Show again** undoes it.
+- **Posters**: a **Hide poster** button for each ship poster. A hidden poster shows the plain default
+  picture while the switch is on; **Show poster again** undoes it.
 
 ## What it can't hide
 
@@ -48,4 +51,4 @@ on the next page.
 
 `tnHideNudity.status()`, `tnHideNudity.set(true | false)`, `tnHideNudity.toggle()`,
 `tnHideNudity.level("nude" | "all")`, `tnHideNudity.hide("name", true | false)`,
-`tnHideNudity.map("BIANCA_NUDE")` (shows which picture would show instead).
+`tnHideNudity.map("BIANCA_NUDE")` (shows which picture would show instead), `tnHideNudity.posters()` (the posters and whether each is hidden).
