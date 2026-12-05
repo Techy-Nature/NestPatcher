@@ -1,17 +1,43 @@
-# NestPatcher engine in JavaScript
+# In-memory loader and the patch engine in JavaScript
 
-A port of the patch-building part of `src/engine.py`, for the in-memory loader (Electron main
-process) and for writing patched files where the game can't be patched in place (Android, macOS).
-It reads the same `nestmods` folder (`enabled.txt`, `.mod`, `.js`, `backup/`) and produces
-byte-identical output to the Python patcher.
+- **The in-memory loader** (`loader.js`) runs inside TiTS's own Electron process. It shows a mod
+  list in the game window, builds the chosen mods in memory, and starts the game with them. The
+  game folder is never changed. Design: `DESIGN.md`.
+- **The engine** (`engine.js`) is a port of the patch-building part of `src/engine.py`. The loader
+  uses it, and it can also write patched files where the game can't be patched in place (Android,
+  macOS). It reads the same `nestmods` folder (`enabled.txt`, `.mod`, `.js`, `backup/`) and
+  produces byte-identical output to the Python patcher.
+
+## Using the loader (desktop)
+
+```
+node loader/install.js <game folder> [--mods <nestmods folder>]    # default: <game folder>/nestmods
+node loader/install.js <game folder> --uninstall
+```
+
+Then start the game as usual:
+- The mod list appears in the game window, ticked as in `enabled.txt` (later: as you last chose).
+- "Play with selected mods" builds the selection once, in about 20 s, and caches it. After that it
+  starts instantly.
+- "Play without mods" runs the clean game.
+
+How it handles your files:
+- To change mods, restart the game; TiTS doesn't allow leaving its page.
+- Mods are applied in `enabled.txt` order, whatever you tick.
+- The cache keeps the last 4 builds in `<user data>/tn-loader/`.
+- An already patched game folder is fine: the loader starts from the patcher's clean backups in
+  `nestmods/backup`.
+- A game update replaces `package.json`, so run `install.js` again afterwards.
 
 | File | What it is |
 |---|---|
+| `loader.js` | The in-memory loader (installed as `resources/app/tn-loader/loader.js`). |
+| `build-worker.js` | Runs a build in a worker thread and stores it in the cache, so the game window stays responsive. |
+| `install.js` | Installs/uninstalls the loader in a game folder (changes only package.json `"main"`). |
 | `engine.js` | `build({app, mods})` works out every patched file in memory (no writes); `writeToDisk(result)` writes them like the Python patcher (backups, rollback). |
 | `cli.js` | `node loader/cli.js --app <resources/app> --mods <nestmods> [--dry-run \| --out <dir> \| --write] [--no-validate]` |
 | `compare.js` | Parity check against a game folder the Python patcher patched: `node loader/compare.js <vanilla app> <mods> <python-patched app>` |
-| `DESIGN.md` | How the in-memory loader works, decisions, status (work in progress). |
-| `poc-loader.js` | The proof-of-concept loader (one test replacement). |
+| `DESIGN.md` | How the loader works, decisions, status. |
 | `difftest.js` | Runs the Python engine functions and the JS ones on awkward inputs (CRLF, BOM, comments, odd headers, Unicode spaces, wildcards, `enabled.txt` capitalisation) and compares. `node loader/difftest.js` |
 
 ## Port notes

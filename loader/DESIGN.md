@@ -1,4 +1,4 @@
-# In-memory loader: design (work in progress)
+# In-memory loader: design
 
 Goal: patch TiTS inside its own Electron process instead of rewriting game files on disk. The
 loader starts first, shows a mod selection in the game window, applies the `.mod` patches in
@@ -57,22 +57,45 @@ and macOS, where the game can't easily be patched in place.
 
 ## Status
 
-- [x] **Proof of concept (`poc-loader.js`).** Tested on a vanilla 0.9.169 copy where only
-  `package.json` was changed:
-  - The selection page showed in the game window.
-  - `main.js` was patched in memory and run.
-  - One test patch to the main bundle was served from memory. The title screen, a loaded save and
-    all 16 webpack chunks (including the lazily loaded ones) worked with no errors.
-  - "Play vanilla" ran the unpatched game.
-  - Every game file stayed byte-identical to vanilla.
+- [x] **Proof of concept.** It hooked the handler, patched `main.js` in memory and served one patch
+  from memory, while the game files stayed untouched.
 - [x] **Engine port (`engine.js`).** Byte-identical to the Python patcher on the full pack;
   see `README.md`.
-- [ ] Connect the engine to the loader in place of the PoC's single test patch. The game's
-  `main.js` runs from the built output (`r.files["main.js"]`).
-- [ ] Mod selection on the page, passed to `build({names})`; remember the last selection and
-  offer a skip.
-- [ ] Cache builds (about 16 s each) by a hash of game files, mod files and the mod list.
-- [ ] An installer script for desktop, plus an Android APK inject-and-repack script.
-- [ ] Files passed through unchanged are streamed without Range support; check audio seeking and
-  the downloadable image packs.
-- [ ] Patches to `main.js` only take effect on the next launch; the selection page should say so.
+- [x] **Loader (`loader.js`).**
+  - It shows the selection page in the game window and builds in a worker thread.
+  - Builds are cached by content: engine, the clean game files' names/sizes/times, and the
+    selected mod files' contents in order.
+  - It serves the build's bundles, `mods/nest/*` and `index.html`. Everything else passes through
+    the game's own handler, with Range support.
+  - The game's `main.js` runs from the last selection's build when that build is current, else
+    from the clean copy.
+- [x] **Mod order** follows `enabled.txt`, including commented-out entries' places; unlisted mods
+  come after, alphabetically.
+- [x] **Installer (`install.js`).** It changes only package.json `"main"` and restores it
+  byte-identical on uninstall.
+- [ ] Android: a script that injects the loader and repacks the APK, with patches stored in a
+  folder the user picks.
+- [ ] macOS: test the loader inside `TiTS.app`. Signing may reject the edited `package.json`.
+- [ ] An option to skip the selection page and start the last selection directly.
+- [ ] The `protocol.handle` path for Electron 25+ (written, untested; TiTS ships Electron 17).
+
+## Tested (0.9.169, Linux, Electron 17.4.7, on a copy of a game folder already patched by the Python patcher)
+
+Test cases:
+- **First start:** the list showed 123 mod files, 122 ticked as in `enabled.txt`.
+- **First Play:** built in about 22 s; the game ran with the TN mod scripts and patched code, and a
+  save loaded.
+- **Cached build vs Python:** all 72 files byte-identical to the Python patcher's output for the
+  same mods.
+- **Restart:** the selection started from the cache in under 1 s, and `main.js` came from the
+  build.
+- **Unticking a mod (Anus as Vagina):** rebuilt in 25 s, and the mod and its hooks were absent.
+- **Ticking it again:** the same order as `enabled.txt`, and output identical to Python's.
+- **"Play without mods":** the clean game, served from the backups even though the files on disk
+  are patched.
+- **Errors:** a missing file, the same mod twice, and a needle that isn't found each give a clear
+  error page with a way back.
+- **Range requests:** passed-through and cached files return 206/416 correctly (start-end,
+  suffix, out of range).
+- **Game folder:** byte-identical after all runs, apart from `package.json`; uninstall restores
+  that too.
