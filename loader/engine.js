@@ -1,0 +1,491 @@
+// NestPatcher engine, JavaScript port of src/engine.py (patch building only).
+// Runs in Node.js and in Electron's main process, so the same code serves:
+//   - the in-memory loader (build in memory, serve the result), and
+//   - writing patched files to disk (Android / macOS / sharing), like the Python patcher.
+// Output must stay byte-identical to the Python engine: see loader/compare.js.
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+const RUNTIME_NAME = "nest-inline.js";
+
+// Python's str.isspace() / re \s set. JavaScript's \s and trim() differ (U+FEFF in, U+001C-1F
+// and U+0085 out), so the port spells the set out.
+const WS = "\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+const LEAD_WS = new RegExp("^[" + WS + "]+");
+const TRAIL_WS = new RegExp("[" + WS + "]+$");
+const strip = (s) => s.replace(LEAD_WS, "").replace(TRAIL_WS, "");
+const lstrip = (s) => s.replace(LEAD_WS, "");
+
+const HEADER = new RegExp(
+    "^(Add Javascript|Add Content|Add Boot|Add Item|Item JS|Replace|Add JS|Rep|Add C|Add B)" +
+    "(?:[" + WS + "]+\\[([^\\]]*)\\])?[" + WS + "]*:?[" + WS + "]*(?:#[^\\n]*)?$");
+const WITH_LINE = new RegExp("^[" + WS + "]*(?:With:|W:)[" + WS + "]*$");
+const HASHED = /^([^\n]+)\.[a-fA-F0-9]{8,}\.(js|css)$/;
+const VERSION_TAG = /_v\p{Nd}+(?:[._]\p{Nd}+)*(?=\.[^.]+$)/giu;
+const WILDCARD = /@@([A-Za-z_][A-Za-z0-9_]*)@@/g;
+const HAS_WILDCARD = /@@[A-Za-z_][A-Za-z0-9_]*@@/;
+const CLEAN_INDEX = new RegExp(
+    '<script\\b(?=[^>]*\\bsrc="mods/(?:kitty|nest)/[^"<>]+\\.js")[^>]*></script>[' + WS + "]*", "gi");
+
+// ---------------------------------------------------------------------------------------
+// Reading text the way Python's open(..., errors="replace") does: invalid UTF-8 becomes
+// U+FFFD, and universal newlines turn \r\n and lone \r into \n. "sig" also drops a BOM.
+// ---------------------------------------------------------------------------------------
+const DECODER = new TextDecoder("utf-8", { fatal: false, ignoreBOM: true });
+function decode(buf, { sig = false } = {}) {
+    let text = DECODER.decode(buf);
+    if (sig && text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    return text.replace(/\r\n?/g, "\n");
+}
+const readText = (p, opts) => decode(fs.readFileSync(p), opts);
+const isFile = (p) => { try { return fs.statSync(p).isFile(); } catch (e) { return false; } };
+const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch (e) { return false; } };
+const listDir = (p) => fs.readdirSync(p).sort();   // Python's listdir order is arbitrary; sort for repeatability
+
+// Python sorted() on str compares code points; JS < compares UTF-16 units. Same for the BMP.
+const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+function basenameKey(p) {
+    const name = path.basename(strip(p.replace(/\\/g, "/")));
+    const m = HASHED.exec(name);
+    return m ? m[1] + "." + m[2] : name;
+}
+
+function sameModTwice(names) {
+    const groups = new Map();
+    for (const name of names) {
+        const key = path.basename(name).replace(VERSION_TAG, "").toLowerCase();
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(name);
+    }
+    return [...groups.values()].filter((g) => g.length > 1);
+}
+
+// ---------------------------------------------------------------------------------------
+// Needles. @@name@@ matches one JavaScript identifier; repeating a name means the same
+// identifier, and @@name@@ in the With text puts the matched name back.
+// ---------------------------------------------------------------------------------------
+const reEscape = (s) => s.replace(/[\\^$.*+?()[\]{}|\/]/g, "\\$&");
+
+function needlePattern(old) {
+    if (!HAS_WILDCARD.test(old)) return null;
+    const parts = [];
+    const seen = new Set();
+    let pos = 0;
+    for (const m of old.matchAll(WILDCARD)) {
+        parts.push(reEscape(old.slice(pos, m.index)));
+        const name = m[1];
+        parts.push(seen.has(name) ? "\\k<" + name + ">" : "(?<" + name + ">[A-Za-z_$][A-Za-z0-9_$]*)");
+        seen.add(name);
+        pos = m.index + m[0].length;
+    }
+    parts.push(reEscape(old.slice(pos)));
+    return new RegExp(parts.join(""), "g");
+}
+
+// Where a wildcard needle can be found quickly: its longest fixed text ("lit"), the shortest
+// text that can come before it (prefixMin), and how many characters that can't be part of an
+// identifier the part before it contains (k). Wildcards only match identifier characters.
+const IDENT = /[A-Za-z0-9_$]/;
+function needleAnchor(old) {
+    const pieces = old.split(/@@[A-Za-z_][A-Za-z0-9_]*@@/);
+    let best = 0;
+    for (let i = 1; i < pieces.length; i++) if (pieces[i].length > pieces[best].length) best = i;
+    if (!pieces[best]) return null;
+    const before = pieces.slice(0, best);
+    return {
+        lit: pieces[best],
+        prefixMin: before.join("").length + best,          // fixed text + one character per wildcard
+        k: [...before.join("")].filter((c) => !IDENT.test(c)).length,
+    };
+}
+
+const isIdent = (c) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36;
+
+// Same result as counting text.matchAll(block.pattern), without trying the regex at every
+// position. A match that starts at or after `cursor` contains `lit` at its first occurrence i
+// at or after cursor+prefixMin, or later. Between the match start and that occurrence there
+// are at most k non-identifier characters, which bounds the start from below; every start
+// from there up to i-prefixMin is tried with a sticky copy of the regex.
+function scanAnchored(text, block) {
+    const { lit, prefixMin, k } = block.anchor;
+    const sticky = block.sticky || (block.sticky = new RegExp(block.pattern.source, "y"));
+    let count = 0, first = null, cursor = 0;
+    let i = text.indexOf(lit, prefixMin);
+    while (i !== -1) {
+        let s = i, seen = 0;
+        while (s > cursor) {
+            if (!isIdent(text.charCodeAt(s - 1))) { if (seen === k) break; seen++; }
+            s--;
+        }
+        let m = null;
+        for (let t = s; t <= i - prefixMin; t++) {
+            sticky.lastIndex = t;
+            m = sticky.exec(text);
+            if (m) break;
+        }
+        if (m) {
+            if (!count) first = m;
+            count++;
+            cursor = m.index + m[0].length;
+        } else {
+            cursor = i - prefixMin + 1;
+        }
+        i = text.indexOf(lit, cursor + prefixMin);
+    }
+    return { count, first };
+}
+
+function needleIn(text, block) {
+    const p = block.pattern;
+    if (!p) return text.includes(block.old);
+    p.lastIndex = 0;
+    return p.test(text);
+}
+
+function needleCount(text, block) {
+    const p = block.pattern;
+    if (p) { let n = 0; p.lastIndex = 0; for (const _ of text.matchAll(p)) n++; return n; }
+    // str.count: non-overlapping occurrences
+    let n = 0;
+    for (let i = text.indexOf(block.old); i !== -1; i = text.indexOf(block.old, i + block.old.length)) n++;
+    return n;
+}
+
+// One pass over the text: how many times the needle occurs, and where the first one is.
+// Same answers as needleIn / needleCount / replaceFirst, which each scan the whole text again.
+function scan(text, block) {
+    const p = block.pattern;
+    let count = 0, first = null;
+    if (p && block.anchor) {
+        const r = scanAnchored(text, block);
+        if (process.env.NEST_SCAN_CHECK) {        // self-test: compare with the plain regex scan
+            let n = 0, f = null; p.lastIndex = 0;
+            for (const m of text.matchAll(p)) { if (!n) f = m; n++; }
+            if (n !== r.count || (f && (f.index !== r.first.index || f[0] !== r.first[0])))
+                throw new Error("scanAnchored mismatch for " + block.mod + ": " + block.old.slice(0, 80));
+        }
+        return r;
+    }
+    if (p) {
+        p.lastIndex = 0;
+        for (const m of text.matchAll(p)) { if (!count) first = m; count++; }
+    } else {
+        const len = block.old.length;
+        for (let i = text.indexOf(block.old); i !== -1; i = text.indexOf(block.old, i + len)) {
+            if (!count) first = i;
+            count++;
+        }
+    }
+    return { count, first };
+}
+
+function replaceAt(text, block, first) {
+    if (!block.pattern) return text.slice(0, first) + block.new + text.slice(first + block.old.length);
+    const found = first.groups || {};
+    const replacement = block.new.replace(WILDCARD, (w, name) =>
+        Object.prototype.hasOwnProperty.call(found, name) ? found[name] : w);
+    return text.slice(0, first.index) + replacement + text.slice(first.index + first[0].length);
+}
+
+function replaceFirst(text, block) {
+    const p = block.pattern;
+    if (!p) {
+        const i = text.indexOf(block.old);
+        return i === -1 ? text : text.slice(0, i) + block.new + text.slice(i + block.old.length);
+    }
+    p.lastIndex = 0;
+    const m = p.exec(text);
+    const found = m.groups || {};
+    const replacement = block.new.replace(WILDCARD, (w, name) =>
+        Object.prototype.hasOwnProperty.call(found, name) ? found[name] : w);
+    return text.slice(0, m.index) + replacement + text.slice(m.index + m[0].length);
+}
+
+// ---------------------------------------------------------------------------------------
+// .mod files
+// ---------------------------------------------------------------------------------------
+function parseModText(text, modName) {
+    // Standalone # lines are .mod annotations, never replacement JavaScript.
+    const lines = text.replace(/\r\n?/g, "\n").split("\n").filter((l) => !lstrip(l).startsWith("#"));
+    const blocks = [];
+    let i = 0;
+    while (i < lines.length) {
+        const m = HEADER.exec(lines[i]);
+        if (!m) { i++; continue; }
+        const kind = m[1];
+        const target = strip(m[2] || "");
+        i++;
+        if (kind === "Replace" || kind === "Rep") {
+            const oldLines = [];
+            while (i < lines.length && !WITH_LINE.test(lines[i])) oldLines.push(lines[i++]);
+            if (i >= lines.length) break;
+            i++;
+            const newLines = [];
+            while (i < lines.length && !HEADER.test(lines[i])) newLines.push(lines[i++]);
+            const block = { kind: "Replace", target, old: strip(oldLines.join("\n")),
+                new: strip(newLines.join("\n")), mod: modName };
+            block.pattern = needlePattern(block.old);
+            if (block.pattern) block.anchor = needleAnchor(block.old);
+            blocks.push(block);
+        } else {
+            const body = [];
+            while (i < lines.length && !HEADER.test(lines[i])) body.push(lines[i++]);
+            blocks.push({ kind: "Add Javascript", target, old: "", new: strip(body.join("\n")), mod: modName });
+        }
+    }
+    return blocks;
+}
+
+const parseMod = (p) => parseModText(readText(p, { sig: true }), path.basename(p));
+
+// Names in enabled.txt, with Windows-style capitalisation fixed to the real file names.
+function enabledNames(modsDir, caseFixed = {}) {
+    const enabled = path.join(modsDir, "enabled.txt");
+    const realName = (name) => {
+        if (isFile(path.join(modsDir, name))) return name;
+        let matches;
+        try { matches = fs.readdirSync(modsDir).filter((r) => r.toLowerCase() === name.toLowerCase()); }
+        catch (e) { return name; }
+        if (matches.length === 1) { caseFixed[name] = matches[0]; return matches[0]; }
+        return name;
+    };
+    if (isFile(enabled)) {
+        const names = [];
+        // Python iterates lines keeping "\n"; split + strip gives the same entries.
+        for (const line of readText(enabled, { sig: true }).split(/(?<=\n)/)) {
+            const entry = strip(line.split("#")[0]);
+            if (entry) names.push(realName(entry));
+        }
+        return names;
+    }
+    return fs.readdirSync(modsDir)
+        .filter((n) => (n.toLowerCase().endsWith(".mod") || n.toLowerCase().endsWith(".js")) && !n.startsWith("._"))
+        .sort(byCodePoint);
+}
+
+// The game's top-level .js files, taking the clean backup copy where one exists.
+function loadGameFiles(app, backupDir) {
+    const found = {};
+    for (const name of listDir(app)) {
+        if (!name.endsWith(".js") || name.startsWith("._")) continue;
+        const backup = backupDir ? path.join(backupDir, name) : null;
+        const p = backup && isFile(backup) ? backup : path.join(app, name);
+        if (!isFile(p)) continue;
+        found[name] = readText(p);
+    }
+    return found;
+}
+
+function locate(files, target, block) {
+    const key = target ? basenameKey(target) : "";
+    const byKey = {};
+    for (const name of Object.keys(files)) {
+        const k = basenameKey(name);
+        if (!(k in byKey)) byKey[k] = name;
+    }
+    if (key && key in byKey && needleIn(files[byKey[key]], block)) return [byKey[key], "named"];
+    const hits = Object.keys(files).filter((name) => block.old && needleIn(files[name], block));
+    if (hits.length === 1) return [hits[0], "searched"];
+    if (key) {
+        const hashed = hits.filter((name) => basenameKey(name) === key);
+        if (hashed.length === 1) return [hashed[0], "searched"];
+    }
+    return [null, hits];
+}
+
+const cleanIndex = (source) => source.replace(CLEAN_INDEX, "");
+
+function makeRuntime(blocks) {
+    const parts = ["/* NestPatcher runtime: generated; do not edit. */"];
+    for (const b of blocks) {
+        parts.push("try {", "/* " + b.mod.split("*/").join("* /") + " */", b.new,
+            "} catch (err) { console.error('[NestPatcher runtime]', err); }");
+    }
+    return parts.join("\n") + "\n";
+}
+
+// Same check as `node --check file.js` (CommonJS wrapper), without a temp file or a process.
+function checkJs(source, filename) {
+    try {
+        require("vm").compileFunction(source, ["exports", "require", "module", "__filename", "__dirname"],
+            { filename });
+        return null;
+    } catch (err) {
+        return String(err && err.message || err);
+    }
+}
+
+// ---------------------------------------------------------------------------------------
+// build(): everything apply() works out before it touches the disk. Pure: reads only.
+//   opts.app      folder with index.html and main.<hash>.js (resources/app or assets/www)
+//   opts.mods     the nestmods folder (enabled.txt, .mod/.js files, backup/)
+//   opts.names    optional list of mod file names to use instead of enabled.txt
+//   opts.validate syntax-check patched bundles and runtime scripts (default true)
+// Returns { ok, log, applied, files, touched, restoreOnly, runtimeJs, index, ... }.
+// ---------------------------------------------------------------------------------------
+function build(opts) {
+    const app = opts.app;
+    const mods = opts.mods;
+    const backup = path.join(mods, "backup");
+    const validate = opts.validate !== false;
+    const log = [];
+    const out = { ok: false, log, applied: 0 };
+    const stop = (msg) => { log.push(msg); return out; };
+
+    // Already modded game files and no clean backup: patching would MISS or apply mods twice.
+    if (!isFile(path.join(backup, "index.html")) && isFile(path.join(app, "index.html"))) {
+        const idx = readText(path.join(app, "index.html"));
+        if (cleanIndex(idx) !== idx)
+            return stop("STOP: this game copy was already patched, but " + backup + " has no clean backup of it.");
+    }
+    const files = loadGameFiles(app, backup);
+    log.push("Loaded " + Object.keys(files).length + " game scripts (using available backups)");
+
+    const caseFixed = {};
+    const names = opts.names ? opts.names.slice() : enabledNames(mods, caseFixed);
+    for (const listed of Object.keys(caseFixed).sort(byCodePoint))
+        log.push("Note: enabled.txt says " + listed + "; using " + caseFixed[listed] + " (only capital letters differ).");
+    const missing = names.filter((n) => !isFile(path.join(mods, n)));
+    if (missing.length) return stop("STOP: Missing enabled files: " + missing.join(", "));
+    const twice = sameModTwice(names);
+    if (twice.length) return stop(twice.map((g) => "STOP: two versions of the same mod are turned on: " + g.join(", ")).join("\n"));
+
+    const replacements = [], scripts = [], copyJs = [];
+    for (const name of names) {
+        const p = path.join(mods, name);
+        if (p.toLowerCase().endsWith(".js")) { copyJs.push(p); log.push("Runtime script " + name); continue; }
+        for (const block of parseMod(p)) {
+            if (block.kind === "Add Javascript") {
+                if (block.new) { scripts.push(block); log.push("Add Javascript from " + block.mod); }
+            } else if (block.old && block.new) replacements.push(block);
+            else log.push("Skip empty Replace in " + block.mod);
+        }
+    }
+
+    // The file a target name points at (first file with that hash-less name), as in locate().
+    const byKey = {};
+    for (const name of Object.keys(files)) { const k = basenameKey(name); if (!(k in byKey)) byKey[k] = name; }
+
+    let pending = replacements.slice();
+    for (let wave = 0; wave < 4 && pending.length; wave++) {
+        const next = [];
+        for (const block of pending) {
+            // Fast path = locate()'s "named" case, sharing one scan with the count and the replace.
+            const key = block.target ? basenameKey(block.target) : "";
+            let real = null, hit = null;
+            if (key && key in byKey) {
+                hit = scan(files[byKey[key]], block);
+                if (hit.count) real = byKey[key];
+            }
+            if (!real) {
+                [real] = locate(files, block.target, block);
+                if (real) hit = scan(files[real], block);
+            }
+            if (!real) { next.push(block); continue; }
+            const label = block.mod + " -> " + (block.target || "(any)");
+            const n = hit.count;
+            if (n > 8) return stop("STOP: unsafe needle (" + n + ") " + label);
+            files[real] = replaceAt(files[real], block, hit.first);
+            block.real = real;
+            out.applied++;
+            log.push("OK " + block.mod + " in " + real);
+        }
+        pending = next;
+        if (pending.length && wave === 0) log.push("Retrying " + pending.length + " dependent replacements");
+    }
+    out.misses = pending.map((b) => b.mod + " -> " + (b.target || "(any)"));
+    if (pending.length) {
+        for (const m of out.misses) log.push("MISS " + m);
+        return stop("STOP: Some replacements were not found. No game files modified.");
+    }
+
+    const touched = [...new Set(replacements.filter((b) => b.real).map((b) => b.real))].sort(byCodePoint);
+    // A disabled mod's former edits must disappear too: every backed-up bundle is rewritten.
+    const restoreOnly = isDir(backup)
+        ? listDir(backup).filter((n) => n.endsWith(".js") && n in files && !touched.includes(n)) : [];
+    const runtimeJs = {};
+    for (const p of copyJs) runtimeJs[path.basename(p)] = readText(p);
+    if (RUNTIME_NAME in runtimeJs) return stop("STOP: " + RUNTIME_NAME + " is reserved for generated content");
+    runtimeJs[RUNTIME_NAME] = makeRuntime(scripts);
+
+    const indexPath = path.join(app, "index.html");
+    const indexBackup = path.join(backup, "index.html");
+    if (!isFile(indexPath)) return stop("STOP: index.html was not found");
+    const indexClean = cleanIndex(readText(isFile(indexBackup) ? indexBackup : indexPath));
+    if (!indexClean.includes("</head>")) return stop("STOP: index.html lacks </head>. No changes made.");
+    // Deferred, so the game's deferred webpack bundles run first.
+    const tags = Object.keys(runtimeJs).sort(byCodePoint)
+        .map((n) => '<script defer src="mods/nest/' + n + '"></script>').join("\n");
+    const at = indexClean.indexOf("</head>");
+    const index = indexClean.slice(0, at) + tags + "\n" + indexClean.slice(at);
+
+    if (validate) {
+        for (const name of touched) {
+            const err = checkJs(files[name], name);
+            if (err) return stop("INVALID JavaScript in " + name + ": " + err + "\nSTOP: patched game bundle failed syntax checking.");
+            log.push("VALID " + name);
+        }
+        for (const name of Object.keys(runtimeJs)) {
+            const err = checkJs(runtimeJs[name], "runtime/" + name);
+            if (err) return stop("INVALID JavaScript in runtime/" + name + ": " + err + "\nSTOP: invalid runtime script.");
+            log.push("VALID runtime/" + name);
+        }
+    }
+    Object.assign(out, { ok: true, files, touched, restoreOnly, runtimeJs, index, app, mods,
+        names, writeBundles: [...new Set([...touched, ...restoreOnly])].sort(byCodePoint) });
+    log.push("BUILT: " + out.applied + " replacements, " + Object.keys(runtimeJs).length + " runtime files" +
+        (validate ? "; validation passed" : "; validation skipped"));
+    return out;
+}
+
+// ---------------------------------------------------------------------------------------
+// writeToDisk(): what the Python apply() does after building. Backs up originals the first
+// time (never overwrites a backup), writes bundles/runtime/index.html, removes runtime files
+// of mods that were turned off, and rolls everything back if a write fails.
+// ---------------------------------------------------------------------------------------
+function writeToDisk(result) {
+    if (!result.ok) throw new Error("writeToDisk: build failed");
+    const { app, mods, files, touched, writeBundles, runtimeJs, index, log } = result;
+    const backup = path.join(mods, "backup");
+    const runtimeDir = path.join(app, "mods", "nest");
+    const indexPath = path.join(app, "index.html");
+    const indexBackup = path.join(backup, "index.html");
+    const previous = isDir(runtimeDir) ? fs.readdirSync(runtimeDir).filter((n) => n.endsWith(".js")) : [];
+    const stale = previous.filter((n) => !(n in runtimeJs));
+
+    const targets = writeBundles.map((n) => path.join(app, n)).concat([indexPath],
+        [...new Set([...Object.keys(runtimeJs), ...stale])].map((n) => path.join(runtimeDir, n)));
+    const original = new Map(targets.map((p) => [p, isFile(p) ? fs.readFileSync(p) : null]));
+    try {
+        fs.mkdirSync(backup, { recursive: true });
+        for (const name of touched) {
+            const b = path.join(backup, name);
+            if (!fs.existsSync(b)) { fs.copyFileSync(path.join(app, name), b); log.push("Captured original bundle backup " + name); }
+        }
+        if (!isFile(indexBackup)) { fs.copyFileSync(indexPath, indexBackup); log.push("Captured original index.html backup"); }
+        fs.mkdirSync(runtimeDir, { recursive: true });
+        for (const name of writeBundles) fs.writeFileSync(path.join(app, name), files[name], "utf8");
+        for (const name of stale) fs.unlinkSync(path.join(runtimeDir, name));
+        for (const [name, src] of Object.entries(runtimeJs)) fs.writeFileSync(path.join(runtimeDir, name), src, "utf8");
+        fs.writeFileSync(indexPath, index, "utf8");
+    } catch (err) {
+        log.push("WRITE FAILURE: " + err.message + "; rolling back game files");
+        for (const [p, data] of original) {
+            try {
+                if (data === null) { if (fs.existsSync(p)) fs.unlinkSync(p); }
+                else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, data); }
+            } catch (e) { log.push("ROLLBACK FAILED for " + p + ": " + e.message); }
+        }
+        return false;
+    }
+    log.push("DONE: " + result.applied + " replacements; " + Object.keys(runtimeJs).length + " runtime scripts");
+    return true;
+}
+
+module.exports = {
+    RUNTIME_NAME, build, writeToDisk, parseMod, parseModText, enabledNames, loadGameFiles, locate,
+    needlePattern, needleIn, needleCount, replaceFirst, scan, replaceAt, cleanIndex, makeRuntime, checkJs, basenameKey,
+    sameModTwice, decode,
+};
