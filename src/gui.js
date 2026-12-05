@@ -211,7 +211,7 @@ function jobArgs(action, payload) {
     const arch = ["x64", "arm64", "both"].includes(payload.arch) ? ["--arch", payload.arch] : [];
     switch (action) {
     case "dry": return folders(true).concat(["--dry-run"]);
-    case "patch": return folders(true);
+    case "patch": return folders(true).concat(["--patch"]);
     case "restore": return folders(true).concat(["--restore"]);
     case "unpack": return folders(true).concat(["--unpack-asar"]);
     case "find": {
@@ -241,8 +241,19 @@ function finishJob(action, result) {
     say("[finished: " + (result === 0 ? "OK" : "stopped, see the lines above") + "]");
 }
 
+// A job that fails inside the panel itself: say so (with where), into the patch log too, so a bug
+// report carries it.
+function reportCrash(err) {
+    crashLog("CRASH: " + (err && err.name || "Error") + ": " + (err && err.message || err));
+    const frames = String(err && err.stack || "").split("\n").slice(1)
+        .map((l) => l.match(/\(?([^()\s]+):(\d+):\d+\)?$/)).filter(Boolean).slice(0, 4);
+    for (const m of frames) crashLog("  at " + path.basename(m[1]) + " line " + m[2]);
+    say("Please make a bug report from the Report a bug tab.");
+}
+
 function runJob(action, payload) {
-    const args = jobArgs(action, payload);
+    let args;
+    try { args = jobArgs(action, payload); } catch (err) { reportCrash(err); finishJob(action, 1); return; }
     if (args === undefined) { say("Unknown action: " + action); finishJob(action, 1); return; }
     if (args === null) { finishJob(action, 1); return; }
     const [cmd, pre] = selfCommand();
@@ -253,7 +264,7 @@ function runJob(action, payload) {
             env: Object.assign({}, process.env, { NESTPATCHER_HOME: S.ROOT, NESTPATCHER_JOB: "1" }),
         });
     } catch (err) {
-        crashLog("CRASH: " + err.name + ": " + err.message);
+        reportCrash(err);
         finishJob(action, 1);
         return;
     }
@@ -271,7 +282,7 @@ function runJob(action, payload) {
     };
     reader(child.stdout);
     reader(child.stderr);
-    child.on("error", (err) => { crashLog("CRASH: " + err.name + ": " + err.message); });
+    child.on("error", (err) => reportCrash(err));
     child.on("close", (code) => {
         if (code === null) say("The job was stopped.");
         else if (code > 1) say("Please make a bug report from the Report a bug tab.");

@@ -20,7 +20,7 @@ const NEST_NEEDS = [
 
 const MENU = [
     ["Test my mods (dry run, changes nothing)", ["--dry-run"]],
-    ["Patch the game with my mods", []],
+    ["Patch the game with my mods", ["--patch"]],
     ["Turn all mods off (restore the original game files)", ["--restore"]],
     ["Make a bug report zip", ["--bug-report"]],
     ["Show the folders and tools in use", ["--show"]],
@@ -48,6 +48,7 @@ function menu() {
 
 function parser() {
     const p = new ArgParser("NestPatcher " + C.TOOL_VERSION + " (" + C.PLATFORM_LABEL + "): validated, reversible game-file patching");
+    p.add(["--patch"], { flag: true, help: "patch the game with your mods (also what happens when no other job is given; started with no arguments at all, NestPatcher opens its control panel instead)" });
     p.add(["--dry-run"], { flag: true, help: "validate and preview without writing game files" });
     p.add(["--fresh"], { flag: true, help: "regenerate from saved baselines; clear obsolete NestPatcher runtime files (also default)" });
     p.add(["--skip-validation"], { flag: true, help: "dangerous: skip JavaScript syntax validation" });

@@ -122,6 +122,8 @@ function __nestLoad(id) {
 // The entry module sees itself as the main module, as when run from src/.
 __nestModules[${JSON.stringify(main)}].isMain = true;
 module.exports = __nestLoad(${JSON.stringify(main)});
+// For the tests: require(thisFile).__nestLoad("src/patcher.js") gives the bundled module itself.
+Object.defineProperty(module.exports, "__nestLoad", { value: __nestLoad });
 })();`);
     const text = parts.join("\n") + "\n";
     const out = path.join(outDir, v.file);
