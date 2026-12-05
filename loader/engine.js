@@ -1,11 +1,20 @@
 // NestPatcher engine, JavaScript port of src/engine.py (patch building only).
-// Runs in Node.js and in Electron's main process, so the same code serves:
-//   - the in-memory loader (build in memory, serve the result), and
-//   - writing patched files to disk (Android / macOS / sharing), like the Python patcher.
-// Output must stay byte-identical to the Python engine: see loader/compare.js.
+// One file for every place it runs:
+//   - Node.js / Electron (require): build() reads a game folder and a nestmods folder, and
+//     writeToDisk() writes like the Python patcher;
+//   - a browser or Android WebView worker (importScripts, as self.NestEngine): buildCore()
+//     takes the same inputs as plain data.
+// Output must stay byte-identical to the Python engine: see loader/compare.js and difftest.js.
+(function (root, factory) {
+    if (typeof module === "object" && module.exports) module.exports = factory();
+    else root.NestEngine = factory();
+})(typeof self !== "undefined" ? self : this, function () {
 "use strict";
-const fs = require("fs");
-const path = require("path");
+const IS_NODE = typeof process === "object" && !!(process.versions && process.versions.node) && typeof require === "function";
+const fs = IS_NODE ? require("fs") : null;
+const path = IS_NODE ? require("path") : null;
+// Python's os.path.basename on POSIX: everything after the last "/".
+const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
 
 const RUNTIME_NAME = "nest-inline.js";
 
@@ -47,7 +56,7 @@ const listDir = (p) => fs.readdirSync(p).sort();   // Python's listdir order is 
 const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 function basenameKey(p) {
-    const name = path.basename(strip(p.replace(/\\/g, "/")));
+    const name = baseName(strip(p.replace(/\\/g, "/")));
     const m = HASHED.exec(name);
     return m ? m[1] + "." + m[2] : name;
 }
@@ -55,7 +64,7 @@ function basenameKey(p) {
 function sameModTwice(names) {
     const groups = new Map();
     for (const name of names) {
-        const key = path.basename(name).replace(VERSION_TAG, "").toLowerCase();
+        const key = baseName(name).replace(VERSION_TAG, "").toLowerCase();
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(name);
     }
@@ -160,7 +169,7 @@ function scan(text, block) {
     let count = 0, first = null;
     if (p && block.anchor) {
         const r = scanAnchored(text, block);
-        if (process.env.NEST_SCAN_CHECK) {        // self-test: compare with the plain regex scan
+        if (IS_NODE && process.env.NEST_SCAN_CHECK) {        // self-test: compare with the plain regex scan
             let n = 0, f = null; p.lastIndex = 0;
             for (const m of text.matchAll(p)) { if (!n) f = m; n++; }
             if (n !== r.count || (f && (f.index !== r.first.index || f[0] !== r.first[0])))
@@ -238,7 +247,7 @@ function parseModText(text, modName) {
     return blocks;
 }
 
-const parseMod = (p) => parseModText(readText(p, { sig: true }), path.basename(p));
+const parseMod = (p) => parseModText(readText(p, { sig: true }), baseName(p));
 
 // Names in enabled.txt, with Windows-style capitalisation fixed to the real file names.
 function enabledNames(modsDir, caseFixed = {}) {
@@ -263,6 +272,42 @@ function enabledNames(modsDir, caseFixed = {}) {
     return fs.readdirSync(modsDir)
         .filter((n) => (n.toLowerCase().endsWith(".mod") || n.toLowerCase().endsWith(".js")) && !n.startsWith("._"))
         .sort(byCodePoint);
+}
+
+// enabledNames() on the text of an enabled.txt (BOM already dropped), for callers without a
+// folder: `files` lists the mod files that exist.
+function enabledNamesFromText(text, files, caseFixed = {}) {
+    const have = new Set(files);
+    const names = [];
+    for (const line of text.replace(/\r\n?/g, "\n").split(/(?<=\n)/)) {
+        const entry = strip(line.split("#")[0]);
+        if (!entry) continue;
+        if (have.has(entry)) { names.push(entry); continue; }
+        const matches = files.filter((f) => f.toLowerCase() === entry.toLowerCase());
+        if (matches.length === 1) { caseFixed[entry] = matches[0]; names.push(matches[0]); }
+        else names.push(entry);
+    }
+    return names;
+}
+
+// The order mods are applied in for any selection: enabled.txt order, including the places of
+// commented-out entries ("# X.mod"), then mods it doesn't list, alphabetically. Replacement order
+// matters (mods can depend on each other's edits), so ticking a mod off and on again must not
+// move it.
+function modOrder(files, enabledText) {
+    const sorted = files.slice().sort(byCodePoint);
+    const have = new Set(sorted);
+    const order = [];
+    const seen = new Set();
+    for (const line of (enabledText || "").replace(/\r\n?/g, "\n").split("\n")) {
+        const entry = line.replace(/^[\s#]+/, "").split("#")[0].trim();
+        if (!entry) continue;
+        const real = [entry, entry.split(/\s+/)[0]].map((name) => have.has(name) ? name
+            : sorted.find((f) => f.toLowerCase() === name.toLowerCase())).find(Boolean);
+        if (real && !seen.has(real)) { seen.add(real); order.push(real); }
+    }
+    for (const f of sorted) if (!seen.has(f)) order.push(f);
+    return order;
 }
 
 // The game's top-level .js files, taking the clean backup copy where one exists.
@@ -307,10 +352,12 @@ function makeRuntime(blocks) {
 }
 
 // Same check as `node --check file.js` (CommonJS wrapper), without a temp file or a process.
+// Outside Node the Function constructor parses the same function body.
 function checkJs(source, filename) {
     try {
-        require("vm").compileFunction(source, ["exports", "require", "module", "__filename", "__dirname"],
+        if (IS_NODE) require("vm").compileFunction(source, ["exports", "require", "module", "__filename", "__dirname"],
             { filename });
+        else new Function("exports", "require", "module", "__filename", "__dirname", source);
         return null;
     } catch (err) {
         return String(err && err.message || err);
@@ -318,45 +365,43 @@ function checkJs(source, filename) {
 }
 
 // ---------------------------------------------------------------------------------------
-// build(): everything apply() works out before it touches the disk. Pure: reads only.
-//   opts.app      folder with index.html and main.<hash>.js (resources/app or assets/www)
-//   opts.mods     the nestmods folder (enabled.txt, .mod/.js files, backup/)
-//   opts.names    optional list of mod file names to use instead of enabled.txt
-//   opts.validate syntax-check patched bundles and runtime scripts (default true)
-// Returns { ok, log, applied, files, touched, restoreOnly, runtimeJs, index, ... }.
+// buildCore(): everything apply() works out before it touches the disk, from plain data.
+//   input.index       { app: text of index.html or null, backup: text of the clean backup or null }
+//   input.loadFiles() { name: text } of the game's top-level .js files (clean backups preferred)
+//   input.backupNames names of the files in the backup folder ([] if none)
+//   input.names       mod file names in order (enabled.txt or a selection)
+//   input.caseFixed   { listed: real } capitalisation fixes made while reading enabled.txt
+//   input.hasMod(n)   does mod file n exist
+//   input.readMod(n, sig) its text (sig: drop a BOM, as Python's utf-8-sig)
+//   input.validate    syntax-check patched bundles and runtime scripts (default true)
+// Returns { ok, log, applied, files, touched, restoreOnly, runtimeJs, index, writeBundles, ... }.
 // ---------------------------------------------------------------------------------------
-function build(opts) {
-    const app = opts.app;
-    const mods = opts.mods;
-    const backup = path.join(mods, "backup");
-    const validate = opts.validate !== false;
+function buildCore(input) {
+    const validate = input.validate !== false;
     const log = [];
     const out = { ok: false, log, applied: 0 };
     const stop = (msg) => { log.push(msg); return out; };
 
     // Already modded game files and no clean backup: patching would MISS or apply mods twice.
-    if (!isFile(path.join(backup, "index.html")) && isFile(path.join(app, "index.html"))) {
-        const idx = readText(path.join(app, "index.html"));
-        if (cleanIndex(idx) !== idx)
-            return stop("STOP: this game copy was already patched, but " + backup + " has no clean backup of it.");
-    }
-    const files = loadGameFiles(app, backup);
+    if (input.index.backup === null && input.index.app !== null && cleanIndex(input.index.app) !== input.index.app)
+        return stop("STOP: this game copy was already patched, but " + (input.backupLabel || "the mods folder") +
+            " has no clean backup of it.");
+    const files = input.loadFiles();
     log.push("Loaded " + Object.keys(files).length + " game scripts (using available backups)");
 
-    const caseFixed = {};
-    const names = opts.names ? opts.names.slice() : enabledNames(mods, caseFixed);
+    const caseFixed = input.caseFixed || {};
+    const names = input.names.slice();
     for (const listed of Object.keys(caseFixed).sort(byCodePoint))
         log.push("Note: enabled.txt says " + listed + "; using " + caseFixed[listed] + " (only capital letters differ).");
-    const missing = names.filter((n) => !isFile(path.join(mods, n)));
+    const missing = names.filter((n) => !input.hasMod(n));
     if (missing.length) return stop("STOP: Missing enabled files: " + missing.join(", "));
     const twice = sameModTwice(names);
     if (twice.length) return stop(twice.map((g) => "STOP: two versions of the same mod are turned on: " + g.join(", ")).join("\n"));
 
     const replacements = [], scripts = [], copyJs = [];
     for (const name of names) {
-        const p = path.join(mods, name);
-        if (p.toLowerCase().endsWith(".js")) { copyJs.push(p); log.push("Runtime script " + name); continue; }
-        for (const block of parseMod(p)) {
+        if (name.toLowerCase().endsWith(".js")) { copyJs.push(name); log.push("Runtime script " + name); continue; }
+        for (const block of parseModText(input.readMod(name, true), baseName(name))) {
             if (block.kind === "Add Javascript") {
                 if (block.new) { scripts.push(block); log.push("Add Javascript from " + block.mod); }
             } else if (block.old && block.new) replacements.push(block);
@@ -403,17 +448,15 @@ function build(opts) {
 
     const touched = [...new Set(replacements.filter((b) => b.real).map((b) => b.real))].sort(byCodePoint);
     // A disabled mod's former edits must disappear too: every backed-up bundle is rewritten.
-    const restoreOnly = isDir(backup)
-        ? listDir(backup).filter((n) => n.endsWith(".js") && n in files && !touched.includes(n)) : [];
+    const restoreOnly = input.backupNames.slice().sort(byCodePoint)
+        .filter((n) => n.endsWith(".js") && n in files && !touched.includes(n));
     const runtimeJs = {};
-    for (const p of copyJs) runtimeJs[path.basename(p)] = readText(p);
+    for (const n of copyJs) runtimeJs[baseName(n)] = input.readMod(n, false);
     if (RUNTIME_NAME in runtimeJs) return stop("STOP: " + RUNTIME_NAME + " is reserved for generated content");
     runtimeJs[RUNTIME_NAME] = makeRuntime(scripts);
 
-    const indexPath = path.join(app, "index.html");
-    const indexBackup = path.join(backup, "index.html");
-    if (!isFile(indexPath)) return stop("STOP: index.html was not found");
-    const indexClean = cleanIndex(readText(isFile(indexBackup) ? indexBackup : indexPath));
+    if (input.index.app === null) return stop("STOP: index.html was not found");
+    const indexClean = cleanIndex(input.index.backup !== null ? input.index.backup : input.index.app);
     if (!indexClean.includes("</head>")) return stop("STOP: index.html lacks </head>. No changes made.");
     // Deferred, so the game's deferred webpack bundles run first.
     const tags = Object.keys(runtimeJs).sort(byCodePoint)
@@ -433,10 +476,39 @@ function build(opts) {
             log.push("VALID runtime/" + name);
         }
     }
-    Object.assign(out, { ok: true, files, touched, restoreOnly, runtimeJs, index, app, mods,
+    Object.assign(out, { ok: true, files, touched, restoreOnly, runtimeJs, index,
         names, writeBundles: [...new Set([...touched, ...restoreOnly])].sort(byCodePoint) });
     log.push("BUILT: " + out.applied + " replacements, " + Object.keys(runtimeJs).length + " runtime files" +
         (validate ? "; validation passed" : "; validation skipped"));
+    return out;
+}
+
+// ---------------------------------------------------------------------------------------
+// build(): buildCore() on a game folder and a nestmods folder (Node.js / Electron).
+//   opts.app      folder with index.html and main.<hash>.js (resources/app or assets/www)
+//   opts.mods     the nestmods folder (enabled.txt, .mod/.js files, backup/)
+//   opts.names    optional list of mod file names to use instead of enabled.txt
+//   opts.validate syntax-check patched bundles and runtime scripts (default true)
+// ---------------------------------------------------------------------------------------
+function build(opts) {
+    const app = opts.app;
+    const mods = opts.mods;
+    const backup = path.join(mods, "backup");
+    const caseFixed = {};
+    const textIf = (p) => (isFile(p) ? readText(p) : null);
+    const out = buildCore({
+        index: { app: textIf(path.join(app, "index.html")), backup: textIf(path.join(backup, "index.html")) },
+        loadFiles: () => loadGameFiles(app, backup),
+        backupNames: isDir(backup) ? listDir(backup) : [],
+        names: opts.names ? opts.names.slice() : enabledNames(mods, caseFixed),
+        caseFixed,
+        hasMod: (n) => isFile(path.join(mods, n)),
+        readMod: (n, sig) => readText(path.join(mods, n), { sig }),
+        validate: opts.validate,
+        backupLabel: backup,
+    });
+    out.app = app;
+    out.mods = mods;
     return out;
 }
 
@@ -484,8 +556,10 @@ function writeToDisk(result) {
     return true;
 }
 
-module.exports = {
-    RUNTIME_NAME, build, writeToDisk, parseMod, parseModText, enabledNames, loadGameFiles, locate,
+return {
+    RUNTIME_NAME, build, buildCore, writeToDisk, parseMod, parseModText, enabledNames, enabledNamesFromText, modOrder,
+    loadGameFiles, locate,
     needlePattern, needleIn, needleCount, replaceFirst, scan, replaceAt, cleanIndex, makeRuntime, checkJs, basenameKey,
     sameModTwice, decode,
 };
+});

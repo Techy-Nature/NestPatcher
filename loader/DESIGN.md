@@ -11,8 +11,10 @@ and macOS, where the game can't easily be patched in place.
   Electron version, whereas `app.asar` lookup order varies. A game update overwrites
   `package.json`, so the installer must be run again after updating.
 - **Selection UI:** inside the game window, before the game loads.
-- **Disk output:** kept, for Android (inject the loader and repack the APK with a script; patches
-  go in a folder the user picks) and for macOS.
+- **Disk output:** kept, for macOS and for sharing (`cli.js`).
+- **Android:** a script injects the loader into a copy of the official APK, keeping the package
+  name. The WebView can't open Android's folder picker without native code, so mods are bundled
+  into the APK by the script, and an in-app Import button adds `.mod`/`.js` files or a `.zip`.
 
 ## Facts from the game (0.9.169, Electron 17.4.7)
 
@@ -73,13 +75,76 @@ and macOS, where the game can't easily be patched in place.
   come after, alphabetically.
 - [x] **Installer (`install.js`).** It changes only package.json `"main"` and restores it
   byte-identical on uninstall.
-- [ ] Android: a script that injects the loader and repacks the APK, with patches stored in a
-  folder the user picks.
+- [x] **Skip option.** Desktop: start directly; Ctrl+Shift+M (main-process `before-input-event`,
+  with `will-prevent-unload` overridden after a confirmation) or `--tn-mods` brings the list back.
+  Android: a 3-second countdown with "Change mods".
+- [x] **Android (`android/`).** See "Android design" below.
+- [ ] **Android on a real device.** Tested so far in a desktop browser with a Cordova stand-in.
 - [ ] macOS: test the loader inside `TiTS.app`. Signing may reject the edited `package.json`.
-- [ ] An option to skip the selection page and start the last selection directly.
 - [ ] The `protocol.handle` path for Electron 25+ (written, untested; TiTS ships Electron 17).
 
-## Tested (0.9.169, Linux, Electron 17.4.7, on a copy of a game folder already patched by the Python patcher)
+## Android design (0.9.169 APK, cordova-android 13)
+
+The game runs in a WebView from `assets/www`, served at `https://localhost`. Plugins: file,
+save-dialog, screen-orientation. There's no main process to hook, so everything happens in the
+page:
+
+- **The APK (`make_apk.py`):**
+  - It copies every entry raw (same compressed bytes) and drops the old signature files.
+  - It replaces `index.html`: the game's `<script src>` tags are removed and recorded in
+    `tn-loader/game.json`, and `ui.js`, `engine.js` and `android-loader.js` load after
+    `cordova.js`.
+  - It adds `tn-loader/`: the original `index.html` as `index.orig.html` (the engine's clean
+    baseline), `game.json` (scripts, top-level `.js` files, hashes), and the bundled mods.
+  - It aligns stored entries with zipalign's `0xD935` extra field, then signs with `apksigner` or
+    uber-apk-signer.
+- **Start:** `android-loader.js` shows the list as an overlay over the game's loading screen, or
+  with skip on, a countdown.
+- **Build:** the build runs in a Web Worker (`build-worker.js`):
+  - it fetches the APK's own files and runs `engine.buildCore`;
+  - it returns the patched files as Blobs, stored in IndexedDB;
+  - the cache key covers the engine, the game file hashes and the selected mods' bytes.
+- **Play:**
+  - It parses the built `index.html` and adds its scripts in order (`async=false`), patched ones
+    as blob URLs, skipping `cordova.js`, which is already running.
+  - Webpack loads `content_*.js` later by setting `script.src`; a `src` setter on
+    `HTMLScriptElement.prototype` swaps in the patched blob. The publicPath is `""`, so blob URLs
+    don't break chunk paths.
+  - The game itself doesn't depend on `DOMContentLoaded`, and the TN menus check `readyState`.
+- **Storage:** imported mods live in IndexedDB; the selection and skip setting in `localStorage`
+  (`tn-loader.state`).
+- **Saves:** the game keeps them in `cordova.file.dataDirectory`, which the loader doesn't touch.
+  But re-signing means the official app must be uninstalled first, so saves must be exported
+  before switching.
+
+## Tested: Android (0.9.169 APK)
+
+Test setup: the APK built by `make_apk.py`, its `www` served on `localhost` in an Electron 45
+window at phone size. Cordova's native side was replaced by a test-only stub that answers
+`cordova.js`'s bridge, fires `deviceready`, and fakes the data folder. The unmodified APK files
+needed that stub too to get past "Loading modules...". The stub is never put in an APK.
+
+- **APK:** signature verified (v1/v2/v3) and zipalign verified. All 2,684 stored entries are
+  4-byte aligned. 2,922 of the 2,923 original entries (signature files aside) are byte-identical;
+  the other is `index.html`, which is replaced on purpose.
+- **List:** 121 bundled mods, 118 ticked as in `enabled.txt`.
+- **Play:** built in about 26 s, game started with the mods: 58 scripts from the build, TN menus,
+  "TITSI" title.
+- **Build output:** all 71 files byte-identical to the Python Android patcher's.
+- **Lazy loading:** the content code that ran contained the mods' patches.
+- **Cache:** a cached start took about 2 s.
+- **Import:** a `.zip` with a mod plus `enabled.txt` (its `backup/` skipped); the ticks followed it,
+  and the game ran with only that mod. A broken single `.mod` gave the error page with its MISS
+  line. "Remove imported mods" restored the bundled list.
+- **Skip:** the countdown started the mods; "Change mods" opened the list.
+- **"Play without mods":** the original scripts, nothing from the build.
+
+## Tested: desktop (0.9.169, Linux, Electron 17.4.7, on a copy of a game folder already patched by the Python patcher)
+
+- **Skip:** started straight into the game (about 1 s from the cache).
+- **`--tn-mods`:** showed the list despite skip.
+- **Ctrl+Shift+M:** not verified yet. The key press reaches the game, but the headless test
+  display can't show or answer the native confirmation dialog.
 
 Test cases:
 - **First start:** the list showed 123 mod files, 122 ticked as in `enabled.txt`.

@@ -1,8 +1,10 @@
 # In-memory loader and the patch engine in JavaScript
 
-- **The in-memory loader** (`loader.js`) runs inside TiTS's own Electron process. It shows a mod
+- **The desktop loader** (`loader.js`) runs inside TiTS's own Electron process. It shows a mod
   list in the game window, builds the chosen mods in memory, and starts the game with them. The
   game folder is never changed. Design: `DESIGN.md`.
+- **The Android loader** (`android/`) does the same inside the APK's WebView. `make_apk.py` puts
+  it, with your mods, into a copy of the official APK and signs it.
 - **The engine** (`engine.js`) is a port of the patch-building part of `src/engine.py`. The loader
   uses it, and it can also write patched files where the game can't be patched in place (Android,
   macOS). It reads the same `nestmods` folder (`enabled.txt`, `.mod`, `.js`, `backup/`) and
@@ -21,20 +23,63 @@ Then start the game as usual:
   starts instantly.
 - "Play without mods" runs the clean game.
 
+- "Start with these mods directly next time" skips the list while that selection's build is
+  cached. **Ctrl+Shift+M** in the game brings the list back (after asking, since unsaved progress
+  is lost), with or without that option. Starting the game with `--tn-mods` also shows the list.
+
 How it handles your files:
-- To change mods, restart the game; TiTS doesn't allow leaving its page.
 - Mods are applied in `enabled.txt` order, whatever you tick.
 - The cache keeps the last 4 builds in `<user data>/tn-loader/`.
 - An already patched game folder is fine: the loader starts from the patcher's clean backups in
   `nestmods/backup`.
 - A game update replaces `package.json`, so run `install.js` again afterwards.
 
+## Using the loader (Android)
+
+On a PC, or in Termux with `python`, `openjdk-17` and `apksigner` installed:
+
+```
+python3 loader/android/make_apk.py TiTS-backer-0.9.169-android.apk --mods <nestmods folder>
+# writes TiTS-backer-0.9.169-android-mods.apk next to the original
+```
+
+- **What changes in the APK:** every original file stays byte for byte. `index.html` starts the
+  loader instead of the game, and `assets/www/tn-loader/` holds the loader, the engine, and the
+  mods from `--mods` (`.mod`/`.js` files plus `enabled.txt`). Uncompressed entries are aligned
+  as zipalign does, and the APK is signed.
+- **Signing:** `apksigner` on PATH (Android build-tools; Termux: `pkg install apksigner`), or
+  `--uber-apk-signer uber-apk-signer.jar`, or `--no-sign` to sign it yourself. The key is made on
+  first use in `~/.nestpatcher/android.keystore`. **Keep it:** later builds must use the same key
+  to install over this one.
+- **Installing:** the package name stays the official one, so the official app must be
+  uninstalled first, and **that deletes its saves**. Save your games to files first (in the
+  game: Data, then save to file), install, then load them back.
+
+In the app:
+- **The list:** it shows over the loading screen, ticked as in `enabled.txt`.
+- **Import mods:** adds `.mod`/`.js` files, an `enabled.txt`, or a mod-pack `.zip`, for example
+  from Downloads. Imported files replace bundled ones with the same name. An imported
+  `enabled.txt` decides the ticks.
+- **Building:** a new selection is built once, in a background worker. That takes about 25 s on a
+  PC, longer on a phone. The build is cached (the last 2), so later starts are quick.
+- **Start directly:** "Start with these mods directly next time" starts after a 3-second
+  countdown; tap "Change mods" during it to get the list.
+- **Desktop-only mods** (Launcher Fixes, the DevTools `.mod`) don't apply on Android. Leave them
+  unticked, as the shipped `enabled.txt` does, or the build stops with a MISS.
+
+## Files
+
 | File | What it is |
 |---|---|
 | `loader.js` | The in-memory loader (installed as `resources/app/tn-loader/loader.js`). |
 | `build-worker.js` | Runs a build in a worker thread and stores it in the cache, so the game window stays responsive. |
+| `ui.js` | The mod list page, shared by the desktop loader (served as a page) and the Android loader (an overlay). |
 | `install.js` | Installs/uninstalls the loader in a game folder (changes only package.json `"main"`). |
-| `engine.js` | `build({app, mods})` works out every patched file in memory (no writes); `writeToDisk(result)` writes them like the Python patcher (backups, rollback). |
+| `engine.js` | `build({app, mods})` works out every patched file in memory (no writes); `buildCore(...)` is the same from plain data (browser/WebView worker); `writeToDisk(result)` writes like the Python patcher (backups, rollback). Loads with `require()` or `importScripts()`. |
+| `android/make_apk.py` | Puts the Android loader and your mods into a copy of the official APK, aligns and signs it. |
+| `android/android-loader.js` | The Android loader: mod list, import, build cache (IndexedDB), starting the game with patched scripts. |
+| `android/build-worker.js` | The Android build, in a Web Worker. |
+| `android/compare-android.js` | Parity check against the Python Android patcher. |
 | `cli.js` | `node loader/cli.js --app <resources/app> --mods <nestmods> [--dry-run \| --out <dir> \| --write] [--no-validate]` |
 | `compare.js` | Parity check against a game folder the Python patcher patched: `node loader/compare.js <vanilla app> <mods> <python-patched app>` |
 | `DESIGN.md` | How the loader works, decisions, status. |
@@ -68,3 +113,6 @@ about 16 s:
 - `--write` output was identical to the Python patcher's.
 - `difftest.js` passed all 8 groups.
 - `NEST_SCAN_CHECK` found no mismatch.
+- Android 0.9.169 APK, `main`'s mod list: 919 replacements and 71 files, byte-identical to the
+  Python Android patcher (v1.6). That holds both from Node (`compare-android.js`) and from the
+  actual browser worker build.

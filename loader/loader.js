@@ -15,8 +15,9 @@ const crypto = require("crypto");
 const Module = require("module");
 const { Readable } = require("stream");
 const { Worker } = require("worker_threads");
-const { app, session } = require("electron");
+const { app, session, dialog } = require("electron");
 const engine = require("./engine");
+const UI = require("./ui");
 
 const HERE = __dirname;
 const APP = path.join(HERE, "..");                                   // resources/app
@@ -28,7 +29,7 @@ const DATA = path.join(app.getPath("userData"), "tn-loader");
 const CACHE = path.join(DATA, "cache");
 const STATE_FILE = path.join(DATA, "state.json");
 const KEEP_BUILDS = 4;
-const ENGINE_ID = sha(fs.readFileSync(path.join(HERE, "engine.js")) + fs.readFileSync(path.join(HERE, "build-worker.js")));
+const ENGINE_ID = sha(fs.readFileSync(path.join(HERE, "engine.js")) + fs.readFileSync(path.join(HERE, "build-worker.js")));   // ui.js is not part of a build
 
 const MIME = { ".html": "text/html", ".htm": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
     ".json": "application/json", ".css": "text/css", ".txt": "text/plain", ".xml": "application/xml",
@@ -41,7 +42,7 @@ const mime = (p) => MIME[path.extname(p).toLowerCase()] || "application/octet-st
 
 function readJson(p) { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) { return null; } }
 function sha(data) { return crypto.createHash("sha256").update(data).digest("hex"); }
-const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const esc = UI.esc;
 const exists = (p) => { try { fs.statSync(p); return true; } catch (e) { return false; } };
 
 // ---------------------------------------------------------------------------------------
@@ -57,24 +58,11 @@ function modFiles() {
 function loadState() { return readJson(STATE_FILE) || {}; }
 function saveState(s) { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(STATE_FILE, JSON.stringify(s, null, 1)); }
 
-// Mod order is the order in enabled.txt, including the place of commented-out entries
-// ("# X.mod"), then mods it doesn't list, alphabetically. Replacement order matters (mods can
-// depend on each other's edits), so ticking a mod off and on again must not move it.
+// The order mods are applied in (enabled.txt order; see engine.modOrder).
 function canonicalOrder() {
-    const files = modFiles();
-    const have = new Set(files);
-    const order = [];
-    const seen = new Set();
     let text = "";
     try { text = engine.decode(fs.readFileSync(path.join(MODS, "enabled.txt")), { sig: true }); } catch (e) { /* none */ }
-    for (const line of text.split("\n")) {
-        const entry = line.replace(/^[\s#]+/, "").split("#")[0].trim();
-        const real = [entry, entry.split(/\s+/)[0]].map((name) => have.has(name) ? name
-            : files.find((f) => f.toLowerCase() === name.toLowerCase())).find(Boolean);
-        if (real && !seen.has(real)) { seen.add(real); order.push(real); }
-    }
-    for (const f of files) if (!seen.has(f)) order.push(f);
-    return order;
+    return engine.modOrder(modFiles(), text);
 }
 
 // The selected files, in canonical order: the last selection made here, else enabled.txt.
@@ -186,6 +174,32 @@ const jsonRes = (obj) => ({ statusCode: 200, headers: { "Content-Type": "applica
 const toGame = () => html('<!doctype html><meta charset="utf-8"><body style="background:#2C3649">' +
     '<script>location.replace("/index.html")</script>');
 
+// The mod list again, from inside the game (Ctrl+Shift+M). The game blocks leaving its page;
+// the loader lets this one navigation through after asking, since unsaved progress is lost.
+const LIST_KEY = { control: true, shift: true, key: "m" };
+const LIST_KEY_LABEL = "Ctrl+Shift+M";
+function openListFrom(wc) {
+    const win = require("electron").BrowserWindow.fromWebContents(wc);
+    dialog.showMessageBox(win, { type: "question", buttons: ["Open the mod list", "Cancel"], defaultId: 1, cancelId: 1,
+        title: "Mods", message: "Open the mod list?", detail: "Anything not saved in the game is lost." })
+        .then(({ response }) => {
+            if (response !== 0 || wc.isDestroyed()) return;
+            const allow = (e) => e.preventDefault();
+            wc.on("will-prevent-unload", allow);
+            state.selected = false;
+            wc.loadURL("tits://titsapp/__loader/select").finally(() => wc.removeListener("will-prevent-unload", allow));
+        });
+}
+app.on("web-contents-created", (e, wc) => {
+    wc.on("before-input-event", (ev, input) => {
+        if (input.type === "keyDown" && !!input.control === LIST_KEY.control && !!input.shift === LIST_KEY.shift
+            && String(input.key).toLowerCase() === LIST_KEY.key && !input.alt && !input.meta) {
+            ev.preventDefault();
+            if (state.selected) openListFrom(wc);
+        }
+    });
+});
+
 // Routes owned by the loader. Returns a response object, or null to let the game handle it.
 async function route(p, u, req) {
     if (p === "/__loader/status") return jsonRes({ selected: state.selected, mode: state.mode, key: state.key,
@@ -203,11 +217,11 @@ async function route(p, u, req) {
         if (!res.ok) return html(errorPage(res.log || []));
         useBuild(key);
         state.mode = vanilla ? "vanilla" : "mods";
-        if (!vanilla) saveState(Object.assign(loadState(), { names, key }));
+        if (!vanilla) saveState(Object.assign(loadState(), { names, key, skip: u.searchParams.get("skip") === "1" }));
         pruneCache(key);
         return toGame();
     }
-    if (p === "/__loader/reset") { const s = loadState(); delete s.names; delete s.key; saveState(s); return html(selectPage()); }
+    if (p === "/__loader/reset") { const s = loadState(); delete s.names; delete s.key; delete s.skip; saveState(s); return html(selectPage()); }
     if (p === "/__loader/select" || (!state.selected && p === "/index.html")) {
         state.selected = false;
         return html(selectPage());
@@ -219,77 +233,42 @@ async function route(p, u, req) {
 // ---------------------------------------------------------------------------------------
 // Pages
 // ---------------------------------------------------------------------------------------
-const STYLE = `body{background:#2C3649;color:#e8e8ee;font:15px/1.4 sans-serif;margin:0}
-main{max-width:980px;margin:0 auto;padding:1.5em 2em 6em}h1{font-size:1.5em;margin:.2em 0}
-.note{opacity:.75;font-size:.92em}.bar{position:sticky;top:0;background:#2C3649;padding:.7em 0;border-bottom:1px solid #46506a;z-index:2}
-button,.btn{font:inherit;padding:.5em 1.1em;margin:.2em .4em .2em 0;border:0;border-radius:4px;cursor:pointer;background:#46506a;color:#fff;text-decoration:none;display:inline-block}
-button.play{background:#8d31b0;font-weight:bold}input[type=search]{font:inherit;padding:.4em;width:18em;background:#1f2636;color:#fff;border:1px solid #46506a;border-radius:4px}
-table{border-collapse:collapse;width:100%;margin-top:.6em}td{padding:.25em .4em;border-bottom:1px solid #353f57}
-td.n{width:100%}label{cursor:pointer;white-space:nowrap;margin-right:.8em}tr.off td.n{opacity:.55}
-#busy{display:none;position:fixed;inset:0;background:rgba(20,24,36,.92);font-size:1.3em;align-items:center;justify-content:center;flex-direction:column;z-index:5}
-pre{white-space:pre-wrap;background:#1f2636;padding:1em;border-radius:4px}`;
-
 function selectPage() {
     const files = modFiles();
     const selected = initialSelection();
-    const on = new Set(selected);
-    // One row per mod (TN_X_v3.2.mod + TN_X_v3.2.js) at its .mod's place in the canonical order.
-    const base = (n) => n.replace(/\.(mod|js)$/i, "");
-    const canon = canonicalOrder();
-    const order = [];
-    const seen = new Set();
-    const add = (b) => { if (!seen.has(b)) { seen.add(b); order.push(b); } };
-    for (const n of canon) if (/\.mod$/i.test(n)) add(base(n));
-    for (const n of canon) add(base(n));
-    const byBase = {};
-    for (const n of files) (byBase[base(n)] = byBase[base(n)] || []).push(n);
-    const rows = order.map((b) => {
-        const parts = (byBase[b] || []).sort((x, y) => (/\.mod$/i.test(x) ? -1 : 1) - (/\.mod$/i.test(y) ? -1 : 1));
-        const any = parts.some((n) => on.has(n));
-        const boxes = parts.map((n) => '<label><input type="checkbox" name="m" value="' + esc(n) + '"' +
-            (on.has(n) ? " checked" : "") + "> " + esc(path.extname(n).slice(1)) + "</label>").join("");
-        return '<tr class="' + (any ? "" : "off") + '" data-n="' + esc(b.toLowerCase()) + '"><td class="n">' + esc(b) + "</td><td>" + boxes + "</td></tr>";
-    }).join("\n");
     const lastKey = selected.length ? cacheKey(selected) : null;
     const ready = lastKey && cached(lastKey);
     const mainNote = state.mainFrom === "cache"
         ? "This start runs main.js from your last selection's build."
         : "This start runs the clean main.js (no build of your last selection yet).";
-    return `<!doctype html><html><head><meta charset="utf-8"><title>TiTS - mods</title><style>${STYLE}</style></head><body>
-<form id="f" action="/__loader/play" method="get"><main>
-<h1>TiTS mods</h1>
-<p class="note">Mods are applied in memory; the game folder is not changed. Mods folder: ${esc(MODS)}<br>
-${files.length} mod files, ${selected.length} selected. ${ready ? "Your last selection is built and starts instantly." :
-        "A new selection takes about 20 seconds to build the first time; after that it starts instantly."}<br>
-${esc(mainNote)} Changes to mods that patch main.js (the launcher part, e.g. DevTools) take effect on the next start.</p>
-<div class="bar"><button class="play" type="submit">Play with selected mods</button>
-<button type="submit" name="vanilla" value="1">Play without mods</button>
-<button type="button" id="all">All</button><button type="button" id="none">None</button>
-<a class="btn" href="/__loader/reset">Reset to enabled.txt</a>
-<input type="search" id="q" placeholder="Filter mods"> <span id="cnt" class="note"></span></div>
-<table>${rows}</table></main></form>
-<div id="busy"><div>Building your mods...</div><div class="note">about 20 seconds the first time</div></div>
-<script>
-const boxes=[...document.querySelectorAll('input[name=m]')];
-const cnt=document.getElementById('cnt');
-function upd(){cnt.textContent=boxes.filter(b=>b.checked).length+' files selected';
- for(const tr of document.querySelectorAll('tr'))tr.className=[...tr.querySelectorAll('input')].some(b=>b.checked)?'':'off';}
-boxes.forEach(b=>b.addEventListener('change',upd));upd();
-document.getElementById('all').onclick=()=>{boxes.forEach(b=>{if(b.closest('tr').style.display!=='none')b.checked=true});upd()};
-document.getElementById('none').onclick=()=>{boxes.forEach(b=>{if(b.closest('tr').style.display!=='none')b.checked=false});upd()};
-document.getElementById('q').oninput=e=>{const q=e.target.value.toLowerCase();
- for(const tr of document.querySelectorAll('tr'))tr.style.display=tr.dataset.n.includes(q)?'':'none'};
-document.getElementById('f').addEventListener('submit',()=>{document.getElementById('busy').style.display='flex'});
-</script></body></html>`;
+    const body = UI.pageHtml({
+        files, selected, order: canonicalOrder(), skip: !!loadState().skip,
+        skipHelp: "Next time the game starts with this selection without showing this list. " + LIST_KEY_LABEL +
+            " in the game brings the list back.",
+        extraButtons: '<a class="btn" href="/__loader/reset">Reset to enabled.txt</a>',
+        notes: [
+            "Mods are applied in memory; the game folder is not changed. Mods folder: " + esc(MODS),
+            files.length + " mod files, " + selected.length + " selected. " + (ready
+                ? "Your last selection is built and starts instantly."
+                : "A new selection takes about 20 seconds to build the first time; after that it starts instantly."),
+            esc(mainNote) + " Changes to mods that patch main.js (the launcher part, e.g. DevTools) take effect on the next start.",
+            "In the game, " + LIST_KEY_LABEL + " brings this list back (unsaved progress is lost).",
+        ],
+    });
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TiTS - mods</title><style>body{margin:0;background:#2C3649}${UI.STYLE}</style></head><body>
+<div id="tn-loader"><form action="/__loader/play" method="get">${body}</form></div>
+<script>(${UI.wire.toString()})(document, {});</script></body></html>`;
 }
 
 function errorPage(log) {
     const important = log.filter((l) => /STOP|MISS|INVALID|Missing|crash|stopped/i.test(l));
-    return `<!doctype html><html><head><meta charset="utf-8"><title>TiTS - mods</title><style>${STYLE}</style></head><body><main>
+    return `<!doctype html><html><head><meta charset="utf-8"><title>TiTS - mods</title>
+<style>body{margin:0;background:#2C3649}${UI.STYLE}</style></head><body><div id="tn-loader"><main>
 <h1>These mods could not be applied</h1>
 <p class="note">Nothing was changed. Usually a mod is for another game version, or two mods change the same code.</p>
 <pre>${esc((important.length ? important : log.slice(-30)).join("\n"))}</pre>
-<a class="btn" href="/__loader/select">Back to the mod list</a></main></body></html>`;
+<a class="btn" href="/__loader/select">Back to the mod list</a></main></div></body></html>`;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -355,6 +334,16 @@ if (mainSource === null) {
     mainSource = fs.readFileSync(baseline(path.basename(GAME_MAIN)), "utf8");
     state.mainFrom = "clean";
 }
+// "Start directly": the last selection is built and current, so serve it from the start.
+// --tn-mods on the command line shows the list anyway.
+try {
+    const st = loadState();
+    if (st.skip && state.mainFrom === "cache" && !app.commandLine.hasSwitch("tn-mods")) {
+        useBuild(state.mainKey);
+        state.mode = "mods";
+    }
+} catch (e) { console.error("[tn-loader] could not start the last selection directly:", e); }
+
 const gameModule = new Module(GAME_MAIN, module);
 gameModule.filename = GAME_MAIN;
 gameModule.paths = Module._nodeModulePaths(APP);

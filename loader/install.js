@@ -46,7 +46,7 @@ let mods = modsArg ? path.resolve(modsArg) : (oldConfig.mods || path.join(game, 
 if (!fs.existsSync(mods)) console.warn("Warning: mods folder " + mods + " does not exist (yet).");
 
 fs.mkdirSync(dest, { recursive: true });
-for (const f of ["loader.js", "engine.js", "build-worker.js"]) fs.copyFileSync(path.join(__dirname, f), path.join(dest, f));
+for (const f of ["loader.js", "engine.js", "ui.js", "build-worker.js"]) fs.copyFileSync(path.join(__dirname, f), path.join(dest, f));
 fs.writeFileSync(path.join(dest, "config.json"), JSON.stringify({ originalMain, mods }, null, 1) + "\n");
 if (currentMain !== LOADER_MAIN) {
     const text = m ? pkgText.replace(MAIN_RE, (all, pre) => pre + JSON.stringify(LOADER_MAIN))
