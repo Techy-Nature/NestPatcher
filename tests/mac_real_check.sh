@@ -15,27 +15,22 @@ FAILED=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; FAILED=1; }
 
-python3 - "$WORK" <<'EOF'
-import sys
-sys.path.insert(0, "tests")
-import smoke_test
-smoke_test.build(sys.argv[1], "nestmods")
-EOF
-cp patchers/NestPatcher_TiTS_Linux_v*.py "$WORK/tool/"
-PATCHER="$(ls "$WORK"/tool/NestPatcher_TiTS_Linux_v*.py)"
+node -e 'require("./tests/smoke_test.js").build(process.argv[1], "nestmods")' "$WORK"
+cp patchers/NestPatcher_Linux_v*.js "$WORK/tool/"
+PATCHER="$(ls "$WORK"/tool/NestPatcher_Linux_v*.js)"
 cd "$WORK/tool"
-python3 "$PATCHER" --game ../game >/dev/null || fail "patch the fake game"
+node "$PATCHER" --game ../game >/dev/null || fail "patch the fake game"
 
 for ARCH in arm64 x64; do
   ZIP="$WORK/electron-v$ELECTRON-darwin-$ARCH.zip"
   curl -sSLf -o "$ZIP" "https://github.com/electron/electron/releases/download/v$ELECTRON/electron-v$ELECTRON-darwin-$ARCH.zip" \
     || { fail "download Electron $ARCH"; continue; }
   OUT="$WORK/out-$ARCH"
-  NESTPATCHER_NO_CODESIGN=1 python3 "$PATCHER" --export-mac --arch "$ARCH" --electron-zip "$ZIP" --out "$OUT" \
+  NESTPATCHER_NO_CODESIGN=1 node "$PATCHER" --export-mac --arch "$ARCH" --electron-zip "$ZIP" --out "$OUT" \
     > "$WORK/export-$ARCH.log" 2>&1
   grep -E "Signed|WARNING|STOP|DONE" "$WORK/export-$ARCH.log"
   grep -q "^Signed " "$WORK/export-$ARCH.log" && pass "built-in signing ran ($ARCH)" || fail "built-in signing ran ($ARCH)"
-  python3 "$REPO/tests/macsign_check.py" "$OUT"/*.zip | tail -2
+  node "$REPO/tests/macsign_check.js" "$OUT"/*.zip | tail -2
   APP="$(ls -d "$OUT"/TiTS_*_macOS-"$ARCH"/TiTS.app)"
   if codesign --verify --deep --strict --verbose=2 "$APP" > "$WORK/verify-$ARCH.log" 2>&1; then
     pass "codesign --verify --deep --strict accepts NestPatcher's signature ($ARCH)"

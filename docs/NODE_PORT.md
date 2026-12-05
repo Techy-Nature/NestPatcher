@@ -41,6 +41,7 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
 | `src/args.js` | `argparse` | Flags, abbreviations, `--help`. |
 | `src/cli.js` | `cli.py` | Command line and `--menu`. |
 | `src/export.js` | `export.py` | Mac app and AppImage export, squashfs, Mach-O signing, icons. |
+| `src/plist.js` | `plistlib` | Info.plist / CodeResources, XML written exactly as Python does. |
 | `src/gui.js`, `src/gui-page.js` | `gui.py` | Browser control panel (the page is unchanged). Jobs run this program again in command-line mode as a child process. Folder picker: PowerShell / osascript / zenity or kdialog. |
 | `src/main.js` | (new) | Entry of the native programs: no arguments = GUI, flags = command line. |
 | `src/mac.js` | `mac.py` | Mac patcher front end. |
@@ -56,7 +57,15 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
   - `--find` reports byte-identical (offsets counted in code points, as Python does).
   - `--unpack-asar`: identical trees on a test asar (nested, executable, unpacked entries).
   - `--restore`, `--bug-report`, `--show`, `--version`, abbreviations, argument errors.
-- [ ] `export.js` (stub for now).
+- [x] `export.js` + `plist.js` (Electron 17.4.7, the 0.9.169 game):
+  - Built-in squashfs packer: image byte-identical to the Python one (254 MB, 11-16 s).
+  - AppImage: same contents with mksquashfs and with the built-in packer.
+  - Mac export zip: same 3,016 entries in the same order with the same contents; the only
+    difference is the version line in HOW-TO-OPEN.txt (2.0 vs 1.13).
+  - Mac ad-hoc signatures: `macsign_check.js` and the Python `macsign_check.py` both pass on
+    the JS export (17 signed programs/libraries, 9 bundles). Not run on a real Mac
+    (`tests/mac_real_check.sh` does that in CI, now with the Node patcher).
+  - `tests/test_export.js` passes.
 - [x] `gui.js` + `main.js`: page, key check, mod list and `enabled.txt` rewrite identical to the
       Python GUI's; dry-run job streamed from a child process; bug report, theme, quit. Also
       checked as a native Linux program built with `--build-sea`.
