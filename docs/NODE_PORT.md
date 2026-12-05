@@ -41,7 +41,8 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
 | `src/args.js` | `argparse` | Flags, abbreviations, `--help`. |
 | `src/cli.js` | `cli.py` | Command line and `--menu`. |
 | `src/export.js` | `export.py` | Mac app and AppImage export, squashfs, Mach-O signing, icons. |
-| `src/gui.js` | `gui.py` | Browser control panel. |
+| `src/gui.js`, `src/gui-page.js` | `gui.py` | Browser control panel (the page is unchanged). Jobs run this program again in command-line mode as a child process. Folder picker: PowerShell / osascript / zenity or kdialog. |
+| `src/main.js` | (new) | Entry of the native programs: no arguments = GUI, flags = command line. |
 | `src/mac.js` | `mac.py` | Mac patcher front end. |
 | `src/android.js` | `NestPatcher_TiTS_Android_v1.6.py` | Termux patcher. |
 | `src/build.js` | `build.py` | Generates the single-file patchers. |
@@ -56,7 +57,10 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
   - `--unpack-asar`: identical trees on a test asar (nested, executable, unpacked entries).
   - `--restore`, `--bug-report`, `--show`, `--version`, abbreviations, argument errors.
 - [ ] `export.js` (stub for now).
-- [ ] `gui.js`, `mac.js`, `android.js`.
+- [x] `gui.js` + `main.js`: page, key check, mod list and `enabled.txt` rewrite identical to the
+      Python GUI's; dry-run job streamed from a child process; bug report, theme, quit. Also
+      checked as a native Linux program built with `--build-sea`.
+- [ ] `mac.js`, `android.js`.
 - [ ] `loader/android/make_apk.py` to JS.
 - [ ] Android app without Chaquopy.
 - [ ] Native programs: `--build-sea` for Windows/Linux/macOS, AppImage and `.app` wrapping,

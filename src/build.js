@@ -13,10 +13,12 @@ const REPO = path.dirname(HERE);
 const config = require("./config.js");
 
 // Front end (entry module) of each download, and the comment at the top of the file.
-const ENTRY = { linux: "src/cli.js", windows: "src/cli.js", gui: "src/gui.js", mac: "src/mac.js", android: "src/android.js" };
+// Windows, Linux and macOS: one program (GUI without arguments, command line with flags).
+const ENTRY = { linux: "src/main.js", windows: "src/main.js", mac: "src/mac.js", android: "src/android.js" };
 const HEADERS = {
     linux: `NestPatcher for Trials in Tainted Space, Linux edition (Debian, Ubuntu, Mint, Fedora,
-Nobara and friends). Needs Node.js 18 or newer:  node NestPatcher_TiTS_Linux_v@VER@.js --help
+Nobara and friends). Inside the NestPatcher AppImage; with no arguments it opens the control panel
+in your browser, with flags (--help) it works on the command line.
 Based on KittyPatcher by LibraKitty (the original Windows patcher).
 Same .mod format, flags and safety rules as the Desktop, Android and Mac patchers: Replace / With
 still swaps exact text. Hashed bundles such as content_first14.<hash>.js are found from the plain
@@ -34,8 +36,9 @@ Linux differences:
     macOS TiTS.app (as a zip) from the same game.
   * Mods live in nestmods/ next to this script, outside the game, so a game update cannot wipe
     them.`,
-    windows: `NestPatcher for Trials in Tainted Space, Windows 10/11 edition. Needs Node.js 18 or newer:
-  node NestPatcher_TiTS_Windows_v@VER@.js --help
+    windows: `NestPatcher for Trials in Tainted Space, Windows 10/11 edition. Inside NestPatcher.exe; with no
+arguments it opens the control panel in your browser, with flags (--help) it works on the command
+line.
 Based on KittyPatcher by LibraKitty (the original Windows patcher).
 Same .mod format, flags and safety rules as the Desktop, Android and Mac patchers: Replace / With
 still swaps exact text. Hashed bundles such as content_first14.<hash>.js are found from the plain
@@ -47,25 +50,12 @@ Windows differences:
     point at it once with --game.
   * Program Files is write-protected, so the patcher explains how to move the game to C:\\Games if
     Windows blocks it.
-  * Double-click NestPatcher_Windows_v@VER@.bat for a numbered menu.
+  * NestPatcher.exe --menu shows a numbered menu.
   * --export-mac makes a macOS TiTS.app (as a zip) from the patched game.
   * Mods live in nestmods\\ next to this script, outside the game, so a game update cannot wipe
     them.`,
-    gui: `NestPatcher GUI for Trials in Tainted Space (Windows, Linux, macOS, Android/Termux).
-Based on KittyPatcher by LibraKitty (the original Windows patcher).
-DRAFT. Runs the same patch engine as the command-line NestPatcher, but shows a dark control panel
-in your web browser instead of asking you to type flags. Needs Node.js 18 or newer.
-
-  * Nothing leaves your computer: the panel is served only to this machine (127.0.0.1) and every
-    request needs a secret key made fresh each run.
-  * Tabs: Patch (test / patch / restore), Mods (tick mods on or off; this rewrites enabled.txt and
-    keeps a .bak), Search, and Report a bug (writes a zip with your log and system info, user
-    name blanked out).
-  * Export: makes a macOS TiTS.app zip, or (on Linux) one .AppImage file, from the patched game.
-  * Only Node.js's own modules are used, so it runs from the bundled Node.js in the Windows .exe
-    and the Linux AppImage.`,
-    mac: `NestPatcher for Trials in Tainted Space, macOS edition. Needs Node.js 18 or newer:
-  node NestPatcher_TiTS_Mac_v@VER@.js --help
+    mac: `NestPatcher for Trials in Tainted Space, macOS edition. Inside NestPatcher.app; opened from Finder
+it shows the control panel in your browser, with flags (--help) it works on the command line.
 Based on KittyPatcher by LibraKitty (the original Windows patcher).`,
     android: `NestPatcher for Trials in Tainted Space, Android edition (Termux, or the NestPatcher app).
 Needs Node.js 18 or newer (Termux: pkg install nodejs):
@@ -145,7 +135,7 @@ if (require.main === module) {
     const args = process.argv.slice(2);
     const outDir = args[0] && !(args[0] in ENTRY) ? path.resolve(args.shift()) : path.join(REPO, "patchers");
     fs.mkdirSync(outDir, { recursive: true });
-    for (const kind of args.length ? args : ["linux", "windows", "gui", "mac", "android"]) {
+    for (const kind of args.length ? args : ["linux", "windows", "mac", "android"]) {
         if (!(kind in ENTRY)) { console.error("unknown kind " + kind); process.exit(2); }
         if (!fs.existsSync(path.join(REPO, ENTRY[kind]))) { console.log("skipped " + kind + " (" + ENTRY[kind] + " not written yet)"); continue; }
         build(kind, outDir);

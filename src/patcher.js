@@ -132,8 +132,8 @@ function setGame(p) {
 function loadSettings() {
     // Fall back to the file saved under the old KittyPatcher name, so nobody has to pick their
     // folders again after the rename.
-    const old = path.join(S.ROOT, C.SETTINGS_NAME.replace("NestPatcher", "KittyPatcher"));
-    for (const p of [S.SETTINGS, old]) {
+    const older = [C.SETTINGS_NAME.replace("NestPatcher", "KittyPatcher")].concat(C.OLD_SETTINGS || []);
+    for (const p of [S.SETTINGS].concat(older.map((n) => path.join(S.ROOT, n)))) {
         try {
             const data = JSON.parse(E.decode(fs.readFileSync(p), { sig: true }));
             if (data && typeof data === "object" && !Array.isArray(data)) return data;
