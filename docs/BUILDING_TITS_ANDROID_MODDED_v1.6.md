@@ -140,7 +140,7 @@ From `TITS-Modding`:
 
    ```text
    VALID content_tavros.<hash>.js
-   VALID runtime/TN_Changelog_v3.1.js
+   VALID runtime/TN_Changelog_v3.2.js
    ...
    DRY RUN: <number> replacements, <number> runtime files; no changes made.
    ```
@@ -207,7 +207,9 @@ Results go to `mods/logs/SourceSearch.txt`.
 python mods/TN_AppName_v3.1.py
 ```
 
-Start from a fresh copy of the original APK, then put the patched `assets/www` into it, plus the app name and icon files:
+Start from a fresh copy of the original APK, then put the patched `assets/www` into it, plus the app name and icon files.
+
+**Don't rebuild the APK from the `extracted/apk` folder** (for example with NestSigner's **Unzipped folder** signing). Some of the game's files have names that differ only by capital letters, like `res/hq.xml` and `res/HQ.xml`. Phone storage can't hold both, so one of them is missing from `extracted/apk`. An APK packed from that folder installs fine but closes right after the TiTS logo on some phones. The steps below only add `assets/www` and the TITSI files to a copy of the original, so every other file stays as it was:
 
 ```bash
 rm -f output/TiTS-Nest-unsigned.apk
@@ -226,6 +228,12 @@ Check the patched files are inside:
 ```bash
 unzip -p output/TiTS-Nest-unsigned.apk assets/www/index.html | grep "mods/nest"
 unzip -l output/TiTS-Nest-unsigned.apk | grep "assets/www/mods/nest"
+```
+
+Check that no file of the original went missing. This prints nothing when the APK is complete; any name it prints is missing from your APK, so start step 9 again:
+
+```bash
+comm -23 <(unzip -Z1 original/*.apk | sort) <(unzip -Z1 output/TiTS-Nest-unsigned.apk | sort)
 ```
 
 ---
@@ -390,6 +398,7 @@ cd extracted/apk
 zip -q -r -u ../../output/TiTS-Nest-unsigned.apk assets/www
 zip -q -0 ../../output/TiTS-Nest-unsigned.apk -@ < TITSI-files.txt
 cd ../..
+comm -23 <(unzip -Z1 original/*.apk | sort) <(unzip -Z1 output/TiTS-Nest-unsigned.apk | sort)
 
 zipalign -f -v 4 output/TiTS-Nest-unsigned.apk output/TiTS-Nest-aligned.apk
 zipalign -c -v 4 output/TiTS-Nest-aligned.apk
@@ -397,7 +406,7 @@ zipalign -c -v 4 output/TiTS-Nest-aligned.apk
 proot-distro login debian --bind /storage/emulated/0/git.gay-repos/TITS-Modding:/work --work-dir /work
 ```
 
-(The TITSI app name and icon stay in `extracted/apk` between rebuilds; run `python mods/TN_AppName_v3.1.py` again only after you unpack a new APK. Only run the second `python` line if the first one is clean. Using the app? Do its Test and Patch instead of the two `python` lines.)
+(The `comm` line should print nothing; a name it prints is missing from the APK. The TITSI app name and icon stay in `extracted/apk` between rebuilds; run `python mods/TN_AppName_v3.1.py` again only after you unpack a new APK. Only run the second `python` line if the first one is clean. Using the app? Do its Test and Patch instead of the two `python` lines.)
 
 **Debian** (your prompt now says `root@localhost`):
 
@@ -430,6 +439,7 @@ If `pwd` isn't `/work` or a file is missing, stop and fix that first. Then insta
 | Stops for a long time at `Retrying N dependent replacements` | The Android patcher from before 2026-11-28 searched the whole game for every missing patch, up to four times. Get the newest `NestPatcher_TiTS_Android_v1.6.py`; it shows progress and stops as soon as a pass finds nothing new. A big N usually means the game was already patched (row above). |
 | `NOTE: the backups … are from a different TiTS version` | Normal after a TiTS update. A real patch moves them to `mods/backup-old-<date>` and makes new ones. |
 | `unrecognized arguments: --rebackup` | That option was removed on purpose. See step 7. |
+| The app installs, shows the TiTS logo for a moment and closes. A crash log says `Resources$NotFoundException` … `File res/….xml` | The APK is missing one of the game's files. It was packed from an unzipped folder on phone storage, which drops files whose names differ only by capital letters. Build it again with step 9 (a copy of the original APK plus `assets/www`), run its "no file went missing" check, then align and sign the APK file. |
 | `can't sanitize binding`, `can't chdir("/work")` or `Unable to access jarfile` | The Debian bind failed. `exit` to Termux, `cd ~/storage/shared/git.gay-repos/TITS-Modding`, and run the exact login line from step 11. |
 | `apksigner.jar: No such file or directory` | In Termux: `cp $PREFIX/share/java/apksigner.jar ~/storage/shared/git.gay-repos/TITS-Modding/TITS-Patcher/`. Inside Debian, `$PREFIX` doesn't exist, so don't copy from there. |
 | Java aborts mentioning `PerfettoTrace` | Termux's Java crashes on some Android 16 phones. Sign inside Debian (steps 11 to 15). |

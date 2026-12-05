@@ -12,7 +12,9 @@
    default settings otherwise.
    Modv2.5: on desktop, TN_Desktop_Menu is the menu instead (settings, no on/off switches).
    Modv2.9: the panel and the TN DEBUG log use the game's color theme (Options > Color Scheme, Custom
-   Theme included). Colors are the game's CSS variables, so a theme change shows at once. */
+   Theme included). Colors are the game's CSS variables, so a theme change shows at once.
+   Modv3.2: quick switches under Debug Mode. A mod adds { id, name, text, get(), set(on) } to
+   window.tnQuickSwitches and gets a one-tap On/Off row there (Hide Nude Pictures). */
 (function () {
     // Already running (the file was listed twice): don't start a second copy.
     if (window.tnModMenuKind === "android") return;
@@ -557,6 +559,42 @@
             debugDescription.style.cssText = 'margin:9px 0 0;color:var(--textColor,#fff);opacity:.85';
             debugCard.appendChild(debugDescription);
             panel.appendChild(debugCard);
+            // Quick switches other mods put in window.tnQuickSwitches ({ id, name, text, get(), set(on) }),
+            // one tap away under Debug Mode (Hide Nude Pictures uses this).
+            (Array.isArray(window.tnQuickSwitches) ? window.tnQuickSwitches : []).forEach(function (q) {
+                if (!q || !q.id || typeof q.get !== 'function' || typeof q.set !== 'function') return;
+                var qCard = document.createElement('section');
+                qCard.style.cssText = 'background:var(--foregroundColorA,#333E52);border-radius:7px;margin:0 0 12px;padding:15px;box-sizing:border-box;';
+                var qTitle = document.createElement('div');
+                qTitle.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';
+                var qName = document.createElement('strong');
+                qName.textContent = q.name || q.id;
+                qName.style.fontSize = '18px';
+                qTitle.appendChild(qName);
+                var qToggle = document.createElement('button');
+                qToggle.type = 'button';
+                function qDraw() {
+                    var on = false;
+                    try { on = !!q.get(); } catch (err) {}
+                    qToggle.textContent = on ? 'On — Turn off' : 'Off — Turn on';
+                    qToggle.setAttribute('aria-pressed', String(on));
+                    qToggle.style.cssText = 'padding:10px 14px;border:0;border-radius:5px;color:var(--textColor,#fff);font:inherit;cursor:pointer;background:' + (on ? TN_ON : TN_OFF);
+                }
+                qToggle.addEventListener('click', function () {
+                    try { q.set(!q.get()); } catch (err) { tnDebug('Quick switch failed for ' + q.id + ': ' + err); }
+                    qDraw();
+                });
+                qDraw();
+                qTitle.appendChild(qToggle);
+                qCard.appendChild(qTitle);
+                if (q.text) {
+                    var qDesc = document.createElement('p');
+                    qDesc.textContent = q.text;
+                    qDesc.style.cssText = 'margin:9px 0 0;color:var(--textColor,#fff);opacity:.85';
+                    qCard.appendChild(qDesc);
+                }
+                panel.appendChild(qCard);
+            });
         }
         var visible = id ? [byId(id)].filter(Boolean) : menus.slice();
         if (!visible.length) {

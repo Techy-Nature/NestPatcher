@@ -9,7 +9,7 @@ Drakongarune_Lessau_v2.4.mod
 ShellyShop.mod
 ShellyCabinReturns_v2.9.mod
 WikiBrowser_v2.8.js
-TN_Changelog_v3.1.js
+TN_Changelog_v3.2.js
 NoDickLimits_v2.4.js
 DrakoHornitol_v2.4.mod
 DragoHornitol_v2.5.mod
@@ -103,6 +103,8 @@ TN_AzraNoCock_v3.1.mod
 TN_AzraNoCock_v3.2.js
 TN_RealBeaks_v3.2.mod
 TN_RealBeaks_v3.2.js
+# TN_DevTools_v3.2.mod   (desktop only, for modders: DevTools in a separate window while Options > TN Mod Settings > Debug Mode is on; remove the # on Windows, Linux and Mac; leave it off on Android)
+DEVToolsAndroid_v3.2.js
 TN_InventorySize_v3.2.mod
 TN_InventorySize_v3.2.js
 TN_SaendraPanties_v3.2.mod
@@ -114,5 +116,8 @@ TN_SyriPussy_v3.2.js
 TN_MultiDick_v3.2.js
 TN_WildDoubleDick_v3.2.js
 TN_StackEmAnyCocks_v3.2.mod
+TN_UnlockedPerks_v3.2.mod
+TN_UnlockedPerks_v3.2.js
+TN_HideNudity_v3.2.js
 TN_AnusAsVagina_v3.2.mod
 TN_AnusAsVagina_v3.2.js
