@@ -19,10 +19,11 @@
    - Scene pictures (the game's inline CG art): every one shows the game's plain default
      picture, because almost all of them are sex scenes. Scene videos (4 in 0.9.169) become an
      empty video box; their Gallery thumbnail shows the plain default picture.
-   - Ship posters are not scene pictures: the game files them as CG art too, but the posters you
-     buy and hang on your ship (Squirrel Girl, Juice (C), Steele Tech, the Zaibatsu ones...) keep
-     their own art in Decorations and on your ship. The settings page has a Hide button for each
-     poster, which shows the plain default picture for that one while the switch is on.
+   - Ship posters: the game files them as scene (CG) art too. The two with no nudity, the
+     Squirrel Girl poster and the Steele Tech poster, keep their own art in Decorations and on
+     your ship. The other posters (Juice (C), Mindfuck, Bullstud, Kally, Kiro, Obedience and the
+     Zaibatsu ones) are hidden like scene pictures. The settings page has a Show or Hide button
+     for each poster. Amber's model of your ship uses your ship's picture, which is never hidden.
    - Pictures that mods add the game's custom-picture way (Azra No Cock's edited art, the
      Shelly and Azra pregnancy pictures): nude ones switch to her clothed picture.
    - The same pictures in the game's Gallery and in fights.
@@ -38,7 +39,8 @@
 
    Console: tnHideNudity.status(), tnHideNudity.set(true | false), tnHideNudity.toggle(),
             tnHideNudity.level("nude" | "all"), tnHideNudity.hide("name", true | false),
-            tnHideNudity.map("BIANCA_NUDE"), tnHideNudity.posters().
+            tnHideNudity.map("BIANCA_NUDE"), tnHideNudity.posters(),
+            tnHideNudity.poster("name", true | false).
 
    Written by Claude at TechyNest's behest. */
 (function () {
@@ -60,13 +62,16 @@
     }
 
     // ---------------------------------------------------------------- settings (this device)
-    var settings = { on: false, level: "nude", hidden: {} };
+    var settings = { on: false, level: "nude", hidden: {}, posters: {} };
     try {
         var saved = JSON.parse(window.localStorage.getItem(STORE) || "{}");
         if (saved && typeof saved.on === "boolean") settings.on = saved.on;
         if (saved && saved.level === "all") settings.level = "all";
         if (saved && saved.hidden && typeof saved.hidden === "object") {
             Object.keys(saved.hidden).forEach(function (k) { if (saved.hidden[k] === true) settings.hidden[k] = true; });
+        }
+        if (saved && saved.posters && typeof saved.posters === "object") {
+            Object.keys(saved.posters).forEach(function (k) { if (typeof saved.posters[k] === "boolean") settings.posters[k] = saved.posters[k]; });
         }
     } catch (err) {}
     function save() { try { window.localStorage.setItem(STORE, JSON.stringify(settings)); } catch (err) {} }
@@ -138,11 +143,17 @@
             return !nudeEntry(e) && hasTag(e, "NPC") && !hasTag(e, "CG") && e.paths && !settings.hidden[name];
         });
     }
-    // Ship posters: the game tags them CG and Item (buni_poster, cumjuiceposter, ...). They are
-    // decorations you hang on your ship, not sex-scene art, so they keep their own picture.
+    // Ship posters: the game files them as CG (scene) art (buni_poster, cumjuiceposter,
+    // kallyposter, ...). The ones in SAFE_POSTERS have no nudity, so they keep their own picture;
+    // the rest are hidden unless you show one on the settings page (settings.posters).
+    var SAFE_POSTERS = { buni_poster: true, steeletechposter: true };
     function posterEntry(e) {
-        return !!(e && typeof e.name === "string" && hasTag(e, "CG") && hasTag(e, "Item") &&
+        return !!(e && typeof e.name === "string" && hasTag(e, "CG") && !hasTag(e, "Utility") &&
             /poster/i.test(e.name + " " + String(e.title || "")) && !nudeEntry(e));
+    }
+    function posterShown(low) {
+        if (Object.prototype.hasOwnProperty.call(settings.posters, low)) return settings.posters[low] === true;
+        return SAFE_POSTERS[low] === true;
     }
     function posterList() {
         if (!lists.images) return [];
@@ -233,8 +244,8 @@
             if (!e || typeof e.name !== "string" || hasTag(e, "Utility")) return;
             var low = e.name.toLowerCase();
             if (posterEntry(e)) {
-                // A poster keeps its own art unless you hid that one on the settings page.
-                if (settings.hidden[low]) plan.push([e, plainImage, "posters"]);
+                // Safe posters keep their own art; the rest are hidden unless you show them.
+                if (!posterShown(low)) plan.push([e, plainImage, "posters"]);
                 return;
             }
             if (hasTag(e, "CG")) { plan.push([e, plainImage, "scenes"]); return; }
@@ -392,6 +403,16 @@
         redraw();
         return settings.level;
     }
+    function setPoster(name, show) {
+        var low = String(name || "").toLowerCase();
+        if (!low) return false;
+        if ((SAFE_POSTERS[low] === true) === !!show) delete settings.posters[low];   // back to the default
+        else settings.posters[low] = !!show;
+        save();
+        applySwaps();
+        redraw();
+        return posterShown(low);
+    }
     function setHidden(name, hide) {
         var low = String(name || "").toLowerCase();
         if (!low) return false;
@@ -454,7 +475,7 @@
             ? "\nEvery NPC picture shows the game's plain default picture. Steele shows the clothed picture."
             : "\nNude character pictures show the clothed version (the plain default picture where there is none). Steele shows the clothed picture.";
         html += "\nScene pictures show the game's plain default picture and scene videos show an empty box. Scene text doesn't change.";
-        html += "\nShip posters keep their own art. Hide one below to show the plain default picture for it instead.";
+        html += "\nShip posters: the Squirrel Girl and Steele Tech posters keep their own art; the others show the plain default picture. Show or hide each one below. Amber's model of your ship is never hidden.";
         html += "\nShortcut on a computer: <b>Ctrl+Shift+H</b>. The switch is also at the top of this menu.";
         if (!lists.images) html += "\n\n<b>The game's picture list wasn't found</b>, so only Steele's picture and mod pictures change. Turn on Debug Mode and send the TN DEBUG log.";
         else if (active()) html += "\n\nRight now: " + swapped.clothed + " clothed instead, " + swapped.plain + " plain, " + swapped.scenes + " scene pictures, " + swapped.posters + " posters, " + swapped.videos + " videos.";
@@ -469,8 +490,8 @@
         });
         var posterNames = posterList().map(function (e) { return e.name.toLowerCase(); });
         posterNames.forEach(function (low) {
-            var on = !!settings.hidden[low];
-            html += '<button type="button" data-mod-act="' + (on ? "show:" : "hide:") + esc(low) + '">' + (on ? "Show poster again: " : "Hide poster: ") + esc(titleOf(low)) + "</button>";
+            var shown = posterShown(low);
+            html += '<button type="button" data-mod-act="' + (shown ? "hideposter:" : "showposter:") + esc(low) + '">' + (shown ? "Hide poster: " : "Show poster: ") + esc(titleOf(low)) + "</button>";
         });
         hidden.forEach(function (low) {
             if (recent.indexOf(low) !== -1 || posterNames.indexOf(low) !== -1) return;
@@ -482,6 +503,8 @@
         act = String(act || "");
         if (act === "toggle") { toggle(); return true; }
         if (act === "level") { setLevel(settings.level === "all" ? "nude" : "all"); return true; }
+        if (act.indexOf("showposter:") === 0) { setPoster(act.slice(11), true); return true; }
+        if (act.indexOf("hideposter:") === 0) { setPoster(act.slice(11), false); return true; }
         if (act.indexOf("hide:") === 0) { setHidden(act.slice(5), true); return true; }
         if (act.indexOf("show:") === 0) { setHidden(act.slice(5), false); return true; }
         return false;
@@ -538,8 +561,9 @@
         map: function (name) { return mapName(name); },
         posters: function () {
             findLists();
-            return posterList().map(function (e) { var low = e.name.toLowerCase(); return { name: low, title: e.title, hidden: !!settings.hidden[low] }; });
+            return posterList().map(function (e) { var low = e.name.toLowerCase(); return { name: low, title: e.title, shown: posterShown(low) }; });
         },
+        poster: function (name, show) { return setPoster(name, show !== false); },
         status: function () {
             return { on: settings.on, level: settings.level, hidden: Object.keys(settings.hidden), recent: recent.slice(),
                 pictureList: !!lists.images, videoList: !!lists.videos, swapped: JSON.parse(JSON.stringify(swapped)),
