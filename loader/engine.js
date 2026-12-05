@@ -378,7 +378,7 @@ function checkJs(source, filename) {
 // ---------------------------------------------------------------------------------------
 function buildCore(input) {
     const validate = input.validate !== false;
-    const log = [];
+    const log = input.log || [];        // anything with push(): a caller can show lines as they come
     const out = { ok: false, log, applied: 0 };
     const stop = (msg) => { log.push(msg); return out; };
 
@@ -393,20 +393,29 @@ function buildCore(input) {
     const names = input.names.slice();
     for (const listed of Object.keys(caseFixed).sort(byCodePoint))
         log.push("Note: enabled.txt says " + listed + "; using " + caseFixed[listed] + " (only capital letters differ).");
+    // Same order and wording as the Python apply(): read every mod that exists, then stop on
+    // missing files or on two versions of one mod.
     const missing = names.filter((n) => !input.hasMod(n));
-    if (missing.length) return stop("STOP: Missing enabled files: " + missing.join(", "));
-    const twice = sameModTwice(names);
-    if (twice.length) return stop(twice.map((g) => "STOP: two versions of the same mod are turned on: " + g.join(", ")).join("\n"));
-
+    for (const n of missing) log.push("Missing mod listed in enabled.txt: " + n);
     const replacements = [], scripts = [], copyJs = [];
     for (const name of names) {
-        if (name.toLowerCase().endsWith(".js")) { copyJs.push(name); log.push("Runtime script " + name); continue; }
+        if (!input.hasMod(name)) continue;
+        if (name.toLowerCase().endsWith(".js")) { copyJs.push(name); log.push("Runtime script " + baseName(name)); continue; }
         for (const block of parseModText(input.readMod(name, true), baseName(name))) {
             if (block.kind === "Add Javascript") {
                 if (block.new) { scripts.push(block); log.push("Add Javascript from " + block.mod); }
             } else if (block.old && block.new) replacements.push(block);
             else log.push("Skip empty Replace in " + block.mod);
         }
+    }
+    if (missing.length) {
+        log.push("STOP: Missing enabled files: " + missing.join(", "));
+        return stop("Remove missing entries from enabled.txt or restore the missing files. No changes made.");
+    }
+    const twice = sameModTwice(names.map(baseName));
+    if (twice.length) {
+        for (const g of twice) log.push("STOP: two versions of the same mod are turned on: " + g.join(", "));
+        return stop("Keep only the newest version of each in enabled.txt (put # in front of the others). No changes made.");
     }
 
     // The file a target name points at (first file with that hash-less name), as in locate().
@@ -467,16 +476,16 @@ function buildCore(input) {
     if (validate) {
         for (const name of touched) {
             const err = checkJs(files[name], name);
-            if (err) return stop("INVALID JavaScript in " + name + ": " + err + "\nSTOP: patched game bundle failed syntax checking.");
+            if (err) { log.push("INVALID JavaScript in " + name + ":\n" + err); return stop("STOP: patched game bundle failed syntax checking. No changes made."); }
             log.push("VALID " + name);
         }
         for (const name of Object.keys(runtimeJs)) {
             const err = checkJs(runtimeJs[name], "runtime/" + name);
-            if (err) return stop("INVALID JavaScript in runtime/" + name + ": " + err + "\nSTOP: invalid runtime script.");
+            if (err) { log.push("INVALID JavaScript in runtime/" + name + ":\n" + err); return stop("STOP: invalid runtime script. No changes made."); }
             log.push("VALID runtime/" + name);
         }
     }
-    Object.assign(out, { ok: true, files, touched, restoreOnly, runtimeJs, index,
+    Object.assign(out, { ok: true, validate, files, touched, restoreOnly, runtimeJs, index,
         names, writeBundles: [...new Set([...touched, ...restoreOnly])].sort(byCodePoint) });
     log.push("BUILT: " + out.applied + " replacements, " + Object.keys(runtimeJs).length + " runtime files" +
         (validate ? "; validation passed" : "; validation skipped"));
@@ -517,7 +526,14 @@ function build(opts) {
 // time (never overwrites a backup), writes bundles/runtime/index.html, removes runtime files
 // of mods that were turned off, and rolls everything back if a write fails.
 // ---------------------------------------------------------------------------------------
-function writeToDisk(result) {
+// Python's shutil.copy2: the copy keeps the file times.
+function copyFile(src, dest) {
+    fs.copyFileSync(src, dest);
+    try { const st = fs.statSync(src); fs.utimesSync(dest, st.atime, st.mtime); } catch (e) { /* times are a nicety */ }
+}
+
+// opts.beforeDone(): runs after a successful write, before the DONE line (Python's after_build).
+function writeToDisk(result, opts = {}) {
     if (!result.ok) throw new Error("writeToDisk: build failed");
     const { app, mods, files, touched, writeBundles, runtimeJs, index, log } = result;
     const backup = path.join(mods, "backup");
@@ -534,15 +550,17 @@ function writeToDisk(result) {
         fs.mkdirSync(backup, { recursive: true });
         for (const name of touched) {
             const b = path.join(backup, name);
-            if (!fs.existsSync(b)) { fs.copyFileSync(path.join(app, name), b); log.push("Captured original bundle backup " + name); }
+            if (!fs.existsSync(b)) { copyFile(path.join(app, name), b); log.push("Captured original bundle backup " + name); }
         }
-        if (!isFile(indexBackup)) { fs.copyFileSync(indexPath, indexBackup); log.push("Captured original index.html backup"); }
+        if (!isFile(indexBackup)) { copyFile(indexPath, indexBackup); log.push("Captured original index.html backup"); }
         fs.mkdirSync(runtimeDir, { recursive: true });
         for (const name of writeBundles) fs.writeFileSync(path.join(app, name), files[name], "utf8");
         for (const name of stale) fs.unlinkSync(path.join(runtimeDir, name));
         for (const [name, src] of Object.entries(runtimeJs)) fs.writeFileSync(path.join(runtimeDir, name), src, "utf8");
         fs.writeFileSync(indexPath, index, "utf8");
     } catch (err) {
+        result.writeError = err;
+        if (opts.onWriteError) opts.onWriteError(err);
         log.push("WRITE FAILURE: " + err.message + "; rolling back game files");
         for (const [p, data] of original) {
             try {
@@ -552,7 +570,9 @@ function writeToDisk(result) {
         }
         return false;
     }
-    log.push("DONE: " + result.applied + " replacements; " + Object.keys(runtimeJs).length + " runtime scripts");
+    if (opts.beforeDone) opts.beforeDone();
+    log.push("DONE: " + result.applied + " replacements; " + Object.keys(runtimeJs).length + " runtime scripts; validation " +
+        (result.validate === false ? "skipped" : "passed"));
     return true;
 }
 
@@ -560,6 +580,6 @@ return {
     RUNTIME_NAME, build, buildCore, writeToDisk, parseMod, parseModText, enabledNames, enabledNamesFromText, modOrder,
     loadGameFiles, locate,
     needlePattern, needleIn, needleCount, replaceFirst, scan, replaceAt, cleanIndex, makeRuntime, checkJs, basenameKey,
-    sameModTwice, decode,
+    sameModTwice, decode, copyFile, readText, strip,
 };
 });
