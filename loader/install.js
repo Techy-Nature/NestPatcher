@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Install or remove the NestPatcher in-memory loader in a TiTS (Electron) game folder.
-//   node loader/install.js <game folder | resources/app> [--mods <nestmods folder>] [--absolute]
-//   node loader/install.js <game folder | resources/app> --uninstall
+//   node loader/install.js <game folder | TiTS.app | resources/app> [--mods <nestmods folder>] [--absolute]
+//   node loader/install.js <game folder | TiTS.app | resources/app> --uninstall
 // Installing copies the loader to resources/app/tn-loader/ and points package.json "main" at
 // it (the rest of package.json is left byte for byte). Nothing else in the game is touched.
 // A game update replaces package.json: run this again afterwards.
@@ -17,7 +17,7 @@ const modsArg = args.includes("--mods") ? args[args.indexOf("--mods") + 1] : nul
 if (!target) { console.error(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 7).join("\n")); process.exit(2); }
 
 const root = path.resolve(target);
-const app = [path.join(root, "resources", "app"), root].find((p) => fs.existsSync(path.join(p, "package.json")));
+const app = [path.join(root, "resources", "app"), path.join(root, "Contents", "Resources", "app"), root].find((p) => fs.existsSync(path.join(p, "package.json")));
 if (!app) { console.error("No resources/app/package.json under " + root); process.exit(1); }
 const game = path.basename(app) === "app" ? path.join(app, "..", "..") : root;
 const pkgPath = path.join(app, "package.json");
