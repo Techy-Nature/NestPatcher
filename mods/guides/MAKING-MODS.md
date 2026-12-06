@@ -180,6 +180,14 @@ or changed mod is picked up on the next start.
 
 ### Desktop: a copy to share
 
+**Mac app or AppImage on a phone or tablet:** the NestPatcher Android app 1.1's **Game Mac App**
+and **Game AppImage** tabs. Pick your mods folder on **Mods**, pick the unzipped Windows TiTS
+folder (or a Windows build you already made), and build. The finished build goes in your mods
+folder, in `NestPatched`. No Termux. Steps:
+[Guide_Android_App_v1.0.md](../../docs/Guide_Android_App_v1.0.md), section 5.
+
+The Windows copy, by hand:
+
 1. **Unzip the untouched TiTS 0.9.169 zip** into a new, empty folder. On a computer: its own
    drive. In Termux: in the home folder (`~`), **never** on shared storage or an SD card, which
    drops `snapshot_blob.bin`, `v8_context_snapshot.bin` and `resources.pak`, and then the game

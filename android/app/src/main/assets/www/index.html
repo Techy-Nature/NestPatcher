@@ -12,6 +12,8 @@
   <nav>
     <button data-tab="mods" class="on">Mods</button>
     <button data-tab="apk">Game APK</button>
+    <button data-tab="mac">Game Mac App</button>
+    <button data-tab="appimage">Game AppImage</button>
     <button data-tab="folder">Game folder</button>
     <button data-tab="log">Log <span id="log-badge"></span></button>
   </nav>
@@ -69,6 +71,53 @@
     </details>
   </section>
 
+  <section id="tab-mac" hidden>
+    <div class="card">
+      <p>Makes a Mac app of TiTS with the mod loader inside: Mac players get the same mod list at start as on Android, and the mods from your mods folder come along.</p>
+      <div class="row"><div><b>Windows TiTS folder</b><div class="path desktop-label">not picked yet</div></div>
+        <button class="pick-desktop">Pick</button></div>
+      <p class="note">The unzipped Windows TiTS folder (with <code>TiTS.exe</code> and <code>resources</code> in it). A Windows
+        build that already has the mod list works too. Both desktop tabs use the same folder. The finished build goes in your
+        mods folder, in <code>NestPatched</code>.</p>
+      <div class="row"><b>Mac type</b>
+        <select id="mac-arch" aria-label="Mac type">
+          <option value="x64">Intel (runs on every Mac)</option>
+          <option value="arm64">Apple Silicon</option>
+        </select></div>
+      <p class="note">Needs Electron for macOS (the program around the game, about 100 MB): downloaded from GitHub the first time, checked, and kept for the next builds.</p>
+      <button class="primary wide" id="make-mac">Build the Mac app</button>
+    </div>
+    <div class="card" id="mac-built" hidden>
+      <p><b>Saved in your mods folder:</b> <span id="mac-built-info"></span></p>
+      <div class="warn">
+        <p><b>Tell Mac players:</b> the first time, macOS blocks the game. They open System Settings &gt; Privacy &amp;
+          Security, scroll down and press <b>Open Anyway</b> (on older macOS: right-click the app, Open, then Open
+          again). <code>HOW-TO-OPEN.txt</code> in the zip has the steps.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-appimage" hidden>
+    <div class="card">
+      <p>Makes a Linux AppImage of TiTS with the mod loader inside: one file that players make executable and start, with the same mod list at start as on Android and your mods inside.</p>
+      <div class="row"><div><b>Windows TiTS folder</b><div class="path desktop-label">not picked yet</div></div>
+        <button class="pick-desktop">Pick</button></div>
+      <p class="note">The unzipped Windows TiTS folder (with <code>TiTS.exe</code> and <code>resources</code> in it). A Windows
+        build that already has the mod list works too. Both desktop tabs use the same folder. The finished build goes in your
+        mods folder, in <code>NestPatched</code>.</p>
+      <div class="row"><b>PC type</b>
+        <select id="appimage-arch" aria-label="PC type">
+          <option value="x64">x86_64 (most PCs)</option>
+          <option value="arm64">ARM64</option>
+        </select></div>
+      <p class="note">Needs Electron for Linux (about 100 MB) and the small AppImage runtime: downloaded from GitHub the first time, checked, and kept for the next builds.</p>
+      <button class="primary wide" id="make-appimage">Build the AppImage</button>
+    </div>
+    <div class="card" id="appimage-built" hidden>
+      <p><b>Saved in your mods folder:</b> <span id="appimage-built-info"></span></p>
+    </div>
+  </section>
+
   <section id="tab-folder" hidden>
     <div class="card">
       <p>Patches an unpacked copy of the game (the files of the APK's <code>assets/www</code> folder), the way the PC
@@ -89,7 +138,8 @@
   </section>
 </main>
 
-<div id="busy" hidden><div><div class="spinner"></div><p id="busy-text">Working…</p></div></div>
+<div id="busy" hidden><div><div class="spinner"></div><p id="busy-text">Working…</p>
+  <button id="busy-stop" hidden>Stop</button></div></div>
 <div id="message" hidden><div class="box"><p id="message-text"></p><button class="primary" id="message-ok">OK</button></div></div>
 
 <script src="tn-loader/engine.js"></script>

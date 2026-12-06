@@ -23,7 +23,7 @@ button:disabled { opacity: .5; }
 code { font-size: .92em; }
 summary { font-weight: bold; padding: .2em 0; }
 .tools { display: flex; gap: .6em; align-items: center; flex-wrap: wrap; margin-bottom: .4em; }
-input[type=search] { font: inherit; padding: .45em .6em; flex: 1; min-width: 10em; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
+input[type=search], select { font: inherit; padding: .45em .6em; flex: 1; min-width: 10em; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
 .mod { display: flex; align-items: center; gap: .7em; padding: .55em .3em; border-bottom: 1px solid var(--line); }
 .mod input { width: 1.4em; height: 1.4em; flex: none; accent-color: var(--accent); }
 .mod .name { flex: 1; word-break: break-word; }
@@ -43,3 +43,6 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--card); pa
 #message-text { white-space: pre-wrap; }
 .spinner { width: 2.4em; height: 2.4em; margin: 0 auto 1em; border: 4px solid #fff4; border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.row select { flex: 0 1 auto; min-width: 0; }
+#busy-stop { margin-top: .8em; }
+#mac-built-info, #appimage-built-info, #apk-built-info { overflow-wrap: anywhere; }

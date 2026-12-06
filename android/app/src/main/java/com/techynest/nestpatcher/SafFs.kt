@@ -19,7 +19,8 @@ class SafFs(private val context: Context, private val roots: () -> Map<String, U
     private fun key(tree: Uri, id: String) = "$tree|$id"
     private fun docUri(tree: Uri, id: String): Uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
 
-    private fun children(tree: Uri, dirId: String): Map<String, Entry> = listings.getOrPut(key(tree, dirId)) {
+    // Synchronized: the desktop build saves its result from its own thread.
+    @Synchronized private fun children(tree: Uri, dirId: String): Map<String, Entry> = listings.getOrPut(key(tree, dirId)) {
         val out = LinkedHashMap<String, Entry>()
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, dirId)
         context.contentResolver.query(uri, arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME,
@@ -29,8 +30,8 @@ class SafFs(private val context: Context, private val roots: () -> Map<String, U
         out
     }
 
-    private fun forget(tree: Uri, dir: Entry?) { if (dir != null) listings.remove(key(tree, dir.id)) }
-    fun forgetAll() = listings.clear()
+    @Synchronized private fun forget(tree: Uri, dir: Entry?) { if (dir != null) listings.remove(key(tree, dir.id)) }
+    @Synchronized fun forgetAll() = listings.clear()
 
     private fun parts(path: String) = path.split('/').filter { it.isNotEmpty() && it != "." }
 
@@ -65,7 +66,10 @@ class SafFs(private val context: Context, private val roots: () -> Map<String, U
             ?: throw FileNotFoundException("$path: can't open")
     }
 
-    fun write(path: String, data: ByteArray) {
+    fun write(path: String, data: ByteArray) = openWrite(path).use { it.write(data) }
+
+    // A file to write from the start (made if it isn't there), as a stream: for big files.
+    fun openWrite(path: String): java.io.OutputStream {
         val w = where(path)
         var e = w.entry
         if (e == null) {
@@ -79,7 +83,7 @@ class SafFs(private val context: Context, private val roots: () -> Map<String, U
         }
         if (e.dir) throw FileNotFoundException("$path: is a folder")
         // "wt": write from the start and cut off what was there.
-        context.contentResolver.openOutputStream(docUri(w.tree, e.id), "wt")?.use { it.write(data) }
+        return context.contentResolver.openOutputStream(docUri(w.tree, e.id), "wt")
             ?: throw FileNotFoundException("$path: can't write")
     }
 
@@ -88,7 +92,7 @@ class SafFs(private val context: Context, private val roots: () -> Map<String, U
         val e = w.entry ?: return
         DocumentsContract.deleteDocument(context.contentResolver, docUri(w.tree, e.id))
         forget(w.tree, w.parent)
-        if (e.dir) listings.keys.removeAll { it.startsWith(w.tree.toString() + "|") }
+        if (e.dir) synchronized(this) { listings.keys.removeAll { it.startsWith(w.tree.toString() + "|") } }
     }
 
     fun mkdirs(path: String) {

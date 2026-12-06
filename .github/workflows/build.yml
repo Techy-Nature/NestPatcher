@@ -137,6 +137,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.5"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: App desktop builds (Mac app, AppImage, Windows zip) against the PC export
+        run: |
+          sudo apt-get update && sudo apt-get install -y squashfs-tools
+          node src/build.js patchers
+          node tests/test_android_desktop.js patchers/NestPatcher_Linux_v*.js
       - name: Signing key (only if the secrets are set)
         env:
           NEST_KEYSTORE_BASE64: ${{ secrets.NEST_KEYSTORE_BASE64 }}

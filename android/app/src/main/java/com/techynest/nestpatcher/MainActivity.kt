@@ -23,6 +23,11 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.webkit.WebViewAssetLoader
+import com.techynest.nestpatcher.desktop.BytesSrc
+import com.techynest.nestpatcher.desktop.Cancelled
+import com.techynest.nestpatcher.desktop.DesktopBuild
+import com.techynest.nestpatcher.desktop.Src
+import com.techynest.nestpatcher.desktop.Stop
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -33,7 +38,8 @@ import kotlin.concurrent.thread
 // The whole app is a web page (assets/www) in a WebView. It runs the same patch engine as the PC
 // patchers (loader/engine.js) and the APK plan (loader/android/apk-plan.js). This activity only
 // gives the page what a page can't do: the folders and APK the user picked, building and signing
-// the modded APK, and installing it. The page calls window.NestAndroid (Bridge below); answers to
+// the modded APK, installing it, and the Mac app and AppImage builds (desktop/DesktopBuild.kt).
+// The page calls window.NestAndroid (Bridge below); answers to
 // slow work come back as NestApp.onEvent({...}).
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -47,6 +53,7 @@ class MainActivity : Activity() {
         const val SAVE_APK = 3
         const val EXPORT_KEY = 4
         const val IMPORT_KEY = 5
+        const val PICK_WINGAME = 6
         const val INSTALL_ACTION = "com.techynest.nestpatcher.INSTALLED"
         const val GAME_PACKAGE = "com.fenoxo.tits"
         var current: MainActivity? = null
@@ -148,6 +155,11 @@ class MainActivity : Activity() {
                     contentResolver.openOutputStream(uri, "wt")!!.use { it.write(ApkBuilder.keystoreFile(this).readBytes()) }
                     event(JSONObject().put("type", "keyExported").put("name", displayName(uri)))
                 }
+                PICK_WINGAME -> {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    prefs.edit().putString("tree:wingame", uri.toString()).putString("label:wingame", treeLabel(uri)).apply()
+                    event(JSONObject().put("type", "picked").put("kind", "wingame"))
+                }
                 IMPORT_KEY -> {
                     val bytes = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
                     ApkBuilder.importKeystore(this, bytes)
@@ -172,6 +184,79 @@ class MainActivity : Activity() {
             part.renameTo(f)
         }
         return f
+    }
+
+    // ---------- desktop builds ----------
+
+    // Builds are made in the app's cache, then copied to NestPatched/ in the mods folder.
+    @Volatile private var desktopStopAsked = false
+    @Volatile private var desktopRunning = false
+
+    // The last finished build, if it is still in the mods folder: {name, size, kind, folder}.
+    private fun desktopBuilt(): JSONObject? {
+        val path = prefs.getString("desktopPath", null) ?: return null
+        if (!fs.isFile(path)) return null
+        return JSONObject().put("name", path.substringAfterLast('/')).put("size", prefs.getLong("desktopSize", 0))
+            .put("kind", prefs.getString("desktopKind", "")).put("folder", path.substringBeforeLast('/'))
+    }
+
+    // mods: the mods folder as the page sees it ("/mods" or "/mods/mods"); its files were read already.
+    private fun runDesktopBuild(kind: String, arch: String, modsPath: String, mods: List<Pair<String, Src>>, loader: Map<String, ByteArray>) {
+        val say: (String) -> Unit = { event(JSONObject().put("type", "progress").put("text", it)) }
+        val work = File(cacheDir, "desktop-work")
+        val out = File(cacheDir, "desktop")
+        try {
+            work.deleteRecursively(); work.mkdirs()
+            out.deleteRecursively(); out.mkdirs()
+            val tree = Uri.parse(prefs.getString("tree:wingame", null) ?: throw Stop("Pick the Windows TiTS folder first."))
+            val stop = { if (desktopStopAsked) throw Cancelled() }
+            say("Reading the TiTS folder...")
+            val picked = SafGame.read(this, tree, prefs.getString("label:wingame", null) ?: "the TiTS folder", stop)
+            val game = picked.folder
+            val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+            val build = DesktopBuild(game, picked.name, mods, loader, File(filesDir, "downloads"), work, version, say, stop)
+            val name = when (kind) {
+                "windows" -> build.windowsName()
+                "mac" -> build.macName(arch)
+                else -> build.appimageName(arch)
+            }
+            val file = File(out, name)
+            when (kind) {
+                "windows" -> build.windows(file)
+                "mac" -> build.mac(file, arch)
+                else -> build.appimage(file, arch)
+            }
+            // Into the mods folder: NestPatched/<name> (an older file of the same name is replaced).
+            val folder = "$modsPath/NestPatched"
+            val dest = "$folder/$name"
+            say("Saving it in your mods folder: NestPatched/$name ...")
+            fs.mkdirs(folder)
+            val part = "$folder/$name.part"
+            fs.remove(part)
+            try {
+                fs.openWrite(part).use { o -> file.inputStream().use { i -> i.copyTo(o, 1 shl 20) } }
+                fs.remove(dest)
+                fs.rename(part, dest)
+            } catch (e: Exception) {
+                try { fs.remove(part) } catch (x: Exception) {}
+                throw IllegalStateException("couldn't save it in the mods folder (${e.message}). Is there room on the phone?")
+            }
+            val size = file.length()
+            file.delete()
+            prefs.edit().putString("desktopPath", dest).putLong("desktopSize", size).putString("desktopKind", kind).apply()
+            event(JSONObject().put("type", "desktopBuilt").put("name", name).put("size", size).put("kind", kind))
+        } catch (e: Cancelled) {
+            event(JSONObject().put("type", "desktopStopped").put("message", "Stopped. Nothing was made."))
+        } catch (e: Stop) {
+            event(JSONObject().put("type", "desktopStopped").put("message", e.message))
+        } catch (e: Throwable) {
+            val why = if (e is OutOfMemoryError) "the phone ran out of memory" else (e.message ?: e.toString())
+            event(JSONObject().put("type", "error").put("message", "The desktop build failed: $why"))
+        } finally {
+            work.deleteRecursively()
+            out.deleteRecursively()
+            desktopRunning = false
+        }
     }
 
     private fun startPicker(intent: Intent, code: Int) = runOnUiThread {
@@ -223,11 +308,13 @@ class MainActivity : Activity() {
 
         @JavascriptInterface fun state(): String = answer {
             val o = JSONObject()
-            for (k in listOf("game", "mods", "apk")) o.put(k, prefs.getString("label:$k", null) ?: JSONObject.NULL)
+            for (k in listOf("game", "mods", "apk", "wingame")) o.put(k, prefs.getString("label:$k", null) ?: JSONObject.NULL)
             o.put("key", ApkBuilder.keyFingerprint(this@MainActivity) ?: JSONObject.NULL)
             o.put("built", if (builtApk().exists()) builtApk().length() else JSONObject.NULL)
             o.put("gameInstalled", installed(GAME_PACKAGE))
             o.put("gameOurs", gameSignedByUs())
+            o.put("desktopBuilt", (if (desktopRunning) null else try { desktopBuilt() } catch (e: Exception) { null }) ?: JSONObject.NULL)
+            o.put("desktopRunning", desktopRunning)
             o
         }
 
@@ -389,6 +476,38 @@ class MainActivity : Activity() {
             startPicker(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT_KEY)
             null
         }
+
+        // ---------- Game Mac App and Game AppImage tabs ----------
+
+        // The unzipped Windows TiTS folder (both desktop tabs use it).
+        @JavascriptInterface fun pickWindowsGame(): String = answer {
+            startPicker(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), PICK_WINGAME)
+            null
+        }
+
+        // Make a desktop build: kind "windows", "mac" or "appimage"; arch "x64" or "arm64"; mods is the
+        // mods folder as the page sees it ("/mods" or "/mods/mods"); the result goes in its NestPatched folder. Answers at once; the log comes as
+        // "progress" events, the end as "desktopBuilt", "desktopStopped" or "error".
+        @JavascriptInterface fun desktopBuild(kind: String, arch: String, mods: String): String = answer {
+            require(kind in listOf("windows", "mac", "appimage")) { "unknown build $kind" }
+            require(arch in listOf("x64", "arm64")) { "unknown system $arch" }
+            check(!desktopRunning) { "A desktop build is already running." }
+            if (prefs.getString("tree:wingame", null) == null) throw IllegalStateException("Pick the Windows TiTS folder first.")
+            // The mods are read here, before the build starts (the folder reader is not shared between threads).
+            val files = fs.list(mods).filter { n ->
+                val l = n.lowercase()
+                !n.startsWith("._") && (l == "enabled.txt" || l.endsWith(".mod") || l.endsWith(".js")) && fs.isFile("$mods/$n")
+            }
+            val modSrcs = files.map { it to (BytesSrc(fs.read("$mods/$it")) as Src) }
+            val loader = DesktopBuild.LOADER_FILES.associateWith { n -> assets.open("www/tn-loader-desktop/$n").use { it.readBytes() } }
+            desktopStopAsked = false
+            desktopRunning = true
+            thread(name = "desktop-build") { runDesktopBuild(kind, arch, mods, modSrcs, loader) }
+            files.size
+        }
+
+        @JavascriptInterface fun desktopCancel(): String = answer { desktopStopAsked = true; null }
 
         @JavascriptInterface fun copyText(text: String): String = answer {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("NestPatcher", text))

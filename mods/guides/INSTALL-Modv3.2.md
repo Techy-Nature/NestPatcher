@@ -28,7 +28,7 @@ modded one.
 
 ### The easy way: the NestPatcher app
 
-The NestPatcher Android app 1.0 builds, signs and installs the modded game for you. No Termux.
+The NestPatcher Android app (1.0 or newer) builds, signs and installs the modded game for you. No Termux.
 
 1. Install the NestPatcher app and open the **Game APK** tab.
 2. Tap **Pick** and choose the TiTS APK, then tap **Build the modded game**.
@@ -143,8 +143,10 @@ A game folder you already patched with NestPatcher works too, as long as its
 
 **Mac:** a player on a Mac gets a ready Mac app from whoever builds the mods. Install the
 mod list on the Windows or Linux game first, then press **Make Mac app** in the NestPatcher 2.0
-panel (it also runs in Termux on an Android tablet). The mods and `enabled.txt` go inside the
-app and it is signed for you. See `docs/Guide_Export_Mac_AppImage_v2.0.md`.
+panel (it also runs in Termux on an Android tablet), or use the **Game Mac App** tab of the
+NestPatcher Android app 1.1 (no Termux). The mods and `enabled.txt` go inside
+the app and it is signed for you. See `docs/Guide_Export_Mac_AppImage_v2.0.md` or
+`docs/Guide_Android_App_v1.0.md`.
 
 **Playing on a Mac: press "Open Anyway" the first time.** macOS blocks the modded game the
 first time because it isn't signed with a paid Apple Developer ID. That's expected, and the
