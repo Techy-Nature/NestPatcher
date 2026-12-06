@@ -1,6 +1,6 @@
 // Checks --export-mac and --export-appimage on a tiny fake game, with no internet. Port of
 // test_export.py.
-//   node tests/test_export.js patchers/NestPatcher_Linux_v2.1.js
+//   node tests/test_export.js patchers/NestPatcher_Linux_v2.2.js
 // Fake Electron zips are built here with the same layout as the real ones (Electron.app with
 // framework symlinks and helper apps for macOS; a top-level "electron" program for Linux). The
 // AppImage part needs mksquashfs and unsquashfs (squashfs-tools); it is skipped when they are
@@ -306,7 +306,7 @@ async function main(argv) {
             }
         }
     } finally {
-        fs.rmSync(root, { recursive: true, force: true });
+        T.removeDir(root);
     }
     return finish();
 }

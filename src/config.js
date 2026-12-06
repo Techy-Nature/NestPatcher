@@ -4,7 +4,7 @@
 "use strict";
 const KIND = process.env.NESTPATCHER_KIND || "linux";
 
-const VERSION = "2.1";
+const VERSION = "2.2";
 const ANDROID_VERSION = "2.0";
 const CREDIT = "Based on KittyPatcher by LibraKitty (the original Windows patcher).";
 

@@ -1,6 +1,6 @@
 // Checks the Android app's desktop builds (Game Mac App and Game AppImage tabs; android/app/src/main/java/.../desktop, run on a PC
 // through android/desktop-test) against the PC tools, with no internet:
-//   node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.1.js
+//   node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.2.js
 // * Windows build: the Windows zip with the mod loader and the mods added, nothing else changed.
 // * Mac app: the same zip as the Linux patcher's --export-mac (made from the game with the mod
 //   loader installed), apart from the credit line in HOW-TO-OPEN.txt; same signatures.
@@ -223,7 +223,7 @@ function main(argv) {
             }
         }
     } finally {
-        fs.rmSync(root, { recursive: true, force: true });
+        T.removeDir(root);
     }
     return finish();
 }
