@@ -142,7 +142,11 @@ If your mods folder has a `backup` folder, the check uses the game files in it i
 
 ### Android: a new APK with your mods inside
 
-In Termux (first time: `termux-setup-storage`, then `pkg install python openjdk-17 apksigner git`):
+**The easy way:** the NestPatcher Android app's **Game APK** tab. Put your mods in the mod list
+the app uses, pick the untouched TiTS APK, tap **Build the modded game**, then **Save a copy** to
+share it. Its key is under **Signing key**; export it and keep it.
+
+**In Termux** (first time: `termux-setup-storage`, then `pkg install nodejs openjdk-17 apksigner git`):
 
 1. Update the repo:
 
@@ -154,7 +158,7 @@ In Termux (first time: `termux-setup-storage`, then `pkg install python openjdk-
 3. Build from the **untouched** APK, every time. Not from an earlier `-mods.apk`:
 
    ```
-   python3 loader/android/make_apk.py ~/storage/downloads/TiTS-backer-0.9.169-android.apk --mods ~/storage/shared/TITSModding/mods --out ~/storage/downloads/TiTS-0.9.169-Modv3.2.apk
+   node loader/android/make_apk.js ~/storage/downloads/TiTS-backer-0.9.169-android.apk --mods ~/storage/shared/TITSModding/mods --out ~/storage/downloads/TiTS-0.9.169-Modv3.2.apk
    ```
 
    `--mods` is your mods folder (its `.mod` / `.js` files and `enabled.txt` go in). `--out` names
@@ -162,11 +166,12 @@ In Termux (first time: `termux-setup-storage`, then `pkg install python openjdk-
 4. Check the end of what it prints. A `STOP:` line means no APK was made.
 5. **Same key, every build.** It signs with `~/.nestpatcher/android.keystore`. With the same key,
    a new build installs over the old one and the saves stay. With another key, players must
-   uninstall first and lose their saves. Keep a copy of that file somewhere safe.
+   uninstall first and lose their saves. Keep a copy of that file somewhere safe. The app's
+   **Export key** / **Import key** use the same kind of file, so you can build with either.
 
 Never unzip the APK and zip it again by hand: files whose names differ only in capital letters
-get lost, and the game closes after its logo. `make_apk.py` copies the original files byte for
-byte.
+get lost, and the game closes after its logo. The app and `make_apk.js` copy the original files
+byte for byte.
 
 ### Desktop: your own copy
 
@@ -181,11 +186,14 @@ or changed mod is picked up on the next start.
    can't start.
 2. Make `nestmods` in the game folder and copy in your `.mod` / `.js` files and `enabled.txt`.
    **Not** a `backup` folder: it belongs to one game copy.
-3. Install the loader:
+3. Install the loader, with NestPatcher 2.0 (`NestPatcher_v2.0.exe` or
+   `NestPatcher_v2.0-x86_64.AppImage`):
 
    ```
-   node loader/install.js "<game folder>"
+   NestPatcher_v2.0.exe --install-loader --game "<game folder>" --mods "<game folder>/nestmods"
    ```
+
+   In Termux, or anywhere with Node.js and the repo: `node loader/install.js "<game folder>"`.
 
    The mods folder is stored as `../../nestmods`, so it still works wherever players unzip it.
 4. Check it:
@@ -200,6 +208,6 @@ or changed mod is picked up on the next start.
 
 ### After a TiTS update
 
-Rebuild from the new untouched game. Desktop: run `install.js` again, since an update replaces
+Rebuild from the new untouched game. Desktop: install the loader again (`--install-loader` or `install.js`), since an update replaces
 `package.json`. A `MISS` after an update means that patch's text changed in the new game: find the
 new text and fix the `.mod`.

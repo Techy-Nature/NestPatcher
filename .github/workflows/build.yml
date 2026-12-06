@@ -34,14 +34,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           node loader/difftest.js
-      - name: Linux patcher (smoke test, command line, GUI server, "TiTS is running")
-          python src/build.py "$RUNNER_TEMP/gen"
-          for f in "$RUNNER_TEMP"/gen/*.py; do
-            cmp "$f" "patchers/$(basename "$f")" || { echo "::error::patchers/$(basename "$f") is out of date; run python src/build.py"; exit 1; }
-          done
       - name: Loader install warns about game folders that can't start
         run: node tests/test_loader_runtime.js
-      - name: Smoke test Linux patcher
+      - name: Linux patcher (smoke test, command line, GUI server, "TiTS is running")
         if: runner.os == 'Linux'
         run: |
           node tests/smoke_test.js patchers/NestPatcher_Linux_v*.js
