@@ -1,5 +1,5 @@
 // Edge cases for a NestPatcher on a fake game (no TiTS files). Port of test_cli_extras.py.
-//   node tests/test_cli_extras.js patchers/NestPatcher_Linux_v2.1.js
+//   node tests/test_cli_extras.js patchers/NestPatcher_Linux_v2.2.js
 // - enabled.txt saved with a BOM (Notepad) and with Windows line endings
 // - enabled.txt names with different capital letters (written on Windows, used on Linux)
 // - a .mod file saved with a BOM
@@ -69,6 +69,6 @@ try {
     check("menu: shows again after a job", out.split("0) Quit").length - 1 >= 2 && out.includes("Settings file:"), out);
     check("menu: 0 quits", code === 0, out);
 } finally {
-    fs.rmSync(root, { recursive: true, force: true });
+    T.removeDir(root);
 }
 process.exitCode = finish("plain");

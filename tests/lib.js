@@ -31,6 +31,16 @@ function tempDir(prefix) {
     return fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), prefix));
 }
 
+function removeDir(dir) {
+    // Windows can keep a program that just ran locked for a moment (antivirus, exit timing),
+    // so retry, and only warn if it is still locked: cleanup must not fail a test that passed.
+    try {
+        fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+    } catch (e) {
+        console.log("WARN could not remove " + dir + ": " + e.code);
+    }
+}
+
 function checker() {
     const failed = [];
     const check = (label, ok, detail = "") => {
@@ -56,4 +66,4 @@ function load(patcher, id) {
     return bundle.__nestLoad ? bundle.__nestLoad(id) : require(path.resolve(path.dirname(patcher), "..", id));
 }
 
-module.exports = { install, run, tempDir, checker, read, write, load };
+module.exports = { install, run, tempDir, removeDir, checker, read, write, load };

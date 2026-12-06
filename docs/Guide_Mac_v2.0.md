@@ -1,4 +1,4 @@
-# NestPatcher 2.1 on macOS: step by step
+# NestPatcher 2.2 on macOS: step by step
 
 > **NestPatcher is not KittyPatcher.** Don't use both on one game. Based on KittyPatcher by LibraKitty (the original Windows patcher).
 

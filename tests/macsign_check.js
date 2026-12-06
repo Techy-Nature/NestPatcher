@@ -223,7 +223,7 @@ function main(argv) {
         }
         console.log("Checked " + checked + " signed programs and libraries in " + bundles.length + " bundles.");
     } finally {
-        fs.rmSync(root, { recursive: true, force: true });
+        T.removeDir(root);
     }
     console.log(failures.length ? failures.length + " FAILED" : "ALL PASSED");
     return failures.length ? 1 : 0;

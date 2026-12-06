@@ -1,5 +1,5 @@
 // The GUI's web server on a tiny fake game (no browser needed). Port of test_gui.py.
-//   node tests/test_gui.js patchers/NestPatcher_Linux_v2.1.js       (or a native program)
+//   node tests/test_gui.js patchers/NestPatcher_Linux_v2.2.js       (or a native program)
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -100,7 +100,7 @@ async function main() {
         check("quit stops the server", proc.exitCode !== null || proc.signalCode !== null);
     } finally {
         if (proc && proc.exitCode === null && proc.signalCode === null) proc.kill();
-        fs.rmSync(root, { recursive: true, force: true });
+        T.removeDir(root);
     }
     return finish("plain");
 }

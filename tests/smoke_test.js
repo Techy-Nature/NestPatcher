@@ -1,7 +1,7 @@
 // End-to-end check of a NestPatcher on a tiny fake game (no TiTS files needed). Port of
 // smoke_test.py.
-//   node tests/smoke_test.js patchers/NestPatcher_Linux_v2.1.js
-//   node tests/smoke_test.js dist/NestPatcher_v2.1.exe          (a native program)
+//   node tests/smoke_test.js patchers/NestPatcher_Linux_v2.2.js
+//   node tests/smoke_test.js dist/NestPatcher_v2.2.exe          (a native program)
 // The fake game has an index.html, a hashed main.<hash>.js with a version string, and one
 // content bundle. Other tests reuse build() and the texts below.
 "use strict";
@@ -122,7 +122,7 @@ function main(argv) {
         const logs = path.join(tool, "nestmods", "logs");
         check("bug report zip written", r.code === 0 && fs.readdirSync(logs).some((n) => n.startsWith("NestBugReport_")));
     } finally {
-        fs.rmSync(root, { recursive: true, force: true });
+        T.removeDir(root);
     }
     return finish("count");
 }

@@ -1,6 +1,6 @@
 // Checks that a Mac app or AppImage made from a game with the in-game mod list (mod loader) carries
 // the mods inside it, with no internet:
-//   node tests/test_export_loader.js patchers/NestPatcher_Linux_v2.1.js
+//   node tests/test_export_loader.js patchers/NestPatcher_Linux_v2.2.js
 // The mods go to resources/nestmods and tn-loader/config.json points at "../nestmods", the same
 // place in TiTS.app and in the AppImage. Clean backups go in only when the game itself is patched.
 // Also runs the export as it runs in Termux (TERMUX_VERSION set), and checks the control panel's
@@ -159,7 +159,7 @@ async function main(argv) {
             check("src/main.js is what it starts", fs.existsSync(SRC_MAIN) && T.read(script).includes("src/main.js\" --gui"));
         }
     } finally {
-        fs.rmSync(root, { recursive: true, force: true });
+        T.removeDir(root);
     }
     return finish();
 }
