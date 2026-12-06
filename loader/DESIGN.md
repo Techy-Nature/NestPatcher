@@ -80,7 +80,11 @@ and macOS, where the game can't easily be patched in place.
   Android: a 3-second countdown with "Change mods".
 - [x] **Android (`android/`).** See "Android design" below.
 - [ ] **Android on a real device.** Tested so far in a desktop browser with a Cordova stand-in.
-- [ ] macOS: test the loader inside `TiTS.app`. Signing may reject the edited `package.json`.
+- [ ] macOS: test the loader inside `TiTS.app`. Checked in the 0.9.166 Universal build: the app
+  is not code-signed (no `_CodeSignature`), `Resources/app` is a plain folder (no asar), and
+  `ElectronAsarIntegrity` is empty. `install.js <TiTS.app>` finds `Contents/Resources/app`. Install/uninstall
+  were checked on the extracted files. Editing `package.json` breaks no signature. Not run on a
+  Mac: nobody here has one.
 - [ ] The `protocol.handle` path for Electron 25+ (written, untested; TiTS ships Electron 17).
 
 ## Android design (0.9.169 APK, cordova-android 13)

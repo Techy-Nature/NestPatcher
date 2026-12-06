@@ -13,9 +13,15 @@
 ## Using the loader (desktop)
 
 ```
-node loader/install.js <game folder> [--mods <nestmods folder>]    # default: <game folder>/nestmods
+node loader/install.js <game folder> [--mods <nestmods folder>] [--absolute]    # default: <game folder>/nestmods
 node loader/install.js <game folder> --uninstall
 ```
+
+The install writes `resources/app/tn-loader/config.json`. Its paths may be relative and resolve
+against `resources/app`: the mods folder is stored that way by default (`"mods": "../../nestmods"`),
+so the install keeps working when the game folder is moved or mounted somewhere else (e.g. over
+sshfs at `/tmp/mnt/...`). `--absolute` stores the full path instead; `TN_LOADER_MODS=<folder>`
+overrides it for one start (relative to `resources/app` as well).
 
 Then start the game as usual:
 - The mod list appears in the game window, ticked as in `enabled.txt` (later: as you last chose).

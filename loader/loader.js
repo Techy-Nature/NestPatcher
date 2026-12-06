@@ -23,6 +23,9 @@ const HERE = __dirname;
 const APP = path.join(HERE, "..");                                   // resources/app
 const CONFIG = readJson(path.join(HERE, "config.json")) || {};
 const GAME_MAIN = path.join(APP, CONFIG.originalMain || "main.js");
+// Paths in config.json (and TN_LOADER_MODS) may be relative: they resolve against resources/app, like
+// originalMain. install.js writes a relative mods path when it can, so the game folder keeps working
+// when it is moved or mounted somewhere else (e.g. over sshfs at a different path).
 const MODS = path.resolve(APP, process.env.TN_LOADER_MODS || CONFIG.mods || path.join("..", "..", "nestmods"));
 const BACKUP = path.join(MODS, "backup");
 const DATA = path.join(app.getPath("userData"), "tn-loader");
