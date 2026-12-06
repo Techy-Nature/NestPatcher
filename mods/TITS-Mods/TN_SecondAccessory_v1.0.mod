@@ -101,11 +101,12 @@ W:
 window.equipItemSideEffects(e,o),pc.inventory.removeItemByRef(a);var r=window.tnAcc2Swap?window.tnAcc2Swap(e):pc.inventory.swapItem(e);r&&pc.inventory.insertItem(r),
 
 # Current Equipment panel: an "Accessory 2" box in its own row, under Accessory (inside the
-# panel, so it gets the game's slot styling).
+# panel, so it gets the game's slot styling). The needle ends where the Tent / Accessory row
+# closes, so it still matches when Clothing Slot has already added its row after it.
 Rep [main.js]:
-return @@c@@.onEquipmentSelected(@@c@@.accessory,"accessory")},className:this.slotClasses(this.accessory,"accessory"),title:"Accessory"},@@R@@.createElement("div",{className:"box"},@@R@@.createElement("div",{className:"content"},@@R@@.createElement("span",{className:"svgContainer",dangerouslySetInnerHTML:{__html:window.svgIcon(this.accessory.iconDisplay)}}))),@@R@@.createElement("span",{className:"focusBorder",tabIndex:"-1"})))),@@R@@.createElement("div",{className:"equipmentFooter"}
+return @@c@@.onEquipmentSelected(@@c@@.accessory,"accessory")},className:this.slotClasses(this.accessory,"accessory"),title:"Accessory"},@@R@@.createElement("div",{className:"box"},@@R@@.createElement("div",{className:"content"},@@R@@.createElement("span",{className:"svgContainer",dangerouslySetInnerHTML:{__html:window.svgIcon(this.accessory.iconDisplay)}}))),@@R@@.createElement("span",{className:"focusBorder",tabIndex:"-1"})))
 W:
-return @@c@@.onEquipmentSelected(@@c@@.accessory,"accessory")},className:this.slotClasses(this.accessory,"accessory"),title:"Accessory"},@@R@@.createElement("div",{className:"box"},@@R@@.createElement("div",{className:"content"},@@R@@.createElement("span",{className:"svgContainer",dangerouslySetInnerHTML:{__html:window.svgIcon(this.accessory.iconDisplay)}}))),@@R@@.createElement("span",{className:"focusBorder",tabIndex:"-1"}))),window.tnAcc2Row?window.tnAcc2Row(@@R@@,@@c@@):null),@@R@@.createElement("div",{className:"equipmentFooter"}
+return @@c@@.onEquipmentSelected(@@c@@.accessory,"accessory")},className:this.slotClasses(this.accessory,"accessory"),title:"Accessory"},@@R@@.createElement("div",{className:"box"},@@R@@.createElement("div",{className:"content"},@@R@@.createElement("span",{className:"svgContainer",dangerouslySetInnerHTML:{__html:window.svgIcon(this.accessory.iconDisplay)}}))),@@R@@.createElement("span",{className:"focusBorder",tabIndex:"-1"}))),window.tnAcc2Row?window.tnAcc2Row(@@R@@,@@c@@):null
 
 Add Javascript:
 (function () {
