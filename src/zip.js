@@ -157,7 +157,10 @@ function isZip(file) {
 // ---------------------------------------------------------------------------------------------
 
 class ZipWriter {
-    constructor(file) {
+    // opts.utf8Names: set the UTF-8 flag on every name (as the APK builder always has);
+    // opts.madeBy: the "made by" field for every entry instead of each entry's own.
+    constructor(file, opts = {}) {
+        this.opts = opts;
         this.fd = fs.openSync(file, "w");
         this.pos = 0;
         this.central = [];
@@ -175,7 +178,7 @@ class ZipWriter {
     _entry(o, data) {
         const nameBuf = Buffer.from(o.name, "utf8");
         let flags = (o.flags || 0) & ~0x8;        // sizes are in the header, no data descriptor
-        if (/[^\x00-\x7f]/.test(o.name)) flags |= 0x800;
+        if (this.opts.utf8Names || /[^\x00-\x7f]/.test(o.name)) flags |= 0x800;
         const [t, d] = dosTime(o.dateTime || [1980, 1, 1, 0, 0, 0]);
         const offset = this.pos;
         const big = o.csize >= 0xffffffff || o.usize >= 0xffffffff;
@@ -197,7 +200,7 @@ class ZipWriter {
         h.writeUInt16LE(nameBuf.length, 26); h.writeUInt16LE(extra.length, 28);
         this._write(h); this._write(nameBuf); this._write(extra); this._write(data);
         this.central.push({ nameBuf, flags, method: o.method, t, d, crc: o.crc >>> 0, csize: o.csize, usize: o.usize,
-            externalAttr: o.externalAttr >>> 0, madeBy: o.madeBy || 0x0314, offset });
+            externalAttr: o.externalAttr >>> 0, madeBy: this.opts.madeBy || o.madeBy || 0x0314, offset });
     }
 
     // data: Buffer. opts: { mode (unix, default 0o100644; 0o40755 for "dir/"), store, dateTime, align, level }

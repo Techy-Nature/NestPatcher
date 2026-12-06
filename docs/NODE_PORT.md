@@ -75,7 +75,10 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
 - [x] `android.js` (Termux): on the 0.9.169 APK's files with `main`'s mod list, 919 replacements and
       all 2,611 files byte-identical to the Python Android patcher's output (26 s vs about 2 min);
       `tests/test_android_patcher.js` passes.
-- [ ] `loader/android/make_apk.py` to JS.
+- [x] `loader/android/make_apk.js`: on the 0.9.169 APK with 121 mods, the unsigned APK is
+      byte-identical to `make_apk.py`'s (185 MB, compressed entries included); signed with a new
+      key it passes zipalign and v1/v2/v3 signature checks. `make_apk.py` moves to the reference
+      folder with the rest of the Python.
 - [ ] Android app without Chaquopy.
 - [ ] Native programs: `--build-sea` for Windows/Linux/macOS, AppImage and `.app` wrapping,
       Mac re-signing; GUI when started without arguments.
