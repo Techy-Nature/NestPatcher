@@ -108,7 +108,7 @@ ls -lh extracted/apk/assets/www/index.html
    ls TITS-Patcher/
    ```
 
-**Prefer an app to Termux?** The **NestPatcher Android app** (`NestPatcher_Android_App_v1.0.apk`, same release) patches the unpacked game with buttons instead of commands (step 6B). Its **Game APK** tab goes further: it builds, signs and installs a modded TiTS from the original APK by itself, with no Termux and no unpacking at all. See [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md).
+**Prefer an app to Termux?** The **NestPatcher Android app** (`NestPatcher_Android_App_v1.1.apk`, same release) patches the unpacked game with buttons instead of commands (step 6B). Its **Game APK** tab goes further: it builds, signs and installs a modded TiTS from the original APK by itself, with no Termux and no unpacking at all. See [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md).
 
 ---
 
@@ -169,7 +169,7 @@ From `TITS-Modding`:
 
 ## 6B. Test, then patch (NestPatcher app)
 
-1. Install `NestPatcher_Android_App_v1.0.apk` (full steps in [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md)).
+1. Install `NestPatcher_Android_App_v1.1.apk` (full steps in [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md)).
 2. **Mods** tab: **Pick** your `TITS-Modding` folder (the app uses its `mods` folder).
 3. **Game folder** tab: **Pick** the same `TITS-Modding` folder (the app finds `extracted/apk/assets/www`).
 4. Tap **Check only**. If the log is clean, tap **Patch**.

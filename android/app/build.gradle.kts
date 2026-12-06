@@ -4,7 +4,7 @@ plugins {
 }
 
 // The app's own version.
-val appVersion = "1.0"
+val appVersion = "1.1"
 
 android {
     namespace = "com.techynest.nestpatcher"
@@ -14,7 +14,7 @@ android {
         applicationId = "com.techynest.nestpatcher"
         minSdk = 24
         targetSdk = 34
-        versionCode = 100
+        versionCode = 110
         versionName = appVersion
     }
 
@@ -62,7 +62,13 @@ val copyLoader by tasks.registering(Copy::class) {
     from(rootProject.file("../loader/android")) { include("android-loader.js", "build-worker.js", "apk-plan.js") }
     into(layout.buildDirectory.dir("generated/loader/www/tn-loader"))
 }
-tasks.named("preBuild") { dependsOn(copyLoader) }
+// The PC loader, for the Desktop Build tab (Windows zip, Mac app, AppImage): its own folder, because
+// loader/build-worker.js is the desktop one, not the Android one.
+val copyDesktopLoader by tasks.registering(Copy::class) {
+    from(rootProject.file("../loader")) { include("loader.js", "engine.js", "ui.js", "build-worker.js") }
+    into(layout.buildDirectory.dir("generated/loader/www/tn-loader-desktop"))
+}
+tasks.named("preBuild") { dependsOn(copyLoader, copyDesktopLoader) }
 
 dependencies {
     implementation("androidx.webkit:webkit:1.8.0")

@@ -63,6 +63,8 @@ Changed your mods? Make the export again. On a player's computer the AppImage an
 
 ## On an Android tablet or phone (Termux)
 
+> **Without Termux:** the NestPatcher Android app 1.1 makes the same Mac app and AppImage on its **Game Mac App** and **Game AppImage** tabs, from the unzipped Windows TiTS folder (or a Windows build you already made), with the mod list and your mods inside, and saves it in your mods folder's `NestPatched` folder. See [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md), section 5. The Termux panel below still works too.
+
 No computer needed: the same panel runs in Termux and opens in your tablet's browser. The Mac app is signed there too (built-in ad-hoc signing), and the AppImage is packed with the built-in packer.
 
 First time: `pkg install nodejs unzip git`, and have the NestPatcher repo in Termux (`git clone`, or `git pull` in your copy).

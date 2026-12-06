@@ -51,7 +51,12 @@ const F = {
 // Screen helpers
 // ---------------------------------------------------------------------------------------------
 let busyNow = false;
-function busy(text) { busyNow = text !== false; $("busy").hidden = !busyNow; if (busyNow) $("busy-text").textContent = text; }
+function busy(text) {
+    busyNow = text !== false;
+    $("busy").hidden = !busyNow;
+    if (busyNow) $("busy-text").textContent = text;
+    else $("busy-stop").hidden = true;
+}
 // Let the screen draw (the busy overlay) before slow synchronous work.
 const paint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
 function message(text) { $("message-text").textContent = text; $("message").hidden = false; }
@@ -96,6 +101,13 @@ function refreshState() {
     // A TiTS signed with another key (the official app, or one modded with another key) blocks the install.
     $("apk-conflict").hidden = !(state.gameInstalled && !state.gameOurs);
     $("launch-game").hidden = !state.gameInstalled;
+    for (const el of document.querySelectorAll(".desktop-label")) el.textContent = state.wingame || "not picked yet";
+    // One finished desktop build is kept at a time; it shows on its own tab.
+    const d = state.desktopBuilt;
+    for (const kind of ["mac", "appimage"]) {
+        $(kind + "-built").hidden = !(d && d.kind === kind);
+        if (d && d.kind === kind) $(kind + "-built-info").textContent = "NestPatched/" + d.name + ", " + (d.size / 1048576).toFixed(1) + " MB.";
+    }
 }
 
 // The game's www folder inside the picked folder: the folder itself, or the usual places below it.
@@ -359,6 +371,43 @@ $("import-key").onclick = guard(() => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Game Mac App and Game AppImage tabs: made from the unzipped Windows TiTS folder, saved in the mods
+// folder's NestPatched folder (MainActivity.kt and desktop/DesktopBuild.kt do the work)
+// ---------------------------------------------------------------------------------------------
+for (const b of document.querySelectorAll(".pick-desktop")) b.onclick = guard(() => call("pickWindowsGame"));
+
+const DESKTOP_KINDS = {
+    mac: () => ["Mac app (" + ($("mac-arch").value === "arm64" ? "Apple Silicon" : "Intel") + ")", $("mac-arch").value],
+    appimage: () => ["AppImage (" + ($("appimage-arch").value === "arm64" ? "ARM64" : "x86_64") + ")", $("appimage-arch").value],
+};
+function desktopBusy(text) { busy(text); $("busy-stop").hidden = false; $("busy-stop").disabled = false; }
+
+function makeDesktop(kind) {
+    return guard(async () => {
+        const mods = needMods();
+        if (!state.wingame) throw new Error("Pick the unzipped Windows TiTS folder first.");
+        const [what, arch] = DESKTOP_KINDS[kind]();
+        tab("log");
+        log("");
+        log("NestPatcher app " + call("appVersion") + ": " + what);
+        log("TiTS folder: " + state.wingame);
+        log("Mods: " + state.mods + " " + mods.slice(5));
+        busy("Reading your mods…");
+        await paint();
+        const count = call("desktopBuild", kind, arch, mods);
+        log("Mod files taken along: " + count);
+        desktopBusy("Making the " + what + "…");
+    });
+}
+$("make-mac").onclick = makeDesktop("mac");
+$("make-appimage").onclick = makeDesktop("appimage");
+$("busy-stop").onclick = guard(() => {
+    call("desktopCancel");
+    $("busy-stop").disabled = true;
+    $("busy-text").textContent = "Stopping…";
+});
+
+// ---------------------------------------------------------------------------------------------
 // Log tab
 // ---------------------------------------------------------------------------------------------
 $("copy-log").onclick = guard(() => { call("copyText", logLines.join("\n")); call("toast", "Log copied"); });
@@ -381,7 +430,24 @@ window.NestApp = {
                 if (ev.kind === "game" && !gameBase())
                     message("There is no index.html in that folder (or in assets/www or extracted/apk/assets/www below it). Pick the folder of the unpacked game.");
                 break;
-            case "progress": log(ev.text); busy(ev.text); break;
+            case "progress":
+                log(ev.text);
+                // During a desktop build the Stop button stays; after Stop is pressed the text stays "Stopping…".
+                if ($("busy-stop").hidden) busy(ev.text);
+                else if (!$("busy-stop").disabled) $("busy-text").textContent = ev.text;
+                break;
+            case "desktopBuilt":
+                log("DONE: " + ev.name + " (" + (ev.size / 1048576).toFixed(1) + " MB), saved in your mods folder's NestPatched folder.");
+                busy(false);
+                refresh();
+                tab(ev.kind === "appimage" ? "appimage" : "mac");
+                break;
+            case "desktopStopped":
+                log("STOPPED: " + ev.message);
+                busy(false);
+                refresh();
+                message(ev.message);
+                break;
             case "built":
                 building = false;
                 log("Built TiTS with mods: " + (ev.size / 1048576).toFixed(1) + " MB, signed (" + ev.schemes + ").");
@@ -416,4 +482,6 @@ window.NestApp = {
 
 try { $("version").textContent = "app " + call("appVersion"); } catch (e) { /* outside the app */ }
 refresh();
+// The page was reloaded while a desktop build runs (the app keeps building): show it again.
+if (state.desktopRunning) { tab("log"); desktopBusy("A desktop build is running…"); }
 })();

@@ -1,11 +1,12 @@
-# NestPatcher Android app v1.0 — step by step
+# NestPatcher Android app v1.1 — step by step
 
 The NestPatcher app puts your TiTS mods on your phone, without Termux and without a PC. It is **not KittyPatcher**. It is based on KittyPatcher by LibraKitty.
 
-It does two things:
+It does four things:
 
 - **Game APK:** it turns the official TiTS APK into a modded TiTS app and installs it. The modded game shows a mod list when it starts, where you tick mods on and off; the game files themselves are never changed. This is the easy way.
 - **Game folder:** it patches an unpacked copy of the game (the APK's `assets/www` folder), the way the PC patchers do. Use this if you already work with an unpacked game, for example from Termux.
+- **Game Mac App** and **Game AppImage:** they make TiTS for Mac and Linux with the mod list and your mods inside, from the unzipped Windows TiTS folder, to share with players on a computer.
 
 Both use the same patch engine as the PC patchers, so a mod that works on a PC works here.
 
@@ -14,6 +15,7 @@ Both use the same patch engine as the PC patchers, so a mod that works on a PC w
 - An Android phone or tablet with Android 7 or newer.
 - Your mods: a folder with your `.mod` and `.js` files and `enabled.txt` (on a PC this is the `nestmods` folder).
 - For **Game APK**: the TiTS APK from the TiTS download (`TiTS-backer-<version>-android.apk`), the original, not a modded one.
+- For **Game Mac App** and **Game AppImage**: the official Windows TiTS download, unzipped (the folder with `TiTS.exe` and `resources` in it). A Windows build you already made with the mod list works too. They also need an internet connection the first time.
 - For **Game folder**: the unpacked game, with `index.html` in it. A `TITS-Modding` folder from the Termux guides works as it is:
 
 ```
@@ -26,7 +28,7 @@ TITS-Modding/
 
 ## 1. Install the app
 
-1. Get `NestPatcher_Android_App_v1.0.apk` from the repo's **Releases**, or from the newest green **Test and build** run in **Actions** (download **nestpatcher-android-apk** and unzip it).
+1. Get `NestPatcher_Android_App_v1.1.apk` from the repo's **Releases**, or from the newest green **Test and build** run in **Actions** (download **nestpatcher-android-apk** and unzip it).
 2. Tap the APK. If Android says it can't install apps from this source, tap **Settings**, turn on **Allow from this source**, go back and tap **Install**.
 3. If Play Protect warns about an unknown app, tap **More details**, then **Install anyway**. This happens because the app isn't from the Play Store.
 
@@ -66,7 +68,28 @@ The modded game is signed with a key the app makes on the first build. Android o
 
 To play a patched game folder you still pack and sign it into an APK yourself (steps 9 to 16 of [BUILDING_TITS_ANDROID_MODDED_v2.0.md](BUILDING_TITS_ANDROID_MODDED_v2.0.md)). The **Game APK** tab does all of that for you, so most people won't need this tab.
 
-## 5. Log tab
+## 5. Game Mac App and Game AppImage tabs: TiTS for Mac and Linux
+
+These make the desktop game for players on a Mac or a Linux PC. Like the modded APK, it has the mod list at start and your mods from the **Mods** tab inside, and the game files themselves are untouched.
+
+1. Pick your mods folder on the **Mods** tab first, and save which mods are on.
+2. On **Game Mac App** or **Game AppImage**, tap **Pick** and choose the unzipped Windows TiTS folder (for example `TiTS-0.9.169-win`, the one with `TiTS.exe` and `resources` in it). The folder just above it works too. A Windows build you already made with the mod list also works. Both tabs use the same pick.
+3. Choose the type:
+   - **Mac type:** **Intel** (runs on every Mac, also Apple Silicon ones) or **Apple Silicon**.
+   - **PC type:** **x86_64** (most PCs) or **ARM64**.
+4. Tap **Build the Mac app** or **Build the AppImage**. The **Log** tab shows the progress; **Stop** cancels.
+5. When it's done, the build is in your mods folder, in a folder called `NestPatched` (the tab shows its name). Share that file with players.
+
+**Mac players press Open Anyway the first time.** The app is signed for you, but not by Apple, so macOS blocks it once: they open **System Settings > Privacy & Security** and press **Open Anyway** (on older macOS: right-click the app, **Open**, then **Open** again). `HOW-TO-OPEN.txt` in the zip has the steps; pass them on.
+
+Good to know:
+
+- Both are built around Electron (the program that runs the game on a computer, about 100 MB). The app downloads it from GitHub the first time, checks it against Electron's own checksums, and keeps it for later builds. The AppImage also downloads the small AppImage runtime once.
+- A build needs free space: about twice the size of the result while it builds. A new build of the same name replaces the old one in `NestPatched`.
+- Only the game itself (`resources/app`) is taken from the folder. Electron comes fresh from its download, so a folder unzipped on an SD card that lost `snapshot_blob.bin` and friends still makes a working Mac app and AppImage.
+- These are the same builds as the PC panel's **Make Mac app** and **Make AppImage**, so you don't need Termux or a computer for them.
+
+## 6. Log tab
 
 Every check, patch and build writes here. **Copy log** copies it, for a bug report.
 
@@ -80,6 +103,10 @@ Install the new APK over the old one. Your folder choices and signing key stay.
 - **Game folder:** unpack the new game into the folder, then patch. The app notices the old backups belong to the old TiTS, moves them to `backup-old-<date>` (keeping clean copies of files the update didn't change) and makes fresh ones. Delete that folder once the game works.
 - A `MISS` line after an update means that mod doesn't fit the new TiTS yet. Turn it off, or get a newer version of it.
 
+## What changed in app 1.1
+
+- New **Game Mac App** and **Game AppImage** tabs: a Mac app and a Linux AppImage with the mod list and your mods inside, made on the phone from the unzipped Windows TiTS folder or a Windows build you already made (no Termux). Builds are saved in your mods folder, in `NestPatched`. The app now has internet access, used only to download Electron and the AppImage runtime for these builds.
+
 ## What changed from app 0.10
 
 - The app no longer carries Python or the patcher scripts. It runs the shared JavaScript engine (the same one as the PC patchers and the in-game loader), so it is much smaller (about 1.5 MB).
@@ -92,6 +119,7 @@ Install the new APK over the old one. Your folder choices and signing key stay.
 
 - The app is a web page inside the app (a WebView). The page runs the patch engine, `loader/engine.js`, and works out what goes into the modded APK with `loader/android/apk-plan.js`, the same files the PC tools use.
 - The app's Kotlin side only does what a page can't: read and write the folders you picked, copy the APK's entries unchanged into the new APK, sign it (with Android's own `apksig` library) and install it.
+- The desktop builds are Kotlin too (`android/app/src/main/java/.../desktop`), a port of the PC export (`src/export.js`, `loader/install.js`) including the Mac signing and the AppImage packing. It is plain JVM code, so `node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.0.js` runs it on a PC (through `android/desktop-test`) and checks it makes the same Mac app and AppImage as the PC export.
 
 ## Signing (for whoever looks after the repo)
 

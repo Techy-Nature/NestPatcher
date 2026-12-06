@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <!-- Desktop builds only: the Mac app and the AppImage need Electron (github.com/electron/electron)
+         and the AppImage runtime (github.com/AppImage/type2-runtime), downloaded once and checked. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- To see whether the official game is installed (it must be removed before the modded one). -->
     <queries>
         <package android:name="com.fenoxo.tits" />
