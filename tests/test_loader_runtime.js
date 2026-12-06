@@ -11,6 +11,7 @@ function game(name, files) {
     fs.writeFileSync(path.join(app, "package.json"), '{"name":"tits","main":"main.js"}');
     fs.writeFileSync(path.join(app, "main.js"), "");
     for (const f of files) fs.writeFileSync(path.join(g, f), "");
+    fs.mkdirSync(path.join(g, "nestmods"));
     return g;
 }
 function warnings(g) {
