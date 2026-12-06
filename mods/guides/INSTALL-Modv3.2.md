@@ -141,8 +141,21 @@ Use the NestPatcher 2.0 program for your system (`NestPatcher_v2.0.exe` on Windo
 A game folder you already patched with NestPatcher works too, as long as its
 `nestmods/backup` folder is still there: the loader starts from those clean copies.
 
-**Mac:** not tried with the loader yet. Patch with NestPatcher 2.0 (`NestPatcher_v2.0_macOS.zip`)
-for now.
+**Mac:** a player on a Mac gets a ready Mac app from whoever builds the mods. Install the
+mod list on the Windows or Linux game first, then press **Make Mac app** in the NestPatcher 2.0
+panel (it also runs in Termux on an Android tablet). The mods and `enabled.txt` go inside the
+app and it is signed for you. See `docs/Guide_Export_Mac_AppImage_v2.0.md`.
+
+**Playing on a Mac: press "Open Anyway" the first time.** macOS blocks the modded game the
+first time because it isn't signed with a paid Apple Developer ID. That's expected, and the
+game is fine:
+
+1. Unzip the Mac zip on the Mac (not on Windows), then double-click **Open TiTS.command**
+   (or the app).
+2. macOS says it can't check it. **macOS 15 or newer:** click **Done**, open **System Settings >
+   Privacy & Security**, scroll down, click **Open Anyway** next to it, and confirm (type your
+   Mac password if it asks). **Older macOS:** right-click it, choose **Open**, then **Open** again.
+3. After that it opens with a normal double-click. `HOW-TO-OPEN.txt` in the zip has the same steps.
 
 **To remove the loader:** the same command with `--uninstall-loader` instead of
 `--install-loader` (or `node loader/install.js "<game folder>" --uninstall`).

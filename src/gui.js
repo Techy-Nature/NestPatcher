@@ -135,6 +135,15 @@ function hostArch() {
     return os.arch() === "arm64" ? "arm64" : "x64";
 }
 
+// Whether the game starts the in-game mod list (loader/install.js), and how many mods it would use.
+function loaderState() {
+    try {
+        const X = require("./export.js");
+        const pack = X.loaderPack();
+        return pack ? { on: true, mods: pack.mods, folder: pack.modsDir } : { on: false };
+    } catch (e) { return { on: false }; }
+}
+
 function state() {
     return {
         version: C.TOOL_VERSION, platform: S.PLATFORM, game: S.GAME, app: S.APP, mods: S.MODS,
@@ -151,6 +160,7 @@ function state() {
         canAppImage: true,          // mksquashfs if installed, else the built-in packer
         squashHint: "",
         hostArch: hostArch(),
+        loader: loaderState(),
         ui: P.loadSettings().ui || {},
     };
 }
@@ -402,12 +412,15 @@ function main(argv) {
             say("NestPatcher GUI " + C.TOOL_VERSION + " is running.");
             P.warnWine();
             say("If your browser did not open, copy this into it:  " + url);
-            say("Keep this window open while you use it. Close the browser tab or press Ctrl+C to stop.");
+            say(S.PLATFORM === "android" ? "Keep Termux open while you use it. Press Close in the panel, or Ctrl+C here, to stop."
+                : "Keep this window open while you use it. Close the browser tab or press Ctrl+C to stop.");
             if (!noBrowser) setTimeout(() => openUrl(url), 600);
             // Close a while after the browser tab is closed (a double-clicked program has no
             // window of its own to close).
             setInterval(() => {
-                if (LAST_PING && !JOB.running && Date.now() - LAST_PING > 120000) {
+                // Not in Termux: Android pauses a browser tab in the background, so a switch to
+                // another app would look like a closed tab there.
+                if (S.PLATFORM !== "android" && LAST_PING && !JOB.running && Date.now() - LAST_PING > 120000) {
                     say("Browser tab closed; stopping NestPatcher.");
                     stop();
                 }

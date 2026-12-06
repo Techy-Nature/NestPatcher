@@ -107,8 +107,13 @@ font:.8125rem/1.45 ui-monospace,Consolas,"DejaVu Sans Mono",monospace;white-spac
   <button class="b" id="clear">Clear</button></div>
   <p class="hint" id="androidnote" hidden>Android: after patching, rebuild and sign the APK with your usual tools. The patcher does not sign APKs.</p>
  </div>
+ <div class="card"><h2>Mod list inside the game (mod loader)</h2>
+  <p class="hint">Instead of patching, this puts a small <b>mod list</b> into the game: players tick mods when TiTS starts, and the game files stay untouched. It uses the mods folder from the Setup tab. Install it on an <b>untouched</b> game, then make the Mac app or AppImage below: your mods go inside them.</p>
+  <p class="hint" id="loaderstate"></p>
+  <div class="row"><button class="b p" id="loaderon">Install mod list</button><button class="b d" id="loaderoff">Remove mod list</button></div>
+ </div>
  <div class="card"><h2>Make an app to play on another computer</h2>
-  <p class="hint">Patch first. This packs the patched game into a <b>macOS app</b> (a zip with TiTS.app inside) or a <b>Linux AppImage</b> (one file you double-click). If it needs a different Electron than your game has, NestPatcher downloads it once (about 100 MB) and checks it. Files go in the <b>NestExports</b> folder next to NestPatcher.</p>
+  <p class="hint">Patch first, or install the mod list above. This packs the game with your mods into a <b>macOS app</b> (a zip with TiTS.app inside, signed for you) or a <b>Linux AppImage</b> (one file you double-click). If it needs a different Electron than your game has, NestPatcher downloads it once (about 100 MB) and checks it. Files go in the <b>NestExports</b> folder inside your mods folder.</p>
   <label for="arch">Computer it is for</label>
   <select id="arch" class="b" style="padding:8px 10px"><option value="x64">Intel or AMD (x64), works on every Mac</option><option value="arm64">Apple Silicon M1–M4 / ARM Linux (arm64)</option><option value="both">Both (one file for each)</option></select>
   <div class="row" style="margin-top:12px"><button class="b p" id="expmac">Make Mac app</button><button class="b p" id="expai">Make AppImage</button>
@@ -175,14 +180,17 @@ function show(st){S=st;$("ver").textContent="v"+st.version+" · "+st.platform;
  $("extra").innerHTML=extra;
  if($("unpack"))$("unpack").onclick=()=>run("unpack");
  if($("appimg"))$("appimg").onclick=()=>{const p=prompt("Full path to the TiTS .AppImage file:");if(p){tab("patch");run("appimage",{path:p})}};
- $("androidnote").hidden=st.platform!=="android";
+ $("androidnote").hidden=st.platform!=="android"||/[\/\\]resources[\/\\]app$/.test(st.app||"");
+ const L=st.loader||{};
+ $("loaderstate").innerHTML=L.on?'<span class="good">Installed</span>: '+esc(L.mods)+' mods from '+esc(L.folder||""):'Not installed in this game.';
+ $("loaderon").textContent=L.on?"Install again (update)":"Install mod list";$("loaderoff").hidden=!L.on;
  if(!archSet){$("arch").value=st.platform==="mac"&&st.hostArch==="arm64"?"arm64":"x64";archSet=true}
  const aiOk=st.canAppImage;$("expai").hidden=false;$("aihint").hidden=aiOk||$("expai").hidden;
  $("aihint").textContent=aiOk?"":st.squashHint;
  if(st.kitty)banner("KittyPatcher (LibraKitty's patcher) is in this folder: "+st.kitty+"\nNestPatcher is a different program. Use only one of them on a game, or each will undo the other's changes. Move KittyPatcher somewhere else.","bad");
  else if(st.problem)banner(st.problem,"warn");else if(!st.node)banner("Node.js is missing, so mods cannot be checked yet.\n"+st.nodeHint,"warn");
  else if(st.wine)banner("This is the Windows build running through Wine/Proton. It should work, but on Linux the NestPatcher Linux AppImage is the better choice: it patches the Windows copy of TiTS too. Either way, close TiTS before you patch.","warn");else banner("");
- ["dry","go","restore","find","savemods","expmac"].forEach(id=>$(id).disabled=st.running);
+ ["dry","go","restore","find","savemods","expmac","loaderon","loaderoff"].forEach(id=>$(id).disabled=st.running);
  $("expai").disabled=st.running||!aiOk;
 }
 async function refresh(){show(await api("/api/state"))}
@@ -213,6 +221,8 @@ $("dry").onclick=()=>run("dry");
 $("expmac").onclick=()=>run("export_mac",{arch:$("arch").value});
 $("expai").onclick=()=>run("export_appimage",{arch:$("arch").value});
 $("openexp").onclick=()=>api("/api/open",{what:"exports"});
+$("loaderon").onclick=()=>run("install_loader");
+$("loaderoff").onclick=()=>{if(confirm("Remove the mod list from this game? The game then starts without mods."))run("uninstall_loader")};
 $("go").onclick=()=>run("patch");
 $("restore").onclick=()=>{if(confirm("Put the original game files back? Every mod will be off until you patch again."))run("restore")};
 $("find").onclick=()=>{const t=$("terms").value.split("|").map(s=>s.trim()).filter(Boolean);if(t.length)run("find",{terms:t})};

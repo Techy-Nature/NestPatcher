@@ -166,7 +166,8 @@ function searchPlaces() {
         places.push("/Applications", path.join(h, "Applications"), path.join(h, "Downloads"), path.join(h, "Desktop"));
     } else if (S.PLATFORM === "android") {
         const shared = path.join(h, "storage", "shared");
-        places.push(path.join(shared, "git.gay-repos", "TITS-Modding", "extracted", "apk"), path.join(shared, "Download"));
+        // Termux's home too: desktop games unzipped there for the control panel (termux/start-panel.sh).
+        places.push(h, path.join(shared, "git.gay-repos", "TITS-Modding", "extracted", "apk"), path.join(shared, "Download"));
     } else {
         places.push(...["Games", "games", "Downloads", "Desktop", "Applications", "Documents"].map((sub) => path.join(h, sub)));
         places.push(path.join(h, ".local", "share"), "/opt");
