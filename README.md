@@ -21,7 +21,7 @@ NestPatcher puts mods (`.mod` patch files and `.js` scripts) into **Trials in Ta
 | Windows 10/11 | `NestPatcher_v2.0.exe` from [Releases](../../releases): double-click for the panel, or run it with flags in a terminal | [Guide_GUI_v2.0.md](docs/Guide_GUI_v2.0.md), [Guide_Windows_v2.0.md](docs/Guide_Windows_v2.0.md) |
 | Linux, Steam Deck | `NestPatcher_v2.0-x86_64.AppImage` from [Releases](../../releases) (same: panel without flags, command line with them) | [Guide_GUI_v2.0.md](docs/Guide_GUI_v2.0.md), [Guide_Linux_v2.0.md](docs/Guide_Linux_v2.0.md) |
 | macOS (TiTS.app, or only the Windows game) | `NestPatcher_v2.0_macOS.zip` from [Releases](../../releases): unzip, open `NestPatcher.app` | [Guide_Mac_v2.0.md](docs/Guide_Mac_v2.0.md) |
-| Make a **Mac app** or **Linux AppImage** of the patched game | **Make Mac app** / **Make AppImage** in the panel, or `--export-mac` / `--export-appimage` | [Guide_Export_Mac_AppImage_v2.0.md](docs/Guide_Export_Mac_AppImage_v2.0.md) |
+| Make a **Mac app** or **Linux AppImage** of the patched game, or of a game with the mod list (mods go inside) | **Make Mac app** / **Make AppImage** in the panel, or `--export-mac` / `--export-appimage`. On an Android tablet: the same panel in Termux, `bash termux/start-panel.sh` | [Guide_Export_Mac_AppImage_v2.0.md](docs/Guide_Export_Mac_AppImage_v2.0.md) |
 | Android, no Termux (app) | `NestPatcher_Android_App_v1.0.apk` from [Actions](../../actions) or [Releases](../../releases) | [Guide_Android_App_v1.0.md](docs/Guide_Android_App_v1.0.md) |
 | Android (Termux, extracted APK) | `NestPatcher_TiTS_Android_v2.0.js` from [Releases](../../releases) (`pkg install nodejs`) | [BUILDING_TITS_ANDROID_MODDED_v2.0.md](docs/BUILDING_TITS_ANDROID_MODDED_v2.0.md) |
 | Android: unpack the TiTS APK, then pack, sign and install the modded one | `unzip`, `zip`, `zipalign`, `apksigner` in Termux | [EXTRACTING_TITS_ANDROID_APK_v2.0.md](docs/EXTRACTING_TITS_ANDROID_APK_v2.0.md), then [BUILDING_TITS_ANDROID_MODDED_v2.0.md](docs/BUILDING_TITS_ANDROID_MODDED_v2.0.md) |
@@ -60,7 +60,8 @@ If you used the Windows zip **through Wine/Proton on Linux**, switch to the Linu
 
 **NestPatcher 2.0, Android app 1.0:**
 - No more Python or Node.js to install. Windows, Linux and macOS each get one program (`.exe`, AppImage, `NestPatcher.app`) with Node.js built in: double-click it for the control panel, or run it with options for the command line. The Mac app is new and runs on Intel and Apple Silicon.
-- New `--install-loader`: a mod list inside the game itself, which applies your mods in memory without changing the game files.
+- New `--install-loader`: a mod list inside the game itself, which applies your mods in memory without changing the game files. The panel has **Install mod list** / **Remove mod list** buttons, and **Make Mac app** / **Make AppImage** pack your mods inside with it.
+- The control panel also runs in Termux (`bash termux/start-panel.sh`), so a phone or tablet can make the signed Mac app and the AppImage.
 - The Termux patcher is now `NestPatcher_TiTS_Android_v2.0.js` (`node` instead of `python`).
 - Android app 1.0 builds, signs and installs a modded TiTS from the original APK on the phone, with no Termux.
 - Same `.mod` format, `nestmods` folder, backups and settings as before: just put the new program where the old one was.

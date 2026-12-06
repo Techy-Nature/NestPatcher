@@ -32,7 +32,7 @@ Your mods are inside the export, exactly as they were when you made it. **Patch 
 | Windows | ✅ | ✅ |
 | Linux | ✅ | ✅ (faster with `squashfs-tools`) |
 | Mac | ✅ (unpacked and signed for you) | ✅ |
-| Termux (NestPatcher 1.x) | ✅ | ✅ |
+| Android tablet or phone (Termux, the panel from `termux/start-panel.sh`) | ✅ (signed) | ✅ |
 
 The AppImage is packed with `mksquashfs` when it's installed. Everywhere else (Windows, Mac, Termux) NestPatcher uses its own built-in packer, which makes the same kind of file, just more slowly (a few minutes on a phone).
 
@@ -48,6 +48,41 @@ The AppImage is packed with `mksquashfs` when it's installed. Everywhere else (W
    - **Both (one file for each)**: makes an x64 file and an arm64 file. One AppImage can only hold one kind of program, so this is how you cover every Linux computer.
 4. Press **Make Mac app** or **Make AppImage**.
 5. When the log says `DONE`, press **Open NestExports folder**. Your file is there.
+
+## With the mod list inside the game (mod loader)
+
+The mod list (`--install-loader`, or **Install mod list** in the panel) leaves the game files untouched and keeps your mods in a `nestmods` folder next to the game. An export carries them along by itself:
+
+1. Start from an **untouched** game (no patching needed).
+2. Panel: **2. Patch** tab, card **Mod list inside the game**, press **Install mod list**. It uses the mods folder from the **Setup** tab.
+3. Press **Make Mac app** or **Make AppImage**.
+
+The log says `The game has the in-game mod list (mod loader), so your mods go inside the app with it`, with how many mod files. Inside the app they sit in `resources/nestmods` (in `TiTS.app`: `Contents/Resources/nestmods`), and the loader is pointed there, so players get the mod list with your mods and need nothing else. Only `enabled.txt` and the `.mod` / `.js` files go in: never `logs`, `NestExports`, `downloads`, or the `backup` folder of another game copy. (The clean backups go in only if this game's own files are patched too.) The Mac app is signed with the mods inside.
+
+Changed your mods? Make the export again. On a player's computer the AppImage and the Mac app can't be changed, so a player who wants other mods ticks or unticks them in the list.
+
+## On an Android tablet or phone (Termux)
+
+No computer needed: the same panel runs in Termux and opens in your tablet's browser. The Mac app is signed there too (built-in ad-hoc signing), and the AppImage is packed with the built-in packer.
+
+First time: `pkg install nodejs unzip git`, and have the NestPatcher repo in Termux (`git clone`, or `git pull` in your copy).
+
+1. Put the **untouched** desktop TiTS zip (the Windows one is fine) in your Download folder.
+2. In Termux, start the panel and unzip the game in one go (use your zip's real name and your repo's folder):
+
+   ```
+   bash ~/NestPatcher/termux/start-panel.sh ~/storage/downloads/TiTS-0.9.169-win.zip
+   ```
+
+   It unzips the game into Termux's own home folder (never shared storage or an SD card: those drop `snapshot_blob.bin` and `v8_context_snapshot.bin`) and prints the game folder. Next time, start it without the zip: `bash ~/NestPatcher/termux/start-panel.sh`.
+3. The panel opens in your browser. If it doesn't, copy the `http://127.0.0.1:...` line from Termux into the browser.
+4. **1. Setup:** tap the game folder chip (or paste the folder Termux printed), put your mods folder in **Mods folder** (for example `/storage/emulated/0/TITSModding/mods`), **Save folders**.
+5. If the Check card says the game is packed as app.asar, press **Unpack app.asar**.
+6. **2. Patch:** press **Install mod list** (or patch the game, if you'd rather). Then **Make Mac app** and/or **Make AppImage** with **Intel or AMD (x64)**. The first time it downloads Electron for each (about 80 MB each) and the AppImage runtime.
+7. When the log says `DONE`, the files are in `NestExports` inside your mods folder. Share them from there.
+8. Keep Termux open while it works. To stop the panel, press **Close** in it, or Ctrl+C in Termux.
+
+Settings and the panel's own default `nestmods` folder are kept in `~/NestPatcher-panel`. An AppImage copied off the tablet needs `chmod +x` (or Properties > allow running) on the Linux PC, as any download does.
 
 ## On a Mac with only the Windows game
 
@@ -127,7 +162,7 @@ If nothing happens, run it from a terminal to see why:
 
 **If you made it on a Mac:** it's already unpacked and signed in `NestExports/TiTS_v..._NestPatched_macOS-.../TiTS.app`. Drag it to **Applications** and double-click it.
 
-**If you made it on Windows or Linux:** NestPatcher has already signed the app (built-in ad-hoc signing, the same kind `codesign --sign -` makes). No Terminal needed:
+**If you made it on Windows, Linux or an Android tablet:** NestPatcher has already signed the app (built-in ad-hoc signing, the same kind `codesign --sign -` makes). No Terminal needed:
 
 1. Copy the zip to the Mac (USB stick, AirDrop, cloud drive...).
 2. Double-click the zip on the Mac to unzip it. **Unzip on the Mac, not on Windows**: Windows loses the links inside the app and it won't open.
@@ -158,6 +193,11 @@ The same steps are in the zip as `HOW-TO-OPEN.txt`.
 ## Saves
 
 Each copy of the game keeps its saves inside itself, so the Mac app and the AppImage start with no saves. To move a save across, use the game's own **Save to File** on the old computer and **Load from File** on the new one. Exporting again with the same name keeps the saves of the copy you already use.
+
+## About signing
+
+- **Mac app:** signed ad-hoc, the same kind of signature `codesign --sign -` makes, on every system, Termux included. Macs with Apple Silicon need at least that to start an app, and it's enough to open it after **Open Anyway** (or the opener). Getting rid of that first-time question entirely needs a paid Apple Developer ID and Apple's notarization, which only Apple's own tools on a Mac can do; NestPatcher doesn't.
+- **AppImage:** Linux doesn't ask for signed AppImages, so there is nothing to sign. Players only make it runnable (`chmod +x`).
 
 ## Licenses
 

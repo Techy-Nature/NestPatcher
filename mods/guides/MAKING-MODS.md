@@ -206,6 +206,12 @@ or changed mod is picked up on the next start.
    `v8_context_snapshot.bin` and `resources.pak` next to the TiTS program.
 6. Have one desktop player try it before sharing it widely.
 
+**Mac app or Linux AppImage:** after step 3, use NestPatcher's panel instead of zipping: **Make Mac app**
+(signed for you) or **Make AppImage** on the **2. Patch** tab. Your mods go inside the app with the mod
+list. On an Android tablet, start the panel in Termux with `bash termux/start-panel.sh <the TiTS zip>`.
+Steps: [Guide_Export_Mac_AppImage_v2.0.md](../../docs/Guide_Export_Mac_AppImage_v2.0.md), sections
+"With the mod list inside the game" and "On an Android tablet or phone (Termux)".
+
 ### After a TiTS update
 
 Rebuild from the new untouched game. Desktop: install the loader again (`--install-loader` or `install.js`), since an update replaces

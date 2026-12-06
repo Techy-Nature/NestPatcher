@@ -12,6 +12,7 @@ Nothing goes online: the panel only answers this computer, and it uses a secret 
 | Linux, Steam Deck | `NestPatcher_v2.0-x86_64.AppImage` | [Guide_Linux_v2.0.md](Guide_Linux_v2.0.md) |
 | macOS | `NestPatcher_v2.0_macOS.zip` (holds `NestPatcher.app`) | [Guide_Mac_v2.0.md](Guide_Mac_v2.0.md) |
 | Android | the NestPatcher app | [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md) |
+| Android tablet or phone, to make a Mac app or AppImage | this panel in Termux: `bash termux/start-panel.sh` from the repo | [Guide_Export_Mac_AppImage_v2.0.md](Guide_Export_Mac_AppImage_v2.0.md) |
 
 ## The folder layout
 
@@ -57,7 +58,7 @@ On the **2. Patch** tab, after patching, the card **Make an app to play on anoth
 
 ## Another way: the mod list inside the game (desktop)
 
-Instead of patching the game files, NestPatcher can install a small **mod list into the game itself**: TiTS then shows your mods when it starts, you tick what you want, and the mods are applied in memory. The game files stay unpatched. This is for the Windows and Linux game. It's a command-line option for now:
+Instead of patching the game files, NestPatcher can install a small **mod list into the game itself**: TiTS then shows your mods when it starts, you tick what you want, and the mods are applied in memory. The game files stay unpatched. This is for the Windows and Linux game. In the panel: **2. Patch** tab, card **Mod list inside the game**, **Install mod list** (and **Remove mod list**). **Make Mac app** and **Make AppImage** then pack your mods inside with it. On the command line:
 
 ```
 NestPatcher_v2.0.exe --install-loader          (Windows)

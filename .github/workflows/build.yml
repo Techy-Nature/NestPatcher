@@ -57,6 +57,9 @@ jobs:
       - name: Mac app and AppImage export
         if: runner.os == 'Linux'
         run: node tests/test_export.js patchers/NestPatcher_Linux_v*.js
+      - name: Mac app and AppImage export with the mod loader (also as Termux)
+        if: runner.os == 'Linux'
+        run: node tests/test_export_loader.js patchers/NestPatcher_Linux_v*.js
       - name: Built-in Mac signing on a real Mac (real Electron, codesign --verify, launch)
         if: runner.os == 'macOS'
         run: bash tests/mac_real_check.sh

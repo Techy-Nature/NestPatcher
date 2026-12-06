@@ -676,9 +676,77 @@ function walkFiles(root, keep = null) {
     return out;
 }
 
+// ---------- the in-game mod list (loader) ----------
+
+// When the mod list (loader/install.js) is installed in the game, its mods folder sits outside
+// resources/ (normally <game folder>/nestmods), so an export would carry the loader but no mods.
+// These put the mods inside the app as resources/nestmods and point the loader at it
+// ("../nestmods" from resources/app). The path is the same in TiTS.app (Contents/Resources) and in
+// the AppImage, and the loader only reads that folder (its build cache goes to the player's user
+// data folder), so a read-only AppImage and a signed Mac app both work.
+const LOADER_MAIN = "tn-loader/loader.js";
+const LOADER_MODS = "nestmods";
+const LOADER_MODS_FROM_APP = "../" + LOADER_MODS;
+
+// { modsDir, config, files: [[rel inside resources/, file], ...], mods, backup } or null when the
+// game doesn't start the loader. Only enabled.txt and the .mod / .js files go in, never logs,
+// NestExports or the Electron downloads. The clean backups go in only when the game's own files are
+// patched: the loader needs them then, and an untouched game must not get another copy's backups
+// (a backup made from the Android game, say).
+function loaderPack() {
+    if (!S.APP) return null;
+    let pkg;
+    try { pkg = JSON.parse(fs.readFileSync(path.join(S.APP, "package.json"), "utf8")); } catch (e) { return null; }
+    if (!isPlainObject(pkg) || pkg.main !== LOADER_MAIN || !P.isFile(path.join(S.APP, LOADER_MAIN))) return null;
+    let config = {};
+    try { config = JSON.parse(fs.readFileSync(path.join(S.APP, "tn-loader", "config.json"), "utf8")); } catch (e) { config = {}; }
+    if (!isPlainObject(config)) config = {};
+    const modsDir = process.env.TN_LOADER_MODS ? path.resolve(S.APP, process.env.TN_LOADER_MODS)
+        : config.mods ? path.resolve(S.APP, String(config.mods)) : path.resolve(S.APP, "..", "..", LOADER_MODS);
+    const files = [];
+    let mods = 0, backup = 0;
+    let names = [];
+    try { names = pySorted(fs.readdirSync(modsDir)); } catch (e) { names = []; }
+    for (const name of names) {
+        const full = path.join(modsDir, name);
+        if (name.startsWith("._") || !P.isFile(full)) continue;
+        if (/\.(mod|js)$/i.test(name)) { files.push([LOADER_MODS + "/" + name, full]); mods++; }
+        else if (name === "enabled.txt") files.push([LOADER_MODS + "/" + name, full]);
+    }
+    const gamePatched = P.isFile(path.join(S.APP, "mods", "nest", P.RUNTIME_NAME));
+    if (gamePatched && P.isDir(path.join(modsDir, "backup"))) {
+        for (const [rel, full] of walkFiles(path.join(modsDir, "backup"))) {
+            files.push([LOADER_MODS + "/backup/" + rel, full]);
+            backup++;
+        }
+    }
+    const newConfig = Object.assign({}, config, { originalMain: config.originalMain || "main.js", mods: LOADER_MODS_FROM_APP });
+    files.push(["app/tn-loader/config.json", Buffer.from(JSON.stringify(newConfig, null, 1) + "\n", "utf8")]);
+    return { modsDir, files, mods, backup, gamePatched };
+}
+
+// Say what the mod list puts into the export (once per export).
+function reportLoader(pack) {
+    say("The game has the in-game mod list (mod loader), so your mods go inside the app with it:");
+    say("  " + pack.mods + " mod files" + (pack.files.some((f) => f[0] === LOADER_MODS + "/enabled.txt") ? " and enabled.txt" : "") +
+        " from " + pack.modsDir);
+    if (!pack.mods) say("WARNING: that folder has no .mod or .js files, so the mod list in the export will be empty.");
+    if (pack.backup) say("  and " + pack.backup + " clean backup files (this game's own files are patched too).");
+    else if (pack.gamePatched) say("WARNING: the game's files are patched but that folder has no clean backups; the mod list may stop with a MISS.");
+}
+
+// Swap the loader's files into a list of [rel inside resources/, source] (drops any old copies).
+function withLoader(items, pack) {
+    if (!pack) return items;
+    const replaced = new Set(pack.files.map((f) => f[0]));
+    return items.filter(([rel]) => !replaced.has(rel) && !rel.startsWith(LOADER_MODS + "/")).concat(pack.files);
+}
+
 // List of [path inside resources/, source file or Buffer] for the patched game.
 function payload(simpleShell = false) {
     let items;
+    if (simpleShell && loaderPack())
+        say("WARNING: --simple-shell starts the game without the in-game mod list, so this export has no mods.");
     if (S.RESOURCES && P.isDir(path.join(S.RESOURCES, "app")) && !simpleShell) {
         items = walkFiles(S.RESOURCES, (relDir, names, dir) => (relDir ? names : names.filter((n) => {
             const full = path.join(dir, n);
@@ -690,7 +758,7 @@ function payload(simpleShell = false) {
             const pkg = JSON.parse(fs.readFileSync(path.join(S.APP, "package.json"), "utf8"));
             main = isPlainObject(pkg) ? pkg.main || "index.js" : null;
         } catch (e) { main = null; }
-        if (main && P.isFile(path.join(S.APP, String(main)))) return items;
+        if (main && P.isFile(path.join(S.APP, String(main)))) return withLoader(items, loaderPack());
         say("The game has no Electron start script of its own, so NestPatcher adds a small one.");
         items = items.filter((item) => item[0] !== "app/package.json");
     } else if (S.RESOURCES) {
@@ -871,6 +939,17 @@ async function exportMac(opts = {}) {
             stageExistingApp(tree, S.GAME, app + "/");
             for (const rel of [...tree.items.keys()].filter((r) => r.includes("/_CodeSignature/")))
                 tree.items.delete(rel);            // old seals; new ones are made below
+            const pack = loaderPack();
+            if (pack) {
+                const base = app + "/Contents/Resources/";
+                // Old copies, and the mods folder an install inside TiTS.app leaves at Contents/nestmods
+                // (a folder there would break the app's signature).
+                const old = [base + LOADER_MODS, app + "/Contents/" + LOADER_MODS];
+                for (const rel of [...tree.items.keys()].filter((r) => old.some((o) => r === o || r.startsWith(o + "/"))))
+                    tree.items.delete(rel);
+                for (const [rel, sourceItem] of pack.files)
+                    tree.addFile(base + rel, 0o644, Buffer.isBuffer(sourceItem) ? { data: sourceItem } : { from: sourceItem });
+            }
         } else {
             version = pickElectron(version, electronZipPath);
             say("Electron " + version + " for macOS " + arch + (arch === "x64" ? "" : " (Apple Silicon)"));
@@ -1559,6 +1638,20 @@ function writeAppimage(runtimePath, squashPath, target) {
 
 // Write <name>_v<game>_NestPatched-<arch>.AppImage in the mods folder (mods/NestExports/).
 // opts: { out, arch, version, electronZipPath, icon, simpleShell, runtime }. Returns the exit code.
+// Write the loader's files into an AppDir copied from a Linux game (resources/ under it).
+function addLoaderFiles(appdir, pack) {
+    if (!pack) return;
+    const resources = path.join(appdir, path.relative(S.GAME, S.RESOURCES || path.join(S.GAME, "resources")));
+    P.rmTree(path.join(resources, LOADER_MODS));
+    for (const [rel, sourceItem] of pack.files) {
+        const dest = path.join(resources, ...rel.split("/"));
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        if (Buffer.isBuffer(sourceItem)) fs.writeFileSync(dest, sourceItem);
+        else fs.copyFileSync(sourceItem, dest);
+        fs.chmodSync(dest, 0o644);
+    }
+}
+
 async function exportAppimage(opts = {}) {
     let { arch = null, version = null } = opts;
     const { out = null, electronZipPath = null, icon = null, simpleShell = false, runtime = null } = opts;
@@ -1604,16 +1697,22 @@ async function exportAppimage(opts = {}) {
             return 1;
         }
         const iconData = findIcon(icon);
+        const pack = reuse ? loaderPack() : null;
+        // The game's own nestmods folder (with NestExports and downloads in it) stays out; the
+        // loader's mods go into resources/nestmods instead.
+        const skip = pack ? new Set([...BACKUP_NAMES, LOADER_MODS]) : BACKUP_NAMES;
         if (kind === "appdir" && reuse) {
             say("This is an unpacked AppImage, so it is packed again as it is.");
-            copyTree(S.GAME, appdir, BACKUP_NAMES);
+            copyTree(S.GAME, appdir, skip);
+            addLoaderFiles(appdir, pack);
             if (!fs.readdirSync(appdir).some((n) => n.endsWith(".desktop")))
                 writeDesktop(appdir, linuxGameBinary(appdir) || binary, iconData);
         } else {
             if (reuse) {
                 binary = linuxGameBinary(S.GAME);
                 say("This is already a Linux game, so its own Electron is kept (" + binary + ").");
-                copyTree(S.GAME, appdir, BACKUP_NAMES);
+                copyTree(S.GAME, appdir, skip);
+                addLoaderFiles(appdir, pack);
             } else {
                 version = pickElectron(version, electronZipPath);
                 say("Electron " + version + " for Linux " + arch);
@@ -1969,9 +2068,15 @@ function exportPreflight() {
             return "STOP: the game is still packed as app.asar. Unpack it (--unpack-asar) and patch it first.";
         return "STOP: no game files found at " + (S.APP || "(no game folder set)") + ". Pick the game folder first.";
     }
+    const pack = loaderPack();
+    if (pack) {
+        reportLoader(pack);
+        return "";
+    }
     let backups = [];
     try { backups = fs.readdirSync(S.BACKUP); } catch (e) { backups = []; }
-    if (!backups.length) say("Note: this game has not been patched yet, so the export will have no mods in it.");
+    if (!backups.length) say("Note: this game has not been patched yet, so the export will have no mods in it." +
+        " (Or install the in-game mod list first: then your mods go inside the export.)");
     else if (!P.isFile(path.join(S.RUNTIME_DIR, P.RUNTIME_NAME)))
         say("Note: no NestPatcher files are in the game right now (all mods off?), so the export will be unmodded.");
     return "";
@@ -1986,5 +2091,5 @@ module.exports = {
     warnNativeModules, readItem, macRename, macPlist, macOpener, macReadme, stageExistingApp, exportMac,
     unzipTo, unpackAndSignMac, signApp, ruleFor, machoKind, signThin, machoSign, StagedTree, bundleBase, bundleInfo,
     signTree, adhocSignApp, squashfsHint, copyTree, writeAppimage, exportAppimage, openPermissions, writeDesktop,
-    MetaWriter, zlibCompress, packSquashfs, exportPreflight,
+    MetaWriter, zlibCompress, packSquashfs, exportPreflight, loaderPack, withLoader, addLoaderFiles, LOADER_MODS,
 };

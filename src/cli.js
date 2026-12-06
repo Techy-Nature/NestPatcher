@@ -116,7 +116,9 @@ async function main(argv) {
         }
     }
 
-    if (S.PLATFORM !== C.PLATFORM_DEFAULT) {
+    // termux/start-panel.sh runs the desktop panel in Termux on purpose (to make Mac apps and
+    // AppImages there), so no note then.
+    if (S.PLATFORM !== C.PLATFORM_DEFAULT && !process.env.NESTPATCHER_TERMUX_PANEL) {
         say("Note: this is the " + C.PLATFORM_LABEL + " patcher but you seem to be on " + S.PLATFORM + ".");
         say("It will still try, but the matching patcher for your system gives better help messages.");
     }

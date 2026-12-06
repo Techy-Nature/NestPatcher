@@ -141,8 +141,10 @@ Use the NestPatcher 2.0 program for your system (`NestPatcher_v2.0.exe` on Windo
 A game folder you already patched with NestPatcher works too, as long as its
 `nestmods/backup` folder is still there: the loader starts from those clean copies.
 
-**Mac:** not tried with the loader yet. Patch with NestPatcher 2.0 (`NestPatcher_v2.0_macOS.zip`)
-for now.
+**Mac:** a player on a Mac gets a ready Mac app from whoever builds the mods. Install the
+mod list on the Windows or Linux game first, then press **Make Mac app** in the NestPatcher 2.0
+panel (it also runs in Termux on an Android tablet). The mods and `enabled.txt` go inside the
+app and it is signed for you. See `docs/Guide_Export_Mac_AppImage_v2.0.md`.
 
 **To remove the loader:** the same command with `--uninstall-loader` instead of
 `--install-loader` (or `node loader/install.js "<game folder>" --uninstall`).
