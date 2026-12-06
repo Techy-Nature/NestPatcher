@@ -117,9 +117,12 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
       identical to before in every case). The loader files are embedded in the bundle.
   - Found while testing: an AppImage can't start when `TMPDIR` is on an NTFS drive (FUSE refuses to
     mount there); run with `TMPDIR=/tmp`. That's the machine, not the AppImage.
-- [ ] CI without Python (run the ported tests, build with `build_native.js`); delete
-      `packaging/build_bundles.sh` and the old launchers (`.sh`/`.bat`, the C launcher).
-- [ ] Move the Python to `reference/python/`; docs and README.
+- [x] CI on Node.js: tests on Windows and Linux against the built scripts, `build_native.js` for the
+      downloads (AppImage tested unpacked, the Mac zip's signatures checked), the `.exe` tested on
+      real Windows, releases named from `src/config.js`. Python only for `loader/difftest.js`.
+- [x] Python moved to `reference/python/` (patchers, sources, tests, bundle script, C launcher,
+      `make_apk.py`); README updated.
+- [ ] The user guides in `docs/` (Windows, Linux, Mac, GUI) still describe the 1.x Python downloads.
 
 ## Native programs: findings (Node 26.14.0)
 

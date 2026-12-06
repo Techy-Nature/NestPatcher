@@ -18,20 +18,17 @@ NestPatcher puts mods (`.mod` patch files and `.js` scripts) into **Trials in Ta
 
 | You are on | Use | Guide |
 |---|---|---|
-| Windows 10/11, no installing | `NestPatcher_GUI_v0.15_Windows.zip` from [Releases](../../releases) | [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md) |
-| Linux, no installing | `NestPatcher_GUI_v0.15-x86_64.AppImage` from [Releases](../../releases) | [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md) |
-| Windows, command line | [`patchers/NestPatcher_TiTS_Windows_v1.13.py`](patchers/) + `NestPatcher_Windows_v1.13.bat` | [Guide_Windows_v1.13.md](docs/Guide_Windows_v1.13.md) |
-| Debian, Ubuntu, Mint, Fedora, Nobara | [`patchers/NestPatcher_TiTS_Linux_v1.13.py`](patchers/) + `nestpatcher_linux_v1.13.sh` | [Guide_Linux_v1.13.md](docs/Guide_Linux_v1.13.md) |
-| macOS, with only the Windows game (TiTS.exe) | [`patchers/NestPatcher_TiTS_Mac_v1.9.py`](patchers/) `--app` the Windows game folder: it patches it and makes TiTS.app | [NestPatcher_Mac_Guide_v1.9.md](docs/NestPatcher_Mac_Guide_v1.9.md) |
-| macOS | [`patchers/NestPatcher_TiTS_Mac_v1.9.py`](patchers/) | [NestPatcher_Mac_Guide_v1.9.md](docs/NestPatcher_Mac_Guide_v1.9.md) |
+| Windows 10/11 | `NestPatcher_v2.0.exe` from [Releases](../../releases): double-click for the panel, or run it with flags in a terminal | [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md), [Guide_Windows_v1.13.md](docs/Guide_Windows_v1.13.md) |
+| Linux, Steam Deck | `NestPatcher_v2.0-x86_64.AppImage` from [Releases](../../releases) (same: panel without flags, command line with them) | [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md), [Guide_Linux_v1.13.md](docs/Guide_Linux_v1.13.md) |
+| macOS (TiTS.app, or only the Windows game) | `NestPatcher_v2.0_macOS.zip` from [Releases](../../releases): unzip, open `NestPatcher.app` | [NestPatcher_Mac_Guide_v1.9.md](docs/NestPatcher_Mac_Guide_v1.9.md) |
 | Make a **Mac app** or **Linux AppImage** of the patched game | GUI 0.15 (**Make Mac app** / **Make AppImage**) or `--export-mac` / `--export-appimage` | [Guide_Export_Mac_AppImage_v1.13.md](docs/Guide_Export_Mac_AppImage_v1.13.md) |
 | Android, no Termux (app) | `NestPatcher_Android_App_v1.0.apk` from [Actions](../../actions) or [Releases](../../releases) | [Guide_Android_App_v1.0.md](docs/Guide_Android_App_v1.0.md) |
-| Android (Termux, extracted APK) | [`patchers/NestPatcher_TiTS_Android_v1.6.py`](patchers/), or the GUI script in Termux | [BUILDING_TITS_ANDROID_MODDED_v1.6.md](docs/BUILDING_TITS_ANDROID_MODDED_v1.6.md) (Termux), [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md) (GUI) |
+| Android (Termux, extracted APK) | `NestPatcher_TiTS_Android_v2.0.js` from [Releases](../../releases) (`pkg install nodejs`) | [BUILDING_TITS_ANDROID_MODDED_v1.6.md](docs/BUILDING_TITS_ANDROID_MODDED_v1.6.md) (Termux), [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md) (GUI) |
 | Android: unpack the TiTS APK, then pack, sign and install the modded one | `unzip`, `zip`, `zipalign`, `apksigner` in Termux | [EXTRACTING_TITS_ANDROID_APK_v1.6.md](docs/EXTRACTING_TITS_ANDROID_APK_v1.6.md), then [BUILDING_TITS_ANDROID_MODDED_v1.6.md](docs/BUILDING_TITS_ANDROID_MODDED_v1.6.md) |
 
-Newest versions: **CLI 1.13, GUI 0.15, Mac 1.9** (Android patcher 1.6, Android app 1.0). See [What's new](#whats-new) and [Updating](#updating).
+Newest versions: **NestPatcher 2.0** (one program for Windows, Linux and macOS, and the Termux script) and the **Android app 1.0**. See [What's new](#whats-new) and [Updating](#updating).
 
-The GUI bundles include Python and Node.js. The command-line versions need Python 3 and Node.js installed (Node.js checks every mod for mistakes before the game is touched).
+Nothing to install: the Windows, Linux and macOS programs have Node.js built in. The Termux script needs `pkg install nodejs`. (Versions before 2.0 were Python scripts; they are kept in `reference/python/`.)
 
 ## Updating
 
@@ -39,11 +36,9 @@ The GUI bundles include Python and Node.js. The command-line versions need Pytho
 
 Your mods and settings are kept. You don't have to patch again after updating NestPatcher, but patching again with the new version is safe.
 
-1. **Windows GUI (zip):** unzip the new zip next to the old folder. Move the `nestmods` folder from the old folder into the new one (replace the empty `nestmods` that came with it). To keep your saved folders and text size, also move `NestPatcher_TiTS_GUI.settings.json`. Then delete the old folder, so you don't start the old version by mistake.
-2. **Linux GUI (AppImage):** put the new `.AppImage` in the same folder as the old one, make it runnable (`chmod +x`), and delete the old one. `nestmods` and the settings file sit next to it, so nothing else moves.
-3. **Command line (Windows, Linux, Mac):** put the new `.py` (and the `.bat` / `.sh` that goes with it) in the same folder as the old one, then delete the old ones. Settings file names have no version number, so they carry over.
-4. **Android app:** install the new APK over the old one. Your folder choices stay.
-5. **Android patcher in Termux:** put the new `NestPatcher_TiTS_Android_v<version>.py` in your patcher folder (for example `TITS-Modding/TITS-Patcher`) and delete the old one. `mods` and `extracted` stay as they are.
+1. **Windows, Linux, macOS:** put the new `.exe`, `.AppImage` (make it runnable: `chmod +x`) or `NestPatcher.app` where the old program was, next to your `nestmods` folder, and delete the old one. Settings file names have no version number, so they carry over (2.0 also reads the 1.x and GUI settings files).
+2. **Android app:** install the new APK over the old one. Your folder choices stay.
+3. **Android patcher in Termux:** put the new `NestPatcher_TiTS_Android_v<version>.js` in your patcher folder (for example `TITS-Modding/TITS-Patcher`) and delete the old one. `mods` and `extracted` stay as they are.
 
 If you used the Windows zip **through Wine/Proton on Linux**, switch to the Linux AppImage. It patches the Windows copy of TiTS (the `-win` folder) too.
 
@@ -114,25 +109,22 @@ The newest TN mod pack (Modv3.1, for TiTS 0.9.169 and 0.9.168) is in [`mods/`](m
 
 ## For developers
 
-- `src/engine.py` is the shared patch engine. `src/cli.py` and `src/gui.py` are the front ends. `python src/build.py` glues them into the single-file scripts in `patchers/`. **Edit `src/`, not `patchers/`.** CI fails if `patchers/` is out of date.
-- The Mac patcher is built from `src/mac.py` plus `src/export.py`. `patchers/NestPatcher_TiTS_Android_v1.6.py` is standalone and edited directly.
-- `tests/smoke_test.py` patches a tiny fake game, so no TiTS files are needed: `python tests/smoke_test.py patchers/NestPatcher_TiTS_Linux_v1.13.py`. More tests on the same fake game: `test_cli_extras.py` (BOM, capital letters, TiTS update, menu), `test_android_patcher.py` (the same for the Android patcher), `test_gui.py` (the GUI's web server, including two clicks at once), and `test_windows_running.py` / `test_linux_running.py` / `test_mac_running.py` (the "TiTS is running" check, with fake process lists).
-- `src/export.py` packs the patched game as a Mac app or AppImage (built into the same single-file scripts). `tests/test_export.py` checks it with fake Electron zips, so no download is needed. The Mac app is signed by a built-in ad-hoc signer; `tests/macsign_check.py` re-checks those signatures anywhere, and `tests/mac_real_check.sh` (CI, macOS) checks them with `codesign` and launches the app.
-- `packaging/build_bundles.sh` builds the AppImage and the Windows zip on Linux. It downloads pinned, checksum-verified Python ([python-build-standalone](https://github.com/astral-sh/python-build-standalone)) and Node.js. The Windows `.exe` is a small launcher from `src/launcher/`, compiled with MinGW.
-- GitHub Actions runs the smoke test on Windows, Linux and macOS for every push. It builds the bundles, checks the Windows bundle on a real Windows machine, builds the Android APK, and publishes a release by itself (tag `v<version>`, named `Patchers_v<version>`, with the bundles, APK and patchers attached) the first time a new version from `src/build.py` reaches main.
+- Everything runs on Node.js 18+ with no npm packages. `loader/engine.js` is the one patch engine (patchers, in-game loader, Android). `src/` holds the patcher (`patcher.js`), its front ends (`cli.js`, `gui.js`, `mac.js`, `android.js`) and the Mac app / AppImage export (`export.js`). `node src/build.js` glues them into the single-file scripts in `patchers/` (built, not committed). **Edit `src/`.** Plan and status: [docs/NODE_PORT.md](docs/NODE_PORT.md).
+- `node packaging/build_native.js` builds the downloads into `dist/` from Linux: the `.exe` (icon and version info by `packaging/pe_resources.js`), the AppImage, the universal, ad-hoc signed `NestPatcher.app`, and the Termux script. It downloads a pinned, checksum-checked Node.js for each system.
+- Tests run on a tiny fake game, so no TiTS files are needed, against a built script or a native program: `node tests/smoke_test.js patchers/NestPatcher_Linux_v2.0.js` (or `dist/NestPatcher_v2.0.exe`). Also `test_cli_extras.js`, `test_gui.js`, `test_android_patcher.js`, `test_export.js`, `test_windows_running.js` / `test_linux_running.js` / `test_mac_running.js`, and `macsign_check.js` for the Mac signatures; `tests/mac_real_check.sh` checks them on a real Mac. `loader/difftest.js` compares the engine with the old Python one.
+- GitHub Actions runs the tests on Windows and Linux for every push, builds the downloads, checks the `.exe` on real Windows, builds the Android app, and publishes a release by itself (tag `v<version>`, named `Patchers_v<version>`) the first time a new version from `src/config.js` reaches main.
+- `reference/python/` is the old Python code (patchers, sources, tests, bundles), kept for comparison. Nothing there is built or shipped.
 - `android/` is the Android app: a web page (`android/app/src/main/assets/www`) in a WebView, running the shared engine (`loader/engine.js`) and APK plan (`loader/android/apk-plan.js`), which Gradle copies in at build time. The Kotlin side reads and writes the folders picked in Android's picker, builds and signs the modded TiTS APK (`apksig`) and installs it. CI builds it with `gradle assembleRelease`.
 - Version numbers go in file names (for example `_v1.13`), so it's always clear which copy is newer.
 
 ### Making a new NestPatcher version
 
-1. Change the code in `src/`.
-2. Bump the version in `src/build.py`: `CLI_VERSION` for any change to the shared engine or the CLI (this is the number the release is named after), `GUI_VERSION` for the GUI, `MAC_VERSION` for `src/mac.py`. A change to `src/engine.py` reaches the GUI and Mac builds too, so bump those as well.
-3. Run `python src/build.py`. It writes the new `patchers/*_v<version>.py`. Delete the old-version `.py` files from `patchers/` (`git rm`).
-4. The helper scripts in `patchers/` are hand-made, not built: rename `NestPatcher_Windows_v*.bat`, `nestpatcher_linux_v*.sh`, `install_deps_linux_v*.sh` (CLI version) and `NestPatcher_GUI_Windows_v*.bat`, `nestpatcher_gui_linux_v*.sh` (GUI version), and update the file names inside them.
-5. Rename the guides in `docs/` to the new version numbers (the two Android APK guides follow the Android patcher's version) and update the versions and file names inside them. Update this README: the table in "Which one do I use?", "Newest versions", "What's new", and the example commands.
-6. Update the version in the tests' usage lines (`tests/*.py`), then run them all (the commands are in `.github/workflows/build.yml`).
-7. Open a pull request. When it is merged, CI publishes the release `Patchers_v<CLI_VERSION>` by itself. A GUI-only or Mac-only bump doesn't make a new release, because releases follow `CLI_VERSION`.
-8. The Android patcher (`patchers/NestPatcher_TiTS_Android_v*.py`) is edited by hand. The Android app has its own version in `android/app/build.gradle.kts`.
+1. Change the code in `src/` (or `loader/engine.js`).
+2. Bump `VERSION` (and `ANDROID_VERSION` for the Termux script) in `src/config.js`. Releases follow `VERSION`.
+3. Rename the guides in `docs/` to the new version numbers and update this README: "Which one do I use?", "Newest versions" and "What's new".
+4. Update the version in the tests' usage lines, then run them (the commands are in `.github/workflows/build.yml`).
+5. Open a pull request. When it is merged, CI publishes `Patchers_v<VERSION>` by itself.
+6. The Android app has its own version in `android/app/build.gradle.kts`.
 
 ## Credits
 

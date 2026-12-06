@@ -10,9 +10,11 @@ on:
 permissions:
   contents: read
 
+# Everything runs on Node.js (no Python). The old Python patchers and tests are in
+# reference/python/ for comparison only.
 jobs:
   test:
-    name: Smoke test (${{ matrix.os }})
+    name: Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40    # a hung test fails fast instead of holding the run for 6 hours
     strategy:
@@ -23,131 +25,98 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Built patchers match src/
+      - name: Build the single-file patchers
+        run: node src/build.js patchers
+      - name: Engine against the Python reference engine
         if: runner.os == 'Linux'
         run: |
-          python src/build.py "$RUNNER_TEMP/gen"
-          for f in "$RUNNER_TEMP"/gen/*.py; do
-            cmp "$f" "patchers/$(basename "$f")" || { echo "::error::patchers/$(basename "$f") is out of date; run python src/build.py"; exit 1; }
-          done
-      - name: Smoke test Linux patcher
+          node loader/difftest.js
+      - name: Linux patcher (smoke test, command line, GUI server, "TiTS is running")
         if: runner.os == 'Linux'
-        run: python tests/smoke_test.py patchers/NestPatcher_TiTS_Linux_v*.py
-      - name: Smoke test Windows patcher
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: python tests/smoke_test.py (Get-ChildItem patchers/NestPatcher_TiTS_Windows_v*.py).FullName
-      - name: Smoke test on macOS (Linux patcher logic)
-        if: runner.os == 'macOS'
-        run: python tests/smoke_test.py patchers/NestPatcher_TiTS_Linux_v*.py
-      - name: Edge cases (BOM, capital letters, game update, menu) and GUI server
-        if: runner.os != 'Windows'
         run: |
-          python tests/test_cli_extras.py patchers/NestPatcher_TiTS_Linux_v*.py
-          python tests/test_gui.py patchers/NestPatcher_TiTS_GUI_v*.py
-      - name: Edge cases and GUI server (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          python tests/test_cli_extras.py (Get-ChildItem patchers/NestPatcher_TiTS_Windows_v*.py).FullName
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          python tests/test_gui.py (Get-ChildItem patchers/NestPatcher_TiTS_GUI_v*.py).FullName
-      - name: Windows "TiTS is running" check (faked tasklist)
-        if: runner.os == 'Linux'
-        run: python tests/test_windows_running.py patchers/NestPatcher_TiTS_Windows_v*.py
-      - name: Linux "TiTS is running" check (fake /proc)
-        if: runner.os == 'Linux'
-        run: python tests/test_linux_running.py patchers/NestPatcher_TiTS_Linux_v*.py
+          node tests/smoke_test.js patchers/NestPatcher_Linux_v*.js
+          node tests/test_cli_extras.js patchers/NestPatcher_Linux_v*.js
+          node tests/test_gui.js patchers/NestPatcher_Linux_v*.js
+          node tests/test_linux_running.js patchers/NestPatcher_Linux_v*.js
       - name: Mac "TiTS is running" check (fake ps)
         if: runner.os == 'Linux'
         run: |
-          python tests/test_mac_running.py patchers/NestPatcher_TiTS_Mac_v*.py
-          python tests/test_mac_running.py patchers/NestPatcher_TiTS_Linux_v*.py
-      - name: Android patcher edge cases (BOM, capital letters, game update)
+          node tests/test_mac_running.js patchers/NestPatcher_Mac_v*.js
+          node tests/test_mac_running.js patchers/NestPatcher_Linux_v*.js
+      - name: Android (Termux) patcher edge cases
         if: runner.os == 'Linux'
-        run: python tests/test_android_patcher.py patchers/NestPatcher_TiTS_Android_v*.py
+        run: node tests/test_android_patcher.js patchers/NestPatcher_TiTS_Android_v*.js
       - name: squashfs-tools for the AppImage export test
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y squashfs-tools
-      - name: Mac app and AppImage export (Linux patcher)
-        if: runner.os != 'Windows'
-        run: python tests/test_export.py patchers/NestPatcher_TiTS_Linux_v*.py
+      - name: Mac app and AppImage export
+        if: runner.os == 'Linux'
+        run: node tests/test_export.js patchers/NestPatcher_Linux_v*.js
       - name: Built-in Mac signing on a real Mac (real Electron, codesign --verify, launch)
         if: runner.os == 'macOS'
         run: bash tests/mac_real_check.sh
-      - name: Mac app export (Windows patcher)
+      - name: Windows patcher (smoke test, command line, GUI server, "TiTS is running", export)
         if: runner.os == 'Windows'
-        shell: pwsh
-        run: python tests/test_export.py (Get-ChildItem patchers/NestPatcher_TiTS_Windows_v*.py).FullName
-      - name: TITSI icon on a real Windows program (TN_ExeIcon)
-        if: runner.os == 'Windows'
-        run: python tests/test_titsi_icon.py
+        shell: bash
+        run: |
+          W=$(ls patchers/NestPatcher_Windows_v*.js)
+          node tests/smoke_test.js "$W"
+          node tests/test_cli_extras.js "$W"
+          node tests/test_gui.js "$W"
+          node tests/test_windows_running.js "$W"
+          node tests/test_export.js "$W"
 
-  bundles:
-    name: Build GUI bundles
+  native:
+    name: Build the downloads (exe, AppImage, macOS app, Termux)
     runs-on: ubuntu-latest
     needs: test
     steps:
       - uses: actions/checkout@v4
-      - name: Install build tools
-        timeout-minutes: 10   # normally under a minute; a stuck package mirror fails fast instead of hanging
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/cache@v4
+        with:
+          path: build/downloads
+          key: node-binaries-${{ hashFiles('packaging/build_native.js') }}
+      - name: Build
+        run: node packaging/build_native.js
+      - name: Test the AppImage (unpacked; runners have no FUSE)
         run: |
-          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update
-          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y squashfs-tools gcc-mingw-w64-x86-64 zip
-      - name: Build AppImage and Windows zip
-        run: packaging/build_bundles.sh
-      - name: Smoke test the AppImage's bundled Python and Node.js
-        run: |
-          NESTPATCHER_NODE=build/bundles/AppDir/usr/node/bin/node \
-            python3 tests/smoke_test.py patchers/NestPatcher_TiTS_Linux_v*.py --python build/bundles/AppDir/usr/python/bin/python3
+          cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE"/dist/NestPatcher_v*-x86_64.AppImage --appimage-extract > /dev/null
+          cd "$GITHUB_WORKSPACE"
+          node tests/smoke_test.js "$RUNNER_TEMP/squashfs-root/AppRun"
+          node tests/test_gui.js "$RUNNER_TEMP/squashfs-root/AppRun"
+      - name: Check the macOS app's signature (both architectures)
+        run: node tests/macsign_check.js dist/NestPatcher_v*_macOS.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: nestpatcher-gui-bundles
+          name: nestpatcher-downloads
           path: dist/*
           if-no-files-found: error
 
-  windows-bundle:
-    name: Check Windows bundle on real Windows
+  windows-exe:
+    name: Check the .exe on real Windows
     runs-on: windows-latest
-    needs: bundles
+    needs: native
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - uses: actions/download-artifact@v4
         with:
-          name: nestpatcher-gui-bundles
+          name: nestpatcher-downloads
           path: dist
-      - name: Unzip
-        shell: pwsh
-        run: Expand-Archive (Get-ChildItem dist/*_Windows.zip).FullName -DestinationPath bundle
-      - name: Bundled Python and Node.js patch a test game
-        shell: pwsh
+      - name: Smoke test and GUI server
+        shell: bash
         run: |
-          $root = (Get-ChildItem bundle -Directory)[0].FullName
-          $env:NESTPATCHER_NODE = "$root\runtime\node\node.exe"
-          & "$root\runtime\python.exe" tests/smoke_test.py (Get-ChildItem patchers/NestPatcher_TiTS_Windows_v*.py).FullName --python "$root\runtime\python.exe"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-      - name: The .exe starts the GUI server
-        shell: pwsh
-        run: |
-          $root = (Get-ChildItem bundle -Directory)[0].FullName
-          $exe = (Get-ChildItem "$root\*.exe")[0].FullName
-          # The GUI opens on a random port; read it from its own console output.
-          $proc = Start-Process -FilePath $exe -ArgumentList "--no-browser","--port=8765" -WorkingDirectory $root -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP\gui.txt"
-          $ok = $false
-          for ($i = 0; $i -lt 30 -and -not $ok; $i++) {
-            Start-Sleep -Seconds 1
-            try { $r = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8765/; $ok = $r.Content -match "NestPatcher" } catch {}
-          }
-          Get-Content "$env:RUNNER_TEMP\gui.txt" -ErrorAction SilentlyContinue
-          Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match "NestPatcher_TiTS_GUI" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
-          if (-not $ok) { Write-Error "GUI did not answer on port 8765"; exit 1 }
+          E=$(ls dist/NestPatcher_v*.exe)
+          node tests/smoke_test.js "$E"
+          node tests/test_gui.js "$E"
 
   apk:
     name: Build Android app (APK)
@@ -211,14 +180,14 @@ jobs:
           if-no-files-found: error
 
   release:
-    # Runs after every push to main. When src/build.py has a NestPatcher version
+    # Runs after every push to main. When src/config.js has a NestPatcher version
     # that has no release yet, it makes one (tag v<version>, "Patchers_v<version>")
-    # with the GUI bundles, the APK and the command-line patchers attached.
+    # with the downloads (exe, AppImage, macOS app, Termux script) and the Android app attached.
     # Pushing a v* tag yourself still works too.
     name: Publish the release
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
-    needs: [bundles, windows-bundle, apk]
+    needs: [native, windows-exe, apk]
     permissions:
       contents: write
     steps:
@@ -228,12 +197,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cli=$(python3 -c "import re;print(re.search(r'CLI_VERSION = \"([^\"]+)\"', open('src/build.py').read()).group(1))")
-          gui=$(python3 -c "import re;print(re.search(r'GUI_VERSION = \"([^\"]+)\"', open('src/build.py').read()).group(1))")
+          cli=$(node -e 'console.log(/const VERSION = "([^"]+)"/.exec(require("fs").readFileSync("src/config.js", "utf8"))[1])')
+          app=$(sed -n 's/^val appVersion = "\(.*\)"/\1/p' android/app/build.gradle.kts)
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then tag="${GITHUB_REF_NAME}"; else tag="v${cli}"; fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "cli=$cli" >> "$GITHUB_OUTPUT"
-          echo "gui=$gui" >> "$GITHUB_OUTPUT"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
           if [ "${GITHUB_REF_TYPE}" != "tag" ] && gh release view "$tag" > /dev/null 2>&1; then
             echo "Release $tag already exists, so nothing to publish."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -241,16 +210,13 @@ jobs:
       - uses: actions/download-artifact@v4
         if: steps.ver.outputs.skip != 'true'
         with:
-          name: nestpatcher-gui-bundles
+          name: nestpatcher-downloads
           path: dist
       - uses: actions/download-artifact@v4
         if: steps.ver.outputs.skip != 'true'
         with:
           name: nestpatcher-android-apk
           path: dist
-      - name: Add the command-line patchers
-        if: steps.ver.outputs.skip != 'true'
-        run: cp patchers/* dist/
       - uses: softprops/action-gh-release@v2
         if: steps.ver.outputs.skip != 'true'
         with:
@@ -259,6 +225,6 @@ jobs:
           name: Patchers_${{ steps.ver.outputs.tag }}
           generate_release_notes: true
           body: |
-            NestPatcher ${{ steps.ver.outputs.cli }} (Windows/Linux command line) and GUI ${{ steps.ver.outputs.gui }}. Based on KittyPatcher by LibraKitty.
+            NestPatcher ${{ steps.ver.outputs.cli }} (Windows .exe, Linux AppImage, macOS app, Termux script) and the Android app ${{ steps.ver.outputs.app }}. Based on KittyPatcher by LibraKitty.
             Which file to use: see the table in the [README](https://github.com/${{ github.repository }}#which-one-do-i-use).
           files: dist/*
