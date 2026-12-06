@@ -12,7 +12,7 @@ The notes for every version are in [`changelog.md`](../changelog.md) at the top 
 
 ## Quick install
 
-**With the mod loader:** Android: the NestPatcher app's **Game APK** tab builds and installs a modded TiTS (or `node loader/android/make_apk.js` in Termux). Windows and Linux: copy everything from `TITS-Mods/` into a `nestmods` folder in the game folder, then run NestPatcher 2.0 with `--install-loader --game "<game folder>" --mods "<game folder>/nestmods"`. The full steps are in [`guides/INSTALL-Modv3.2.md`](guides/INSTALL-Modv3.2.md).
+**With the mod loader:** Android: the NestPatcher app's **Game APK** tab builds and installs a modded TiTS (or `node loader/android/make_apk.js` in Termux). Windows and Linux: copy everything from `TITS-Mods/` into a `nestmods` folder in the game folder, then run NestPatcher 2.1 with `--install-loader --game "<game folder>" --mods "<game folder>/nestmods"`. The full steps are in [`guides/INSTALL-Modv3.2.md`](guides/INSTALL-Modv3.2.md).
 
 **With NestPatcher:**
 

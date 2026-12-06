@@ -119,7 +119,7 @@ Install the new APK over the old one. Your folder choices and signing key stay.
 
 - The app is a web page inside the app (a WebView). The page runs the patch engine, `loader/engine.js`, and works out what goes into the modded APK with `loader/android/apk-plan.js`, the same files the PC tools use.
 - The app's Kotlin side only does what a page can't: read and write the folders you picked, copy the APK's entries unchanged into the new APK, sign it (with Android's own `apksig` library) and install it.
-- The desktop builds are Kotlin too (`android/app/src/main/java/.../desktop`), a port of the PC export (`src/export.js`, `loader/install.js`) including the Mac signing and the AppImage packing. It is plain JVM code, so `node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.0.js` runs it on a PC (through `android/desktop-test`) and checks it makes the same Mac app and AppImage as the PC export.
+- The desktop builds are Kotlin too (`android/app/src/main/java/.../desktop`), a port of the PC export (`src/export.js`, `loader/install.js`) including the Mac signing and the AppImage packing. It is plain JVM code, so `node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.1.js` runs it on a PC (through `android/desktop-test`) and checks it makes the same Mac app and AppImage as the PC export.
 
 ## Signing (for whoever looks after the repo)
 
