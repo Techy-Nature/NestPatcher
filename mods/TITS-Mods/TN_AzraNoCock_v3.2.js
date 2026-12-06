@@ -184,27 +184,46 @@
         }
         return r;
     }
+    // The name to show for a bust the game picked: her nude busts become Nest's edited art (or
+    // her clothed picture, per the setting) while she has no cock. Anything else is left alone.
+    function swapBust(self, orig, r) {
+        if (typeof r !== "string" || !/_NUDE$/.test(r) || !on()) return r;
+        var preg = /_PREG_NUDE$/.test(r);
+        if (settings.bust !== "clothed") {
+            var name = preg ? "azra_nc_preg_nude" : "azra_nc_nude";
+            if (P(function () { return useArt(name); }, false)) return name.toUpperCase();
+        }
+        return clothedBust(self, orig);
+    }
     function hookBust() {
         var a = A();
         if (!a) return false;
         var proto = Object.getPrototypeOf(a);
         if (!proto || typeof proto.bustString !== "function") return false;
-        if (proto.bustString.__tnAzraNC) return true;
+        for (var w0 = proto.bustString; w0; w0 = w0.__tnOriginal) if (w0.__tnAzraNC) return true;
         var orig = proto.bustString;
-        var w = function () {
-            var r = orig.apply(this, arguments);
-            if (typeof r !== "string" || !/_NUDE$/.test(r) || !on()) return r;
-            var preg = /_PREG_NUDE$/.test(r);
-            if (settings.bust !== "clothed") {
-                var name = preg ? "azra_nc_preg_nude" : "azra_nc_nude";
-                if (P(function () { return useArt(name); }, false)) return name.toUpperCase();
-            }
-            return clothedBust(this, orig);
-        };
+        var w = function () { return swapBust(this, orig, orig.apply(this, arguments)); };
         w.__tnAzraNC = true;
         w.__tnOriginal = orig;
         proto.bustString = w;
+        dbg("bust hook in");
+        P(function () { refreshBusts(); return true; });
         return true;
+    }
+    // If the hook goes in while one of her uncut nude busts is already on screen, swap that one too.
+    function refreshBusts() {
+        var ui = window.ui, a = A();
+        if (!ui || !ui.state || !Array.isArray(ui.state.busts) || !a || !on()) return;
+        var changed = false;
+        var list = ui.state.busts.map(function (n) {
+            if (typeof n !== "string" || !/^AZRA(_[A-Z]+)*_NUDE$/.test(n) || /_NC_/.test(n)) return n;
+            var m = a.bustString(true);
+            if (m !== n) changed = true;
+            return m;
+        });
+        if (!changed) return;
+        ui.state.busts = typeof ui.getBustImages === "function" ? ui.getBustImages(list) : list;
+        if (typeof ui.render === "function") ui.render();
     }
 
     // ---------------------------------------------------------------------------
@@ -721,12 +740,17 @@
         if (tries < 240) setTimeout(function () { waitForModMenu(tries + 1); }, 500);
     })(0);
 
-    // Hooks that need the game loaded: output() and Azra's bust.
-    (function waitForGame(tries) {
-        var a = hookOutput(), b = hookBust();
-        if (a && b) return;
-        if (tries < 1200) setTimeout(function () { waitForGame(tries + 1); }, 500);
-    })(0);
+    // Hooks that need the game loaded: output() and Azra's bust. The game only makes Azra
+    // (window.azra) when a save is loaded or a new game starts, which can be long after the
+    // page opens, so keep checking for as long as the game runs (each check is cheap and does
+    // nothing once the hooks are in). The old check gave up after 10 minutes, and then her
+    // nude pictures stayed the game's own (or Azra Family's pregnant one) for that session.
+    function tryHooks() {
+        var a = P(hookOutput, false), b = P(hookBust, false);
+        return a && b;
+    }
+    tryHooks();
+    setInterval(tryHooks, 1000);
 
     window.tnAzraNCLen = len;
     window.tnAzraNC = {
