@@ -69,8 +69,7 @@ node --version
 which zipalign
 ```
 
-- `nodejs` runs NestPatcher (since 2.0 it is a Node.js script; Python is no longer needed). It also checks every patched file for JavaScript mistakes before it writes anything.
-- Only for the optional TITSI app name tool in step 9: `pkg install python`.
+- `nodejs` runs NestPatcher (since 2.0 it is a Node.js script; Python is no longer needed) and the optional TITSI app name tool in step 9. It also checks every patched file for JavaScript mistakes before it writes anything.
 - `aapt` brings `zipalign`. `apksigner` brings `apksigner.jar`.
 
 Copy `apksigner.jar` into the patcher folder so Debian can see it later:
@@ -205,7 +204,7 @@ Results go to `mods/logs/SourceSearch.txt`.
 **TITSI app name and icon (optional).** To have the app show up as **TITSI** with the TITSI icon, run this first. It writes a renamed `AndroidManifest.xml` and `resources.arsc`, plus the icon pictures, into `extracted/apk` and lists them in `extracted/apk/TITSI-files.txt` (see `TITSI.md` in the mod pack):
 
 ```bash
-python mods/TN_AppName_v3.1.py
+node mods/TN_AppName_v3.2.cjs
 ```
 
 Start from a fresh copy of the original APK, then put the patched `assets/www` into it, plus the app name and icon files.
@@ -407,7 +406,7 @@ zipalign -c -v 4 output/TiTS-Nest-aligned.apk
 proot-distro login debian --bind /storage/emulated/0/git.gay-repos/TITS-Modding:/work --work-dir /work
 ```
 
-(The `comm` line should print nothing; a name it prints is missing from the APK. The TITSI app name and icon stay in `extracted/apk` between rebuilds; run `python mods/TN_AppName_v3.1.py` again only after you unpack a new APK. Only run the second `node` line if the first one is clean. Using the app? Do its Check only and Patch instead of the two `node` lines.)
+(The `comm` line should print nothing; a name it prints is missing from the APK. The TITSI app name and icon stay in `extracted/apk` between rebuilds; run `node mods/TN_AppName_v3.2.cjs` again only after you unpack a new APK. Only run the second `node` line if the first one is clean. Using the app? Do its Check only and Patch instead of the two `node` lines.)
 
 **Debian** (your prompt now says `root@localhost`):
 

@@ -14,3 +14,5 @@ comparison and parity checks. Nothing here is built, tested by CI or shipped any
 - `android/`: the Android app 0.10's Python glue (`nest_android.py`, run by Chaquopy) and its
   Kotlin activity.
 - `loader/make_apk.py`: the first version of `loader/android/make_apk.js`.
+- `mods/TN_AppName_v3.1.py`: the TITSI app-name tool, replaced by `mods/TITS-Mods/TN_AppName_v3.2.cjs`
+  (byte-identical output on the 0.9.169 APK).

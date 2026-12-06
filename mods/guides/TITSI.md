@@ -3,7 +3,7 @@
 TITSI is the name of Trials in Tainted Space with the TN mod pack. Three files do the renaming:
 
 - `TN_TITSI_v3.1.mod` (desktop and Android): the title screen, the window title and the credits.
-- `TN_AppName_v3.1.py` (Android only): the app's name and icon.
+- `TN_AppName_v3.2.cjs` (Android only): the app's name and icon.
 - `TN_ExeIcon_v3.1.py` (Windows only): the icon of the game's `.exe`.
 
 The icon is Nest's: the game's own picture with a green and blue cursive **I** drawn on it. It
@@ -38,16 +38,17 @@ put `#` in front of its line in `enabled.txt` and patch again.
 ## Android: the app name and icon
 
 The app's name and icon aren't in the game's JavaScript, so NestPatcher can't change them. They
-live in the APK's `AndroidManifest.xml` and `resources.arsc`. `TN_AppName_v3.1.py` changes both.
-It's a tool, not a mod: the patcher skips `.py` files, so it doesn't matter that it sits in
-`mods`. It needs the `TITSI-icon` folder next to it in `mods`.
+live in the APK's `AndroidManifest.xml` and `resources.arsc`. `TN_AppName_v3.2.cjs` changes both.
+It's a tool, not a mod: it ends in `.cjs`, which the patcher skips, so it doesn't matter that it
+sits in `mods`. It runs on Node.js, which you already have for NestPatcher (`pkg install nodejs`),
+and needs the `TITSI-icon` folder next to it in `mods`.
 
 In Termux, from your `TITS-Modding` folder, after patching:
 
 1. Rename the app and give it the icon:
 
    ```bash
-   python mods/TN_AppName_v3.1.py
+   node mods/TN_AppName_v3.2.cjs
    ```
 
    It reads your untouched APK in `original/`, so running it again is safe. It ends with
@@ -72,11 +73,11 @@ old icon for a little while; restarting the phone clears that.
 
 Other choices:
 
-- Another name: `python mods/TN_AppName_v3.1.py "TITSI (TITS Improvements)"`. Long names get
+- Another name: `node mods/TN_AppName_v3.2.cjs "TITSI (TITS Improvements)"`. Long names get
   cut short under the icon, which is why the default is just TITSI.
 - Only the name: add `--keep-icon`. Only the icon: add `--keep-name`.
 - See what it would do: add `--dry-run`.
-- Back to the original name and icon: `python mods/TN_AppName_v3.1.py --undo`, then pack again.
+- Back to the original name and icon: `node mods/TN_AppName_v3.2.cjs --undo`, then pack again.
 - After you unpack a new TiTS APK, run it again: unpacking puts the original files back.
 
 ## Windows: the .exe icon
