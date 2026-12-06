@@ -79,7 +79,24 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
       byte-identical to `make_apk.py`'s (185 MB, compressed entries included); signed with a new
       key it passes zipalign and v1/v2/v3 signature checks. `make_apk.py` moves to the reference
       folder with the rest of the Python.
-- [ ] Android app without Chaquopy.
+- [x] Android app 1.0 without Chaquopy (`docs/Guide_Android_App_v1.0.md`): a WebView page running
+      `loader/engine.js` and `loader/android/apk-plan.js` (copied in by Gradle, no second copy). Two
+      modes: **Game APK** builds the modded TiTS APK on the phone (entries copied unchanged, signed v1 +
+      v2 + v3 with `apksig`, key in the same PKCS12 format as `make_apk.js`) and installs it;
+      **Game folder** patches an unpacked game through the folders picked in Android's picker (no
+      file permission). 1.5 MB instead of the Python app's size. Tested on an Android 14 emulator:
+  - the APK built on the phone passes `apksigner verify` and `zipalign -c`, and its 3,088
+    non-signature entries are identical to `make_apk.js`'s; installed (after removing the official
+    app from the app), the game starts with the mod list (121 mods, 118 ticked) and runs with them
+    (TITSI title, Changelog, Wiki); rebuilding and installing again updates it;
+  - game folder: Patch writes all 2,611 files and the 14 backups byte-identical to the Termux
+    patcher; Restore gives back the original; Check only, saving ticks to enabled.txt, the
+    TITS-Modding layout and a second patch all work;
+  - the phone's key opens in Java's keytool (same fingerprint); a key made by keytool imports.
+  - Moved the backup checks (`setAsideOldBackup` etc.), `restoreBackups`, and the GUI's
+    enabled.txt logic (`modRows`, `rewriteEnabled`) into the engine so the app uses them too; the
+    file operations are pluggable (`opts.fs`, see `nodeFs`). The Python glue is in
+    `reference/python/android/`.
 - [x] Native programs: `node packaging/build_native.js` (73 s; downloads a pinned Node 26.14.0 per
       system, checked by SHA-256) writes to `dist/`:
   - `NestPatcher_v2.0.exe` (100 MB): dry run, patch, restore and `--install-loader` checked under

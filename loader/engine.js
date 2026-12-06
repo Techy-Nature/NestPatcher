@@ -290,6 +290,57 @@ function enabledNamesFromText(text, files, caseFixed = {}) {
     return names;
 }
 
+// The mod list the GUIs show: every mod file plus every name enabled.txt asks for, in
+// enabled.txt's order (including mods switched off with "# X.mod"), then the rest.
+//   enabledText: the file's text (BOM dropped) or null; files: the mod file names there.
+//   -> [{ name, on, missing }]
+const COMMENTED = /^#\s*([^\s#]+\.(?:mod|js))\s*$/i;
+const textLines = (text) => {
+    const lines = text.split(/\r\n|\r|\n/);
+    if (lines.length && lines[lines.length - 1] === "") lines.pop();
+    return lines;
+};
+function modRows(enabledText, files) {
+    const hasList = enabledText !== null && enabledText !== undefined;
+    const on = new Set(hasList ? enabledNamesFromText(enabledText, files) : []);
+    const listed = [];
+    if (hasList) {
+        const fix = {};
+        for (const raw of textLines(enabledText)) {
+            const stripped = strip(raw);
+            const active = strip(stripped.split("#")[0]);
+            const commented = stripped.match(COMMENTED);
+            const name = active ? enabledNamesFromText(active, files, fix)[0] || active : commented ? commented[1] : "";
+            if (name && !listed.includes(name) && (active || files.includes(name))) listed.push(name);
+        }
+    }
+    const order = listed.concat(files.filter((n) => !listed.includes(n)));
+    return order.map((name) => ({ name, on: on.has(name), missing: !files.includes(name) }));
+}
+
+// enabled.txt's new text for a set of ticked mods: keeps its order and notes, comments out mods
+// turned off ("# X.mod"), turns commented ones back on, adds newly ticked mods at the end.
+function rewriteEnabled(enabledText, turnOn) {
+    turnOn = turnOn.filter(Boolean);
+    const wanted = new Set(turnOn);
+    const out = [], seen = new Set();
+    for (const raw of enabledText === null || enabledText === undefined ? [] : textLines(enabledText)) {
+        const stripped = strip(raw);
+        const active = strip(stripped.split("#")[0]);
+        const commented = stripped.match(COMMENTED);
+        if (active) {
+            seen.add(active);
+            out.push(wanted.has(active) ? raw : "# " + active);
+        } else if (commented && !seen.has(commented[1])) {
+            const name = commented[1];
+            seen.add(name);
+            out.push(wanted.has(name) ? name : raw);
+        } else out.push(raw);
+    }
+    for (const name of turnOn) if (!seen.has(name)) out.push(name);
+    return out.join("\n") + "\n";
+}
+
 // The order mods are applied in for any selection: enabled.txt order, including the places of
 // commented-out entries ("# X.mod"), then mods it doesn't list, alphabetically. Replacement order
 // matters (mods can depend on each other's edits), so ticking a mod off and on again must not
@@ -311,14 +362,14 @@ function modOrder(files, enabledText) {
 }
 
 // The game's top-level .js files, taking the clean backup copy where one exists.
-function loadGameFiles(app, backupDir) {
+function loadGameFiles(app, backupDir, F = nodeFs()) {
     const found = {};
-    for (const name of listDir(app)) {
+    for (const name of F.list(app).sort()) {
         if (!name.endsWith(".js") || name.startsWith("._")) continue;
-        const backup = backupDir ? path.join(backupDir, name) : null;
-        const p = backup && isFile(backup) ? backup : path.join(app, name);
-        if (!isFile(p)) continue;
-        found[name] = readText(p);
+        const backup = backupDir ? F.join(backupDir, name) : null;
+        const p = backup && F.isFile(backup) ? backup : F.join(app, name);
+        if (!F.isFile(p)) continue;
+        found[name] = decode(F.read(p));
     }
     return found;
 }
@@ -499,26 +550,57 @@ function buildCore(input) {
 //   opts.names    optional list of mod file names to use instead of enabled.txt
 //   opts.validate syntax-check patched bundles and runtime scripts (default true)
 // ---------------------------------------------------------------------------------------
+// opts: { app, mods, names?, validate, log?, fs? (see nodeFs) }
 function build(opts) {
+    const F = opts.fs || nodeFs();
     const app = opts.app;
     const mods = opts.mods;
-    const backup = path.join(mods, "backup");
+    const backup = F.join(mods, "backup");
     const caseFixed = {};
-    const textIf = (p) => (isFile(p) ? readText(p) : null);
+    const textIf = (p) => (F.isFile(p) ? decode(F.read(p)) : null);
+    let names = opts.names ? opts.names.slice() : null;
+    if (!names) {
+        if (!opts.fs) names = enabledNames(mods, caseFixed);
+        else {
+            const files = F.list(mods);
+            const enabled = F.join(mods, "enabled.txt");
+            names = F.isFile(enabled) ? enabledNamesFromText(decode(F.read(enabled), { sig: true }), files, caseFixed)
+                : files.filter((n) => /\.(mod|js)$/i.test(n) && !n.startsWith("._")).sort(byCodePoint);
+        }
+    }
     const out = buildCore({
-        index: { app: textIf(path.join(app, "index.html")), backup: textIf(path.join(backup, "index.html")) },
-        loadFiles: () => loadGameFiles(app, backup),
-        backupNames: isDir(backup) ? listDir(backup) : [],
-        names: opts.names ? opts.names.slice() : enabledNames(mods, caseFixed),
+        log: opts.log,
+        index: { app: textIf(F.join(app, "index.html")), backup: textIf(F.join(backup, "index.html")) },
+        loadFiles: () => loadGameFiles(app, backup, F),
+        backupNames: F.isDir(backup) ? F.list(backup).sort() : [],
+        names,
         caseFixed,
-        hasMod: (n) => isFile(path.join(mods, n)),
-        readMod: (n, sig) => readText(path.join(mods, n), { sig }),
+        hasMod: (n) => F.isFile(F.join(mods, n)),
+        readMod: (n, sig) => decode(F.read(F.join(mods, n)), { sig }),
         validate: opts.validate,
         backupLabel: backup,
     });
     out.app = app;
     out.mods = mods;
     return out;
+}
+
+// Put the clean backups back: every .js and index.html in the backup folder, then remove the
+// mods' runtime folders (mods/nest, and KittyPatcher's mods/kitty). Returns how many files.
+function restoreBackups(app, backup, F = nodeFs()) {
+    let count = 0;
+    for (const name of F.list(backup).sort()) {
+        const source = F.join(backup, name);
+        if (F.isFile(source) && (name.endsWith(".js") || name === "index.html")) {
+            F.copy(source, F.join(app, name));
+            count++;
+        }
+    }
+    for (const dir of ["nest", "kitty"]) {
+        const p = F.join(app, "mods", dir);
+        if (F.isDir(p)) F.removeTree(p);
+    }
+    return count;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -532,40 +614,56 @@ function copyFile(src, dest) {
     try { const st = fs.statSync(src); fs.utimesSync(dest, st.atime, st.mtime); } catch (e) { /* times are a nicety */ }
 }
 
+// The file operations writeToDisk and the backup checks need. Node's fs by default; the Android
+// app passes one backed by the folders the user picked (paths there are "/game/..." and "/mods/...").
+//   exists, isFile, isDir, list(dir) -> names, read(p) -> bytes, write(p, text or bytes),
+//   remove(p), removeTree(p), mkdirs(p), copy(src, dest), rename(src, dest), join(...parts), dirname(p)
+function nodeFs() {
+    return {
+        exists: (p) => fs.existsSync(p), isFile, isDir, list: (p) => fs.readdirSync(p), read: (p) => fs.readFileSync(p),
+        write: (p, data) => (typeof data === "string" ? fs.writeFileSync(p, data, "utf8") : fs.writeFileSync(p, data)),
+        remove: (p) => fs.unlinkSync(p), mkdirs: (p) => fs.mkdirSync(p, { recursive: true }), copy: copyFile,
+        removeTree: (p) => fs.rmSync(p, { recursive: true, force: true }),
+        rename: (a, b) => fs.renameSync(a, b), join: (...a) => path.join(...a), dirname: (p) => path.dirname(p),
+    };
+}
+
 // opts.beforeDone(): runs after a successful write, before the DONE line (Python's after_build).
+// opts.fs: the file operations to use (see nodeFs).
 function writeToDisk(result, opts = {}) {
     if (!result.ok) throw new Error("writeToDisk: build failed");
+    const F = opts.fs || nodeFs();
     const { app, mods, files, touched, writeBundles, runtimeJs, index, log } = result;
-    const backup = path.join(mods, "backup");
-    const runtimeDir = path.join(app, "mods", "nest");
-    const indexPath = path.join(app, "index.html");
-    const indexBackup = path.join(backup, "index.html");
-    const previous = isDir(runtimeDir) ? fs.readdirSync(runtimeDir).filter((n) => n.endsWith(".js")) : [];
+    const backup = F.join(mods, "backup");
+    const runtimeDir = F.join(app, "mods", "nest");
+    const indexPath = F.join(app, "index.html");
+    const indexBackup = F.join(backup, "index.html");
+    const previous = F.isDir(runtimeDir) ? F.list(runtimeDir).filter((n) => n.endsWith(".js")) : [];
     const stale = previous.filter((n) => !(n in runtimeJs));
 
-    const targets = writeBundles.map((n) => path.join(app, n)).concat([indexPath],
-        [...new Set([...Object.keys(runtimeJs), ...stale])].map((n) => path.join(runtimeDir, n)));
-    const original = new Map(targets.map((p) => [p, isFile(p) ? fs.readFileSync(p) : null]));
+    const targets = writeBundles.map((n) => F.join(app, n)).concat([indexPath],
+        [...new Set([...Object.keys(runtimeJs), ...stale])].map((n) => F.join(runtimeDir, n)));
+    const original = new Map(targets.map((p) => [p, F.isFile(p) ? F.read(p) : null]));
     try {
-        fs.mkdirSync(backup, { recursive: true });
+        F.mkdirs(backup);
         for (const name of touched) {
-            const b = path.join(backup, name);
-            if (!fs.existsSync(b)) { copyFile(path.join(app, name), b); log.push("Captured original bundle backup " + name); }
+            const b = F.join(backup, name);
+            if (!F.exists(b)) { F.copy(F.join(app, name), b); log.push("Captured original bundle backup " + name); }
         }
-        if (!isFile(indexBackup)) { copyFile(indexPath, indexBackup); log.push("Captured original index.html backup"); }
-        fs.mkdirSync(runtimeDir, { recursive: true });
-        for (const name of writeBundles) fs.writeFileSync(path.join(app, name), files[name], "utf8");
-        for (const name of stale) fs.unlinkSync(path.join(runtimeDir, name));
-        for (const [name, src] of Object.entries(runtimeJs)) fs.writeFileSync(path.join(runtimeDir, name), src, "utf8");
-        fs.writeFileSync(indexPath, index, "utf8");
+        if (!F.isFile(indexBackup)) { F.copy(indexPath, indexBackup); log.push("Captured original index.html backup"); }
+        F.mkdirs(runtimeDir);
+        for (const name of writeBundles) F.write(F.join(app, name), files[name]);
+        for (const name of stale) F.remove(F.join(runtimeDir, name));
+        for (const [name, src] of Object.entries(runtimeJs)) F.write(F.join(runtimeDir, name), src);
+        F.write(indexPath, index);
     } catch (err) {
         result.writeError = err;
         if (opts.onWriteError) opts.onWriteError(err);
         log.push("WRITE FAILURE: " + err.message + "; rolling back game files");
         for (const [p, data] of original) {
             try {
-                if (data === null) { if (fs.existsSync(p)) fs.unlinkSync(p); }
-                else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, data); }
+                if (data === null) { if (F.exists(p)) F.remove(p); }
+                else { F.mkdirs(F.dirname(p)); F.write(p, data); }
             } catch (e) { log.push("ROLLBACK FAILED for " + p + ": " + e.message); }
         }
         return false;
@@ -576,10 +674,83 @@ function writeToDisk(result, opts = {}) {
     return true;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Backup checks before a patch (shared by the patchers and the Android app). F: see nodeFs.
+// ---------------------------------------------------------------------------------------------
+
+const readTextF = (F, p) => decode(F.read(p));
+
+// True when index.html already loads NestPatcher or KittyPatcher scripts but the mods folder has
+// no clean index.html backup: the game's .js files are already modded with no clean copy to patch
+// from, so patching again would MISS (or apply mods twice), and the modded files would be saved
+// as the "original" backup.
+function patchedWithoutBackup(app, backup, F = nodeFs()) {
+    const indexPath = F.join(app, "index.html");
+    if (!F.isFile(indexPath) || F.isFile(F.join(backup, "index.html"))) return false;
+    const source = readTextF(F, indexPath);
+    return cleanIndex(source) !== source;
+}
+
+// The game's own <script src> files in an index.html (NestPatcher/KittyPatcher tags left out).
+function gameScriptNames(source) {
+    const names = new Set();
+    for (const m of source.matchAll(/<script\b[^>]*\bsrc=["']?([^"'\s>]+)/gi)) {
+        const low = m[1].toLowerCase();
+        if (!low.startsWith("mods/kitty/") && !low.startsWith("mods/nest/")) names.add(m[1]);
+    }
+    return names;
+}
+
+// True when the clean index.html backup belongs to another TiTS version than the game. After an
+// update main.<hash>.js gets a new name, so the old backup would point the game at files that no
+// longer exist (black screen), and Restore would put the old game's page back.
+function backupFromOtherGameVersion(app, backup, F = nodeFs()) {
+    const indexPath = F.join(app, "index.html"), backupPath = F.join(backup, "index.html");
+    if (!(F.isFile(indexPath) && F.isFile(backupPath))) return false;
+    const current = gameScriptNames(readTextF(F, indexPath));
+    const saved = gameScriptNames(readTextF(F, backupPath));
+    return current.size > 0 && saved.size > 0 && !(current.size === saved.size && [...current].every((n) => saved.has(n)));
+}
+
+// time.strftime("%Y-%m-%d_%H-%M-%S"), local time
+function stamp() {
+    const d = new Date(), z = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "_" + z(d.getHours()) + "-" +
+        z(d.getMinutes()) + "-" + z(d.getSeconds());
+}
+
+// Move a backup made for another TiTS version out of the way. Returns true when it did.
+function setAsideOldBackup(app, backup, log, dryRun = false, F = nodeFs()) {
+    if (!backupFromOtherGameVersion(app, backup, F)) return false;
+    if (dryRun) {
+        log("NOTE: the backups in " + backup + " are from a different TiTS version than the game.");
+        log("  A real patch will move them aside (to backup-old-...) and make fresh ones from this game.");
+        return false;
+    }
+    const target = backup.replace(/[\\/]+$/, "") + "-old-" + stamp();
+    F.rename(backup, target);
+    // Bundles the update didn't change keep their file name (it is a hash of the content), so
+    // their clean copies are still right: keep using those.
+    let kept = 0;
+    for (const name of F.list(target)) {
+        if (name.endsWith(".js") && F.isFile(F.join(app, name))) {
+            F.mkdirs(backup);
+            F.copy(F.join(target, name), F.join(backup, name));
+            kept++;
+        }
+    }
+    log("NOTE: the backups were made for a different TiTS version (the game was updated).");
+    if (kept) log("  Kept the clean copies of " + kept + " game file(s) the update didn't change.");
+    log("  Moved them to " + target + " and will make fresh ones from this game.");
+    log("  You can delete that folder once the game works.");
+    return true;
+}
+
 return {
     RUNTIME_NAME, build, buildCore, writeToDisk, parseMod, parseModText, enabledNames, enabledNamesFromText, modOrder,
     loadGameFiles, locate,
     needlePattern, needleIn, needleCount, replaceFirst, scan, replaceAt, cleanIndex, makeRuntime, checkJs, basenameKey,
-    sameModTwice, decode, copyFile, readText, strip,
+    sameModTwice, decode, copyFile, readText, strip, nodeFs, restoreBackups, modRows, rewriteEnabled, patchedWithoutBackup, gameScriptNames,
+    backupFromOtherGameVersion, setAsideOldBackup, stamp,
 };
 });

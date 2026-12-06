@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.NestPatcher" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="colorPrimary">#8F5AD6</item>
-        <item name="colorAccent">#C48CFF</item>
+    <style name="Theme.NestPatcher" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#8F5AD6</item>
+        <item name="android:colorAccent">#C48CFF</item>
+        <item name="android:windowBackground">#2C3649</item>
+        <item name="android:statusBarColor">#2C3649</item>
+        <item name="android:navigationBarColor">#2C3649</item>
     </style>
 </resources>

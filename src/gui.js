@@ -46,67 +46,24 @@ function rememberLine(message) {
 }
 S.LOG_HOOKS.push(rememberLine);
 
-const COMMENTED = /^#\s*([^\s#]+\.(?:mod|js))\s*$/i;
-const enabledLines = () => P.E.decode(fs.readFileSync(S.ENABLED), { sig: true }).split(/\r\n|\r|\n/);
+const enabledText = () => (P.isFile(S.ENABLED) ? P.E.decode(fs.readFileSync(S.ENABLED), { sig: true }) : null);
 
-// Every mod file in the mods folder plus every name enabled.txt asks for.
+// Every mod file in the mods folder plus every name enabled.txt asks for (see engine.modRows).
 function modRows() {
     if (!P.isDir(S.MODS)) return [];
-    const hasList = P.isFile(S.ENABLED);
-    const on = new Set(hasList ? P.enabledNames() : []);
     const files = P.sorted(fs.readdirSync(S.MODS).filter((n) => /\.(mod|js)$/i.test(n) && !n.startsWith("._") &&
         P.isFile(path.join(S.MODS, n))));
-    // Keep enabled.txt's order, including mods that are switched off with #.
-    const listed = [];
-    if (hasList) {
-        const lines = enabledLines();
-        if (lines.length && lines[lines.length - 1] === "") lines.pop();
-        const fix = {};
-        for (const raw of lines) {
-            const stripped = P.E.strip(raw);
-            const active = P.E.strip(stripped.split("#")[0]);
-            const commented = stripped.match(COMMENTED);
-            const name = active ? P.E.enabledNamesFromText(active, files, fix)[0] || active : commented ? commented[1] : "";
-            if (name && !listed.includes(name) && (active || files.includes(name))) listed.push(name);
-        }
-    }
-    const order = listed.concat(files.filter((n) => !listed.includes(n)));
-    return order.map((name) => {
-        const p = path.join(S.MODS, name);
-        const isF = P.isFile(p);
-        return { name, on: on.has(name), missing: !isF, kind: name.toLowerCase().endsWith(".js") ? "script" : "patch",
-            size: isF ? fs.statSync(p).size : 0 };
-    });
+    return P.E.modRows(enabledText(), files).map((row) => ({ ...row, kind: row.name.toLowerCase().endsWith(".js") ? "script" : "patch",
+        size: row.missing ? 0 : fs.statSync(path.join(S.MODS, row.name)).size }));
 }
 
-// Rewrite enabled.txt: keep its order and notes, comment out mods turned off, add newly ticked
-// mods at the end. The old file is kept as enabled.txt.bak.
+// Rewrite enabled.txt (see engine.rewriteEnabled). The old file is kept as enabled.txt.bak.
 function writeEnabled(turnOn) {
-    turnOn = turnOn.filter(Boolean);
-    const wanted = new Set(turnOn);
-    let lines = [];
-    if (P.isFile(S.ENABLED)) {
-        lines = enabledLines();
-        if (lines.length && lines[lines.length - 1] === "") lines.pop();
-        P.E.copyFile(S.ENABLED, S.ENABLED + ".bak");
-    }
-    const out = [], seen = new Set();
-    for (const raw of lines) {
-        const stripped = P.E.strip(raw);
-        const active = P.E.strip(stripped.split("#")[0]);
-        const commented = stripped.match(COMMENTED);
-        if (active) {
-            seen.add(active);
-            out.push(wanted.has(active) ? raw : "# " + active);
-        } else if (commented && !seen.has(commented[1])) {
-            const name = commented[1];
-            seen.add(name);
-            out.push(wanted.has(name) ? name : raw);
-        } else out.push(raw);
-    }
-    for (const name of turnOn) if (!seen.has(name)) out.push(name);
-    P.writeText(S.ENABLED, out.join("\n") + "\n");
-    say("Saved enabled.txt (" + wanted.size + " mods on). Old copy: enabled.txt.bak");
+    const old = enabledText();
+    if (old !== null) P.E.copyFile(S.ENABLED, S.ENABLED + ".bak");
+    const text = P.E.rewriteEnabled(old, turnOn);
+    P.writeText(S.ENABLED, text);
+    say("Saved enabled.txt (" + new Set(turnOn.filter(Boolean)).size + " mods on). Old copy: enabled.txt.bak");
 }
 
 function launch(cmd, args) {

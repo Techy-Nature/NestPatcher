@@ -48,12 +48,7 @@ const expandUser = (p) => (p === "~" || p.startsWith("~/") || p.startsWith("~\\"
 const readText = (p) => E.decode(fs.readFileSync(p));
 const writeText = (p, text) => fs.writeFileSync(p, text, "utf8");
 const rmTree = (p) => fs.rmSync(p, { recursive: true, force: true });
-// time.strftime("%Y-%m-%d_%H-%M-%S"), local time
-function stamp() {
-    const d = new Date(), z = (n) => String(n).padStart(2, "0");
-    return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "_" + z(d.getHours()) + "-" +
-        z(d.getMinutes()) + "-" + z(d.getSeconds());
-}
+const stamp = () => E.stamp();
 // Python's repr() of a str, for the source-search report.
 function pyRepr(s) {
     const q = s.includes("'") && !s.includes('"') ? '"' : "'";
@@ -301,66 +296,11 @@ function enabledNames() {
 
 function loadGameFiles() { return E.loadGameFiles(S.APP, S.BACKUP); }
 
-// True when index.html already loads NestPatcher or KittyPatcher scripts but the mods folder
-// has no clean index.html backup: the game's .js files are already modded with no clean copy to
-// patch from, so patching again would MISS (or apply mods twice), and the modded files would be
-// saved as the "original" backup.
-function patchedWithoutBackup() {
-    const indexPath = path.join(S.APP, "index.html");
-    if (!isFile(indexPath) || isFile(path.join(S.BACKUP, "index.html"))) return false;
-    const source = readText(indexPath);
-    return E.cleanIndex(source) !== source;
-}
-
-// The game's own <script src> files in an index.html (NestPatcher/KittyPatcher tags left out).
-function gameScriptNames(source) {
-    const names = new Set();
-    for (const m of source.matchAll(/<script\b[^>]*\bsrc=["']?([^"'\s>]+)/gi)) {
-        const src = m[1];
-        const low = src.toLowerCase();
-        if (!low.startsWith("mods/kitty/") && !low.startsWith("mods/nest/")) names.add(src);
-    }
-    return names;
-}
-
-// True when the clean index.html backup belongs to another TiTS version than the game. After an
-// update main.<hash>.js gets a new name, so the old backup would point the game at files that no
-// longer exist (black screen), and Restore would put the old game's page back.
-function backupFromOtherGameVersion() {
-    const indexPath = path.join(S.APP, "index.html");
-    const backupPath = path.join(S.BACKUP, "index.html");
-    if (!(isFile(indexPath) && isFile(backupPath))) return false;
-    const current = gameScriptNames(readText(indexPath));
-    const saved = gameScriptNames(readText(backupPath));
-    return current.size > 0 && saved.size > 0 && !(current.size === saved.size && [...current].every((n) => saved.has(n)));
-}
-
-// Move a backup made for another TiTS version out of the way. Returns true when it did.
-function setAsideOldBackup(dryRun = false) {
-    if (!backupFromOtherGameVersion()) return false;
-    if (dryRun) {
-        log("NOTE: the backups in " + S.BACKUP + " are from a different TiTS version than the game.");
-        log("  A real patch will move them aside (to backup-old-...) and make fresh ones from this game.");
-        return false;
-    }
-    const target = S.BACKUP.replace(/[\\/]+$/, "") + "-old-" + stamp();
-    fs.renameSync(S.BACKUP, target);
-    // Bundles the update didn't change keep their file name (it is a hash of the content), so
-    // their clean copies are still right: keep using those.
-    let kept = 0;
-    for (const name of listDir(target)) {
-        if (name.endsWith(".js") && isFile(path.join(S.APP, name))) {
-            fs.mkdirSync(S.BACKUP, { recursive: true });
-            E.copyFile(path.join(target, name), path.join(S.BACKUP, name));
-            kept++;
-        }
-    }
-    log("NOTE: the backups were made for a different TiTS version (the game was updated).");
-    if (kept) log("  Kept the clean copies of " + kept + " game file(s) the update didn't change.");
-    log("  Moved them to " + target + " and will make fresh ones from this game.");
-    log("  You can delete that folder once the game works.");
-    return true;
-}
+// The backup checks live in the shared engine (the Android app uses them too).
+const patchedWithoutBackup = () => E.patchedWithoutBackup(S.APP, S.BACKUP);
+const gameScriptNames = (source) => E.gameScriptNames(source);
+const backupFromOtherGameVersion = () => E.backupFromOtherGameVersion(S.APP, S.BACKUP);
+const setAsideOldBackup = (dryRun = false) => E.setAsideOldBackup(S.APP, S.BACKUP, log, dryRun);
 
 function alreadyPatchedHelp() {
     log("STOP: this game copy was already patched, but " + S.BACKUP + " has no clean backup of it.");
@@ -756,16 +696,9 @@ function restoreOriginals() {
         if (typeof running === "string") log("  Found: " + running);
         return 1;
     }
-    let count = 0;
-    for (const name of sorted(listDir(S.BACKUP))) {
-        const source = path.join(S.BACKUP, name);
-        if (isFile(source) && (name.endsWith(".js") || name === "index.html")) {
-            E.copyFile(source, path.join(S.APP, name));
-            count++;
-        }
-    }
-    if (isDir(S.RUNTIME_DIR)) rmTree(S.RUNTIME_DIR);
     removeKittyRuntime();
+    const count = E.restoreBackups(S.APP, S.BACKUP);
+    if (isDir(S.RUNTIME_DIR)) rmTree(S.RUNTIME_DIR);
     log("RESTORED " + count + " original files and removed mods/nest. Backups were kept.");
     return 0;
 }

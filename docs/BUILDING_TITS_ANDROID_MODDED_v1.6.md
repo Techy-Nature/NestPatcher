@@ -1,6 +1,6 @@
 # Building a Modded TiTS Android APK with NestPatcher
 
-For **NestPatcher Android patcher 1.6** and the **NestPatcher Android app 0.10** (part of the Patchers_v1.13 release). NestPatcher is based on KittyPatcher by LibraKitty, but it is not KittyPatcher: don't use both on the same game.
+For **NestPatcher Android patcher 1.6** and the **NestPatcher Android app 1.0** (part of the Patchers_v1.13 release). NestPatcher is based on KittyPatcher by LibraKitty, but it is not KittyPatcher: don't use both on the same game.
 
 This guide takes the game you extracted with [EXTRACTING_TITS_ANDROID_APK_v1.6.md](EXTRACTING_TITS_ANDROID_APK_v1.6.md), patches your mods into it, packs it back into an APK, signs it, and installs it. Everything happens on the phone, in **Termux**. Signing runs in **Debian through `proot-distro`**, because Termux's own Java crashes on some Android 16 phones.
 
@@ -108,7 +108,7 @@ ls -lh extracted/apk/assets/www/index.html
    ls TITS-Patcher/
    ```
 
-**Prefer an app to Termux for this part?** The **NestPatcher Android app** (`NestPatcher_Android_App_v0.10.apk`, same release) runs this exact patcher with buttons instead of commands. See step 6B. You still need Termux for packing and signing (steps 9 to 15).
+**Prefer an app to Termux?** The **NestPatcher Android app** (`NestPatcher_Android_App_v1.0.apk`, same release) patches the unpacked game with buttons instead of commands (step 6B). Its **Game APK** tab goes further: it builds, signs and installs a modded TiTS from the original APK by itself, with no Termux and no unpacking at all. See [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md).
 
 ---
 
@@ -169,10 +169,10 @@ From `TITS-Modding`:
 
 ## 6B. Test, then patch (NestPatcher app)
 
-1. Install `NestPatcher_Android_App_v0.10.apk` and allow file access (full steps in [Guide_Android_App_v0.10.md](Guide_Android_App_v0.10.md)).
-2. Step 2: leave **Android (default): NestPatcher_TiTS_Android** picked.
-3. Step 3: the folder is already `/storage/emulated/0/git.gay-repos/TITS-Modding`. Tap **Check folders**. Every line should say `OK`.
-4. Step 4: tap **Test my mods**. If it's clean, tap **Patch the game**.
+1. Install `NestPatcher_Android_App_v1.0.apk` (full steps in [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md)).
+2. **Mods** tab: **Pick** your `TITS-Modding` folder (the app uses its `mods` folder).
+3. **Game folder** tab: **Pick** the same `TITS-Modding` folder (the app finds `extracted/apk/assets/www`).
+4. Tap **Check only**. If the log is clean, tap **Patch**.
 5. Go back to Termux for step 9.
 
 ---

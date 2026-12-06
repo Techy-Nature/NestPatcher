@@ -72,9 +72,6 @@ jobs:
       - name: Android patcher edge cases (BOM, capital letters, game update)
         if: runner.os == 'Linux'
         run: python tests/test_android_patcher.py patchers/NestPatcher_TiTS_Android_v*.py
-      - name: Android app runs every patcher
-        if: runner.os == 'Linux'
-        run: python tests/test_android_harness.py
       - name: squashfs-tools for the AppImage export test
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y squashfs-tools
@@ -162,10 +159,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      # Chaquopy needs a matching Python on the build machine.
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       # GitHub's Ubuntu runners already have the Android SDK (ANDROID_HOME), with licenses accepted.
       - uses: gradle/actions/setup-gradle@v4
         with:
