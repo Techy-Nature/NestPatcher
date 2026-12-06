@@ -1,7 +1,7 @@
 # Clothing Slot
 
 Lets Steele wear clothes with armor: a dress, suit or jumpsuit under it, or a coat or jacket over
-it. Files: `TN_ClothingSlot_v3.1.mod` and `TN_ClothingSlot_v3.1.js` (both go in `enabled.txt`).
+it. Files: `TN_ClothingSlot_v3.2.mod` and `TN_ClothingSlot_v3.2.js` (both go in `enabled.txt`).
 
 ## Where it is
 

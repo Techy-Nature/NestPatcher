@@ -1,8 +1,8 @@
-/* TN Clothing Slot for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
+/* TN Clothing Slot for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
    Gives Steele a Clothing slot next to the Armor slot, so clothes can be worn with armor:
    a dress, suit or jumpsuit goes under the armor, and a coat or jacket goes over it.
 
-   TN_ClothingSlot_v3.1.mod adds the slot (equippedItems.tnClothing) and points the game's
+   TN_ClothingSlot_v3.2.mod adds the slot (equippedItems.tnClothing) and points the game's
    stat totals, nudity checks, gear descriptions and clothing removal at it. This file
    holds the logic those blocks call:
 
@@ -263,13 +263,13 @@
             return null;
         }
     };
-    // The game puts the "Current Equipment" title last; the Clothing row goes just above it.
+    // The .mod puts the Clothing row last inside equipmentContent, under Tent / Accessory, so the
+    // game's own slot rules size it. order keeps it last if another mod adds a row after it.
     function addCss() {
         if (document.getElementById("tn-clothing-slot-css")) return;
         var st = document.createElement("style");
         st.id = "tn-clothing-slot-css";
-        st.textContent = ".equipmentCard .equipmentContent .equipmentRow.tnClothRow{order:1}" +
-            ".equipmentCard .equipmentContent .equipmentFooter{order:2}";
+        st.textContent = ".equipmentCard .equipmentContent .equipmentRow.tnClothRow{order:1}";
         (document.head || document.documentElement).appendChild(st);
     }
 

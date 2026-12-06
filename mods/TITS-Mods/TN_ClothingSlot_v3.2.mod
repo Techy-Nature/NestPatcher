@@ -1,9 +1,9 @@
 Name: Clothing Slot
 Author: TN
-# TN_ClothingSlot (Modv3.1) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
+# TN_ClothingSlot (Modv3.2) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
 # Gives Steele a Clothing slot next to the Armor slot, so clothes can be worn with armor:
 # a dress, suit, uniform or jumpsuit goes under the armor, and a coat or jacket goes over it.
-# Needs TN_ClothingSlot_v3.1.js (the slot logic, the panel box and the settings).
+# Needs TN_ClothingSlot_v3.2.js (the slot logic, the panel box and the settings).
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 #
 # Which items fit: the game's own clothing items (item type Clothing, 75 of them in 0.9.169:
@@ -158,12 +158,16 @@ W:
 
 # ===== Inventory screen =====
 
-# ClothingSlot part 19 of 21: the Clothing box (left side, under Tent), just above the
-# "Current Equipment" title
+# ClothingSlot part 19 of 21: the Clothing box (left side, under Tent). Its row goes last inside
+# the panel's equipmentContent block, the one that holds the other slot rows, so it gets the
+# game's slot size and look. (Modv3.1 put it after the "Current Equipment" title, outside that
+# block, where nothing sized it: the empty slot's icon, a no sign, filled the whole panel.)
+# The needle starts at the bracket that closes that block, so it also matches when Second
+# Accessory has already added its row there.
 Rep [main.js]:
-@@l@@.createElement("span",{className:"title center"},"Current Equipment")))}}]),
+),@@l@@.createElement("div",{className:"equipmentFooter"},@@l@@.createElement("span",{className:"title center"},"Current Equipment")))}}]),
 W:
-@@l@@.createElement("span",{className:"title center"},"Current Equipment")),window.tnClothRow?window.tnClothRow(@@l@@,this):null)}}]),
+,window.tnClothRow?window.tnClothRow(@@l@@,this):null),@@l@@.createElement("div",{className:"equipmentFooter"},@@l@@.createElement("span",{className:"title center"},"Current Equipment")))}}]),
 
 # ClothingSlot part 20 of 21: taking off the armor leaves the clothes on (they move into the Armor slot)
 Rep [main.js]:
