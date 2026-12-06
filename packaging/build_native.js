@@ -35,6 +35,7 @@ const builder = require("../src/build.js");
 const zip = require("../src/zip.js");
 const plist = require("../src/plist.js");
 const X = require("../src/export.js");
+const PE = require("./pe_resources.js");
 
 const VERSION = config.VARIANTS.linux.version;
 const NAME = "NestPatcher_v" + VERSION;
@@ -140,7 +141,19 @@ function bundle(kind) {
 }
 
 async function buildWindows(buildNode) {
-    const exe = seaBuild(buildNode, bundle("windows"), await nodeBinary("win-x64"), path.join(DIST, NAME + ".exe"));
+    // NestPatcher's icon and version info go into node.exe first; --build-sea then adds the
+    // patcher to that file's resources.
+    const branded = path.join(WORK, "node-nestpatcher.exe");
+    fs.writeFileSync(branded, PE.setIconAndVersion(fs.readFileSync(await nodeBinary("win-x64")),
+        fs.readFileSync(path.join(REPO, "src", "launcher", "nestpatcher.ico")), {
+            version: VERSION,
+            strings: {
+                CompanyName: "Techy-Nest", FileDescription: "NestPatcher", ProductName: "NestPatcher",
+                FileVersion: VERSION, ProductVersion: VERSION, InternalName: "NestPatcher",
+                OriginalFilename: NAME + ".exe", Comments: "Mods for Trials in Tainted Space. Based on KittyPatcher by LibraKitty. Runs on Node.js " + NODE_VER + ".",
+            },
+        }));
+    const exe = seaBuild(buildNode, bundle("windows"), branded, path.join(DIST, NAME + ".exe"));
     say("built " + exe);
 }
 

@@ -91,7 +91,10 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
     each slice of a universal file) passes both slices. Not run on a real Mac. Its `nestmods/` sits
     next to the `.app`.
   - `NestPatcher_TiTS_Android_v2.0.js` for Termux.
-  - Still missing: the NestPatcher icon and version info inside the `.exe` (it shows Node's).
+  - The `.exe` has NestPatcher's icon and version info: `packaging/pe_resources.js` rewrites
+    `node.exe`'s resource table into a new section (no rcedit/windres) before `--build-sea` adds the
+    patcher. Node's manifest is kept byte for byte; Node's Authenticode signature is dropped (it no
+    longer matched). 7-Zip reads back all 7 icon sizes and the version block; it runs under Wine.
 - [x] In-game loader from the patcher: `--install-loader`, `--uninstall-loader`, `--absolute`, run
       through `loader/install.js` (now a module with the same command line: output and files
       identical to before in every case). The loader files are embedded in the bundle.
