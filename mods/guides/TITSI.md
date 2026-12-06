@@ -53,7 +53,7 @@ In Termux, from your `TITS-Modding` folder, after patching:
    It reads your untouched APK in `original/`, so running it again is safe. It ends with
    `App name: <old name> -> TITSI`, `App icon: the TITSI picture` and the list it wrote to
    `extracted/apk/TITSI-files.txt`.
-2. Pack the APK as in step 9 of `BUILDING_TITS_ANDROID_MODDED_v1.6.md`. The new line there adds
+2. Pack the APK as in step 9 of `BUILDING_TITS_ANDROID_MODDED_v2.0.md`. The new line there adds
    every file on that list:
 
    ```bash

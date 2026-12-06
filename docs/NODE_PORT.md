@@ -122,7 +122,10 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
       real Windows, releases named from `src/config.js`. Python only for `loader/difftest.js`.
 - [x] Python moved to `reference/python/` (patchers, sources, tests, bundle script, C launcher,
       `make_apk.py`); README updated.
-- [ ] The user guides in `docs/` (Windows, Linux, Mac, GUI) still describe the 1.x Python downloads.
+- [x] User guides for 2.0: `Guide_Windows_v2.0.md`, `Guide_Linux_v2.0.md`, `Guide_Mac_v2.0.md`, `Guide_GUI_v2.0.md`
+      (the control panel, plus `--install-loader`), `Guide_Export_Mac_AppImage_v2.0.md`, and the Termux
+      guides `EXTRACTING_/BUILDING_TITS_ANDROID_*_v2.0.md` (`node` instead of `python`). The 1.x guides
+      stay in git history.
 
 ## Native programs: findings (Node 26.14.0)
 

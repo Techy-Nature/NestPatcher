@@ -1,6 +1,6 @@
-# Making a Mac app or a Linux AppImage from the patched game: step by step
+# Making a Mac app or a Linux AppImage from the patched game (NestPatcher 2.0): step by step
 
-> Needs NestPatcher **1.6 or newer** (Windows or Linux command line), the **GUI 0.7 or newer**, or the **Mac patcher 1.6 or newer**. Based on KittyPatcher by LibraKitty.
+> For **NestPatcher 2.0** (Windows, Linux and macOS). Older versions (1.6 or newer, GUI 0.7 or newer) work the same way. Based on KittyPatcher by LibraKitty.
 
 Normally NestPatcher changes the game where it sits. **Export** goes one step further: it takes the patched game and packs it into something you can copy to another computer and just open:
 
@@ -32,15 +32,15 @@ Your mods are inside the export, exactly as they were when you made it. **Patch 
 | Windows | ✅ | ✅ |
 | Linux | ✅ | ✅ (faster with `squashfs-tools`) |
 | Mac | ✅ (unpacked and signed for you) | ✅ |
-| Android app / Termux | ✅ | ✅ |
+| Termux (NestPatcher 1.x) | ✅ | ✅ |
 
-The AppImage is packed with `mksquashfs` when it's installed. Everywhere else (Android, Windows, Mac) NestPatcher uses its own built-in packer, which makes the same kind of file, just more slowly (a few minutes on a phone).
+The AppImage is packed with `mksquashfs` when it's installed. Everywhere else (Windows, Mac, Termux) NestPatcher uses its own built-in packer, which makes the same kind of file, just more slowly (a few minutes on a phone).
 
 ---
 
 ## Using the GUI (easiest)
 
-1. Start NestPatcher GUI 0.15 and check the **Setup** tab: game found, mods found.
+1. Open NestPatcher (double-click it) and check the **Setup** tab: game found, mods found.
 2. Go to **2. Patch** and press **Patch the game**. Wait for `DONE`.
 3. In the card **Make an app to play on another computer**, choose **Computer it is for**:
    - **Intel or AMD (x64)**: works on every Mac (Apple Silicon runs it through Rosetta) and on normal Linux PCs.
@@ -49,9 +49,9 @@ The AppImage is packed with `mksquashfs` when it's installed. Everywhere else (A
 4. Press **Make Mac app** or **Make AppImage**.
 5. When the log says `DONE`, press **Open NestExports folder**. Your file is there.
 
-## On a Mac, or from the Android app, with only the Windows game
+## On a Mac with only the Windows game
 
-The Mac patcher (1.6 or newer) takes the Windows game folder (the one with `TiTS.exe`) directly: it patches it and makes TiTS.app in one go. Steps are in [NestPatcher_Mac_Guide_v1.9.md](NestPatcher_Mac_Guide_v1.9.md), section "Only have the Windows game". In the Android app, pick the Mac patcher and choose the Windows game folder.
+NestPatcher for Mac takes the Windows game folder (the one with `TiTS.exe`) directly: it patches it and makes TiTS.app in one go. Steps are in [Guide_Mac_v2.0.md](Guide_Mac_v2.0.md), section "Only have the Windows game".
 
 ## Using the command line
 
@@ -60,29 +60,29 @@ Open a terminal in your NestPatcher folder (where `nestmods` is).
 **Linux:**
 ```bash
 # 1. Patch
-python3 NestPatcher_TiTS_Linux_v1.13.py
+./NestPatcher_v2.0-x86_64.AppImage --patch
 # 2a. Make the AppImage
-python3 NestPatcher_TiTS_Linux_v1.13.py --export-appimage
+./NestPatcher_v2.0-x86_64.AppImage --export-appimage
 # 2b. Make the Mac app
-python3 NestPatcher_TiTS_Linux_v1.13.py --export-mac
+./NestPatcher_v2.0-x86_64.AppImage --export-mac
 ```
 
-**Windows:**
-```bat
-py NestPatcher_TiTS_Windows_v1.13.py
-py NestPatcher_TiTS_Windows_v1.13.py --export-mac
+**Windows (PowerShell):**
+```
+.\NestPatcher_v2.0.exe --patch
+.\NestPatcher_v2.0.exe --export-mac
 ```
 
-Or use the menu (`./nestpatcher_linux_v1.13.sh` or `NestPatcher_Windows_v1.13.bat`): option **7** makes the Mac app, option **8** the AppImage.
+Or use the menu (`--menu`): option **7** makes the Mac app, option **8** the AppImage.
 
-Since CLI 1.13 / GUI 0.15, without `--arch` the AppImage is always **x86_64** (Intel or AMD), the kind nearly every Linux PC and the Steam Deck run, even when you make it on an ARM phone, tablet or Mac. The one exception is a game that is already an ARM Linux build: then its own Electron is kept.
+Without `--arch` the AppImage is always **x86_64** (Intel or AMD), the kind nearly every Linux PC and the Steam Deck run, even when you make it on an ARM phone, tablet or Mac. The one exception is a game that is already an ARM Linux build: then its own Electron is kept.
 
 The file goes into `NestExports` inside your mods folder (for example `nestmods/NestExports`). Extra options:
 
 | Option | What it does |
 |---|---|
 | `--arch arm64` | Build for Apple Silicon Macs or ARM Linux instead of x64. |
-| `--arch both` | Make two files, one x64 and one arm64 (CLI 1.13 / GUI 0.15 or newer). |
+| `--arch both` | Make two files, one x64 and one arm64. |
 | `--out FOLDER` | Save somewhere else. |
 | `--electron 28.3.3` | Use this Electron version instead of the game's own. |
 | `--electron-zip FILE` | Use an Electron zip you downloaded yourself (no internet needed). |
@@ -125,9 +125,9 @@ If nothing happens, run it from a terminal to see why:
 
 ## Opening the Mac app
 
-**If you made it on a Mac (GUI):** it's already unpacked and signed in `NestExports/TiTS_v..._NestPatched_macOS-.../TiTS.app`. Drag it to **Applications** and double-click it.
+**If you made it on a Mac:** it's already unpacked and signed in `NestExports/TiTS_v..._NestPatched_macOS-.../TiTS.app`. Drag it to **Applications** and double-click it.
 
-**If you made it on Windows, Linux or Android:** NestPatcher has already signed the app (built-in ad-hoc signing, the same kind `codesign --sign -` makes). No Terminal needed:
+**If you made it on Windows or Linux:** NestPatcher has already signed the app (built-in ad-hoc signing, the same kind `codesign --sign -` makes). No Terminal needed:
 
 1. Copy the zip to the Mac (USB stick, AirDrop, cloud drive...).
 2. Double-click the zip on the Mac to unzip it. **Unzip on the Mac, not on Windows**: Windows loses the links inside the app and it won't open.

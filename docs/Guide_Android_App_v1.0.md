@@ -64,7 +64,7 @@ The modded game is signed with a key the app makes on the first build. Android o
 3. **Patch** writes the mods into the game folder. The first patch saves clean copies of the files it changes in the mods folder's `backup` folder; every later patch starts from those, so turning a mod off really removes it.
 4. **Restore** puts the clean copies back and removes the mods.
 
-To play a patched game folder you still pack and sign it into an APK yourself (steps 9 to 16 of [BUILDING_TITS_ANDROID_MODDED_v1.6.md](BUILDING_TITS_ANDROID_MODDED_v1.6.md)). The **Game APK** tab does all of that for you, so most people won't need this tab.
+To play a patched game folder you still pack and sign it into an APK yourself (steps 9 to 16 of [BUILDING_TITS_ANDROID_MODDED_v2.0.md](BUILDING_TITS_ANDROID_MODDED_v2.0.md)). The **Game APK** tab does all of that for you, so most people won't need this tab.
 
 ## 5. Log tab
 
