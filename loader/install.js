@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 // Install or remove the NestPatcher in-memory loader in a TiTS (Electron) game folder.
-//   node loader/install.js <game folder | resources/app> [--mods <nestmods folder>]
+//   node loader/install.js <game folder | resources/app> [--mods <nestmods folder>] [--absolute]
 //   node loader/install.js <game folder | resources/app> --uninstall
 // Installing copies the loader to resources/app/tn-loader/ and points package.json "main" at
 // it (the rest of package.json is left byte for byte). Nothing else in the game is touched.
 // A game update replaces package.json: run this again afterwards.
+// config.json stores the mods folder relative to resources/app (e.g. "../../nestmods"), so the game
+// folder still works when moved or mounted at another path; --absolute stores the full path instead.
 "use strict";
 const fs = require("fs");
 const path = require("path");
 
 const args = process.argv.slice(2);
-const target = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--mods");
+const target = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--mods");
 const modsArg = args.includes("--mods") ? args[args.indexOf("--mods") + 1] : null;
 if (!target) { console.error(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 7).join("\n")); process.exit(2); }
 
@@ -42,8 +44,12 @@ if (args.includes("--uninstall")) {
 
 const originalMain = currentMain === LOADER_MAIN ? (oldConfig.originalMain || "main.js") : currentMain;
 if (!fs.existsSync(path.join(app, originalMain))) { console.error("The game's main file " + originalMain + " is missing"); process.exit(1); }
-let mods = modsArg ? path.resolve(modsArg) : (oldConfig.mods || path.join(game, "nestmods"));
-if (!fs.existsSync(mods)) console.warn("Warning: mods folder " + mods + " does not exist (yet).");
+// The mods folder as an absolute path; a relative config entry is relative to resources/app.
+const modsAbs = modsArg ? path.resolve(modsArg) : (oldConfig.mods ? path.resolve(app, oldConfig.mods) : path.join(game, "nestmods"));
+if (!fs.existsSync(modsAbs)) console.warn("Warning: mods folder " + modsAbs + " does not exist (yet).");
+// Stored relative to resources/app unless --absolute (or no relative path exists, e.g. another drive).
+const rel = path.relative(app, modsAbs);
+const mods = args.includes("--absolute") || !rel || path.isAbsolute(rel) ? modsAbs : rel.split(path.sep).join("/");
 
 fs.mkdirSync(dest, { recursive: true });
 for (const f of ["loader.js", "engine.js", "ui.js", "build-worker.js"]) fs.copyFileSync(path.join(__dirname, f), path.join(dest, f));
@@ -55,5 +61,5 @@ if (currentMain !== LOADER_MAIN) {
 }
 console.log("Installed the loader in " + dest);
 console.log('  package.json "main": ' + LOADER_MAIN + " (game's own: " + originalMain + ")");
-console.log("  mods folder: " + mods);
+console.log("  mods folder: " + mods + (mods === modsAbs ? "" : " (relative to resources/app: " + modsAbs + ")"));
 console.log("Start the game as usual; the mod list shows in the game window.");
