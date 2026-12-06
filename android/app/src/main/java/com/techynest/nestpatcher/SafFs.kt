@@ -68,6 +68,14 @@ class SafFs(private val context: Context, private val roots: () -> Map<String, U
 
     fun write(path: String, data: ByteArray) = openWrite(path).use { it.write(data) }
 
+    // A file to read as a stream: for big files.
+    fun openRead(path: String): java.io.InputStream {
+        val w = where(path)
+        val e = w.entry ?: throw FileNotFoundException("$path: not found")
+        if (e.dir) throw FileNotFoundException("$path: is a folder")
+        return context.contentResolver.openInputStream(docUri(w.tree, e.id)) ?: throw FileNotFoundException("$path: can't open")
+    }
+
     // A file to write from the start (made if it isn't there), as a stream: for big files.
     fun openWrite(path: String): java.io.OutputStream {
         val w = where(path)

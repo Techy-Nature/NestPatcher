@@ -54,13 +54,14 @@ class MainActivity : Activity() {
         const val EXPORT_KEY = 4
         const val IMPORT_KEY = 5
         const val PICK_WINGAME = 6
+        const val SAVE_DESKTOP = 7
         const val INSTALL_ACTION = "com.techynest.nestpatcher.INSTALLED"
         const val GAME_PACKAGE = "com.fenoxo.tits"
         var current: MainActivity? = null
     }
 
     fun roots(): Map<String, Uri> =
-        listOf("game", "mods").mapNotNull { k -> prefs.getString("tree:$k", null)?.let { k to Uri.parse(it) } }.toMap()
+        listOf("game", "mods", "out").mapNotNull { k -> prefs.getString("tree:$k", null)?.let { k to Uri.parse(it) } }.toMap()
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -160,6 +161,14 @@ class MainActivity : Activity() {
                     prefs.edit().putString("tree:wingame", uri.toString()).putString("label:wingame", treeLabel(uri)).apply()
                     event(JSONObject().put("type", "picked").put("kind", "wingame"))
                 }
+                SAVE_DESKTOP -> thread {
+                    try {
+                        val path = prefs.getString("desktopPath", null) ?: throw IllegalStateException("there is no finished build")
+                        event(JSONObject().put("type", "progress").put("text", "Saving a copy as ${displayName(uri)}..."))
+                        contentResolver.openOutputStream(uri, "wt")!!.use { o -> fs.openRead(path).use { it.copyTo(o, 1 shl 20) } }
+                        event(JSONObject().put("type", "saved").put("name", displayName(uri)))
+                    } catch (e: Exception) { event(JSONObject().put("type", "error").put("message", "Saving failed: " + e.message)) }
+                }
                 IMPORT_KEY -> {
                     val bytes = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
                     ApkBuilder.importKeystore(this, bytes)
@@ -188,16 +197,21 @@ class MainActivity : Activity() {
 
     // ---------- desktop builds ----------
 
-    // Builds are made in the app's cache, then copied to NestPatched/ in the mods folder.
+    // Builds are made in the app's cache, then copied to the picked output folder ("/out"), or to
+    // NestPatched/ in the mods folder when none is picked.
     @Volatile private var desktopStopAsked = false
     @Volatile private var desktopRunning = false
 
-    // The last finished build, if it is still in the mods folder: {name, size, kind, folder}.
+    // Where finished builds go, in words.
+    private fun outLabel() = prefs.getString("label:out", null) ?: "your mods folder, in NestPatched"
+
+    // The last finished build, if it is still where it was saved: {name, size, kind, folder, where}.
     private fun desktopBuilt(): JSONObject? {
         val path = prefs.getString("desktopPath", null) ?: return null
         if (!fs.isFile(path)) return null
         return JSONObject().put("name", path.substringAfterLast('/')).put("size", prefs.getLong("desktopSize", 0))
             .put("kind", prefs.getString("desktopKind", "")).put("folder", path.substringBeforeLast('/'))
+            .put("where", prefs.getString("desktopWhere", null) ?: "your mods folder, in NestPatched")
     }
 
     // mods: the mods folder as the page sees it ("/mods" or "/mods/mods"); its files were read already.
@@ -226,11 +240,13 @@ class MainActivity : Activity() {
                 "mac" -> build.mac(file, arch)
                 else -> build.appimage(file, arch)
             }
-            // Into the mods folder: NestPatched/<name> (an older file of the same name is replaced).
-            val folder = "$modsPath/NestPatched"
+            // Into the picked output folder, or the mods folder's NestPatched (an older file of the same name is replaced).
+            val outPicked = prefs.getString("tree:out", null) != null
+            val folder = if (outPicked) "/out" else "$modsPath/NestPatched"
+            val where = outLabel()
             val dest = "$folder/$name"
-            say("Saving it in your mods folder: NestPatched/$name ...")
-            fs.mkdirs(folder)
+            say("Saving $name in $where ...")
+            if (!outPicked) fs.mkdirs(folder)
             val part = "$folder/$name.part"
             fs.remove(part)
             try {
@@ -239,12 +255,13 @@ class MainActivity : Activity() {
                 fs.rename(part, dest)
             } catch (e: Exception) {
                 try { fs.remove(part) } catch (x: Exception) {}
-                throw IllegalStateException("couldn't save it in the mods folder (${e.message}). Is there room on the phone?")
+                throw IllegalStateException("couldn't save it in $where (${e.message}). Is there room on the phone, and is the folder still there?")
             }
             val size = file.length()
             file.delete()
-            prefs.edit().putString("desktopPath", dest).putLong("desktopSize", size).putString("desktopKind", kind).apply()
-            event(JSONObject().put("type", "desktopBuilt").put("name", name).put("size", size).put("kind", kind))
+            prefs.edit().putString("desktopPath", dest).putLong("desktopSize", size).putString("desktopKind", kind)
+                .putString("desktopWhere", where).apply()
+            event(JSONObject().put("type", "desktopBuilt").put("name", name).put("size", size).put("kind", kind).put("where", where))
         } catch (e: Cancelled) {
             event(JSONObject().put("type", "desktopStopped").put("message", "Stopped. Nothing was made."))
         } catch (e: Stop) {
@@ -308,7 +325,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface fun state(): String = answer {
             val o = JSONObject()
-            for (k in listOf("game", "mods", "apk", "wingame")) o.put(k, prefs.getString("label:$k", null) ?: JSONObject.NULL)
+            for (k in listOf("game", "mods", "apk", "wingame", "out")) o.put(k, prefs.getString("label:$k", null) ?: JSONObject.NULL)
             o.put("key", ApkBuilder.keyFingerprint(this@MainActivity) ?: JSONObject.NULL)
             o.put("built", if (builtApk().exists()) builtApk().length() else JSONObject.NULL)
             o.put("gameInstalled", installed(GAME_PACKAGE))
@@ -319,7 +336,8 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun pickFolder(kind: String): String = answer {
-            require(kind == "game" || kind == "mods") { "unknown folder $kind" }
+            require(kind == "game" || kind == "mods" || kind == "out") { "unknown folder $kind" }
+            check(kind != "out" || !desktopRunning) { "Wait for the build to finish." }
             pickKind = kind
             startPicker(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), PICK_FOLDER)
@@ -487,7 +505,7 @@ class MainActivity : Activity() {
         }
 
         // Make a desktop build: kind "windows", "mac" or "appimage"; arch "x64" or "arm64"; mods is the
-        // mods folder as the page sees it ("/mods" or "/mods/mods"); the result goes in its NestPatched folder. Answers at once; the log comes as
+        // mods folder as the page sees it ("/mods" or "/mods/mods"); the result goes in the picked output folder, or the mods folder's NestPatched. Answers at once; the log comes as
         // "progress" events, the end as "desktopBuilt", "desktopStopped" or "error".
         @JavascriptInterface fun desktopBuild(kind: String, arch: String, mods: String): String = answer {
             require(kind in listOf("windows", "mac", "appimage")) { "unknown build $kind" }
@@ -508,6 +526,30 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun desktopCancel(): String = answer { desktopStopAsked = true; null }
+
+        // Finished builds go to the mods folder's NestPatched again (forgets the picked output folder).
+        @JavascriptInterface fun resetOutFolder(): String = answer {
+            check(!desktopRunning) { "Wait for the build to finish." }
+            // Keep access when the same folder is also the game, mods or TiTS folder.
+            prefs.getString("tree:out", null)?.takeIf { u -> listOf("game", "mods", "wingame").none { prefs.getString("tree:$it", null) == u } }?.let { u ->
+                try { contentResolver.releasePersistableUriPermission(Uri.parse(u),
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } catch (e: Exception) {}
+            }
+            prefs.edit().remove("tree:out").remove("label:out").apply()
+            fs.forgetAll()
+            null
+        }
+
+        // Save a copy of the last finished build wherever the person picks (Android's save screen).
+        @JavascriptInterface fun saveDesktop(): String = answer {
+            check(!desktopRunning) { "Wait for the build to finish." }
+            val built = desktopBuilt() ?: throw IllegalStateException("The finished build isn't there any more. Build it again.")
+            val name = built.getString("name")
+            val type = if (name.endsWith(".zip", ignoreCase = true)) "application/zip" else "application/octet-stream"
+            startPicker(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(type).putExtra(Intent.EXTRA_TITLE, name), SAVE_DESKTOP)
+            null
+        }
 
         @JavascriptInterface fun copyText(text: String): String = answer {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("NestPatcher", text))

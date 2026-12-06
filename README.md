@@ -22,12 +22,12 @@ NestPatcher puts mods (`.mod` patch files and `.js` scripts) into **Trials in Ta
 | Linux, Steam Deck | `NestPatcher_v2.1-x86_64.AppImage` from [Releases](../../releases) (same: panel without flags, command line with them) | [Guide_GUI_v2.0.md](docs/Guide_GUI_v2.0.md), [Guide_Linux_v2.0.md](docs/Guide_Linux_v2.0.md) |
 | macOS (TiTS.app, or only the Windows game) | `NestPatcher_v2.1_macOS.zip` from [Releases](../../releases): unzip, open `NestPatcher.app` | [Guide_Mac_v2.0.md](docs/Guide_Mac_v2.0.md) |
 | Make a **Mac app** or **Linux AppImage** of the patched game, or of a game with the mod list (mods go inside) | **Make Mac app** / **Make AppImage** in the panel, or `--export-mac` / `--export-appimage`. On an Android tablet: the same panel in Termux, `bash termux/start-panel.sh` | [Guide_Export_Mac_AppImage_v2.0.md](docs/Guide_Export_Mac_AppImage_v2.0.md) |
-| Android, no Termux (app) | `NestPatcher_Android_App_v1.1.apk` from [Actions](../../actions) or [Releases](../../releases) | [Guide_Android_App_v1.0.md](docs/Guide_Android_App_v1.0.md) |
+| Android, no Termux (app) | `NestPatcher_Android_App_v1.2.apk` from [Actions](../../actions) or [Releases](../../releases) | [Guide_Android_App_v1.0.md](docs/Guide_Android_App_v1.0.md) |
 | Android (Termux, extracted APK) | `NestPatcher_TiTS_Android_v2.0.js` from [Releases](../../releases) (`pkg install nodejs`) | [BUILDING_TITS_ANDROID_MODDED_v2.0.md](docs/BUILDING_TITS_ANDROID_MODDED_v2.0.md) |
 | Android: unpack the TiTS APK, then pack, sign and install the modded one | `unzip`, `zip`, `zipalign`, `apksigner` in Termux | [EXTRACTING_TITS_ANDROID_APK_v2.0.md](docs/EXTRACTING_TITS_ANDROID_APK_v2.0.md), then [BUILDING_TITS_ANDROID_MODDED_v2.0.md](docs/BUILDING_TITS_ANDROID_MODDED_v2.0.md) |
 | Play with mods picked from a list when the game starts, game files untouched (**mod loader**) | Windows/Linux: `NestPatcher_v2.1` with `--install-loader`. Android: the app's **Game APK** tab, or `node loader/android/make_apk.js` in Termux | [INSTALL-Modv3.2.md](mods/guides/INSTALL-Modv3.2.md), details in [loader/README.md](loader/README.md) |
 
-Newest versions: **NestPatcher 2.1** (one program for Windows, Linux and macOS), the Termux script **2.0** and the **Android app 1.1**. See [What's new](#whats-new) and [Updating](#updating).
+Newest versions: **NestPatcher 2.1** (one program for Windows, Linux and macOS), the Termux script **2.0** and the **Android app 1.2**. See [What's new](#whats-new) and [Updating](#updating).
 
 Nothing to install: the Windows, Linux and macOS programs have Node.js built in. The Termux script needs `pkg install nodejs`. (Versions before 2.0 were Python scripts; they are kept in `reference/python/`.)
 
@@ -57,6 +57,9 @@ If you used the Windows zip **through Wine/Proton on Linux**, switch to the Linu
 3. **Test my mods**, then **Patch the game**. `nestmods/backup` stays as it is: it holds the game's clean files, not the mods.
 
 ## What's new
+
+**Android app 1.2:**
+- **Game Mac App** and **Game AppImage** have **Save builds in**: pick the folder finished builds go to (**Default** goes back to `NestPatched` in your mods folder), and **Save a copy** saves the finished build anywhere else.
 
 **NestPatcher 2.1, Android app 1.1:**
 - **Make Mac app** / **Make AppImage** pack the mod list and your mods inside when the game has the mod list installed.
