@@ -1,4 +1,4 @@
-<img src="src/launcher/nestpatcher-icon.svg" width="96" alt="NestPatcher logo: a nest with a barred brown feather">
+<img src="https://raw.githubusercontent.com/Techy-Nature/NestPatcher/main/docs/images/nestpatcher-logo.png" width="96" alt="NestPatcher logo: a nest with a barred brown feather">
 
 # NestPatcher
 
