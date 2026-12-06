@@ -39,6 +39,10 @@ How it handles your files:
 - An already patched game folder is fine: the loader starts from the patcher's clean backups in
   `nestmods/backup`.
 - A game update replaces `package.json`, so run `install.js` again afterwards.
+- `install.js` warns when the game folder can't start: `v8_context_snapshot.bin` or `snapshot_blob.bin`
+  missing next to the game's program (the game closes at once; `debug.log` says "Error loading V8
+  startup snapshot file"), or only `resources/` with no program at all. Fix the folder from an untouched
+  TiTS download of the same version before sharing it with players.
 
 ## Using the loader (Android)
 
