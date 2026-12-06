@@ -221,6 +221,8 @@ function jobArgs(action, payload) {
     case "export_mac": return folders(true).concat(["--export-mac"], arch);
     case "export_appimage": return folders(true).concat(["--export-appimage"], arch);
     case "appimage": return payload.path ? folders(false).concat(["--extract-appimage", payload.path]) : null;
+    case "install_loader": return folders(true).concat(["--install-loader"], payload.absolute ? ["--absolute"] : []);
+    case "uninstall_loader": return folders(true).concat(["--uninstall-loader"]);
     default: return undefined;
     }
 }

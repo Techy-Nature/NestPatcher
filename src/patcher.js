@@ -23,8 +23,12 @@ const zip = require("./zip.js");
 function toolRoot() {
     if (process.env.NESTPATCHER_HOME) return path.resolve(process.env.NESTPATCHER_HOME);
     if (process.env.APPIMAGE) return path.dirname(path.resolve(process.env.APPIMAGE));
-    // In a single-file patcher __filename is that file; run from src/ it is src/patcher.js.
-    return path.dirname(path.resolve(__filename));
+    // In a single-file patcher __filename is that file (in a native program, the program itself);
+    // run from src/ it is src/patcher.js. Inside NestPatcher.app it is .../NestPatcher.app/
+    // Contents/MacOS/NestPatcher: the folder that holds the .app is the user's.
+    const here = path.dirname(path.resolve(__filename));
+    const app = here.match(/^(.*)[\/\\][^\/\\]+\.app[\/\\]Contents[\/\\]MacOS$/);
+    return app ? app[1] : here;
 }
 
 function detectPlatform() {

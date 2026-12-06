@@ -78,8 +78,35 @@ function signatureOf(data) {
     return { off, size, cd, special, code, fields };
 }
 
+// The architecture slices of a universal (fat) file, or [the file] for a thin one.
+function slicesOf(data) {
+    if (!(data.length >= 8 && data.readUInt32BE(0) === 0xcafebabe && data.readUInt32BE(4) > 0 && data.readUInt32BE(4) < 16)) return [data];
+    const out = [];
+    for (let i = 0; i < data.readUInt32BE(4); i++) {
+        const at = 8 + 20 * i;
+        out.push(data.subarray(data.readUInt32BE(at + 8), data.readUInt32BE(at + 8) + data.readUInt32BE(at + 12)));
+    }
+    return out;
+}
+
+// A universal (fat) file: check each architecture's slice as its own program (the cdhash returned
+// is the first slice's, which is the one bundles list).
 function checkMacho(p, rel, infoData = null, resources = null) {
     const data = fs.readFileSync(p);
+    const slices = slicesOf(data);
+    if (slices.length > 1 || slices[0] !== data) {
+        let first = null;
+        for (const [i, slice] of slices.entries()) {
+            const hash = checkSlice(slice, rel + " [slice " + i + "]", infoData, resources);
+            if (hash === null && signatureOf(slice) === null) fail(rel + " [slice " + i + "]: not a 64-bit Mach-O");
+            first = first || hash;
+        }
+        return first;
+    }
+    return checkSlice(data, rel, infoData, resources);
+}
+
+function checkSlice(data, rel, infoData, resources) {
     const found = signatureOf(data);
     if (found === null) return null;
     if (found === "unsigned") {
@@ -189,8 +216,9 @@ function main(argv) {
             if (own) {
                 checked++;
                 cdhash.set(bundle, own);
-                if (signatureOf(fs.readFileSync(mainExe)).fields.ident !== info.CFBundleIdentifier)
-                    fail(path.relative(root, mainExe) + ": identifier is not the bundle id");
+                for (const slice of slicesOf(fs.readFileSync(mainExe)))
+                    if (signatureOf(slice).fields.ident !== info.CFBundleIdentifier)
+                        fail(path.relative(root, mainExe) + ": identifier is not the bundle id");
             }
         }
         console.log("Checked " + checked + " signed programs and libraries in " + bundles.length + " bundles.");

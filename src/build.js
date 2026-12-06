@@ -101,6 +101,15 @@ function build(kind, outDir) {
     ];
     for (const [id, m] of mods) {
         let source = m.source;
+        if (id === "loader/install.js") {
+            // The loader files it installs travel inside the patcher (a native program has no
+            // loader folder next to it).
+            const files = {};
+            for (const f of ["loader.js", "engine.js", "ui.js", "build-worker.js"])
+                files[f] = fs.readFileSync(path.join(REPO, "loader", f), "utf8");
+            if (!source.includes("/* @EMBED-LOADER@ */ null")) throw new Error("loader/install.js lost its @EMBED-LOADER@ marker");
+            source = source.replace("/* @EMBED-LOADER@ */ null", () => JSON.stringify(files));
+        }
         if (id === "src/config.js")
             source = source.replace(/^const KIND = .*$/m, "const KIND = " + JSON.stringify(kind) + ";");
         parts.push("__nestModules[" + JSON.stringify(id) + "] = { deps: " + JSON.stringify(m.deps) +

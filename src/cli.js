@@ -77,6 +77,11 @@ function parser() {
     p.add(["--icon"], { metavar: "FILE", help: "with --export-*: a .png (square), .icns or .svg icon instead of the game's" });
     p.add(["--simple-shell"], { flag: true, help: "with --export-*: start the game with NestPatcher's small starter instead of the game's own" });
     p.add(["--restore"], { flag: true, help: "put the clean original game files back (turns every mod off)" });
+    if (C.PLATFORM_DEFAULT !== "android") {
+        p.add(["--install-loader"], { flag: true, help: "install the in-game mod list instead: the game shows your mods when it starts and applies them in memory (game files stay unpatched)" });
+        p.add(["--uninstall-loader"], { flag: true, help: "remove the in-game mod list again" });
+        p.add(["--absolute"], { flag: true, help: "with --install-loader: store the mods folder as a full path (default: relative to the game, so the folder can move)" });
+    }
     p.add(["--bug-report"], { flag: true, help: "save a zip with your log, enabled.txt and system info to send to the mod author" });
     p.add(["--note"], { metavar: "TEXT", default: "", help: "with --bug-report: what went wrong, in your own words" });
     p.add(["--menu"], { flag: true, help: "show a numbered menu instead of using flags" });
@@ -142,6 +147,12 @@ async function main(argv) {
         if (args.export_appimage && result === 0)
             result = await X.exportEach(X.exportAppimage, args.arch, Object.assign({ runtime: args.appimage_runtime }, options));
         return result;
+    }
+    if (args.install_loader || args.uninstall_loader) {
+        const L = require("../loader/install.js");
+        if (!args.uninstall_loader && P.patchedWithoutBackup())
+            say("Note: this game's files are patched; the in-game mod list starts from the clean backups in " + S.BACKUP + ".");
+        return L.run(S.GAME, { mods: S.MODS, absolute: args.absolute, uninstall: args.uninstall_loader, say, warn: say });
     }
     if (args.restore) return P.restoreOriginals();
     if (args.find) return P.findSources(args.find);

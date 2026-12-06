@@ -80,10 +80,25 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
       key it passes zipalign and v1/v2/v3 signature checks. `make_apk.py` moves to the reference
       folder with the rest of the Python.
 - [ ] Android app without Chaquopy.
-- [ ] Native programs: `--build-sea` for Windows/Linux/macOS, AppImage and `.app` wrapping,
-      Mac re-signing; GUI when started without arguments.
-- [ ] Tests ported to Node (`tests/*.js`), CI without Python, `packaging/build_bundles.sh`
-      replaced, old launcher scripts (`.sh`/`.bat`, the C launcher) retired.
+- [x] Native programs: `node packaging/build_native.js` (73 s; downloads a pinned Node 26.14.0 per
+      system, checked by SHA-256) writes to `dist/`:
+  - `NestPatcher_v2.0.exe` (100 MB): dry run, patch, restore and `--install-loader` checked under
+    Wine.
+  - `NestPatcher_v2.0-x86_64.AppImage` (52 MB): smoke, command-line and GUI tests pass; settings and
+    `nestmods/` sit next to the `.AppImage`.
+  - `NestPatcher_v2.0_macOS.zip` (94 MB): `NestPatcher.app` with a universal binary (x64 + arm64,
+    joined by our own `lipo`), ad-hoc signed by `src/export.js`; `macsign_check.js` (now checks
+    each slice of a universal file) passes both slices. Not run on a real Mac. Its `nestmods/` sits
+    next to the `.app`.
+  - `NestPatcher_TiTS_Android_v2.0.js` for Termux.
+  - Still missing: the NestPatcher icon and version info inside the `.exe` (it shows Node's).
+- [x] In-game loader from the patcher: `--install-loader`, `--uninstall-loader`, `--absolute`, run
+      through `loader/install.js` (now a module with the same command line: output and files
+      identical to before in every case). The loader files are embedded in the bundle.
+  - Found while testing: an AppImage can't start when `TMPDIR` is on an NTFS drive (FUSE refuses to
+    mount there); run with `TMPDIR=/tmp`. That's the machine, not the AppImage.
+- [ ] CI without Python (run the ported tests, build with `build_native.js`); delete
+      `packaging/build_bundles.sh` and the old launchers (`.sh`/`.bat`, the C launcher).
 - [ ] Move the Python to `reference/python/`; docs and README.
 
 ## Native programs: findings (Node 26.14.0)
