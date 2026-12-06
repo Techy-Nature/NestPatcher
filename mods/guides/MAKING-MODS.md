@@ -180,10 +180,10 @@ or changed mod is picked up on the next start.
 
 ### Desktop: a copy to share
 
-**Mac app or AppImage on a phone or tablet:** the NestPatcher Android app 1.1's **Game Mac App**
+**Mac app or AppImage on a phone or tablet:** the NestPatcher Android app's **Game Mac App**
 and **Game AppImage** tabs. Pick your mods folder on **Mods**, pick the unzipped Windows TiTS
 folder (or a Windows build you already made), and build. The finished build goes in your mods
-folder, in `NestPatched`. No Termux. Steps:
+folder, in `NestPatched`, or a folder you pick. No Termux. Steps:
 [Guide_Android_App_v1.0.md](../../docs/Guide_Android_App_v1.0.md), section 5.
 
 The Windows copy, by hand:

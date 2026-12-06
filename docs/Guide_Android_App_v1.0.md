@@ -1,4 +1,4 @@
-# NestPatcher Android app v1.1 — step by step
+# NestPatcher Android app v1.2 — step by step
 
 The NestPatcher app puts your TiTS mods on your phone, without Termux and without a PC. It is **not KittyPatcher**. It is based on KittyPatcher by LibraKitty.
 
@@ -28,7 +28,7 @@ TITS-Modding/
 
 ## 1. Install the app
 
-1. Get `NestPatcher_Android_App_v1.1.apk` from the repo's **Releases**, or from the newest green **Test and build** run in **Actions** (download **nestpatcher-android-apk** and unzip it).
+1. Get `NestPatcher_Android_App_v1.2.apk` from the repo's **Releases**, or from the newest green **Test and build** run in **Actions** (download **nestpatcher-android-apk** and unzip it).
 2. Tap the APK. If Android says it can't install apps from this source, tap **Settings**, turn on **Allow from this source**, go back and tap **Install**.
 3. If Play Protect warns about an unknown app, tap **More details**, then **Install anyway**. This happens because the app isn't from the Play Store.
 
@@ -74,18 +74,19 @@ These make the desktop game for players on a Mac or a Linux PC. Like the modded 
 
 1. Pick your mods folder on the **Mods** tab first, and save which mods are on.
 2. On **Game Mac App** or **Game AppImage**, tap **Pick** and choose the unzipped Windows TiTS folder (for example `TiTS-0.9.169-win`, the one with `TiTS.exe` and `resources` in it). The folder just above it works too. A Windows build you already made with the mod list also works. Both tabs use the same pick.
-3. Choose the type:
+3. Optional: under **Save builds in**, tap **Pick** to choose the folder finished builds go to. Without one, they go in your mods folder, in a folder called `NestPatched`; **Default** goes back to that.
+4. Choose the type:
    - **Mac type:** **Intel** (runs on every Mac, also Apple Silicon ones) or **Apple Silicon**.
    - **PC type:** **x86_64** (most PCs) or **ARM64**.
-4. Tap **Build the Mac app** or **Build the AppImage**. The **Log** tab shows the progress; **Stop** cancels.
-5. When it's done, the build is in your mods folder, in a folder called `NestPatched` (the tab shows its name). Share that file with players.
+5. Tap **Build the Mac app** or **Build the AppImage**. The **Log** tab shows the progress; **Stop** cancels.
+6. When it's done, the build is in that folder (the tab shows where, and its name). **Save a copy** saves it somewhere else too, for example **Downloads**. Share that file with players.
 
 **Mac players press Open Anyway the first time.** The app is signed for you, but not by Apple, so macOS blocks it once: they open **System Settings > Privacy & Security** and press **Open Anyway** (on older macOS: right-click the app, **Open**, then **Open** again). `HOW-TO-OPEN.txt` in the zip has the steps; pass them on.
 
 Good to know:
 
 - Both are built around Electron (the program that runs the game on a computer, about 100 MB). The app downloads it from GitHub the first time, checks it against Electron's own checksums, and keeps it for later builds. The AppImage also downloads the small AppImage runtime once.
-- A build needs free space: about twice the size of the result while it builds. A new build of the same name replaces the old one in `NestPatched`.
+- A build needs free space: about twice the size of the result while it builds. A new build of the same name replaces the old one in the same folder.
 - Only the game itself (`resources/app`) is taken from the folder. Electron comes fresh from its download, so a folder unzipped on an SD card that lost `snapshot_blob.bin` and friends still makes a working Mac app and AppImage.
 - These are the same builds as the PC panel's **Make Mac app** and **Make AppImage**, so you don't need Termux or a computer for them.
 
@@ -102,6 +103,10 @@ Install the new APK over the old one. Your folder choices and signing key stay.
 - **Game APK:** pick the new TiTS APK, build and install. Your mods and saves stay.
 - **Game folder:** unpack the new game into the folder, then patch. The app notices the old backups belong to the old TiTS, moves them to `backup-old-<date>` (keeping clean copies of files the update didn't change) and makes fresh ones. Delete that folder once the game works.
 - A `MISS` line after an update means that mod doesn't fit the new TiTS yet. Turn it off, or get a newer version of it.
+
+## What changed in app 1.2
+
+- **Save builds in** on the Game Mac App and Game AppImage tabs: pick where finished builds go (the mods folder's `NestPatched` stays the default), and **Save a copy** saves a finished build anywhere else.
 
 ## What changed in app 1.1
 

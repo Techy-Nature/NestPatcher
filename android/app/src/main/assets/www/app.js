@@ -102,11 +102,16 @@ function refreshState() {
     $("apk-conflict").hidden = !(state.gameInstalled && !state.gameOurs);
     $("launch-game").hidden = !state.gameInstalled;
     for (const el of document.querySelectorAll(".desktop-label")) el.textContent = state.wingame || "not picked yet";
+    for (const el of document.querySelectorAll(".desktop-out-label")) el.textContent = state.out || "your mods folder, in NestPatched";
+    for (const el of document.querySelectorAll(".reset-out")) el.hidden = !state.out;
     // One finished desktop build is kept at a time; it shows on its own tab.
     const d = state.desktopBuilt;
     for (const kind of ["mac", "appimage"]) {
         $(kind + "-built").hidden = !(d && d.kind === kind);
-        if (d && d.kind === kind) $(kind + "-built-info").textContent = "NestPatched/" + d.name + ", " + (d.size / 1048576).toFixed(1) + " MB.";
+        if (d && d.kind === kind) {
+            $(kind + "-built-info").textContent = d.name + ", " + (d.size / 1048576).toFixed(1) + " MB.";
+            for (const el of document.querySelectorAll("." + kind + "-built-where")) el.textContent = d.where;
+        }
     }
 }
 
@@ -371,10 +376,13 @@ $("import-key").onclick = guard(() => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Game Mac App and Game AppImage tabs: made from the unzipped Windows TiTS folder, saved in the mods
-// folder's NestPatched folder (MainActivity.kt and desktop/DesktopBuild.kt do the work)
+// Game Mac App and Game AppImage tabs: made from the unzipped Windows TiTS folder, saved in the picked
+// output folder (or the mods folder's NestPatched); MainActivity.kt and desktop/DesktopBuild.kt do the work
 // ---------------------------------------------------------------------------------------------
 for (const b of document.querySelectorAll(".pick-desktop")) b.onclick = guard(() => call("pickWindowsGame"));
+for (const b of document.querySelectorAll(".pick-out")) b.onclick = guard(() => call("pickFolder", "out"));
+for (const b of document.querySelectorAll(".reset-out")) b.onclick = guard(() => { call("resetOutFolder"); refresh(); });
+for (const b of document.querySelectorAll(".save-desktop")) b.onclick = guard(() => call("saveDesktop"));
 
 const DESKTOP_KINDS = {
     mac: () => ["Mac app (" + ($("mac-arch").value === "arm64" ? "Apple Silicon" : "Intel") + ")", $("mac-arch").value],
@@ -437,7 +445,7 @@ window.NestApp = {
                 else if (!$("busy-stop").disabled) $("busy-text").textContent = ev.text;
                 break;
             case "desktopBuilt":
-                log("DONE: " + ev.name + " (" + (ev.size / 1048576).toFixed(1) + " MB), saved in your mods folder's NestPatched folder.");
+                log("DONE: " + ev.name + " (" + (ev.size / 1048576).toFixed(1) + " MB), saved in " + ev.where + ".");
                 busy(false);
                 refresh();
                 tab(ev.kind === "appimage" ? "appimage" : "mac");
@@ -464,7 +472,7 @@ window.NestApp = {
                 if (ev.status !== 3) message("Android did not install it: " + (ev.message || "status " + ev.status) +
                     "\nIf the official TiTS app is installed, it must be removed first (save your characters to files before).");
                 break;
-            case "saved": message("Saved " + ev.name + "."); break;
+            case "saved": busy(false); message("Saved " + ev.name + "."); break;
             case "keyExported": message("Exported the key as " + ev.name + ". Keep it safe."); refresh(); break;
             case "keyImported": message("Imported the key.\n" + ev.fingerprint); refresh(); break;
             case "cancelled": if (!building) busy(false); break;

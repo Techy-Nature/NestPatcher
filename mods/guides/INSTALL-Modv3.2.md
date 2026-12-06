@@ -144,7 +144,7 @@ A game folder you already patched with NestPatcher works too, as long as its
 **Mac:** a player on a Mac gets a ready Mac app from whoever builds the mods. Install the
 mod list on the Windows or Linux game first, then press **Make Mac app** in the NestPatcher 2.1
 panel (it also runs in Termux on an Android tablet), or use the **Game Mac App** tab of the
-NestPatcher Android app 1.1 (no Termux). The mods and `enabled.txt` go inside
+NestPatcher Android app (no Termux). The mods and `enabled.txt` go inside
 the app and it is signed for you. See `docs/Guide_Export_Mac_AppImage_v2.0.md` or
 `docs/Guide_Android_App_v1.0.md`.
 
