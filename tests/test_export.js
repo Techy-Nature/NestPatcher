@@ -135,6 +135,7 @@ async function main(argv) {
 
         // --- macOS ---
         let r = run(["--export-mac", "--electron-zip", macZip, "--arch", "arm64"]);
+        check("export output tells Mac players to press Open Anyway", r.out.includes("Open Anyway"));
         let target = path.join(tool, "nestmods", "NestExports", "TiTS_v0.9.999_NestPatched_macOS-arm64.zip");
         check("mac export exits 0", r.code === 0 && fs.existsSync(target));
         if (fs.existsSync(target)) {
@@ -160,6 +161,8 @@ async function main(argv) {
                 const exeEntry = z.byName.get(top + "MacOS/TiTS");
                 check("app executable stays executable", !!exeEntry && (exeEntry.mode & 0o111) !== 0);
                 check("how-to-open note included", names.has("TiTS_v0.9.999_NestPatched_macOS-arm64/HOW-TO-OPEN.txt"));
+                check("how-to-open note says Open Anyway", names.has("TiTS_v0.9.999_NestPatched_macOS-arm64/HOW-TO-OPEN.txt") &&
+                    z.read("TiTS_v0.9.999_NestPatched_macOS-arm64/HOW-TO-OPEN.txt").toString().includes("Open Anyway"));
             } finally { z.close(); }
         }
 

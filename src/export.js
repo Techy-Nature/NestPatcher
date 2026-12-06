@@ -859,16 +859,22 @@ function macReadme(name, folderName, signed = true) {
     return `How to open ${name}.app (patched by NestPatcher)
 ================================================
 
+IMPORTANT: the first time, macOS blocks the game and you have to press
+"Open Anyway". That's normal for a modded game: it isn't signed with a paid
+Apple Developer ID. Steps:
+
 1. Double-click this zip on your Mac to unzip it.
 2. Double-click "Open ${name}.command" (in the same folder as ${name}.app).
-   The game opens. Next time you can double-click ${name}.app itself.
-
-The first time only, macOS may say it can't check "Open ${name}.command":
+3. macOS says it can't check the file (or that it "can't be opened"):
    * macOS 15 or newer: click Done, open System Settings > Privacy & Security,
-     scroll down and click "Open Anyway" next to it, then confirm.
+     scroll down and click "Open Anyway" next to it, then confirm (type your
+     Mac password if it asks).
    * older macOS: right-click the file, choose Open, then Open again.
-That message comes from the zip being downloaded. Copying the zip with a USB
-stick avoids it. Only apps signed with a paid Apple Developer ID skip it.
+4. The game opens. Next time you can double-click ${name}.app itself.
+
+If you double-clicked ${name}.app first and macOS blocked it, do the same
+"Open Anyway" steps for ${name}.app.
+Copying the zip with a USB stick usually skips the question.
 
 You can move ${name}.app to Applications. If you do, move
 "Open ${name}.command" too, or keep it: it also finds the app there.
@@ -1045,7 +1051,9 @@ async function exportMac(opts = {}) {
     if (S.PLATFORM === "mac") unpackAndSignMac(target, outDir, folderName, name);
     else {
         say("Copy the zip to the Mac and unzip it there. Then double-click \"Open " + name + ".command\".");
-        say("(The first time, macOS may ask you to allow it: see HOW-TO-OPEN.txt.)");
+        say("Tell Mac players: the first time, macOS blocks the game. On macOS 15 or newer they open");
+        say("System Settings > Privacy & Security and press \"Open Anyway\"; on older macOS they");
+        say("right-click it and choose Open. HOW-TO-OPEN.txt in the zip says the same.");
     }
     return 0;
 }

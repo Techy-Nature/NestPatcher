@@ -169,7 +169,7 @@ If nothing happens, run it from a terminal to see why:
 3. In the unzipped folder, double-click **Open TiTS.command**. It clears the "downloaded from the internet" flag on TiTS.app and opens the game.
 4. Next time, just double-click **TiTS.app**. You can move it to **Applications**. The opener also finds it there.
 
-**The first time only**, macOS may say it can't check "Open TiTS.command". That happens to every file that was downloaded and isn't signed with a paid Apple Developer ID:
+**The first time only**, macOS blocks it, and the player has to press **Open Anyway**. Tell your Mac players this when you send them the zip (it's also in `HOW-TO-OPEN.txt` inside it). It happens to every file that was downloaded and isn't signed with a paid Apple Developer ID:
 
 - **macOS 15 (Sequoia) or newer:** click **Done**, open **System Settings > Privacy & Security**, scroll down, click **Open Anyway** next to "Open TiTS.command", and confirm.
 - **Older macOS:** right-click the file, choose **Open**, then **Open** again.
