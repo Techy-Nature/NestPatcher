@@ -73,6 +73,7 @@ const S = {
     MODS: "", GAME: "", RESOURCES: "", APP: "",
     BACKUP: "", LOGS: "", RUNTIME_DIR: "", ENABLED: "", LOG_PATH: "",
     LOG_HOOKS: [],        // the GUI adds a function here to see every log line as it happens
+    ALREADY_PATCHED_HELP: null,   // a front end with its own fix-it steps (Termux) sets this
 };
 S.SETTINGS = path.join(S.ROOT, C.SETTINGS_NAME);
 // NestPatcher keeps its own names everywhere so it can never be mixed up with LibraKitty's
@@ -689,7 +690,7 @@ function apply(opts = {}) {
     log("Game: " + S.APP);
     log("Mods: " + S.MODS);
     if (isDir(S.BACKUP)) setAsideOldBackup(dryRun);
-    if (patchedWithoutBackup()) { alreadyPatchedHelp(); return 1; }
+    if (patchedWithoutBackup()) { (S.ALREADY_PATCHED_HELP || alreadyPatchedHelp)(); return 1; }
 
     const lines = liveLog();
     const textIf = (p) => (isFile(p) ? readText(p) : null);

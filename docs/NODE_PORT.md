@@ -72,7 +72,9 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
 - [x] Mac patcher (the `mac` build of `src/main.js`): Mac checks in `test_export.js` pass (Windows
       game turned into TiTS.app with the patched game), smoke/CLI/Mac-running tests pass with the
       Mac build, a TiTS.app is patched without an export, the Python Mac settings (`"app"`) load.
-- [ ] `android.js`.
+- [x] `android.js` (Termux): on the 0.9.169 APK's files with `main`'s mod list, 919 replacements and
+      all 2,611 files byte-identical to the Python Android patcher's output (26 s vs about 2 min);
+      `tests/test_android_patcher.js` passes.
 - [ ] `loader/android/make_apk.py` to JS.
 - [ ] Android app without Chaquopy.
 - [ ] Native programs: `--build-sea` for Windows/Linux/macOS, AppImage and `.app` wrapping,
