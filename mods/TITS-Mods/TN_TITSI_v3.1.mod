@@ -9,7 +9,7 @@
 # Saves are not touched: the game's save storage keeps its own name, so your saves
 # and imports work exactly as before.
 # The Android app name (the label under the icon) is not in the game files. Run
-# TN_AppName_v3.1.py before packing the APK; see TITSI.md.
+# TN_AppName_v3.2.cjs before packing the APK; see TITSI.md.
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 # Written by Claude at TechyNest's behest. Checked against the 0.9.169 desktop files.
 

@@ -1,8 +1,10 @@
 # Extracting a TiTS Android APK for NestPatcher
 
-For **NestPatcher Android patcher 1.6** and the **NestPatcher Android app 0.10**. NestPatcher is based on KittyPatcher by LibraKitty, but it is not KittyPatcher: don't use both on the same game.
+For the **NestPatcher Android patcher 2.0** and the **NestPatcher Android app 1.0** (its **Game folder** tab).
 
-This guide covers only the **extraction stage**: turning your own copy of the *Trials in Tainted Space* APK into a normal folder that NestPatcher can patch. The next stage (patching, packing, signing and installing) is in [BUILDING_TITS_ANDROID_MODDED_v1.6.md](BUILDING_TITS_ANDROID_MODDED_v1.6.md).
+> **You may not need this at all:** the NestPatcher Android app's **Game APK** tab works straight from the original APK, with nothing to unpack. See [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md). NestPatcher is based on KittyPatcher by LibraKitty, but it is not KittyPatcher: don't use both on the same game.
+
+This guide covers only the **extraction stage**: turning your own copy of the *Trials in Tainted Space* APK into a normal folder that NestPatcher can patch. The next stage (patching, packing, signing and installing) is in [BUILDING_TITS_ANDROID_MODDED_v2.0.md](BUILDING_TITS_ANDROID_MODDED_v2.0.md).
 
 You start with:
 
@@ -132,7 +134,7 @@ pkg install unzip
 unzip -v
 ```
 
-(The build guide installs the rest: Python, Node.js, zip, zipalign and apksigner.)
+(The build guide installs the rest: Node.js, zip, zipalign and apksigner.)
 
 ---
 
@@ -218,7 +220,7 @@ The hashes change with every TiTS build. That's normal: a mod can name `content_
 
 ## 11. You're done with extraction
 
-The game is ready for NestPatcher in `extracted/apk/assets/www/`. Go on to [BUILDING_TITS_ANDROID_MODDED_v1.6.md](BUILDING_TITS_ANDROID_MODDED_v1.6.md), which:
+The game is ready for NestPatcher in `extracted/apk/assets/www/`. Go on to [BUILDING_TITS_ANDROID_MODDED_v2.0.md](BUILDING_TITS_ANDROID_MODDED_v2.0.md), which:
 
 1. installs the patcher,
 2. tests and patches your mods (in Termux, or with the NestPatcher app),
@@ -301,4 +303,4 @@ ls -lh extracted/apk/assets/www/index.html
 ls -lh extracted/apk/assets/www/content_tavros*.js
 ```
 
-If both last commands work, the APK is extracted. Next: [BUILDING_TITS_ANDROID_MODDED_v1.6.md](BUILDING_TITS_ANDROID_MODDED_v1.6.md).
+If both last commands work, the APK is extracted. Next: [BUILDING_TITS_ANDROID_MODDED_v2.0.md](BUILDING_TITS_ANDROID_MODDED_v2.0.md).

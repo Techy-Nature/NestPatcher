@@ -1,5 +1,5 @@
 // Differential tests: Python engine functions vs loader/engine.js on awkward inputs.
-//   node loader/difftest.js [path to a built patcher, default patchers/NestPatcher_TiTS_Linux_v*.py]
+//   node loader/difftest.js [path to a built patcher, default reference/python/patchers/NestPatcher_TiTS_Linux_v*.py]
 // Python runs the real engine functions (src/engine.py, as glued into the patcher by
 // src/build.py); results are compared as JSON.
 "use strict";
@@ -9,7 +9,7 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 const E = require("./engine");
 
-const patchers = path.join(__dirname, "..", "patchers");
+const patchers = path.join(__dirname, "..", "reference", "python", "patchers");
 const enginePy = process.argv[2] || path.join(patchers,
     fs.readdirSync(patchers).filter((n) => /^NestPatcher_TiTS_Linux_v[\d.]+\.py$/.test(n)).sort().pop());
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), "nest-difftest-"));

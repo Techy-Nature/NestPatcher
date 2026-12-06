@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NestPatcher</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>NestPatcher <small id="version"></small></h1>
+  <nav>
+    <button data-tab="mods" class="on">Mods</button>
+    <button data-tab="apk">Game APK</button>
+    <button data-tab="folder">Game folder</button>
+    <button data-tab="log">Log <span id="log-badge"></span></button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-mods">
+    <div class="card">
+      <div class="row"><div><b>Mods folder</b><div class="path" id="mods-label">not picked yet</div></div>
+        <button id="pick-mods">Pick</button></div>
+      <p class="note">Your <code>.mod</code> and <code>.js</code> files and <code>enabled.txt</code>. On a PC this is the
+        <code>nestmods</code> folder. Clean backups of a patched game folder are kept in its <code>backup</code> folder.</p>
+    </div>
+    <div id="mods-tools" class="tools" hidden>
+      <input type="search" id="mods-filter" placeholder="Search mods">
+      <span class="note" id="mods-count"></span>
+    </div>
+    <div id="mods-list"></div>
+    <div id="mods-save" class="savebar" hidden>
+      <span>Changed. Saving updates enabled.txt (the old copy is kept as enabled.txt.bak).</span>
+      <button class="primary" id="save-mods">Save</button><button id="undo-mods">Undo</button>
+    </div>
+  </section>
+
+  <section id="tab-apk" hidden>
+    <div class="card">
+      <p>Makes a copy of the TiTS app with the mod loader inside: in the game you then get a mod list at start,
+        and your mods run without changing any game files. Mods from your mods folder come along; you can add more later
+        in the game.</p>
+      <div class="row"><div><b>Official TiTS APK</b><div class="path" id="apk-label">not picked yet</div></div>
+        <button id="pick-apk">Pick</button></div>
+      <p class="note">The <code>.apk</code> from the TiTS download (the original, not a modded one).</p>
+      <button class="primary wide" id="build-apk">Build the modded game</button>
+    </div>
+    <div class="card" id="apk-built" hidden>
+      <p><b>Ready:</b> <span id="apk-built-info"></span></p>
+      <div id="apk-conflict" class="warn" hidden>
+        <p><b>TiTS is installed with another signature</b> (the official app, or a copy modded elsewhere). Android only
+          installs the modded game after it is removed, and removing it deletes the saves stored in it.</p>
+        <ol><li>Open TiTS and save every character to a file (Data &gt; Save to file).</li>
+          <li>Remove the official app, then install the modded game and load your saves.</li></ol>
+        <button id="open-game">Open TiTS</button><button id="uninstall-game">Remove the installed TiTS</button>
+      </div>
+      <button class="primary" id="install-apk">Install</button>
+      <button id="save-apk">Save a copy</button>
+      <button id="launch-game" hidden>Play</button>
+    </div>
+    <details class="card">
+      <summary>Signing key</summary>
+      <p class="note">The modded game is signed with this app's own key. Android only updates an app signed with the same
+        key, so keep it: export it to a safe place. A key exported here also works with <code>make_apk.js</code> on a PC
+        (as <code>~/.nestpatcher/android.keystore</code>), and the PC's key can be imported here.</p>
+      <p class="path" id="key-info"></p>
+      <button id="export-key">Export key</button><button id="import-key">Import key</button>
+    </details>
+  </section>
+
+  <section id="tab-folder" hidden>
+    <div class="card">
+      <p>Patches an unpacked copy of the game (the files of the APK's <code>assets/www</code> folder), the way the PC
+        patchers do. Originals are backed up in the mods folder first; Restore puts them back.</p>
+      <div class="row"><div><b>Game folder</b><div class="path" id="game-label">not picked yet</div></div>
+        <button id="pick-game">Pick</button></div>
+      <p class="note">Pick the folder with <code>index.html</code>, or your <code>TITS-Modding</code> folder (the app finds
+        <code>extracted/apk/assets/www</code> in it).</p>
+      <button class="primary" id="patch">Patch</button>
+      <button id="dry-run">Check only</button>
+      <button id="restore">Restore</button>
+    </div>
+  </section>
+
+  <section id="tab-log" hidden>
+    <div class="tools"><button id="copy-log">Copy log</button><button id="clear-log">Clear</button></div>
+    <pre id="log"></pre>
+  </section>
+</main>
+
+<div id="busy" hidden><div><div class="spinner"></div><p id="busy-text">Working…</p></div></div>
+<div id="message" hidden><div class="box"><p id="message-text"></p><button class="primary" id="message-ok">OK</button></div></div>
+
+<script src="tn-loader/engine.js"></script>
+<script src="tn-loader/apk-plan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

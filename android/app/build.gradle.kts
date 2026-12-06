@@ -1,11 +1,10 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("com.chaquo.python")
 }
 
-// The app's own version. The patcher scripts it carries have their own versions in their file names.
-val appVersion = "0.10"
+// The app's own version.
+val appVersion = "1.0"
 
 android {
     namespace = "com.techynest.nestpatcher"
@@ -15,15 +14,11 @@ android {
         applicationId = "com.techynest.nestpatcher"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10
+        versionCode = 100
         versionName = appVersion
-        ndk {
-            // Chaquopy's Python 3.12 is 64-bit only, so very old 32-bit phones are not supported.
-            abiFilters += listOf("arm64-v8a", "x86_64")
-        }
     }
 
-    // Release signing comes from GitHub secrets when they are set (see docs/Guide_Android_App_v0.5.md);
+    // Release signing comes from GitHub secrets when they are set (see docs/Guide_Android_App_v1.0.md);
     // otherwise the build is signed with a throwaway debug key.
     val keystoreFile = System.getenv("NEST_KEYSTORE_FILE")
     signingConfigs {
@@ -52,24 +47,25 @@ android {
     }
     sourceSets {
         getByName("main") {
-            assets.srcDir(layout.buildDirectory.dir("generated/patchers"))
+            assets.srcDir(layout.buildDirectory.dir("generated/loader"))
         }
     }
-}
-
-chaquopy {
-    defaultConfig {
-        version = "3.12"
+    packaging {
+        resources.excludes += listOf("META-INF/*.kotlin_module", "META-INF/versions/**")
     }
 }
 
-// Ship every patcher in ../../patchers inside the app, so the phone can run any of them.
-val copyPatchers by tasks.registering(Copy::class) {
-    from(rootProject.file("../patchers")) { include("*.py") }
-    into(layout.buildDirectory.dir("generated/patchers/patchers"))
+// The patch engine and the in-game loader come from ../../loader at build time (one copy in the
+// repository): the app runs the engine itself and puts the loader into modded APKs.
+val copyLoader by tasks.registering(Copy::class) {
+    from(rootProject.file("../loader")) { include("engine.js", "ui.js") }
+    from(rootProject.file("../loader/android")) { include("android-loader.js", "build-worker.js", "apk-plan.js") }
+    into(layout.buildDirectory.dir("generated/loader/www/tn-loader"))
 }
-tasks.named("preBuild") { dependsOn(copyPatchers) }
+tasks.named("preBuild") { dependsOn(copyLoader) }
 
 dependencies {
-    implementation("androidx.appcompat:appcompat:1.6.1")
+    implementation("androidx.webkit:webkit:1.8.0")
+    // Signs the modded game APKs (the same library as Android's apksigner).
+    implementation("com.android.tools.build:apksig:8.2.2")
 }

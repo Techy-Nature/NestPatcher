@@ -1,740 +1,416 @@
 package com.techynest.nestpatcher
 
-import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.PendingIntent
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
-import android.content.res.Configuration
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
-import android.text.InputType
-import android.util.TypedValue
-import android.view.Gravity
-import android.view.KeyEvent
-import android.view.View
-import android.view.ViewGroup
+import android.util.Base64
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.EditText
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.Spinner
-import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import com.chaquo.python.Python
-import com.chaquo.python.android.AndroidPlatform
+import androidx.webkit.WebViewAssetLoader
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.io.FileInputStream
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
+import java.io.RandomAccessFile
+import java.security.MessageDigest
+import kotlin.concurrent.thread
 
-/**
- * NestPatcher for Android. Not KittyPatcher; based on KittyPatcher by LibraKitty.
- *
- * Runs one of the NestPatcher .py scripts (the Android one by default) on your
- * TITS-Modding folder: PROJECT/extracted/apk/assets/www and PROJECT/mods.
- * Python runs through Chaquopy; the JavaScript check that needs Node.js on a PC
- * is done here by a hidden WebView (the phone's own Chromium engine).
- */
-class MainActivity : AppCompatActivity() {
+// The whole app is a web page (assets/www) in a WebView. It runs the same patch engine as the PC
+// patchers (loader/engine.js) and the APK plan (loader/android/apk-plan.js). This activity only
+// gives the page what a page can't do: the folders and APK the user picked, building and signing
+// the modded APK, and installing it. The page calls window.NestAndroid (Bridge below); answers to
+// slow work come back as NestApp.onEvent({...}).
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private val prefs by lazy { getSharedPreferences("nest", Context.MODE_PRIVATE) }
+    val fs by lazy { SafFs(this) { roots() } }
+    private var pickKind = ""
 
-    private val prefs by lazy { getSharedPreferences("nestpatcher", MODE_PRIVATE) }
-
-    private lateinit var root: LinearLayout
-    private lateinit var page: ScrollView
-    private lateinit var accessStatus: TextView
-    private lateinit var slotBox: LinearLayout
-    private lateinit var kindLine: TextView
-    private lateinit var folderStatus: TextView
-    private lateinit var patcherSpinner: Spinner
-    private lateinit var extraInput: EditText
-    private lateinit var logView: TextView
-    private lateinit var checkerView: WebView
-    private lateinit var guiView: WebView
-    private lateinit var guiBar: LinearLayout
-    private lateinit var pageBox: FrameLayout
-    private lateinit var topButton: Button
-    private val buttons = mutableListOf<Button>()
-    private val texts = mutableListOf<Pair<TextView, Float>>()
-
-    private var scripts = listOf<File>()
-    private var running = false
-    private var guiRunning = false
-    private var guiUrl = ""
-    // Off after you jump to the top, so a running patch doesn't pull you back down.
-    private var followLog = true
-
-    // Step 3 asks for whatever folders the chosen patcher needs (nest_android.needs_json).
-    private val slotInputs = LinkedHashMap<String, EditText>()
-    private val slotViews = mutableListOf<View>()
-    private var currentKind = "android"
-    private var pendingSlot = ""
-    private var needsVersion = 0
-
-    // JavaScript checks handed from the Python thread to the WebView.
-    private val checkFiles = ConcurrentHashMap<Int, String>()
-    private val checkResults = ConcurrentHashMap<Int, String>()
-    private val checkLatches = ConcurrentHashMap<Int, CountDownLatch>()
-    private val checkIds = AtomicInteger(0)
-    @Volatile private var checkerReady = false
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        applyTheme(prefs.getString("theme", "auto") ?: "auto")
-        super.onCreate(savedInstanceState)
-        if (!Python.isStarted()) Python.start(AndroidPlatform(this))
-        scripts = installScripts()
-        buildUi()
-        refreshAccess()
-        refreshFolder()
+    companion object {
+        const val PICK_FOLDER = 1
+        const val PICK_APK = 2
+        const val SAVE_APK = 3
+        const val EXPORT_KEY = 4
+        const val IMPORT_KEY = 5
+        const val INSTALL_ACTION = "com.techynest.nestpatcher.INSTALLED"
+        const val GAME_PACKAGE = "com.fenoxo.tits"
+        var current: MainActivity? = null
     }
 
-    override fun onResume() {
-        super.onResume()
-        refreshAccess()
-    }
-
-    // ------------------------------------------------------------------ UI
-
-    private fun dp(value: Int) = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
-
-    private fun scale() = prefs.getFloat("scale", 1.0f)
-
-    private fun text(content: String, size: Float = 16f, bold: Boolean = false): TextView {
-        val view = TextView(this)
-        view.text = content
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size * scale())
-        if (bold) view.setTypeface(view.typeface, Typeface.BOLD)
-        view.setPadding(0, dp(6), 0, dp(2))
-        view.setTextIsSelectable(true)
-        texts.add(view to size)
-        return view
-    }
-
-    private fun isDark() =
-        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-
-    /** Rounded button look: dark grey, black edge, white text in dark mode;
-     *  white, light grey edge, black text in light mode. Disabled buttons fade. */
-    private fun styleButton(view: Button) {
-        val dark = isDark()
-        val fill = if (dark) 0xFF3A3B41.toInt() else 0xFFFFFFFF.toInt()
-        val edge = if (dark) 0xFF000000.toInt() else 0xFFC8C9CE.toInt()
-        val textOn = if (dark) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
-        val textOff = if (dark) 0xFF8A8C94.toInt() else 0xFF9A9CA4.toInt()
-        val pill = GradientDrawable().apply {
-            cornerRadius = dp(28).toFloat()
-            setColor(fill)
-            setStroke(dp(2), edge)
-        }
-        // A small inset keeps a gap between buttons that sit next to each other.
-        view.background = InsetDrawable(pill, dp(3), dp(4), dp(3), dp(4))
-        view.setTextColor(ColorStateList(
-            arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
-            intArrayOf(textOff, textOn)))
-        view.stateListAnimator = null
-        view.setPadding(dp(20), dp(12), dp(20), dp(12))
-    }
-
-    private fun button(label: String, onClick: () -> Unit): Button {
-        val view = Button(this)
-        view.text = label
-        view.isAllCaps = false
-        styleButton(view)
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f * scale())
-        view.setOnClickListener { onClick() }
-        texts.add(view to 16f)
-        buttons.add(view)
-        return view
-    }
-
-    private fun row(vararg views: View): LinearLayout {
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.HORIZONTAL
-        layout.gravity = Gravity.CENTER_VERTICAL
-        for (view in views) {
-            layout.addView(view, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        }
-        return layout
-    }
-
-    private fun input(hint: String): EditText {
-        val view = EditText(this)
-        view.hint = hint
-        view.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f * scale())
-        texts.add(view to 15f)
-        return view
-    }
-
-    private fun section(title: String) = text(title, 19f, bold = true).also { it.setPadding(0, dp(18), 0, dp(4)) }
-
-    private fun appVersionName(): String =
-        try { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" } catch (e: Exception) { "?" }
+    fun roots(): Map<String, Uri> =
+        listOf("game", "mods").mapNotNull { k -> prefs.getString("tree:$k", null)?.let { k to Uri.parse(it) } }.toMap()
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun buildUi() {
-        root = LinearLayout(this)
-        root.orientation = LinearLayout.VERTICAL
-
-        val content = LinearLayout(this)
-        content.orientation = LinearLayout.VERTICAL
-        content.setPadding(dp(16), dp(12), dp(16), dp(24))
-
-        content.addView(text("NestPatcher", 24f, bold = true))
-        content.addView(text("This is NestPatcher, not KittyPatcher. Based on KittyPatcher by LibraKitty. App v" +
-            appVersionName(), 13f))
-
-        val themeButton = button(themeLabel()) {}
-        themeButton.setOnClickListener {
-            val next = when (prefs.getString("theme", "auto")) { "auto" -> "dark"; "dark" -> "light"; else -> "auto" }
-            prefs.edit().putString("theme", next).apply()
-            applyTheme(next)
-        }
-        content.addView(row(
-            button("A−") { setScale(scale() - 0.1f) },
-            button("A+") { setScale(scale() + 0.1f) },
-            themeButton))
-
-        content.addView(section("1. File access"))
-        accessStatus = text("")
-        content.addView(accessStatus)
-        content.addView(button("Allow file access") { askForAccess() })
-
-        content.addView(section("2. Which patcher"))
-        content.addView(text("NestPatcher_TiTS_Android is the default. You can switch to any other NestPatcher " +
-            "script, or load your own .py file. Step 3 changes to ask for what that patcher needs.", 14f))
-        patcherSpinner = Spinner(this)
-        content.addView(patcherSpinner)
-        content.addView(button("Load a .py from my files…") { pickScript() })
-
-        content.addView(section("3. Where your files are"))
-        kindLine = text("", 14f)
-        content.addView(kindLine)
-        slotBox = LinearLayout(this)
-        slotBox.orientation = LinearLayout.VERTICAL
-        content.addView(slotBox)
-        content.addView(button("Check folders") { saveSlots(); refreshFolder() })
-        folderStatus = text("", 14f)
-        folderStatus.typeface = Typeface.MONOSPACE
-        content.addView(folderStatus)
-        fillSpinner()
-
-        content.addView(section("4. Patch"))
-        content.addView(text("Test changes nothing. Patch writes your mods into the unpacked game. " +
-            "Afterwards rebuild and sign the TiTS APK as usual: this app doesn't sign APKs.", 14f))
-        extraInput = input("Extra options (optional), e.g. --find shellyTalk")
-        content.addView(extraInput)
-        content.addView(row(
-            button("Test my mods") { runPatcher("--dry-run") },
-            button("Patch the game") { runPatcher("") }))
-
-        content.addView(section("What happened"))
-        content.addView(row(button("Copy log") { copyLog() }, button("Clear log") { logView.text = "" }))
-        logView = text("", 13f)
-        logView.typeface = Typeface.MONOSPACE
-        content.addView(logView)
-
-        page = ScrollView(this)
-        page.isVerticalScrollBarEnabled = true
-        page.isScrollbarFadingEnabled = false
-        page.scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
-        page.addView(content)
-
-        // "Back to top" floats over the bottom corner once you've scrolled down.
-        pageBox = FrameLayout(this)
-        pageBox.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        topButton = Button(this)
-        topButton.text = "▲ Top"
-        topButton.isAllCaps = false
-        topButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f * scale())
-        topButton.contentDescription = "Scroll back to the top"
-        styleButton(topButton)
-        topButton.elevation = dp(6).toFloat()
-        topButton.visibility = View.GONE
-        topButton.setOnClickListener { scrollToTop() }
-        texts.add(topButton to 16f)
-        pageBox.addView(topButton, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
-            setMargins(dp(16), dp(16), dp(20), dp(20))
-        })
-        page.viewTreeObserver.addOnScrollChangedListener {
-            topButton.visibility = if (page.scrollY > dp(300)) View.VISIBLE else View.GONE
-            if (!page.canScrollVertically(1)) followLog = true
-        }
-        root.addView(pageBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-
-        // The GUI patcher shows here, full screen, when it's running.
-        guiBar = LinearLayout(this)
-        guiBar.orientation = LinearLayout.HORIZONTAL
-        guiBar.addView(button("◀ Back to the app") { showGui(false) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        guiBar.visibility = View.GONE
-        root.addView(guiBar)
-        guiView = WebView(this)
-        guiView.settings.javaScriptEnabled = true
-        guiView.settings.domStorageEnabled = true
-        guiView.webViewClient = WebViewClient()
-        guiView.visibility = View.GONE
-        root.addView(guiView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-
-        // Hidden 1x1 WebView used as the JavaScript syntax checker.
-        checkerView = WebView(this)
-        checkerView.settings.javaScriptEnabled = true
-        checkerView.addJavascriptInterface(CheckerBridge(), "NestBridge")
-        checkerView.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        current = this
+        // Debug builds: the page can be inspected from a PC (chrome://inspect), for testing.
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
+        // The page is served from https://appassets.androidplatform.net/assets/..., a normal web
+        // origin: Web Workers work, and nothing leaves the phone.
+        val assets = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        web = WebView(this)
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = false
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                assets.shouldInterceptRequest(request.url)
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
-                if (url.host != "nest.local") return null
-                return when (url.path) {
-                    "/checker.html" -> WebResourceResponse("text/html", "utf-8", CHECKER_HTML.byteInputStream())
-                    "/file" -> {
-                        val id = url.getQueryParameter("id")?.toIntOrNull() ?: -1
-                        val path = checkFiles[id] ?: return WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
-                            emptyMap(), "".byteInputStream())
-                        WebResourceResponse("application/javascript", "utf-8", FileInputStream(path))
-                    }
-                    else -> null
-                }
-            }
-
-            override fun onPageFinished(view: WebView, url: String) {
-                checkerReady = true
+                if (url.host == "appassets.androidplatform.net") return false
+                try { startActivity(Intent(Intent.ACTION_VIEW, url)) } catch (e: Exception) { /* no browser */ }
+                return true
             }
         }
-        root.addView(checkerView, LinearLayout.LayoutParams(1, 1))
-        checkerView.loadUrl("https://nest.local/checker.html")
-
-        setContentView(root)
+        web.addJavascriptInterface(Bridge(), "NestAndroid")
+        // Without a WebChromeClient the page's confirm() always answers "no".
+        web.webChromeClient = android.webkit.WebChromeClient()
+        setContentView(web)
+        if (savedInstanceState != null) web.restoreState(savedInstanceState)
+        else web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
-    private fun themeLabel() = when (prefs.getString("theme", "auto")) {
-        "dark" -> "Theme: Dark"; "light" -> "Theme: Light"; else -> "Theme: Auto"
-    }
+    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
+    override fun onDestroy() { if (current === this) current = null; super.onDestroy() }
+    override fun onResume() { super.onResume(); event(JSONObject().put("type", "resume")) }
 
-    private fun applyTheme(mode: String) {
-        AppCompatDelegate.setDefaultNightMode(when (mode) {
-            "dark" -> AppCompatDelegate.MODE_NIGHT_YES
-            "light" -> AppCompatDelegate.MODE_NIGHT_NO
-            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        })
-    }
-
-    private fun setScale(value: Float) {
-        val clamped = value.coerceIn(0.8f, 2.5f)
-        prefs.edit().putFloat("scale", clamped).apply()
-        for ((view, size) in texts) view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size * clamped)
-        toast("Text " + Math.round(clamped * 100) + "%")
-    }
-
-    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-
-    private fun log(line: String) {
-        logView.append(line + "\n")
-        if (followLog) page.post { page.fullScroll(View.FOCUS_DOWN) }
-    }
-
-    /** Back to the top of the page, with keyboard focus on the first button there. */
-    private fun scrollToTop() {
-        followLog = false
-        page.fullScroll(View.FOCUS_UP)
-    }
-
-    /**
-     * Up arrow on a Bluetooth/USB keyboard jumps to the top of the page (so does Home).
-     * Typing in a text box keeps normal Up/Home, and Tab still moves between buttons.
-     * When the GUI patcher is showing, its own page handles the keys.
-     */
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val code = event.keyCode
-        val plain = !event.isCtrlPressed && !event.isAltPressed && !event.isMetaPressed && !event.isShiftPressed
-        if ((code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_MOVE_HOME) && plain &&
-            ::page.isInitialized && page.visibility == View.VISIBLE && currentFocus !is EditText) {
-            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) scrollToTop()
-            return true
-        }
-        return super.dispatchKeyEvent(event)
-    }
-
-    private fun copyLog() {
-        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("NestPatcher log", logView.text))
-        toast("Log copied")
-    }
-
-    // ------------------------------------------------------------------ files access
-
-    private fun hasAccess(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager()
-        else checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-
-    private fun refreshAccess() {
-        if (!::accessStatus.isInitialized) return
-        accessStatus.text = if (hasAccess()) "✓ NestPatcher can read and change your files."
-        else "NestPatcher needs permission to read and change files in your TITS-Modding folder " +
-            "(the unpacked game and your mods). Tap the button below, then turn on \"Allow access to manage all files\"."
-    }
-
-    private fun askForAccess() {
-        if (hasAccess()) { refreshAccess(); return }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                    Uri.parse("package:$packageName")))
-            } catch (e: Exception) {
-                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-            }
-        } else {
-            requestPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE), REQUEST_STORAGE)
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        web.evaluateJavascript("window.NestApp && NestApp.back ? NestApp.back() : false") { handled ->
+            if (handled != "true") finish()
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        refreshAccess()
+    // Tell the page something (from any thread).
+    fun event(obj: JSONObject) = runOnUiThread {
+        if (::web.isInitialized) web.evaluateJavascript("window.NestApp && NestApp.onEvent($obj)", null)
     }
 
-    // ------------------------------------------------------------------ project folder
+    private fun displayName(uri: Uri): String = try {
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        } ?: uri.lastPathSegment ?: "?"
+    } catch (e: Exception) { uri.lastPathSegment ?: "?" }
 
-    /** The TITS-Modding folder: the starting point for every patcher's default folders. */
-    private fun base() = prefs.getString("project", DEFAULT_PROJECT) ?: DEFAULT_PROJECT
-
-    private fun slotKey(key: String) = "slot:$currentKind:$key"
-
-    private fun saveSlots() {
-        val edit = prefs.edit()
-        for ((key, box) in slotInputs) {
-            val path = box.text.toString().trim().trimEnd('/')
-            edit.putString(slotKey(key), path)
-            if (key == "project" && currentKind == "android" && path.isNotEmpty()) edit.putString("project", path)
-        }
-        edit.apply()
-    }
-
-    private fun pathsJson(): String {
-        val json = JSONObject()
-        for ((key, box) in slotInputs) json.put(key, box.text.toString().trim().trimEnd('/'))
-        return json.toString()
-    }
-
-    /** Ask Python what the chosen patcher needs, then rebuild step 3 to match. */
-    private fun loadNeeds() {
-        val script = selectedScript() ?: return
-        val version = ++needsVersion
-        val base = base()
-        Thread {
-            val info = try {
-                JSONObject(Python.getInstance().getModule("nest_android")
-                    .callAttr("needs_json", script.path, base).toString())
-            } catch (e: Exception) {
-                runOnUiThread { kindLine.text = "Could not read this patcher: " + e.message }
-                null
-            }
-            if (info != null) runOnUiThread { if (version == needsVersion) showNeeds(info) }
-        }.start()
-    }
-
-    private fun showNeeds(info: JSONObject) {
-        currentKind = info.optString("kind", "custom")
-        for (view in slotViews) {
-            texts.removeAll { it.first === view }
-            buttons.removeAll { it === view }
-        }
-        slotViews.clear()
-        slotInputs.clear()
-        slotBox.removeAllViews()
-        val needs = info.getJSONArray("needs")
-        kindLine.text = "This is the " + info.optString("kindName", currentKind) + ". It needs " +
-            (if (needs.length() == 1) "one folder:" else needs.length().toString() + " things:")
-        for (i in 0 until needs.length()) {
-            val need = needs.getJSONObject(i)
-            val key = need.getString("key")
-            val default = need.optString("default", "")
-            val label = text(need.optString("label", key), 16f, bold = true)
-            val help = text(need.optString("help", ""), 13f)
-            if (help.text.isEmpty()) help.visibility = View.GONE
-            val box = input(default)
-            box.setText(prefs.getString(slotKey(key), default))
-            val views = mutableListOf<View>(label, help, box)
-            // Android's picker only hands back folders as paths; files are typed in.
-            if (need.optString("check") != "file") views.add(button("Choose folder…") { pendingSlot = key; pickFolder() })
-            for (view in views) {
-                slotBox.addView(view)
-                slotViews.add(view)
-            }
-            slotInputs[key] = box
-        }
-        refreshFolder()
-    }
-
-    private fun pickFolder() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-        startActivityForResult(intent, REQUEST_FOLDER)
-    }
-
-    /** Turn a folder picked in Android's file picker into a normal path Python can open. */
-    private fun treeToPath(uri: Uri): String? {
-        val docId = DocumentsContract.getTreeDocumentId(uri) ?: return null
-        val parts = docId.split(":", limit = 2)
+    // A readable form of a picked folder, e.g. "Download/TITS-Modding".
+    private fun treeLabel(uri: Uri): String {
+        val id = DocumentsContract.getTreeDocumentId(uri)
+        val parts = id.split(":", limit = 2)
         val volume = parts[0]
-        val rest = if (parts.size > 1) parts[1] else ""
-        val base = if (volume.equals("primary", ignoreCase = true)) Environment.getExternalStorageDirectory().path
-                   else "/storage/$volume"
-        return if (rest.isEmpty()) base else "$base/$rest"
-    }
-
-    private fun refreshFolder() {
-        val script = selectedScript() ?: return
-        if (slotInputs.isEmpty()) { folderStatus.text = ""; return }
-        val paths = pathsJson()
-        Thread {
-            val description = try {
-                Python.getInstance().getModule("nest_android").callAttr("describe_paths", script.path, paths).toString()
-            } catch (e: Exception) { "Could not check: " + e.message }
-            runOnUiThread { folderStatus.text = description }
-        }.start()
-    }
-
-    // ------------------------------------------------------------------ patcher scripts
-
-    /** Copy the bundled patchers out of the app so Python can open them as files. */
-    private fun installScripts(): List<File> {
-        val dir = File(filesDir, "patchers")
-        dir.mkdirs()
-        dir.listFiles()?.forEach { it.delete() }
-        val names = assets.list("patchers")?.filter { it.endsWith(".py") }?.sorted() ?: emptyList()
-        for (name in names) {
-            assets.open("patchers/$name").use { input -> File(dir, name).outputStream().use { input.copyTo(it) } }
-        }
-        return names.map { File(dir, it) }
-    }
-
-    private fun customDir() = File(filesDir, "custom").also { it.mkdirs() }
-
-    private fun allScripts(): List<File> {
-        // Every bundled patcher is offered; each one's NEST_NEEDS says which folders to ask for.
-        // (The Mac one needs a copy of TiTS.app on the phone.)
-        val bundled = scripts
-        val custom = customDir().listFiles()?.filter { it.name.endsWith(".py") }?.sortedBy { it.name } ?: emptyList()
-        val android = bundled.filter { it.name.startsWith("NestPatcher_TiTS_Android_v") }
-        return android + (bundled - android.toSet()) + custom
-    }
-
-    private fun labelFor(file: File): String {
-        val name = file.name
-        return when {
-            file.parentFile?.name == "custom" -> "Your file: $name"
-            name.startsWith("NestPatcher_TiTS_Android_v") -> "Android (default): $name"
-            name.contains("_GUI_") -> "GUI, opens inside the app: $name"
-            name.contains("_Linux_") -> "Linux command-line: $name"
-            name.contains("_Windows_") -> "Windows command-line: $name"
-            name.contains("_Mac_") -> "Mac (patches a TiTS.app copy): $name"
-            else -> name
-        }
-    }
-
-    private fun fillSpinner() {
-        val list = allScripts()
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, list.map { labelFor(it) })
-        patcherSpinner.adapter = adapter
-        val saved = prefs.getString("script", "")
-        val index = list.indexOfFirst { it.name == saved }.takeIf { it >= 0 } ?: 0
-        patcherSpinner.setSelection(index)
-        patcherSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                prefs.edit().putString("script", list[position].name).apply()
-                loadNeeds()
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
-    }
-
-    private fun pickScript() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-        intent.addCategory(Intent.CATEGORY_OPENABLE)
-        intent.type = "*/*"
-        startActivityForResult(intent, REQUEST_SCRIPT)
-    }
-
-    private fun importScript(uri: Uri) {
-        var name = "custom_patcher.py"
-        contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-            val column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (column >= 0 && cursor.moveToFirst()) name = cursor.getString(column)
-        }
-        if (!name.endsWith(".py")) { toast("That isn't a .py file"); return }
-        val target = File(customDir(), name.replace('/', '_'))
-        contentResolver.openInputStream(uri)?.use { input -> target.outputStream().use { input.copyTo(it) } }
-        prefs.edit().putString("script", target.name).apply()
-        fillSpinner()
-        toast("Loaded $name")
+        val path = parts.getOrElse(1) { "" }
+        return (if (volume == "primary") "" else "$volume: ") + path.ifEmpty { "(top of the storage)" }
     }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        val uri = data?.data ?: return
-        if (resultCode != RESULT_OK) return
-        when (requestCode) {
-            REQUEST_FOLDER -> {
-                val path = treeToPath(uri)
-                if (path == null) { toast("Couldn't read that folder's path. Type it in instead."); return }
-                slotInputs[pendingSlot]?.setText(path)
-                saveSlots()
-                refreshFolder()
-            }
-            REQUEST_SCRIPT -> importScript(uri)
-        }
-    }
-
-    // ------------------------------------------------------------------ running
-
-    private fun selectedScript(): File? {
-        val list = allScripts()
-        return list.getOrNull(patcherSpinner.selectedItemPosition)
-    }
-
-    private fun runPatcher(flag: String) {
-        if (running) { toast("Already running"); return }
-        if (!hasAccess()) { toast("Allow file access first (step 1)"); return }
-        val script = selectedScript() ?: run { toast("No patcher selected"); return }
-        if (slotInputs.isEmpty() || slotInputs.values.any { it.text.isBlank() }) {
-            toast("Fill in every folder in step 3 first"); return
-        }
-        saveSlots()
-        val paths = pathsJson()
-        val isGui = script.name.contains("_GUI_")
-        if (isGui && guiRunning) { showGui(true); return }
-        val extra = (flag + " " + extraInput.text.toString()).trim()
-        running = !isGui
-        guiRunning = isGui
-        setButtonsEnabled(isGui)
-        followLog = true
-        log("── " + script.name + (if (extra.isEmpty()) "" else " $extra") + " ──")
-        Thread {
-            val code = try {
-                Python.getInstance().getModule("nest_android")
-                    .callAttr("run", script.path, paths, "auto", if (isGui) "" else extra, JsChecker(), LogSink())
-                    .toInt()
-            } catch (e: Exception) {
-                runOnUiThread { log("App error: " + e.message) }
-                1
-            }
-            runOnUiThread {
-                log(if (code == 0) "✓ Finished." else "✗ Stopped (code $code). Nothing was changed if it says STOP, MISS or INVALID.")
-                if (isGui) { guiRunning = false; showGui(false) }
-                running = false
-                setButtonsEnabled(true)
-                refreshFolder()
-            }
-        }.start()
-    }
-
-    private fun setButtonsEnabled(enabled: Boolean) {
-        for (b in buttons) b.isEnabled = enabled
-    }
-
-    private fun showGui(show: Boolean) {
-        pageBox.visibility = if (show) View.GONE else View.VISIBLE
-        page.visibility = if (show) View.GONE else View.VISIBLE
-        guiBar.visibility = if (show) View.VISIBLE else View.GONE
-        guiView.visibility = if (show) View.VISIBLE else View.GONE
-        if (show && guiUrl.isNotEmpty() && guiView.url == null) guiView.loadUrl(guiUrl)
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (guiView.visibility == View.VISIBLE) {
-            if (guiView.canGoBack()) guiView.goBack() else showGui(false)
-        } else {
-            @Suppress("DEPRECATION")
-            super.onBackPressed()
-        }
-    }
-
-    /** Python calls line() for every line the patcher prints. */
-    inner class LogSink {
-        fun line(text: String) {
-            runOnUiThread {
-                log(text)
-                val at = text.indexOf("http://127.0.0.1:")
-                if (at >= 0 && text.contains("#k=")) {
-                    guiUrl = text.substring(at).trim()
-                    guiView.loadUrl(guiUrl)
-                    showGui(true)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) { event(JSONObject().put("type", "cancelled").put("what", requestCode)); return }
+        try {
+            when (requestCode) {
+                PICK_FOLDER -> {
+                    contentResolver.takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                    prefs.edit().putString("tree:$pickKind", uri.toString()).putString("label:$pickKind", treeLabel(uri)).apply()
+                    fs.forgetAll()
+                    event(JSONObject().put("type", "picked").put("kind", pickKind))
+                }
+                PICK_APK -> {
+                    try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                    catch (e: SecurityException) { /* still readable until the app restarts */ }
+                    prefs.edit().putString("apk", uri.toString()).putString("label:apk", displayName(uri)).apply()
+                    apkCache().delete()
+                    event(JSONObject().put("type", "picked").put("kind", "apk"))
+                }
+                SAVE_APK -> thread {
+                    try {
+                        contentResolver.openOutputStream(uri, "wt")!!.use { ApkBuilder.copyFile(builtApk(), it) }
+                        event(JSONObject().put("type", "saved").put("name", displayName(uri)))
+                    } catch (e: Exception) { event(JSONObject().put("type", "error").put("message", "Saving failed: " + e.message)) }
+                }
+                EXPORT_KEY -> {
+                    contentResolver.openOutputStream(uri, "wt")!!.use { it.write(ApkBuilder.keystoreFile(this).readBytes()) }
+                    event(JSONObject().put("type", "keyExported").put("name", displayName(uri)))
+                }
+                IMPORT_KEY -> {
+                    val bytes = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                    ApkBuilder.importKeystore(this, bytes)
+                    event(JSONObject().put("type", "keyImported").put("fingerprint", ApkBuilder.keyFingerprint(this)))
                 }
             }
+        } catch (e: Exception) {
+            event(JSONObject().put("type", "error").put("message", e.message ?: e.toString()))
         }
     }
 
-    /** Python calls check(path) instead of `node --check path`. "" means the JavaScript is fine. */
-    inner class JsChecker {
-        fun check(path: String): String {
-            var waited = 0
-            while (!checkerReady && waited < 100) { Thread.sleep(100); waited++ }
-            val id = checkIds.incrementAndGet()
-            val latch = CountDownLatch(1)
-            checkFiles[id] = path
-            checkLatches[id] = latch
-            runOnUiThread { checkerView.evaluateJavascript("nestCheck($id)", null) }
-            val finished = latch.await(300, TimeUnit.SECONDS)
-            checkFiles.remove(id)
-            checkLatches.remove(id)
-            val result = checkResults.remove(id)
-            return if (!finished) "timed out while checking the JavaScript" else (result ?: "")
+    private fun apkCache() = File(cacheDir, "original.apk")
+    fun builtApk() = File(cacheDir, "TiTS-mods.apk")
+
+    // The picked APK, copied once into the app's cache (the zip needs random access).
+    private fun originalApk(): File {
+        val f = apkCache()
+        if (!f.exists()) {
+            val uri = Uri.parse(prefs.getString("apk", null) ?: throw IllegalStateException("pick the TiTS APK first"))
+            val part = File(cacheDir, "original.apk.part")
+            contentResolver.openInputStream(uri)!!.use { input -> part.outputStream().use { input.copyTo(it, 1 shl 20) } }
+            part.renameTo(f)
+        }
+        return f
+    }
+
+    private fun startPicker(intent: Intent, code: Int) = runOnUiThread {
+        try { startActivityForResult(intent, code) }
+        catch (e: Exception) { event(JSONObject().put("type", "error").put("message", "No file picker on this phone: " + e.message)) }
+    }
+
+    private fun pendingFlags() = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+
+    fun installed(pkg: String) = try {
+        @Suppress("DEPRECATION") packageManager.getPackageInfo(pkg, 0); true
+    } catch (e: PackageManager.NameNotFoundException) { false }
+
+    // The signing certificates of an installed package or of an APK file.
+    @Suppress("DEPRECATION")
+    private fun certs(info: android.content.pm.PackageInfo?): Set<String>? = if (Build.VERSION.SDK_INT >= 28)
+        info?.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
+    else info?.signatures?.map { it.toCharsString() }?.toSet()
+    @Suppress("DEPRECATION")
+    private val certFlag = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+    @Suppress("DEPRECATION")
+    private fun installedCerts(pkg: String) = try { certs(packageManager.getPackageInfo(pkg, certFlag)) } catch (e: Exception) { null }
+
+    // Whether the installed copy of pkg is signed with another key than the APK at apk.
+    @Suppress("DEPRECATION")
+    private fun otherKey(pkg: String, apk: File): Boolean {
+        if (!installed(pkg)) return false
+        val mine = certs(packageManager.getPackageArchiveInfo(apk.path, certFlag))
+        val theirs = installedCerts(pkg)
+        return mine == null || theirs == null || mine != theirs
+    }
+
+    // Whether the installed game was signed with this app's key (a modded game made here).
+    private fun gameSignedByUs(): Boolean {
+        if (!installed(GAME_PACKAGE) || !ApkBuilder.keystoreFile(this).exists()) return false
+        val ours = android.content.pm.Signature(ApkBuilder.signingKey(this).second.encoded).toCharsString()
+        return installedCerts(GAME_PACKAGE)?.contains(ours) == true
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // What the page can call. Every method answers {"v": value} or {"e": "message"}.
+    // ------------------------------------------------------------------------------------------
+    inner class Bridge {
+        private fun ok(v: Any?) = JSONObject().put("v", v ?: JSONObject.NULL).toString()
+        private fun fail(e: Throwable) = JSONObject().put("e", e.message ?: e.toString()).toString()
+        private inline fun answer(f: () -> Any?): String = try { ok(f()) } catch (e: Throwable) { fail(e) }
+
+        @JavascriptInterface fun appVersion(): String = answer { packageManager.getPackageInfo(packageName, 0).versionName }
+
+        @JavascriptInterface fun state(): String = answer {
+            val o = JSONObject()
+            for (k in listOf("game", "mods", "apk")) o.put(k, prefs.getString("label:$k", null) ?: JSONObject.NULL)
+            o.put("key", ApkBuilder.keyFingerprint(this@MainActivity) ?: JSONObject.NULL)
+            o.put("built", if (builtApk().exists()) builtApk().length() else JSONObject.NULL)
+            o.put("gameInstalled", installed(GAME_PACKAGE))
+            o.put("gameOurs", gameSignedByUs())
+            o
+        }
+
+        @JavascriptInterface fun pickFolder(kind: String): String = answer {
+            require(kind == "game" || kind == "mods") { "unknown folder $kind" }
+            pickKind = kind
+            startPicker(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), PICK_FOLDER)
+        }
+
+        @JavascriptInterface fun pickApk(): String = answer {
+            startPicker(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), PICK_APK)
+        }
+
+        // File operations on the picked folders (paths "/game/..." and "/mods/..."). Bytes travel as base64.
+        @JavascriptInterface fun fs(op: String, a: String, b: String): String = answer {
+            when (op) {
+                "exists" -> fs.exists(a)
+                "isFile" -> fs.isFile(a)
+                "isDir" -> fs.isDir(a)
+                "list" -> JSONArray(fs.list(a))
+                "read" -> Base64.encodeToString(fs.read(a), Base64.NO_WRAP)
+                "write" -> { fs.write(a, Base64.decode(b, Base64.DEFAULT)); null }
+                "writeText" -> { fs.write(a, b.toByteArray(Charsets.UTF_8)); null }
+                "remove" -> { fs.remove(a); null }
+                "mkdirs" -> { fs.mkdirs(a); null }
+                "copy" -> { fs.copy(a, b); null }
+                "rename" -> { fs.rename(a, b); null }
+                "forget" -> { fs.forgetAll(); null }
+                else -> throw IllegalArgumentException("unknown file operation $op")
+            }
+        }
+
+        // The picked APK: its entry names, index.html (base64), package name and version.
+        @JavascriptInterface fun apkInfo(): String = answer {
+            val f = originalApk()
+            RandomAccessFile(f, "r").use { apk ->
+                val entries = ApkBuilder.readEntries(apk)
+                val index = entries.firstOrNull { it.name == "assets/www/index.html" }
+                @Suppress("DEPRECATION") val info = packageManager.getPackageArchiveInfo(f.path, 0)
+                JSONObject().put("names", JSONArray(entries.map { it.name }))
+                    .put("index", index?.let { Base64.encodeToString(ApkBuilder.readEntry(apk, it), Base64.NO_WRAP) } ?: JSONObject.NULL)
+                    .put("file", prefs.getString("label:apk", "TiTS.apk"))
+                    .put("package", info?.packageName ?: JSONObject.NULL).put("version", info?.versionName ?: JSONObject.NULL)
+                    .put("size", f.length())
+            }
+        }
+
+        // SHA-256 (first 16 hex digits) of APK entries, as game.json records them.
+        @JavascriptInterface fun apkHashes(namesJson: String): String = answer {
+            val names = JSONArray(namesJson)
+            RandomAccessFile(originalApk(), "r").use { apk ->
+                val byName = ApkBuilder.readEntries(apk).associateBy { it.name }
+                val out = JSONObject()
+                for (i in 0 until names.length()) {
+                    val n = names.getString(i)
+                    val e = byName[n] ?: throw IllegalArgumentException("$n is not in the APK")
+                    out.put(n, MessageDigest.getInstance("SHA-256").digest(ApkBuilder.readEntry(apk, e))
+                        .joinToString("") { "%02x".format(it) }.substring(0, 16))
+                }
+                out
+            }
+        }
+
+        // Build the modded APK from a plan made by apk-plan.js. Answers at once; progress and the
+        // result come as the events "progress" and "built" (or "error").
+        @JavascriptInterface fun buildApk(planJson: String): String = answer {
+            val plan = JSONObject(planJson)
+            thread(name = "build-apk") {
+                try {
+                    val src = originalApk()
+                    RandomAccessFile(src, "r").use { apkFile ->
+                        val byName = ApkBuilder.readEntries(apkFile).associateBy { it.name }
+                        val files = plan.getJSONArray("files")
+                        val added = ArrayList<ApkBuilder.Added>()
+                        for (i in 0 until files.length()) {
+                            val f = files.getJSONObject(i)
+                            val name = f.getString("name")
+                            val read: () -> ByteArray = when (f.getString("from")) {
+                                "text" -> { val t = f.getString("text"); { t.toByteArray(Charsets.UTF_8) } }
+                                "loader" -> { val p = "www/tn-loader/" + f.getString("path").substringAfterLast('/'); { assets.open(p).use { it.readBytes() } } }
+                                "path" -> { val p = f.getString("path"); { fs.read(p) } }
+                                "apk" -> { val e = byName[f.getString("entry")] ?: throw IllegalArgumentException("no ${f.getString("entry")}"); { ApkBuilder.readEntry(apkFile, e) } }
+                                else -> throw IllegalArgumentException("unknown source for $name")
+                            }
+                            added += ApkBuilder.Added(name, read)
+                        }
+                        val out = builtApk()
+                        out.delete()
+                        val schemes = ApkBuilder.build(this@MainActivity, src, plan.getString("index").toByteArray(Charsets.UTF_8),
+                            added, out) { event(JSONObject().put("type", "progress").put("text", it)) }
+                        event(JSONObject().put("type", "built").put("size", out.length()).put("schemes", schemes))
+                    }
+                } catch (e: Throwable) {
+                    builtApk().delete()
+                    event(JSONObject().put("type", "error").put("message", "Building the APK failed: " + (e.message ?: e.toString())))
+                }
+            }
+            null
+        }
+
+        // Install the built APK. Answers "needsPermission" (Android's setting was opened),
+        // "conflict" (the installed game has another key: it must be removed first) or "started".
+        @JavascriptInterface fun installApk(): String = answer {
+            val apk = builtApk()
+            if (!apk.exists()) throw IllegalStateException("build the APK first")
+            if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                runOnUiThread { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+                return@answer "needsPermission"
+            }
+            @Suppress("DEPRECATION") val pkg = packageManager.getPackageArchiveInfo(apk.path, 0)?.packageName ?: GAME_PACKAGE
+            if (otherKey(pkg, apk)) return@answer "conflict"
+            thread(name = "install") {
+                try {
+                    val installer = packageManager.packageInstaller
+                    val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+                    params.setAppPackageName(pkg)
+                    val id = installer.createSession(params)
+                    installer.openSession(id).use { s ->
+                        s.openWrite("base.apk", 0, apk.length()).use { out -> ApkBuilder.copyFile(apk, out); s.fsync(out) }
+                        val intent = Intent(this@MainActivity, InstallReceiver::class.java).setAction(INSTALL_ACTION)
+                        s.commit(PendingIntent.getBroadcast(this@MainActivity, id, intent, pendingFlags()).intentSender)
+                    }
+                } catch (e: Exception) {
+                    event(JSONObject().put("type", "error").put("message", "Installing failed: " + e.message))
+                }
+            }
+            "started"
+        }
+
+        // Ask Android to remove the official game (it shows its own confirmation).
+        @JavascriptInterface fun uninstallGame(): String = answer {
+            runOnUiThread { startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$GAME_PACKAGE"))) }
+            null
+        }
+
+        @JavascriptInterface fun launchGame(): String = answer {
+            val intent = packageManager.getLaunchIntentForPackage(GAME_PACKAGE) ?: throw IllegalStateException("the game is not installed")
+            runOnUiThread { startActivity(intent) }
+            null
+        }
+
+        @JavascriptInterface fun saveApk(name: String): String = answer {
+            if (!builtApk().exists()) throw IllegalStateException("build the APK first")
+            startPicker(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/vnd.android.package-archive").putExtra(Intent.EXTRA_TITLE, name), SAVE_APK)
+            null
+        }
+
+        @JavascriptInterface fun exportKey(): String = answer {
+            ApkBuilder.signingKey(this@MainActivity)          // makes one if there is none yet
+            startPicker(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, "android.keystore"), EXPORT_KEY)
+            null
+        }
+
+        @JavascriptInterface fun importKey(): String = answer {
+            startPicker(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT_KEY)
+            null
+        }
+
+        @JavascriptInterface fun copyText(text: String): String = answer {
+            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("NestPatcher", text))
+            null
+        }
+
+        @JavascriptInterface fun toast(text: String): String = answer {
+            runOnUiThread { Toast.makeText(this@MainActivity, text, Toast.LENGTH_SHORT).show() }
+            null
         }
     }
 
-    inner class CheckerBridge {
-        @JavascriptInterface
-        fun done(id: Int, error: String) {
-            checkResults[id] = error
-            checkLatches[id]?.countDown()
+    // From InstallReceiver: Android's answer to an install.
+    fun installStatus(intent: Intent) {
+        when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                @Suppress("DEPRECATION") val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+                if (confirm != null) startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            PackageInstaller.STATUS_SUCCESS -> event(JSONObject().put("type", "installed"))
+            else -> event(JSONObject().put("type", "installFailed").put("status", status)
+                .put("message", intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ""))
         }
-    }
-
-    companion object {
-        private const val REQUEST_FOLDER = 1
-        private const val REQUEST_SCRIPT = 2
-        private const val REQUEST_STORAGE = 3
-        private const val DEFAULT_PROJECT = "/storage/emulated/0/git.gay-repos/TITS-Modding"
-
-        // Parses the file without running it, like `node --check`.
-        private const val CHECKER_HTML = """<!doctype html><html><body><script>
-function nestCheck(id) {
-  fetch('/file?id=' + id).then(function (r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.text();
-  }).then(function (source) {
-    var error = '';
-    try { new Function(source); } catch (e) { error = String(e); }
-    NestBridge.done(id, error);
-  }).catch(function (e) { NestBridge.done(id, 'could not read the file to check it: ' + e); });
-}
-</script></body></html>"""
     }
 }

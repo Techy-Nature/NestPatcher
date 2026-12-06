@@ -3,7 +3,7 @@
 - **The desktop loader** (`loader.js`) runs inside TiTS's own Electron process. It shows a mod
   list in the game window, builds the chosen mods in memory, and starts the game with them. The
   game folder is never changed. Design: `DESIGN.md`.
-- **The Android loader** (`android/`) does the same inside the APK's WebView. `make_apk.py` puts
+- **The Android loader** (`android/`) does the same inside the APK's WebView. `make_apk.js` puts
   it, with your mods, into a copy of the official APK and signs it.
 - **The engine** (`engine.js`) is a port of the patch-building part of `src/engine.py`. The loader
   uses it, and it can also write patched files where the game can't be patched in place (Android,
@@ -46,10 +46,10 @@ How it handles your files:
 
 ## Using the loader (Android)
 
-On a PC, or in Termux with `python`, `openjdk-17` and `apksigner` installed:
+On a PC, or in Termux with `nodejs`, `openjdk-17` and `apksigner` installed:
 
 ```
-python3 loader/android/make_apk.py TiTS-backer-0.9.169-android.apk --mods <nestmods folder>
+node loader/android/make_apk.js TiTS-backer-0.9.169-android.apk --mods <nestmods folder>
 # writes TiTS-backer-0.9.169-android-mods.apk next to the original
 ```
 
@@ -86,7 +86,7 @@ In the app:
 | `ui.js` | The mod list page, shared by the desktop loader (served as a page) and the Android loader (an overlay). |
 | `install.js` | Installs/uninstalls the loader in a game folder (changes only package.json `"main"`). |
 | `engine.js` | `build({app, mods})` works out every patched file in memory (no writes); `buildCore(...)` is the same from plain data (browser/WebView worker); `writeToDisk(result)` writes like the Python patcher (backups, rollback). Loads with `require()` or `importScripts()`. |
-| `android/make_apk.py` | Puts the Android loader and your mods into a copy of the official APK, aligns and signs it. |
+| `android/make_apk.js` | Puts the Android loader and your mods into a copy of the official APK, aligns and signs it. Node.js only (plus Java to sign). |
 | `android/android-loader.js` | The Android loader: mod list, import, build cache (IndexedDB), starting the game with patched scripts. |
 | `android/build-worker.js` | The Android build, in a Web Worker. |
 | `android/compare-android.js` | Parity check against the Python Android patcher. |

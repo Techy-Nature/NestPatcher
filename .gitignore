@@ -5,3 +5,10 @@ __pycache__/
 *.settings.json
 nestmods/
 kitty-mods/
+
+# Android build (Gradle)
+android/.gradle/
+android/local.properties
+
+# Built by node src/build.js (and your local settings there)
+patchers/

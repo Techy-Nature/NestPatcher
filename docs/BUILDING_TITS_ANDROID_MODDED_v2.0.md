@@ -1,8 +1,10 @@
 # Building a Modded TiTS Android APK with NestPatcher
 
-For **NestPatcher Android patcher 1.6** and the **NestPatcher Android app 0.10** (part of the Patchers_v1.13 release). NestPatcher is based on KittyPatcher by LibraKitty, but it is not KittyPatcher: don't use both on the same game.
+For the **NestPatcher Android patcher 2.0** (`NestPatcher_TiTS_Android_v2.0.js`, part of the Patchers_v2.0 release) and the **NestPatcher Android app 1.0**.
 
-This guide takes the game you extracted with [EXTRACTING_TITS_ANDROID_APK_v1.6.md](EXTRACTING_TITS_ANDROID_APK_v1.6.md), patches your mods into it, packs it back into an APK, signs it, and installs it. Everything happens on the phone, in **Termux**. Signing runs in **Debian through `proot-distro`**, because Termux's own Java crashes on some Android 16 phones.
+> **Easier way:** the NestPatcher Android app's **Game APK** tab builds, signs and installs a modded TiTS from the original APK by itself, with no Termux, no unpacking and no signing key to manage. See [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md). This guide is the manual Termux way. NestPatcher is based on KittyPatcher by LibraKitty, but it is not KittyPatcher: don't use both on the same game.
+
+This guide takes the game you extracted with [EXTRACTING_TITS_ANDROID_APK_v2.0.md](EXTRACTING_TITS_ANDROID_APK_v2.0.md), patches your mods into it, packs it back into an APK, signs it, and installs it. Everything happens on the phone, in **Termux**. Signing runs in **Debian through `proot-distro`**, because Termux's own Java crashes on some Android 16 phones.
 
 Keep your TiTS APK private. This is for patching your own copy.
 
@@ -21,7 +23,7 @@ Keep your TiTS APK private. This is for patching your own copy.
 ```text
 TITS-Modding/
 ├── TITS-Patcher/
-│   ├── NestPatcher_TiTS_Android_v1.6.py
+│   ├── NestPatcher_TiTS_Android_v2.0.js
 │   ├── apksigner.jar
 │   └── nest-android.jks        ← your signing key. Never share or upload it.
 ├── original/
@@ -57,19 +59,17 @@ In normal Termux:
 
 ```bash
 pkg update
-pkg install python nodejs unzip zip aapt apksigner proot-distro
+pkg install nodejs unzip zip aapt apksigner proot-distro
 ```
 
 Check them:
 
 ```bash
-python --version
 node --version
 which zipalign
 ```
 
-- `python` runs NestPatcher.
-- `nodejs` is **required**. NestPatcher checks every patched file for JavaScript mistakes with Node.js before it writes anything.
+- `nodejs` runs NestPatcher (since 2.0 it is a Node.js script; Python is no longer needed) and the optional TITSI app name tool in step 9. It also checks every patched file for JavaScript mistakes before it writes anything.
 - `aapt` brings `zipalign`. `apksigner` brings `apksigner.jar`.
 
 Copy `apksigner.jar` into the patcher folder so Debian can see it later:
@@ -85,7 +85,7 @@ If `cp` says the file isn't there, find it with `find $PREFIX -name apksigner.ja
 
 ## 3. Extract the original APK
 
-Follow [EXTRACTING_TITS_ANDROID_APK_v1.6.md](EXTRACTING_TITS_ANDROID_APK_v1.6.md). The short version:
+Follow [EXTRACTING_TITS_ANDROID_APK_v2.0.md](EXTRACTING_TITS_ANDROID_APK_v2.0.md). The short version:
 
 ```bash
 rm -rf extracted/apk
@@ -98,17 +98,17 @@ ls -lh extracted/apk/assets/www/index.html
 
 ## 4. Get NestPatcher
 
-1. On GitHub, open **Techy-Nature/NestPatcher → Releases** and open the newest **Patchers_v…** release (Patchers_v1.13 right now).
-2. Download `NestPatcher_TiTS_Android_v1.6.py`.
+1. On GitHub, open **Techy-Nature/NestPatcher → Releases** and open the newest **Patchers_v…** release (Patchers_v2.0 right now).
+2. Download `NestPatcher_TiTS_Android_v2.0.js`.
 3. Move it into `TITS-Modding/TITS-Patcher/` with the Files app.
-4. Delete any older patcher from that folder (`KittyPatcher_TiTS_Android.py`, `NestPatcher_TiTS_Android_v1.5.py`, …) so you can't run the wrong one.
+4. Delete any older patcher from that folder (`KittyPatcher_TiTS_Android.py`, `NestPatcher_TiTS_Android_v1.6.py`, …) so you can't run the wrong one.
 5. Check:
 
    ```bash
    ls TITS-Patcher/
    ```
 
-**Prefer an app to Termux for this part?** The **NestPatcher Android app** (`NestPatcher_Android_App_v0.10.apk`, same release) runs this exact patcher with buttons instead of commands. See step 6B. You still need Termux for packing and signing (steps 9 to 15).
+**Prefer an app to Termux?** The **NestPatcher Android app** (`NestPatcher_Android_App_v1.0.apk`, same release) patches the unpacked game with buttons instead of commands (step 6B). Its **Game APK** tab goes further: it builds, signs and installs a modded TiTS from the original APK by itself, with no Termux and no unpacking at all. See [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md).
 
 ---
 
@@ -133,7 +133,7 @@ From `TITS-Modding`:
 1. **Test** (changes nothing in the game):
 
    ```bash
-   python TITS-Patcher/NestPatcher_TiTS_Android_v1.6.py --dry-run
+   node TITS-Patcher/NestPatcher_TiTS_Android_v2.0.js --dry-run
    ```
 
    A good test ends like:
@@ -149,7 +149,7 @@ From `TITS-Modding`:
 3. When the test is clean, **patch**:
 
    ```bash
-   python TITS-Patcher/NestPatcher_TiTS_Android_v1.6.py
+   node TITS-Patcher/NestPatcher_TiTS_Android_v2.0.js
    ```
 
    It ends with:
@@ -169,10 +169,10 @@ From `TITS-Modding`:
 
 ## 6B. Test, then patch (NestPatcher app)
 
-1. Install `NestPatcher_Android_App_v0.10.apk` and allow file access (full steps in [Guide_Android_App_v0.10.md](Guide_Android_App_v0.10.md)).
-2. Step 2: leave **Android (default): NestPatcher_TiTS_Android** picked.
-3. Step 3: the folder is already `/storage/emulated/0/git.gay-repos/TITS-Modding`. Tap **Check folders**. Every line should say `OK`.
-4. Step 4: tap **Test my mods**. If it's clean, tap **Patch the game**.
+1. Install `NestPatcher_Android_App_v1.0.apk` (full steps in [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md)).
+2. **Mods** tab: **Pick** your `TITS-Modding` folder (the app uses its `mods` folder).
+3. **Game folder** tab: **Pick** the same `TITS-Modding` folder (the app finds `extracted/apk/assets/www`).
+4. Tap **Check only**. If the log is clean, tap **Patch**.
 5. Go back to Termux for step 9.
 
 ---
@@ -181,7 +181,7 @@ From `TITS-Modding`:
 
 - The first real patch saves clean copies of the game files it touches (and `index.html`) in `mods/backup/`. Every later patch starts from those clean copies, so turning a mod off really removes it, and you don't need to extract again after changing mods.
 - If a write fails partway, the game files are put back.
-- **After a TiTS update** (new APK, extracted again), patcher 1.6 sees that `mods/backup` belongs to the old version. It moves it to `mods/backup-old-<date>`, keeps the clean copies of files the update didn't change, and makes fresh ones. Delete the old folder once the game works. You don't need to move `mods/backup` yourself any more.
+- **After a TiTS update** (new APK, extracted again), the patcher (1.6 or newer) sees that `mods/backup` belongs to the old version. It moves it to `mods/backup-old-<date>`, keeps the clean copies of files the update didn't change, and makes fresh ones. Delete the old folder once the game works. You don't need to move `mods/backup` yourself any more.
 - If `mods/backup` was ever made from an already-modded game, no patch can fix it: move it aside, extract the untouched APK again, and patch.
 - There is no `--rebackup` option. It was removed so clean copies can't be overwritten with modded ones.
 
@@ -192,7 +192,7 @@ From `TITS-Modding`:
 Read-only:
 
 ```bash
-python TITS-Patcher/NestPatcher_TiTS_Android_v1.6.py --find "author(\"Wsan\")" "flags.MET_STELLA"
+node TITS-Patcher/NestPatcher_TiTS_Android_v2.0.js --find "author(\"Wsan\")" "flags.MET_STELLA"
 ```
 
 Results go to `mods/logs/SourceSearch.txt`.
@@ -204,7 +204,7 @@ Results go to `mods/logs/SourceSearch.txt`.
 **TITSI app name and icon (optional).** To have the app show up as **TITSI** with the TITSI icon, run this first. It writes a renamed `AndroidManifest.xml` and `resources.arsc`, plus the icon pictures, into `extracted/apk` and lists them in `extracted/apk/TITSI-files.txt` (see `TITSI.md` in the mod pack):
 
 ```bash
-python mods/TN_AppName_v3.1.py
+node mods/TN_AppName_v3.2.cjs
 ```
 
 Start from a fresh copy of the original APK, then put the patched `assets/www` into it, plus the app name and icon files.
@@ -388,8 +388,8 @@ Same TiTS version, mods changed. **Normal Termux:**
 ```bash
 cd ~/storage/shared/git.gay-repos/TITS-Modding
 
-python TITS-Patcher/NestPatcher_TiTS_Android_v1.6.py --dry-run
-python TITS-Patcher/NestPatcher_TiTS_Android_v1.6.py
+node TITS-Patcher/NestPatcher_TiTS_Android_v2.0.js --dry-run
+node TITS-Patcher/NestPatcher_TiTS_Android_v2.0.js
 
 rm -f output/TiTS-Nest-unsigned.apk output/TiTS-Nest-aligned.apk output/TiTS-Nest-Modded.apk
 cp original/*.apk output/TiTS-Nest-unsigned.apk
@@ -406,7 +406,7 @@ zipalign -c -v 4 output/TiTS-Nest-aligned.apk
 proot-distro login debian --bind /storage/emulated/0/git.gay-repos/TITS-Modding:/work --work-dir /work
 ```
 
-(The `comm` line should print nothing; a name it prints is missing from the APK. The TITSI app name and icon stay in `extracted/apk` between rebuilds; run `python mods/TN_AppName_v3.1.py` again only after you unpack a new APK. Only run the second `python` line if the first one is clean. Using the app? Do its Test and Patch instead of the two `python` lines.)
+(The `comm` line should print nothing; a name it prints is missing from the APK. The TITSI app name and icon stay in `extracted/apk` between rebuilds; run `node mods/TN_AppName_v3.2.cjs` again only after you unpack a new APK. Only run the second `node` line if the first one is clean. Using the app? Do its Check only and Patch instead of the two `node` lines.)
 
 **Debian** (your prompt now says `root@localhost`):
 
@@ -428,7 +428,7 @@ If `pwd` isn't `/work` or a file is missing, stop and fix that first. Then insta
 
 | Message or problem | Fix |
 |---|---|
-| `Game folder not found: .../extracted/apk/assets/www` | The patcher isn't one folder below the project, or the game isn't extracted. It must be `TITS-Modding/TITS-Patcher/NestPatcher_TiTS_Android_v1.6.py`, and `TITS-Modding/extracted/apk/assets/www/index.html` must exist. |
+| `Game folder not found: .../extracted/apk/assets/www` | The patcher isn't one folder below the project, or the game isn't extracted. It must be `TITS-Modding/TITS-Patcher/NestPatcher_TiTS_Android_v2.0.js`, and `TITS-Modding/extracted/apk/assets/www/index.html` must exist. |
 | `STOP: Missing enabled files: …` | A name in `enabled.txt` isn't in `mods/`. Fix the spelling, add the file, or put `#` in front of the line. |
 | `STOP: two versions of the same mod are turned on` | Keep only the newest version in `enabled.txt`. |
 | `MISS <mod> -> content_x.js` then `STOP` | That mod's find text isn't in this TiTS version (usually after a TiTS update). Turn it off or get a newer version. |
@@ -436,7 +436,7 @@ If `pwd` isn't `/work` or a file is missing, stop and fix that first. Then insta
 | `INVALID JavaScript in …` | The patched result has a syntax error. Nothing was written. Send `mods/logs/ModPatchLog.txt` and the mod. Don't use `--skip-validation` to hide it. |
 | `STOP: Node.js is required` | `pkg install nodejs` in Termux, then `node --version`. |
 | `STOP: the extracted game was already patched, but … has no clean backup` | `mods/backup` was deleted after a patch, so there's no clean copy left. Don't delete `mods/backup` by hand; a TiTS update moves it aside on its own. Unpack the APK again (step 3: `rm -rf extracted/apk`, `mkdir -p extracted/apk`, `unzip -q original/*.apk -d extracted/apk`) and patch. |
-| Stops for a long time at `Retrying N dependent replacements` | The Android patcher from before 2026-11-28 searched the whole game for every missing patch, up to four times. Get the newest `NestPatcher_TiTS_Android_v1.6.py`; it shows progress and stops as soon as a pass finds nothing new. A big N usually means the game was already patched (row above). |
+| Stops for a long time at `Retrying N dependent replacements` | The Android patcher from before 2026-11-28 searched the whole game for every missing patch, up to four times. Get the newest `NestPatcher_TiTS_Android_v2.0.js`; it shows progress and stops as soon as a pass finds nothing new. A big N usually means the game was already patched (row above). |
 | `NOTE: the backups … are from a different TiTS version` | Normal after a TiTS update. A real patch moves them to `mods/backup-old-<date>` and makes new ones. |
 | `unrecognized arguments: --rebackup` | That option was removed on purpose. See step 7. |
 | The app installs, shows the TiTS logo for a moment and closes. A crash log says `Resources$NotFoundException` … `File res/….xml` | The APK is missing one of the game's files. It was packed from an unzipped folder on phone storage, which drops files whose names differ only by capital letters. Build it again with step 9 (a copy of the original APK plus `assets/www`), run its "no file went missing" check, then align and sign the APK file. |
@@ -453,7 +453,7 @@ If `pwd` isn't `/work` or a file is missing, stop and fix that first. Then insta
 
 ```text
 [ ] Original APK in original/, saves exported
-[ ] Patcher is TITS-Modding/TITS-Patcher/NestPatcher_TiTS_Android_v1.6.py (no old KittyPatcher next to it)
+[ ] Patcher is TITS-Modding/TITS-Patcher/NestPatcher_TiTS_Android_v2.0.js (no old KittyPatcher next to it)
 [ ] Test (--dry-run or the app's Test my mods) has no STOP / MISS / INVALID
 [ ] Real patch ends with DONE … validation passed
 [ ] extracted/apk/assets/www/index.html loads mods/nest

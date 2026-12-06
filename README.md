@@ -18,21 +18,16 @@ NestPatcher puts mods (`.mod` patch files and `.js` scripts) into **Trials in Ta
 
 | You are on | Use | Guide |
 |---|---|---|
+| Windows 10/11 | `NestPatcher_v2.0.exe` from [Releases](../../releases): double-click for the panel, or run it with flags in a terminal | [Guide_GUI_v2.0.md](docs/Guide_GUI_v2.0.md), [Guide_Windows_v2.0.md](docs/Guide_Windows_v2.0.md) |
+| Linux, Steam Deck | `NestPatcher_v2.0-x86_64.AppImage` from [Releases](../../releases) (same: panel without flags, command line with them) | [Guide_GUI_v2.0.md](docs/Guide_GUI_v2.0.md), [Guide_Linux_v2.0.md](docs/Guide_Linux_v2.0.md) |
+| macOS (TiTS.app, or only the Windows game) | `NestPatcher_v2.0_macOS.zip` from [Releases](../../releases): unzip, open `NestPatcher.app` | [Guide_Mac_v2.0.md](docs/Guide_Mac_v2.0.md) |
+| Make a **Mac app** or **Linux AppImage** of the patched game | **Make Mac app** / **Make AppImage** in the panel, or `--export-mac` / `--export-appimage` | [Guide_Export_Mac_AppImage_v2.0.md](docs/Guide_Export_Mac_AppImage_v2.0.md) |
+| Android, no Termux (app) | `NestPatcher_Android_App_v1.0.apk` from [Actions](../../actions) or [Releases](../../releases) | [Guide_Android_App_v1.0.md](docs/Guide_Android_App_v1.0.md) |
+| Android (Termux, extracted APK) | `NestPatcher_TiTS_Android_v2.0.js` from [Releases](../../releases) (`pkg install nodejs`) | [BUILDING_TITS_ANDROID_MODDED_v2.0.md](docs/BUILDING_TITS_ANDROID_MODDED_v2.0.md) |
+| Android: unpack the TiTS APK, then pack, sign and install the modded one | `unzip`, `zip`, `zipalign`, `apksigner` in Termux | [EXTRACTING_TITS_ANDROID_APK_v2.0.md](docs/EXTRACTING_TITS_ANDROID_APK_v2.0.md), then [BUILDING_TITS_ANDROID_MODDED_v2.0.md](docs/BUILDING_TITS_ANDROID_MODDED_v2.0.md) |
 | Windows 10/11, no installing | `NestPatcher_GUI_v0.15_Windows.zip` from [Releases](../../releases) | [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md) |
-| Linux, no installing | `NestPatcher_GUI_v0.15-x86_64.AppImage` from [Releases](../../releases) | [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md) |
-| Windows, command line | [`patchers/NestPatcher_TiTS_Windows_v1.13.py`](patchers/) + `NestPatcher_Windows_v1.13.bat` | [Guide_Windows_v1.13.md](docs/Guide_Windows_v1.13.md) |
-| Debian, Ubuntu, Mint, Fedora, Nobara | [`patchers/NestPatcher_TiTS_Linux_v1.13.py`](patchers/) + `nestpatcher_linux_v1.13.sh` | [Guide_Linux_v1.13.md](docs/Guide_Linux_v1.13.md) |
-| macOS, with only the Windows game (TiTS.exe) | [`patchers/NestPatcher_TiTS_Mac_v1.9.py`](patchers/) `--app` the Windows game folder: it patches it and makes TiTS.app | [NestPatcher_Mac_Guide_v1.9.md](docs/NestPatcher_Mac_Guide_v1.9.md) |
-| macOS | [`patchers/NestPatcher_TiTS_Mac_v1.9.py`](patchers/) | [NestPatcher_Mac_Guide_v1.9.md](docs/NestPatcher_Mac_Guide_v1.9.md) |
-| Make a **Mac app** or **Linux AppImage** of the patched game | GUI 0.15 (**Make Mac app** / **Make AppImage**) or `--export-mac` / `--export-appimage` | [Guide_Export_Mac_AppImage_v1.13.md](docs/Guide_Export_Mac_AppImage_v1.13.md) |
-| Android, no Termux (app) | `NestPatcher_Android_App_v0.10.apk` from [Actions](../../actions) or [Releases](../../releases) | [Guide_Android_App_v0.10.md](docs/Guide_Android_App_v0.10.md) |
-| Android (Termux, extracted APK) | [`patchers/NestPatcher_TiTS_Android_v1.6.py`](patchers/), or the GUI script in Termux | [BUILDING_TITS_ANDROID_MODDED_v1.6.md](docs/BUILDING_TITS_ANDROID_MODDED_v1.6.md) (Termux), [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md) (GUI) |
-| Android: unpack the TiTS APK, then pack, sign and install the modded one | `unzip`, `zip`, `zipalign`, `apksigner` in Termux | [EXTRACTING_TITS_ANDROID_APK_v1.6.md](docs/EXTRACTING_TITS_ANDROID_APK_v1.6.md), then [BUILDING_TITS_ANDROID_MODDED_v1.6.md](docs/BUILDING_TITS_ANDROID_MODDED_v1.6.md) |
-| Play with mods picked from a list at game start, game files untouched (**mod loader**, Windows, Linux, Android) | [`loader/`](loader/): `install.js` (desktop) or `android/make_apk.py` (Android, Termux) | [INSTALL-Modv3.2.md](mods/guides/INSTALL-Modv3.2.md), details in [loader/README.md](loader/README.md) |
 
-Newest versions: **CLI 1.13, GUI 0.15, Mac 1.9** (Android patcher 1.6, Android app 0.10). See [What's new](#whats-new) and [Updating](#updating).
-
-The GUI bundles include Python and Node.js. The command-line versions need Python 3 and Node.js installed (Node.js checks every mod for mistakes before the game is touched).
+Nothing to install: the Windows, Linux and macOS programs have Node.js built in. The Termux script needs `pkg install nodejs`. (Versions before 2.0 were Python scripts; they are kept in `reference/python/`.)
 
 ## Updating
 
@@ -40,11 +35,9 @@ The GUI bundles include Python and Node.js. The command-line versions need Pytho
 
 Your mods and settings are kept. You don't have to patch again after updating NestPatcher, but patching again with the new version is safe.
 
-1. **Windows GUI (zip):** unzip the new zip next to the old folder. Move the `nestmods` folder from the old folder into the new one (replace the empty `nestmods` that came with it). To keep your saved folders and text size, also move `NestPatcher_TiTS_GUI.settings.json`. Then delete the old folder, so you don't start the old version by mistake.
-2. **Linux GUI (AppImage):** put the new `.AppImage` in the same folder as the old one, make it runnable (`chmod +x`), and delete the old one. `nestmods` and the settings file sit next to it, so nothing else moves.
-3. **Command line (Windows, Linux, Mac):** put the new `.py` (and the `.bat` / `.sh` that goes with it) in the same folder as the old one, then delete the old ones. Settings file names have no version number, so they carry over.
-4. **Android app:** install the new APK over the old one. Your folder choices stay.
-5. **Android patcher in Termux:** put the new `NestPatcher_TiTS_Android_v<version>.py` in your patcher folder (for example `TITS-Modding/TITS-Patcher`) and delete the old one. `mods` and `extracted` stay as they are.
+1. **Windows, Linux, macOS:** put the new `.exe`, `.AppImage` (make it runnable: `chmod +x`) or `NestPatcher.app` where the old program was, next to your `nestmods` folder, and delete the old one. Settings file names have no version number, so they carry over (2.0 also reads the 1.x and GUI settings files).
+2. **Android app:** install the new APK over the old one. Your folder choices stay.
+3. **Android patcher in Termux:** put the new `NestPatcher_TiTS_Android_v<version>.js` in your patcher folder (for example `TITS-Modding/TITS-Patcher`) and delete the old one. `mods` and `extracted` stay as they are.
 
 If you used the Windows zip **through Wine/Proton on Linux**, switch to the Linux AppImage. It patches the Windows copy of TiTS (the `-win` folder) too.
 
@@ -62,6 +55,13 @@ If you used the Windows zip **through Wine/Proton on Linux**, switch to the Linu
 3. **Test my mods**, then **Patch the game**. `nestmods/backup` stays as it is: it holds the game's clean files, not the mods.
 
 ## What's new
+
+**NestPatcher 2.0, Android app 1.0:**
+- No more Python or Node.js to install. Windows, Linux and macOS each get one program (`.exe`, AppImage, `NestPatcher.app`) with Node.js built in: double-click it for the control panel, or run it with options for the command line. The Mac app is new and runs on Intel and Apple Silicon.
+- New `--install-loader`: a mod list inside the game itself, which applies your mods in memory without changing the game files.
+- The Termux patcher is now `NestPatcher_TiTS_Android_v2.0.js` (`node` instead of `python`).
+- Android app 1.0 builds, signs and installs a modded TiTS from the original APK on the phone, with no Termux.
+- Same `.mod` format, `nestmods` folder, backups and settings as before: just put the new program where the old one was.
 
 **CLI 1.13, GUI 0.15:**
 - **Make AppImage** now makes an x86_64 (Intel or AMD) AppImage by default, which runs on almost every Linux PC and the Steam Deck, even when you make it on an ARM tablet, phone or Mac. Before, it made an ARM AppImage there that normal PCs couldn't open.
@@ -129,14 +129,12 @@ The newest TN mod pack (Modv3.2, for TiTS 0.9.169) is in [`mods/`](mods/): the m
 
 ### Making a new NestPatcher version
 
-1. Change the code in `src/`.
-2. Bump the version in `src/build.py`: `CLI_VERSION` for any change to the shared engine or the CLI (this is the number the release is named after), `GUI_VERSION` for the GUI, `MAC_VERSION` for `src/mac.py`. A change to `src/engine.py` reaches the GUI and Mac builds too, so bump those as well.
-3. Run `python src/build.py`. It writes the new `patchers/*_v<version>.py`. Delete the old-version `.py` files from `patchers/` (`git rm`).
-4. The helper scripts in `patchers/` are hand-made, not built: rename `NestPatcher_Windows_v*.bat`, `nestpatcher_linux_v*.sh`, `install_deps_linux_v*.sh` (CLI version) and `NestPatcher_GUI_Windows_v*.bat`, `nestpatcher_gui_linux_v*.sh` (GUI version), and update the file names inside them.
-5. Rename the guides in `docs/` to the new version numbers (the two Android APK guides follow the Android patcher's version) and update the versions and file names inside them. Update this README: the table in "Which one do I use?", "Newest versions", "What's new", and the example commands.
-6. Update the version in the tests' usage lines (`tests/*.py`), then run them all (the commands are in `.github/workflows/build.yml`).
-7. Open a pull request. When it is merged, CI publishes the release `Patchers_v<CLI_VERSION>` by itself. A GUI-only or Mac-only bump doesn't make a new release, because releases follow `CLI_VERSION`.
-8. The Android patcher (`patchers/NestPatcher_TiTS_Android_v*.py`) is edited by hand. The Android app has its own version in `android/app/build.gradle.kts`.
+1. Change the code in `src/` (or `loader/engine.js`).
+2. Bump `VERSION` (and `ANDROID_VERSION` for the Termux script) in `src/config.js`. Releases follow `VERSION`.
+3. Rename the guides in `docs/` to the new version numbers and update this README: "Which one do I use?", "Newest versions" and "What's new".
+4. Update the version in the tests' usage lines, then run them (the commands are in `.github/workflows/build.yml`).
+5. Open a pull request. When it is merged, CI publishes `Patchers_v<VERSION>` by itself.
+6. The Android app has its own version in `android/app/build.gradle.kts`.
 
 ## Credits
 
