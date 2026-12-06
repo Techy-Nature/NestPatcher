@@ -109,8 +109,8 @@ them out again.
 If Nest gave you a ready-made zip that ends in `-ModLoader.zip`, unzip the **whole** zip into a
 new, empty folder, start the game, and skip to [Playing](#playing). Otherwise set it up yourself:
 
-Use the NestPatcher 2.0 program for your system (`NestPatcher_v2.0.exe` on Windows,
-`NestPatcher_v2.0-x86_64.AppImage` on Linux). Nothing to install.
+Use the NestPatcher 2.1 program for your system (`NestPatcher_v2.1.exe` on Windows,
+`NestPatcher_v2.1-x86_64.AppImage` on Linux). Nothing to install.
 
 1. **Unzip TiTS 0.9.169 into a new, empty folder** on the computer's own drive. Unzip the whole
    zip. The game needs `snapshot_blob.bin`, `v8_context_snapshot.bin` and `resources.pak` next to
@@ -122,12 +122,12 @@ Use the NestPatcher 2.0 program for your system (`NestPatcher_v2.0.exe` on Windo
 
    Windows:
    ```
-   NestPatcher_v2.0.exe --install-loader --game "C:\Games\TiTS-0.9.169" --mods "C:\Games\TiTS-0.9.169\nestmods"
+   NestPatcher_v2.1.exe --install-loader --game "C:\Games\TiTS-0.9.169" --mods "C:\Games\TiTS-0.9.169\nestmods"
    ```
 
    Linux:
    ```
-   ./NestPatcher_v2.0-x86_64.AppImage --install-loader --game ~/Games/TiTS-0.9.169 --mods ~/Games/TiTS-0.9.169/nestmods
+   ./NestPatcher_v2.1-x86_64.AppImage --install-loader --game ~/Games/TiTS-0.9.169 --mods ~/Games/TiTS-0.9.169/nestmods
    ```
 
    It only changes one line in `resources/app/package.json` and adds `resources/app/tn-loader/`.
@@ -142,7 +142,7 @@ A game folder you already patched with NestPatcher works too, as long as its
 `nestmods/backup` folder is still there: the loader starts from those clean copies.
 
 **Mac:** a player on a Mac gets a ready Mac app from whoever builds the mods. Install the
-mod list on the Windows or Linux game first, then press **Make Mac app** in the NestPatcher 2.0
+mod list on the Windows or Linux game first, then press **Make Mac app** in the NestPatcher 2.1
 panel (it also runs in Termux on an Android tablet), or use the **Game Mac App** tab of the
 NestPatcher Android app 1.1 (no Termux). The mods and `enabled.txt` go inside
 the app and it is signed for you. See `docs/Guide_Export_Mac_AppImage_v2.0.md` or

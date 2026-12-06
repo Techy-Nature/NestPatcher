@@ -1,4 +1,4 @@
-# NestPatcher 2.0 on macOS: step by step
+# NestPatcher 2.1 on macOS: step by step
 
 > **NestPatcher is not KittyPatcher.** Don't use both on one game. Based on KittyPatcher by LibraKitty (the original Windows patcher).
 
@@ -18,7 +18,7 @@ NestPatcher does the same job on a Mac as on Windows and Linux: same `.mod` form
 
 ## 1. Set up the folder
 
-1. Download `NestPatcher_v2.0_macOS.zip` from the Releases page and double-click it to unzip. You get **NestPatcher.app**.
+1. Download `NestPatcher_v2.1_macOS.zip` from the Releases page and double-click it to unzip. You get **NestPatcher.app**.
 2. Make a modding folder, for example `TITS-Modding` in your home folder, and move **NestPatcher.app** into it.
 3. Next to it, make a folder called **`nestmods`** and copy your mods into it (your `.mod` and `.js` files and `enabled.txt`). **Don't** copy an old `backup/` folder from Android or another computer: the Mac game needs its own.
 

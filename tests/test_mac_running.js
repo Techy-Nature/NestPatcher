@@ -1,6 +1,6 @@
 // The Mac "is TiTS running?" check with fake `ps` output. Port of test_mac_running.py.
-//   node tests/test_mac_running.js patchers/NestPatcher_Mac_v2.0.js
-//   node tests/test_mac_running.js patchers/NestPatcher_Linux_v2.0.js
+//   node tests/test_mac_running.js patchers/NestPatcher_Mac_v2.1.js
+//   node tests/test_mac_running.js patchers/NestPatcher_Linux_v2.1.js
 "use strict";
 const T = require("./lib.js");
 
@@ -23,9 +23,9 @@ check("an exported TiTS.app in NestExports is not this game",
 check("the patcher inside the game folder is not the game",
     !running(ps(base[0], base[1], [me, 200, win + "/NestPatcher.app/Contents/MacOS/NestPatcher"]), win));
 check("the patcher's parent (a launcher in the game folder) is not the game",
-    !running(ps(base[0], [200, 1, win + "/NestPatcher_v2.0"], [me, 200, "node x.js"]), win));
+    !running(ps(base[0], [200, 1, win + "/NestPatcher_v2.1"], [me, 200, "node x.js"]), win));
 check("a NestPatcher in the game folder started by something else is not the game",
-    !running(ps(...base, [500, 1, win + "/NestPatcher_v2.0 --dry-run"]), win));
+    !running(ps(...base, [500, 1, win + "/NestPatcher_v2.1 --dry-run"]), win));
 found = running(ps(...base, [500, 1, "wine64-preloader Z:" + win.replace(/\//g, "\\") + "\\TiTS.exe"]), win);
 check("TiTS.exe through Wine/CrossOver is the game", !!found && found.includes("500"));
 process.exitCode = finish("plain");
