@@ -28,6 +28,7 @@ NestPatcher puts mods (`.mod` patch files and `.js` scripts) into **Trials in Ta
 | Android, no Termux (app) | `NestPatcher_Android_App_v0.10.apk` from [Actions](../../actions) or [Releases](../../releases) | [Guide_Android_App_v0.10.md](docs/Guide_Android_App_v0.10.md) |
 | Android (Termux, extracted APK) | [`patchers/NestPatcher_TiTS_Android_v1.6.py`](patchers/), or the GUI script in Termux | [BUILDING_TITS_ANDROID_MODDED_v1.6.md](docs/BUILDING_TITS_ANDROID_MODDED_v1.6.md) (Termux), [Guide_GUI_v0.15.md](docs/Guide_GUI_v0.15.md) (GUI) |
 | Android: unpack the TiTS APK, then pack, sign and install the modded one | `unzip`, `zip`, `zipalign`, `apksigner` in Termux | [EXTRACTING_TITS_ANDROID_APK_v1.6.md](docs/EXTRACTING_TITS_ANDROID_APK_v1.6.md), then [BUILDING_TITS_ANDROID_MODDED_v1.6.md](docs/BUILDING_TITS_ANDROID_MODDED_v1.6.md) |
+| Play with mods picked from a list at game start, game files untouched (**mod loader**, Windows, Linux, Android) | [`loader/`](loader/): `install.js` (desktop) or `android/make_apk.py` (Android, Termux) | [INSTALL-Modv3.2.md](mods/guides/INSTALL-Modv3.2.md), details in [loader/README.md](loader/README.md) |
 
 Newest versions: **CLI 1.13, GUI 0.15, Mac 1.9** (Android patcher 1.6, Android app 0.10). See [What's new](#whats-new) and [Updating](#updating).
 
@@ -100,6 +101,8 @@ function @@fapList@@(){var tnR=tnFapsOrig.apply(this,arguments);return tnR}funct
 
 Using the same `@@name@@` twice in one needle means the same function both times. Wildcards need NestPatcher 1.4, the Android patcher 1.3, GUI 0.5 or the Android app 0.3, or newer.
 
+Step by step, with `.js` scripts, settings pages, testing and making a new build with the mod loader: [`mods/guides/MAKING-MODS.md`](mods/guides/MAKING-MODS.md).
+
 ## Safety rules (every version)
 
 - **Test first.** If anything says STOP, MISS or INVALID, nothing in the game was changed.
@@ -110,10 +113,11 @@ Using the same `@@name@@` twice in one needle means the same function both times
 
 ## The TN mods
 
-The newest TN mod pack (Modv3.1, for TiTS 0.9.169 and 0.9.168) is in [`mods/`](mods/): the mods and `enabled.txt` are in [`mods/TITS-Mods/`](mods/TITS-Mods/), and the install guides are in [`mods/guides/`](mods/guides/). See [`mods/README.md`](mods/README.md) for a quick install.
+The newest TN mod pack (Modv3.2, for TiTS 0.9.169) is in [`mods/`](mods/): the mods and `enabled.txt` are in [`mods/TITS-Mods/`](mods/TITS-Mods/), and the guides are in [`mods/guides/`](mods/guides/). Start with [`INSTALL-Modv3.2.md`](mods/guides/INSTALL-Modv3.2.md) to play (with the mod loader or NestPatcher), or [`MAKING-MODS.md`](mods/guides/MAKING-MODS.md) to write a mod. See [`mods/README.md`](mods/README.md) for a quick install.
 
 ## For developers
 
+- `loader/` is the mod loader (desktop and Android) and `loader/engine.js`, a JavaScript port of the patch engine that gives byte-identical results. See [`loader/README.md`](loader/README.md) and [`loader/DESIGN.md`](loader/DESIGN.md).
 - `src/engine.py` is the shared patch engine. `src/cli.py` and `src/gui.py` are the front ends. `python src/build.py` glues them into the single-file scripts in `patchers/`. **Edit `src/`, not `patchers/`.** CI fails if `patchers/` is out of date.
 - The Mac patcher is built from `src/mac.py` plus `src/export.py`. `patchers/NestPatcher_TiTS_Android_v1.6.py` is standalone and edited directly.
 - `tests/smoke_test.py` patches a tiny fake game, so no TiTS files are needed: `python tests/smoke_test.py patchers/NestPatcher_TiTS_Linux_v1.13.py`. More tests on the same fake game: `test_cli_extras.py` (BOM, capital letters, TiTS update, menu), `test_android_patcher.py` (the same for the Android patcher), `test_gui.py` (the GUI's web server, including two clicks at once), and `test_windows_running.py` / `test_linux_running.py` / `test_mac_running.py` (the "TiTS is running" check, with fake process lists).
@@ -138,3 +142,4 @@ The newest TN mod pack (Modv3.1, for TiTS 0.9.169 and 0.9.168) is in [`mods/`](m
 
 - **LibraKitty:** the original KittyPatcher and the `.mod` format.
 - **Neston (TechyNest):** NestPatcher, the TN mods, and the Android, Linux, macOS and GUI versions.
+- **Noah (jfmherokiller):** the mod loader and its JavaScript engine, DevTools, and the Inventory Size, Unlocked Perks and live Save Editor work in Modv3.2.

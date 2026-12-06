@@ -1,28 +1,32 @@
-# TN mod pack (Modv3.1)
+# TN mod pack (Modv3.2)
 
-Neston's mods for **Trials in Tainted Space 0.9.169** (they still work on 0.9.168), ready to use with NestPatcher 1.4 (PC), the Android patcher 1.3, GUI 0.5 or the Android app 0.3, or newer. Older patchers can't read the `@@name@@` wildcards in `TN_TattooParlor_v3.2.mod` and `TN_HoloChastity_v2.6.mod`.
+Neston's mods for **Trials in Tainted Space 0.9.169**. Play them with **Noah's mod loader** (pick mods from a list when the game starts; the game's files stay untouched), or patch them in with NestPatcher 1.4 (PC), the Android patcher 1.3, GUI 0.5 or the Android app 0.3, or newer. Older patchers can't read the `@@name@@` wildcards in `TN_TattooParlor_v3.2.mod` and `TN_HoloChastity_v2.6.mod`.
 
 | Folder | What's in it |
 |---|---|
 | [`TITS-Mods/`](TITS-Mods/) | Every mod in the pack, plus `enabled.txt` (the load list). Copy everything in this folder into your `nestmods` folder. |
-| [`guides/`](guides/) | Install guides and notes. Start with [`INSTALL-Modv3.1.md`](guides/INSTALL-Modv3.1.md). |
+| [`guides/`](guides/) | Install guides and notes. Start with [`INSTALL-Modv3.2.md`](guides/INSTALL-Modv3.2.md) to play, or [`MAKING-MODS.md`](guides/MAKING-MODS.md) to write a mod and make a new build. |
 | [`tools/`](tools/) | `taur_gate_scan.js`, which writes `TN_taur-naga_gates.mod` for the Taur/Naga Scene Bypass mod, and `sex_scene_scan_v2.9.js`, which writes `TN_SexGalleryScenes_v2.9.js` (the Sex Scene Gallery's scene list). Only needed after a game update. |
 
 The notes for every version are in [`changelog.md`](../changelog.md) at the top of the repo. That's also the file the in-game Changelog downloads.
 
 ## Quick install
 
+**With the mod loader:** Android: build a modded APK with `loader/android/make_apk.py` in Termux. Windows and Linux: copy everything from `TITS-Mods/` into a `nestmods` folder in the game folder, then run `node loader/install.js "<game folder>"`. The full steps are in [`guides/INSTALL-Modv3.2.md`](guides/INSTALL-Modv3.2.md).
+
+**With NestPatcher:**
+
 1. Back up your `nestmods` folder.
 2. Delete every `.mod` and `.js` file and `enabled.txt` in it. Keep the `logs` folder. Keep `backup` too, unless the game was updated (for example 0.9.168 to 0.9.169): then delete it. (NestPatcher CLI 1.12, GUI 0.14, Mac 1.9, Android patcher 1.6 and Android app 0.10 notice an old-version `backup` and set it aside by themselves.)
 3. Copy everything from `TITS-Mods/` into `nestmods`.
 4. Patch with NestPatcher: run Test my mods, then Patch the game.
 
-The full steps for Android and desktop are in [`guides/INSTALL-Modv2.5.md`](guides/INSTALL-Modv2.5.md).
+Windows, Linux and Mac: remove the `#` in front of `TN_LauncherFixes_v3.0.mod` in `enabled.txt` if you want the launcher fixes. More in [`guides/INSTALL-Modv3.2.md`](guides/INSTALL-Modv3.2.md).
 
 ## Which menu do I get?
 
 - **Android:** Options > **Android Mods** (`AndroidModMenu_v2.9.js`), with on/off switches and every mod's settings.
-- **Windows, Linux, Mac:** Options > **TN Mod Settings** (`TN_Desktop_Menu_v2.9.js`), with the same settings and no switches. To turn a mod off on desktop, put `#` in front of it in `enabled.txt` and patch again.
+- **Windows, Linux, Mac:** Options > **TN Mod Settings** (`TN_Desktop_Menu_v2.9.js`), with the same settings and no switches. To turn a mod off on desktop, untick it in the mod loader's list, or (with NestPatcher) put `#` in front of it in `enabled.txt` and patch again.
 
 Both files can stay in `enabled.txt`. Each one only starts on its own system.
 
