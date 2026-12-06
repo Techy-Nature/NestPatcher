@@ -23,7 +23,29 @@ game's **Changelog**.
 
 ## Android
 
-You need the untouched TiTS 0.9.169 Android APK and Termux (from F-Droid).
+You need the untouched TiTS 0.9.169 Android APK (`TiTS-backer-0.9.169-android.apk`), not a
+modded one.
+
+### The easy way: the NestPatcher app
+
+The NestPatcher Android app 1.0 builds, signs and installs the modded game for you. No Termux.
+
+1. Install the NestPatcher app and open the **Game APK** tab.
+2. Tap **Pick** and choose the TiTS APK, then tap **Build the modded game**.
+3. **First time only:** save every character to a file in the official TiTS (step 1 of "Before
+   you start"), then tap **Remove the installed TiTS**. Removing it deletes its saves.
+4. Tap **Install**, then open TiTS. The mod list shows first (see [Playing](#playing)).
+5. **Export key** (under **Signing key**) and keep the file safe. Without it, a later build
+   can't install over this one.
+
+The app's own guide has the details: [Guide_Android_App_v1.0.md](../../docs/Guide_Android_App_v1.0.md).
+
+### In Termux
+
+You need Termux (from F-Droid). The app and Termux each make their own signing key, so an APK
+built one way won't install over one built the other way. Pick one and keep to it, or copy the
+key across (the app's **Export key** / **Import key** and `~/.nestpatcher/android.keystore` are
+the same kind of file).
 
 1. In Termux, let it see your phone's storage (tap **Allow**):
 
@@ -34,7 +56,7 @@ You need the untouched TiTS 0.9.169 Android APK and Termux (from F-Droid).
 2. Install the tools (skip any you already have):
 
    ```
-   pkg install python openjdk-17 apksigner git
+   pkg install nodejs openjdk-17 apksigner git
    ```
 
 3. Get the repo, or update it if you have it:
@@ -49,7 +71,7 @@ You need the untouched TiTS 0.9.169 Android APK and Termux (from F-Droid).
 
    ```
    cd ~/NestPatcher
-   python3 loader/android/make_apk.py ~/storage/downloads/TiTS-backer-0.9.169-android.apk --mods mods/TITS-Mods
+   node loader/android/make_apk.js ~/storage/downloads/TiTS-backer-0.9.169-android.apk --mods mods/TITS-Mods
    ```
 
    It writes `TiTS-backer-0.9.169-android-mods.apk` next to the original. If it stops with
@@ -71,7 +93,7 @@ You need the untouched TiTS 0.9.169 Android APK and Termux (from F-Droid).
 9. Load your saves from the files.
 
 Don't unzip the APK and zip it again by hand. That's what dropped files and made builds close
-straight after the TiTS logo. `make_apk.py` copies every original file exactly as it was.
+straight after the TiTS logo. The app and `make_apk.js` copy every original file exactly as it was.
 
 **Leave these unticked on Android:** `TN_LauncherFixes_v3.0.mod` and `TN_DevTools_v3.2.mod`. They
 are desktop only, and the build stops with a `MISS` if they're on. The shipped `enabled.txt`
@@ -87,37 +109,43 @@ them out again.
 If Nest gave you a ready-made zip that ends in `-ModLoader.zip`, unzip the **whole** zip into a
 new, empty folder, start the game, and skip to [Playing](#playing). Otherwise set it up yourself:
 
-You need [Node.js](https://nodejs.org) (the LTS version) once, for step 3.
+Use the NestPatcher 2.0 program for your system (`NestPatcher_v2.0.exe` on Windows,
+`NestPatcher_v2.0-x86_64.AppImage` on Linux). Nothing to install.
 
 1. **Unzip TiTS 0.9.169 into a new, empty folder** on the computer's own drive. Unzip the whole
    zip. The game needs `snapshot_blob.bin`, `v8_context_snapshot.bin` and `resources.pak` next to
    its program, or it closes at once ("Error loading V8 startup snapshot file").
 2. **Make a folder called `nestmods`** inside the game folder (next to the TiTS program), and copy
    everything from `mods/TITS-Mods/` into it.
-3. **Install the loader.** Open a terminal in the NestPatcher folder (Windows: click the folder's
-   address bar, type `cmd`, press Enter) and run, with your game folder's real path:
+3. **Install the loader.** Open a terminal in the folder with NestPatcher (Windows: click the
+   folder's address bar, type `cmd`, press Enter) and run, with your game folder's real path:
 
    Windows:
    ```
-   node loader\install.js "C:\Games\TiTS-0.9.169"
+   NestPatcher_v2.0.exe --install-loader --game "C:\Games\TiTS-0.9.169" --mods "C:\Games\TiTS-0.9.169\nestmods"
    ```
 
    Linux:
    ```
-   node loader/install.js ~/Games/TiTS-0.9.169
+   ./NestPatcher_v2.0-x86_64.AppImage --install-loader --game ~/Games/TiTS-0.9.169 --mods ~/Games/TiTS-0.9.169/nestmods
    ```
 
-   It should end with `Start the game as usual; the mod list shows in the game window.` It only
-   changes one line in `resources/app/package.json` and adds `resources/app/tn-loader/`. If your
-   mods are somewhere else, add `--mods "<that folder>"` at the end.
+   It only changes one line in `resources/app/package.json` and adds `resources/app/tn-loader/`.
+   Keep `--mods` pointing at the game's `nestmods` folder: without it, NestPatcher uses the
+   `nestmods` folder next to itself.
+
+   With [Node.js](https://nodejs.org) and the NestPatcher repo, `node loader/install.js
+   "<game folder>"` does the same.
 4. Start the game as usual.
 
 A game folder you already patched with NestPatcher works too, as long as its
 `nestmods/backup` folder is still there: the loader starts from those clean copies.
 
-**Mac:** not tried with the loader yet. Keep using `NestPatcher_TiTS_Mac_v1.9.py` for now.
+**Mac:** not tried with the loader yet. Patch with NestPatcher 2.0 (`NestPatcher_v2.0_macOS.zip`)
+for now.
 
-**To remove the loader:** `node loader/install.js "<game folder>" --uninstall`.
+**To remove the loader:** the same command with `--uninstall-loader` instead of
+`--install-loader` (or `node loader/install.js "<game folder>" --uninstall`).
 
 ## Playing
 
@@ -152,7 +180,7 @@ Mods are always applied in `enabled.txt` order, whatever you tick.
 - **"STOP: two versions of the same mod are turned on":** delete or untick the older file it names.
 - **Desktop game closes at once:** unzip the whole TiTS zip again into a new, empty folder on the
   computer (step 1), not on a phone, SD card or shared drive.
-- **Android game closes after the TiTS logo:** build again with `make_apk.py` from the untouched
+- **Android game closes after the TiTS logo:** build again with the app or `make_apk.js` from the untouched
   APK.
 - **Android says "App not installed":** the official app, or a build signed with another key, is
   still installed. Save to a file, uninstall it, then install again.
