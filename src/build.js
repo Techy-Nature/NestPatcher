@@ -14,7 +14,7 @@ const config = require("./config.js");
 
 // Front end (entry module) of each download, and the comment at the top of the file.
 // Windows, Linux and macOS: one program (GUI without arguments, command line with flags).
-const ENTRY = { linux: "src/main.js", windows: "src/main.js", mac: "src/mac.js", android: "src/android.js" };
+const ENTRY = { linux: "src/main.js", windows: "src/main.js", mac: "src/main.js", android: "src/android.js" };
 const HEADERS = {
     linux: `NestPatcher for Trials in Tainted Space, Linux edition (Debian, Ubuntu, Mint, Fedora,
 Nobara and friends). Inside the NestPatcher AppImage; with no arguments it opens the control panel

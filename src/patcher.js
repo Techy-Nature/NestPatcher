@@ -640,7 +640,8 @@ function permissionHint(err) {
     } else if (S.PLATFORM === "mac") {
         log("macOS blocked writing inside " + S.GAME + ". Fix one of these, then run again:");
         log("  1. System Settings > Privacy & Security > App Management: turn on Terminal.");
-        log("  2. Or copy TiTS.app out of /Applications (e.g. to ~/Games) and use --game on the copy.");
+        log("  2. Or copy TiTS.app out of /Applications (e.g. to ~/Games) and use --app on the copy.");
+        log("  3. If the app belongs to another user, run: sudo chown -R $(whoami) \"" + S.GAME + "\"");
     } else {
         log("Linux blocked writing inside " + S.GAME + ". Fix one of these, then run again:");
         log("  1. Best: copy the game folder somewhere you own, e.g. ~/Games/TiTS, and use --game on it.");
@@ -1156,7 +1157,8 @@ function configure(game = null, mods = null, remember = true, interactive = true
         settings.mods = S.MODS;
         if (settings.game) saveSettings(settings);
     }
-    let chosen = game || settings.game;
+    // The Python Mac patcher saved the game as "app".
+    let chosen = game || settings.game || settings.app;
     if (chosen && !game && !looksLikeGame(chosen)) {
         say("The saved game folder is gone: " + chosen + "  (searching again)");
         chosen = null;
@@ -1187,6 +1189,8 @@ function configure(game = null, mods = null, remember = true, interactive = true
         }
     }
     setGame(chosen);
+    if (C.PLATFORM_DEFAULT === "mac" && !S.GAME.endsWith(".app"))
+        say("This is not a Mac app, so after patching it is turned into one (TiTS.app in NestExports).");
     warnKittypatcherNearby();
     if (remember && (game || mods)) {
         settings.game = S.GAME;
@@ -1199,7 +1203,8 @@ function configure(game = null, mods = null, remember = true, interactive = true
 // macOS only: editing files inside TiTS.app breaks its signature seal, so clear quarantine and
 // apply a local ad-hoc signature.
 function resignBundle() {
-    if (S.PLATFORM !== "mac" || !S.GAME.endsWith(".app")) return;
+    if (!S.GAME.endsWith(".app")) return;
+    if (S.PLATFORM !== "mac") { log("Not on macOS: skipped quarantine removal and re-signing"); return; }
     const xattr = whichTool("xattr");
     if (xattr) {
         run(xattr, ["-dr", "com.apple.quarantine", S.GAME]);

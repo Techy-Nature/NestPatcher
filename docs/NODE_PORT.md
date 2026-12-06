@@ -44,7 +44,7 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
 | `src/plist.js` | `plistlib` | Info.plist / CodeResources, XML written exactly as Python does. |
 | `src/gui.js`, `src/gui-page.js` | `gui.py` | Browser control panel (the page is unchanged). Jobs run this program again in command-line mode as a child process. Folder picker: PowerShell / osascript / zenity or kdialog. |
 | `src/main.js` | (new) | Entry of the native programs: no arguments = GUI, flags = command line. |
-| `src/mac.js` | `mac.py` | Mac patcher front end. |
+| (in `src/cli.js`) | `mac.py` | Mac patcher: `--app`, `--no-resign`, `--no-export`; patches a TiTS.app (and re-signs it) or a Windows game (then makes TiTS.app). `mac.py` duplicated the engine; only these differences remain. |
 | `src/android.js` | `NestPatcher_TiTS_Android_v1.6.py` | Termux patcher. |
 | `src/build.js` | `build.py` | Generates the single-file patchers. |
 
@@ -69,7 +69,10 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
 - [x] `gui.js` + `main.js`: page, key check, mod list and `enabled.txt` rewrite identical to the
       Python GUI's; dry-run job streamed from a child process; bug report, theme, quit. Also
       checked as a native Linux program built with `--build-sea`.
-- [ ] `mac.js`, `android.js`.
+- [x] Mac patcher (the `mac` build of `src/main.js`): Mac checks in `test_export.js` pass (Windows
+      game turned into TiTS.app with the patched game), smoke/CLI/Mac-running tests pass with the
+      Mac build, a TiTS.app is patched without an export, the Python Mac settings (`"app"`) load.
+- [ ] `android.js`.
 - [ ] `loader/android/make_apk.py` to JS.
 - [ ] Android app without Chaquopy.
 - [ ] Native programs: `--build-sea` for Windows/Linux/macOS, AppImage and `.app` wrapping,

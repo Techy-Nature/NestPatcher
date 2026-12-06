@@ -53,12 +53,20 @@ function parser() {
     p.add(["--fresh"], { flag: true, help: "regenerate from saved baselines; clear obsolete NestPatcher runtime files (also default)" });
     p.add(["--skip-validation"], { flag: true, help: "dangerous: skip JavaScript syntax validation" });
     p.add(["--find"], { nargs: "+", metavar: "TERM", help: "search game JavaScript and save excerpts to nestmods/logs/SourceSearch.txt (read-only)" });
-    p.add(["--game", "--app"], { dest: "game", metavar: "PATH", help: "the TiTS game folder (remembered for later runs)" });
+    const mac = C.PLATFORM_DEFAULT === "mac";
+    p.add(mac ? ["--app", "--game"] : ["--game", "--app"], { dest: "game", metavar: "PATH", help: mac
+        ? "TiTS.app, or the Windows game folder (patched, then turned into TiTS.app); remembered"
+        : "the TiTS game folder (remembered for later runs)" });
     p.add(["--mods"], { metavar: "PATH", help: "mods folder (default: nestmods next to this script; remembered)" });
     p.add(["--unpack-asar"], { flag: true, help: "extract resources/app.asar to resources/app so it can be patched" });
     if (C.PLATFORM_DEFAULT === "linux")
         p.add(["--extract-appimage"], { metavar: "FILE", help: "unpack a TiTS .AppImage into a folder that can be patched" });
-    p.add(["--export-mac"], { flag: true, help: "pack the patched game as a macOS TiTS.app (zip; on a Mac also unpacked and signed)" });
+    if (mac) {
+        p.add(["--no-resign"], { flag: true, help: "do not clear quarantine or ad-hoc re-sign TiTS.app after patching" });
+        p.add(["--no-export"], { flag: true, help: "Windows game: patch it but don't make the Mac app" });
+    }
+    p.add(["--export-mac"], { flag: true, help: mac ? "also pack a TiTS.app as a zip you can copy to another Mac"
+        : "pack the patched game as a macOS TiTS.app (zip; on a Mac also unpacked and signed)" });
     p.add(["--export-appimage"], { flag: true, help: "pack the patched game as one Linux .AppImage file (uses mksquashfs if installed, else a built-in packer)" });
     p.add(["--out"], { metavar: "FOLDER", help: "with --export-*: where to save it (default: NestExports inside the mods folder)" });
     p.add(["--arch"], { choices: ["x64", "arm64", "both"],
@@ -122,7 +130,10 @@ async function main(argv) {
     if (!P.configure(args.game, args.mods)) return 1;
     if (args.show) return P.showPaths();
     if (args.unpack_asar) return P.unpackAsar();
-    if (args.export_mac || args.export_appimage) {
+    // The Mac patcher patches first, then makes the Mac app (always for a Windows game, on request
+    // for a TiTS.app), as the Python Mac patcher did.
+    const macFlow = C.PLATFORM_DEFAULT === "mac" && !args.export_appimage;
+    if (!macFlow && (args.export_mac || args.export_appimage)) {
         const X = require("./export.js");
         const options = { out: args.out, version: args.electron, electronZipPath: args.electron_zip, icon: args.icon,
             simpleShell: args.simple_shell };
@@ -135,8 +146,17 @@ async function main(argv) {
     if (args.restore) return P.restoreOriginals();
     if (args.find) return P.findSources(args.find);
     if (args.bug_report) { P.bugReport(args.note); return 0; }
-    return P.apply({ dryRun: args.dry_run, fresh: args.fresh, validate: !args.skip_validation,
-        afterBuild: S.PLATFORM === "mac" ? P.resignBundle : null });
+    const result = P.apply({ dryRun: args.dry_run, fresh: args.fresh, validate: !args.skip_validation,
+        afterBuild: (macFlow ? !args.no_resign : S.PLATFORM === "mac") ? P.resignBundle : null });
+    if (!macFlow || result || args.dry_run) return result;
+    if ((!S.GAME.endsWith(".app") && !args.no_export) || args.export_mac) {
+        P.log("");
+        P.log("Making the Mac app...");
+        const X = require("./export.js");
+        return X.exportEach(X.exportMac, args.arch, { out: args.out, version: args.electron,
+            electronZipPath: args.electron_zip, icon: args.icon, simpleShell: args.simple_shell });
+    }
+    return result;
 }
 
 module.exports = { main, NEST_NEEDS, MENU, parser };
