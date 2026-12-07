@@ -18,7 +18,8 @@
  * Where the text lives: the device's own browser storage (IndexedDB), kept per save (a
  * TN_SCENETEXT_ID flag tells saves apart); the same scene seen again replaces its older copy.
  * A copy also rides inside the save itself: flags.TN_SCENETEXT_PACK holds every scene compressed
- * (deflate, like a zip) as a Base64 string, so moving a save to another device (slots, Save To
+ * (raw deflate, like a zip; on browsers without "deflate-raw", such as the desktop game's
+ * Chromium 98, it's made from "deflate" and read back with a built-in decoder) as a Base64 string, so moving a save to another device (slots, Save To
  * File, cloud) brings its scenes along; they're added back when the save is loaded there. The
  * same code can be copied out of the visor (Scene Backup) and pasted in on another device.
  * Recording starts when this mod is installed.
@@ -384,22 +385,146 @@
         return a;
     }
     function streamBytes(bytes, Kind, mode) {
-        var cs = new Kind(mode);
-        var w = cs.writable.getWriter(); w.write(bytes); w.close();
-        return new Response(cs.readable).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+        // The constructor throws for a format the browser lacks; inside .then() that becomes a
+        // rejected promise instead of an exception that skips the callers' fallbacks.
+        return Promise.resolve().then(function () {
+            var cs = new Kind(mode);
+            var w = cs.writable.getWriter(); w.write(bytes); w.close();
+            return new Response(cs.readable).arrayBuffer();
+        }).then(function (b) { return new Uint8Array(b); });
     }
-    function canZip() { return typeof CompressionStream === "function" && typeof DecompressionStream === "function" && typeof Response === "function"; }
+    function canZip() { return typeof CompressionStream === "function" && typeof Response === "function"; }
+    // "deflate-raw" came to Chromium in version 103; the desktop game runs Electron 17
+    // (Chromium 98), which only has "deflate" (zlib) and "gzip". Packs stay raw deflate everywhere
+    // so a save moves between the desktop game and Android either way:
+    //  - compress: a zlib stream is a 2-byte header + the raw deflate data + a 4-byte Adler-32,
+    //    so "deflate" with those 6 bytes cut off is exactly "deflate-raw";
+    //  - decompress: inflateRaw() below (RFC 1951) where "deflate-raw" is missing.
+    function hasFormat(Kind, mode) {
+        try { new Kind(mode); return true; } catch (err) { return false; }
+    }
+    function deflateRaw(bytes) {
+        if (hasFormat(CompressionStream, "deflate-raw")) return streamBytes(bytes, CompressionStream, "deflate-raw");
+        return streamBytes(bytes, CompressionStream, "deflate").then(function (z) { return z.subarray(2, z.length - 4); });
+    }
+    function unDeflateRaw(bytes) {
+        if (typeof DecompressionStream === "function" && typeof Response === "function" && hasFormat(DecompressionStream, "deflate-raw"))
+            return streamBytes(bytes, DecompressionStream, "deflate-raw");
+        return Promise.resolve().then(function () { return inflateRaw(bytes); });
+    }
+    // Raw deflate decoder (RFC 1951: stored, fixed and dynamic Huffman blocks), after zlib's puff.c.
+    var LBASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+    var LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+    var DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+    var DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+    var CLORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+    function huffman(lengths, n) {
+        var h = { count: new Uint16Array(16), symbol: new Uint16Array(n) }, offs = new Uint16Array(16), i;
+        for (i = 0; i < n; i++) h.count[lengths[i]]++;
+        h.count[0] = 0;
+        for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + h.count[i - 1];
+        for (i = 0; i < n; i++) if (lengths[i]) h.symbol[offs[lengths[i]]++] = i;
+        return h;
+    }
+    function inflateRaw(src) {
+        var pos = 0, bitbuf = 0, bitcnt = 0, out = new Uint8Array(Math.max(1024, src.length * 4)), len = 0;
+        function need(n) {
+            if (len + n <= out.length) return;
+            var size = out.length * 2;
+            while (size < len + n) size *= 2;
+            var bigger = new Uint8Array(size); bigger.set(out.subarray(0, len)); out = bigger;
+        }
+        function bits(n) {
+            while (bitcnt < n) {
+                if (pos >= src.length) throw new Error("compressed scenes are cut short");
+                bitbuf |= src[pos++] << bitcnt; bitcnt += 8;
+            }
+            var v = bitbuf & ((1 << n) - 1);
+            bitbuf >>>= n; bitcnt -= n;
+            return v;
+        }
+        function decode(h) {
+            var code = 0, first = 0, index = 0;
+            for (var l = 1; l < 16; l++) {
+                code |= bits(1);
+                var count = h.count[l];
+                if (code - count < first) return h.symbol[index + (code - first)];
+                index += count; first += count; first <<= 1; code <<= 1;
+            }
+            throw new Error("bad compressed scene data");
+        }
+        function codes(lit, dist) {
+            for (;;) {
+                var sym = decode(lit);
+                if (sym < 256) { need(1); out[len++] = sym; continue; }
+                if (sym === 256) return;
+                sym -= 257;
+                if (sym >= 29) throw new Error("bad compressed scene data");
+                var n = LBASE[sym] + bits(LEXT[sym]);
+                var ds = decode(dist);
+                if (ds >= 30) throw new Error("bad compressed scene data");
+                var d = DBASE[ds] + bits(DEXT[ds]);
+                if (d > len) throw new Error("bad compressed scene data");
+                need(n);
+                for (var k = 0; k < n; k++, len++) out[len] = out[len - d];
+            }
+        }
+        var fixedLit = null, fixedDist = null, last;
+        do {
+            last = bits(1);
+            var type = bits(2);
+            if (type === 0) {
+                bitbuf = 0; bitcnt = 0;
+                if (pos + 4 > src.length) throw new Error("compressed scenes are cut short");
+                var n = src[pos] | (src[pos + 1] << 8), nn = src[pos + 2] | (src[pos + 3] << 8);
+                pos += 4;
+                if (n !== (~nn & 0xffff)) throw new Error("bad compressed scene data");
+                if (pos + n > src.length) throw new Error("compressed scenes are cut short");
+                need(n); out.set(src.subarray(pos, pos + n), len); len += n; pos += n;
+            } else if (type === 1) {
+                if (!fixedLit) {
+                    var l = new Uint8Array(288), i;
+                    for (i = 0; i < 144; i++) l[i] = 8;
+                    for (; i < 256; i++) l[i] = 9;
+                    for (; i < 280; i++) l[i] = 7;
+                    for (; i < 288; i++) l[i] = 8;
+                    fixedLit = huffman(l, 288);
+                    var dl = new Uint8Array(30); dl.fill(5);
+                    fixedDist = huffman(dl, 30);
+                }
+                codes(fixedLit, fixedDist);
+            } else if (type === 2) {
+                var nlen = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4, j;
+                var lengths = new Uint8Array(320);
+                for (j = 0; j < ncode; j++) lengths[CLORDER[j]] = bits(3);
+                var lencode = huffman(lengths, 19);
+                lengths = new Uint8Array(320);
+                for (j = 0; j < nlen + ndist;) {
+                    var sy = decode(lencode), rep, val = 0;
+                    if (sy < 16) { lengths[j++] = sy; continue; }
+                    if (sy === 16) { if (j === 0) throw new Error("bad compressed scene data"); val = lengths[j - 1]; rep = 3 + bits(2); }
+                    else if (sy === 17) rep = 3 + bits(3);
+                    else rep = 11 + bits(7);
+                    if (j + rep > nlen + ndist) throw new Error("bad compressed scene data");
+                    while (rep--) lengths[j++] = val;
+                }
+                codes(huffman(lengths, nlen), huffman(lengths.subarray(nlen), ndist));
+            } else throw new Error("bad compressed scene data");
+        } while (!last);
+        return out.subarray(0, len);
+    }
+    S.inflateRaw = inflateRaw;
     S.encode = function (recs) {
         var bytes = utf8(JSON.stringify({ v: 1, r: recs }));
         if (!canZip()) return Promise.resolve("j:" + b64(bytes));
-        return streamBytes(bytes, CompressionStream, "deflate-raw").then(function (z) { return "d:" + b64(z); }, function () { return "j:" + b64(bytes); });
+        return deflateRaw(bytes).then(function (z) { return "d:" + b64(z); }, function () { return "j:" + b64(bytes); });
     };
     S.decode = function (code) {
         code = String(code || "").replace(/\s+/g, "");
         var kind = code.slice(0, 2), body = code.slice(2);
         var bytes;
         try { bytes = unb64(body); } catch (err) { return Promise.reject(new Error("not a scene backup code")); }
-        var p = kind === "d:" ? (canZip() ? streamBytes(bytes, DecompressionStream, "deflate-raw") : Promise.reject(new Error("this device can't unpack compressed scenes")))
+        var p = kind === "d:" ? unDeflateRaw(bytes)
             : kind === "j:" ? Promise.resolve(bytes) : Promise.reject(new Error("not a scene backup code"));
         return p.then(function (b) {
             var txt = typeof TextDecoder !== "undefined" ? new TextDecoder().decode(b) : decodeURIComponent(escape(String.fromCharCode.apply(null, b)));
