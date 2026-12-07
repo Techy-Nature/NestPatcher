@@ -1,6 +1,7 @@
 Name: Second Accessory Slot
 Author: Kitty
-# TN_SecondAccessory v1.2 - NestPatcher mod (TiTS 0.9.169), Modv3.0. Desktop and Android.
+# TN_SecondAccessory_v3.2 - NestPatcher mod (TiTS 0.9.169), Modv3.2. Desktop and Android.
+# (Was TN_SecondAccessory_v1.0.mod: delete that file when you add this one.)
 # Gives Steele a second accessory slot ("Accessory 2").
 #
 # Equipping: equip accessories from the inventory as usual.
