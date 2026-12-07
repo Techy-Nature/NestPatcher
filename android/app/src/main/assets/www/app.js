@@ -106,7 +106,7 @@ function refreshState() {
     for (const el of document.querySelectorAll(".reset-out")) el.hidden = !state.out;
     // One finished desktop build is kept at a time; it shows on its own tab.
     const d = state.desktopBuilt;
-    for (const kind of ["mac", "appimage"]) {
+    for (const kind of ["windows", "mac", "appimage"]) {
         $(kind + "-built").hidden = !(d && d.kind === kind);
         if (d && d.kind === kind) {
             $(kind + "-built-info").textContent = d.name + ", " + (d.size / 1048576).toFixed(1) + " MB.";
@@ -376,7 +376,7 @@ $("import-key").onclick = guard(() => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Game Mac App and Game AppImage tabs: made from the unzipped Windows TiTS folder, saved in the picked
+// Game Windows, Game Mac App and Game AppImage tabs: made from the unzipped Windows TiTS folder, saved in the picked
 // output folder (or the mods folder's NestPatched); MainActivity.kt and desktop/DesktopBuild.kt do the work
 // ---------------------------------------------------------------------------------------------
 for (const b of document.querySelectorAll(".pick-desktop")) b.onclick = guard(() => call("pickWindowsGame"));
@@ -385,6 +385,7 @@ for (const b of document.querySelectorAll(".reset-out")) b.onclick = guard(() =>
 for (const b of document.querySelectorAll(".save-desktop")) b.onclick = guard(() => call("saveDesktop"));
 
 const DESKTOP_KINDS = {
+    windows: () => ["Windows zip", "x64"],
     mac: () => ["Mac app (" + ($("mac-arch").value === "arm64" ? "Apple Silicon" : "Intel") + ")", $("mac-arch").value],
     appimage: () => ["AppImage (" + ($("appimage-arch").value === "arm64" ? "ARM64" : "x86_64") + ")", $("appimage-arch").value],
 };
@@ -407,6 +408,7 @@ function makeDesktop(kind) {
         desktopBusy("Making the " + what + "…");
     });
 }
+$("make-windows").onclick = makeDesktop("windows");
 $("make-mac").onclick = makeDesktop("mac");
 $("make-appimage").onclick = makeDesktop("appimage");
 $("busy-stop").onclick = guard(() => {
@@ -448,7 +450,7 @@ window.NestApp = {
                 log("DONE: " + ev.name + " (" + (ev.size / 1048576).toFixed(1) + " MB), saved in " + ev.where + ".");
                 busy(false);
                 refresh();
-                tab(ev.kind === "appimage" ? "appimage" : "mac");
+                tab(["windows", "mac", "appimage"].includes(ev.kind) ? ev.kind : "mac");
                 break;
             case "desktopStopped":
                 log("STOPPED: " + ev.message);

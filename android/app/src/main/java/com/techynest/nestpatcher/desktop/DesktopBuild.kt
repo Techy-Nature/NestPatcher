@@ -122,6 +122,13 @@ class DesktopBuild(
         if (app.isEmpty() && files.containsKey("resources/app.asar")) readAsar()
         if (!app.containsKey("package.json")) throw Stop("The game has no resources/app/package.json, so the mod loader can't be added.")
         if (!app.containsKey("index.html")) throw Stop("The game has no index.html in resources/app, so this isn't a TiTS game.")
+        // A game NestPatcher already patched: its mods are in the game's own files, so in the build every
+        // mod would stay on and the mod list couldn't pick any (the clean backups don't go into builds).
+        val index = String(app["index.html"]!!.readAll(), Charsets.UTF_8)
+        if (app.containsKey("mods/nest/nest-inline.js") || Regex("<script\\b[^>]*\\bsrc=[\"']?mods/nest/", RegexOption.IGNORE_CASE).containsMatchIn(index))
+            throw Stop("This TiTS already has mods built into its files (it was patched with NestPatcher), so in a build " +
+                "every mod would stay on and the mod list couldn't pick any. Pick an untouched Windows TiTS: unzip the " +
+                "download from the official page into a new, empty folder.")
         gameVersion = findGameVersion()
         say("TiTS ${gameVersion.ifEmpty { "(version not found)" }} in $gameZipName" + if (root.isEmpty()) "" else " (folder ${root.trimEnd('/')})")
     }

@@ -106,6 +106,8 @@ Install the new APK over the old one. Your folder choices and signing key stay.
 
 ## What changed in app 1.4
 
+- New **Game Windows** tab: builds a Windows TiTS zip with the mod list and your mods (in `nestmods`) from the untouched Windows TiTS folder, ready to send to players. No Termux script needed.
+- All desktop tabs refuse a TiTS that was already patched with mods, because its mods couldn't be picked in the build.
 - The mod list in the Mac apps and AppImages it makes says when the game picked already had mods built into its files (so the list can't pick any), and says "No mods found" when there are none. Pick an untouched Windows TiTS folder for those builds.
 
 ## What changed in app 1.3

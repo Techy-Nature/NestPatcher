@@ -59,6 +59,7 @@ If you used the Windows zip **through Wine/Proton on Linux**, switch to the Linu
 ## What's new
 
 **NestPatcher 2.4, Android app 1.4:**
+- Android app: a **Game Windows** tab builds the Windows zip with the mod list for players (what `make-desktop-zip.sh` did in Termux). It and the Mac/AppImage tabs refuse a TiTS already patched with mods.
 - `--install-loader` stops on a game whose own files were already patched and has no clean backup in the mods folder (for example a patched copy that was zipped and shared). With the mod list on top of it, every mod stayed on and the list showed nothing to pick. Install it into an untouched TiTS download instead.
 - The mod list says when the game it runs in already has mods built into its files, and says "No mods found" (with the mods folder and Import mods) when there are no mod files.
 
