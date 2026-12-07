@@ -52,10 +52,14 @@
 
     // -----------------------------------------------------------------------------------
     // Companion data. Step order matters: the next step is the first one not done and not
-    // skipped. gate() false = not available yet (shown as "later"). All hint text original.
+    // skipped. gate() false = not available yet (shown as "later"). ending: true = an
+    // alternative ending, listed only when it applies. All hint text original.
     // -----------------------------------------------------------------------------------
-    // Batch 1: full questlines (research and evidence: modding/special_ideas/quest-helper/companions.md).
+    // Batch 1: full questlines, plus Ula (questline character, not crew) (research and evidence: modding/special_ideas/quest-helper/companions.md).
     // Hint text is original; the game source decided every flag and threshold.
+    function ulaGone() {
+        return flags.ULA_SAVED === undefined && flags.ULA_LEAVE_TIMER !== undefined && flags.ULA_LEAVE_TIMER + 7200 <= GetGameTimestamp();
+    }
     var COMPANIONS = [
 
     {
@@ -553,6 +557,125 @@
           exact: "Mails ~7, ~14 and ~16.7 days after SHEKKA_CURE_TIMER; after 'shekkaFollowerUnlockEmail' talk to her to recruit (SHEKKA_RECRUITED = 1)." }
       ]
     },
+    {
+      // Not crew: Ula's questline is the Warg'ii Hold siege on Uveto, and its middle-road
+      // ending leads to Eitan. Evidence: CockvineAzraQuest.86476.js (ulaBonus 46557,
+      // korgiTranslateProgress 46641, Ula room 46791-46799, Eitan 37362-37625),
+      // Dahlia.20150.js (hold door 74660, exterior 75516), Syri.38814.js (quest "Warg'ii Hold"
+      // 145794, siege 291580-293006, prisoner decision 290669-290708).
+      id: "ula",
+      name: "Ula",
+      where: "Uveto",
+      recruit: "Korgonne princess of Korg\u2019ii Hold. She doesn\u2019t join your crew; her questline is the hold\u2019s war.",
+      met: function () { return flags.ULA_SAVED !== undefined || flags.MET_ULA !== undefined || flags.ULA_LEAVE_TIMER !== undefined; },
+      quests: [["Uveto", "Warg\u2019ii Hold"]],
+      steps: [
+        { title: "Help the freezing korgonne",
+          // evidence: CockvineAzraQuest.86476.js:46557-46575 (ulaBonus), 39889 (ULA_LEAVE_TIMER), 39991-40033 (ULA_SAVED)
+          done: function () { return flags.ULA_SAVED !== undefined; },
+          skip: function () { return ulaGone(); },
+          vague: "Uveto's wilderness caves sometimes shelter someone half-frozen. Bring something warm you can spare, and don't wait too long once you've found her.",
+          exact: function () {
+              var caves = { "UVIP R36": "Hidden Cave", "UVIP D22": "Snowbank Cave", "UVIP J18": "Ice-Hewn Cavern", "UVGR K20": "Small Hollow" };
+              var t = "1 in 5 on entering a Uveto cave; she stays in that cave (flags.ULA_CAVE).";
+              if (flags.ULA_CAVE !== undefined) t += " Yours: " + (caves[flags.ULA_CAVE] || flags.ULA_CAVE) + ".";
+              t += " Give a Heat Belt or Arctic Warfare Belt, an Insulated Coat, or a Thermal Pack (ULA_SAVED 1-3).";
+              if (flags.ULA_LEAVE_TIMER !== undefined) {
+                  var left = flags.ULA_LEAVE_TIMER + 7200 - GetGameTimestamp();
+                  t += " She leaves for good in about " + Math.max(0, Math.round(left / 60)) + " h (5 days after you first talked to her).";
+              } else t += " After you first talk to her she stays 5 days; then the questline is gone.";
+              return t;
+          } },
+        { title: "Find Korg'ii Hold",
+          // evidence: Dahlia.20150.js:75516-75530 (Awoo button needs ULA_SAVED), 74671 (ENTERED_KORGI_HOLD); Syri.38814.js:154786 (secret code)
+          done: function () { return flags.ENTERED_KORGI_HOLD !== undefined; },
+          skip: function () { return ulaGone(); },
+          vague: "She told you how to find her home: a sparkling wall of ore riddled with holes, and a special way to knock.",
+          exact: "Sparkling Holes (KORGII B14), north of UVIP J10 on Uveto. Secret code (also in the Codex log): one \u201cawoo\u201d into the top hole, third from the right." },
+        { title: "Get to know the hold",
+          // evidence: CockvineAzraQuest.86476.js:46641-46770 (korgiTranslateProgress = 4 per topic, max 100); Dahlia.20150.js:74660 (>= 60 starts the war)
+          done: function () { return flags.WARGII_PROGRESS !== undefined || flags.WARGII_SETUP !== undefined || window.korgiTranslateProgress() >= 60; },
+          skip: function () { return ulaGone(); },
+          vague: "Spend time in Korg'ii Hold: talk with Ula and the other korgonne about their lives and work. Your Codex learns their language as you go.",
+          exact: function () {
+              var p = flags.WARGII_PROGRESS === undefined ? Math.round(window.korgiTranslateProgress()) : 100;
+              return "Korgonne data collection must reach 60% (now " + p + "%; shown in the Korgonne Codex entry). Each talk topic with Ula, Tuuva, Heidrun, Maja, Nenne, Kiona, Lund or Dreghan (and a few sex scenes) is worth 4%. At 100% the Codex can also translate them properly.";
+          } },
+        { title: "Answer Ula's summons",
+          // evidence: Dahlia.20150.js:74660 (level 9, Ula not visibly pregnant), Syri.38814.js:292980-293000 (WARGII_SETUP, start in her room)
+          done: function () { return flags.WARGII_PROGRESS !== undefined; },
+          skip: function () { return ulaGone(); },
+          gate: function () { return pc.level >= 9 && (typeof window.ulaPregBelly !== "function" || window.ulaPregBelly() === 0); },
+          vague: "Once you're experienced enough, the door guards will tell you Ula wants to see you. Go to her room.",
+          exact: "On entering the hold with 60%+ data, level 9+ and Ula not visibly pregnant, the guards send you to her (WARGII_SETUP). Entering her room (KORGII T14) starts the quest (WARGII_PROGRESS 1)." },
+        { title: "Agree to help her",
+          // evidence: Syri.38814.js:291560-291596 (Help sets WARGII_ULA_PROMISED; Double Nope sets -1 and the doom timer)
+          done: function () { return flags.WARGII_ULA_PROMISED !== undefined || flags.WARGII_PROGRESS >= 2; },
+          skip: function () { return flags.WARGII_PROGRESS <= -1 || ulaGone(); },
+          vague: "She's afraid for her father and her people. Say yes. Refusing can't be taken back.",
+          exact: "\u201cHelp\u201d (Nice +2). \u201cDouble Nope\u201d sets WARGII_PROGRESS -1: after your next ride on the Uveto space elevator the hold falls to Pyrite (-2) and the questline ends." },
+        { title: "Shadow the chieftain, then race home",
+          // evidence: Syri.38814.js:291598-291705 (tracking, ambush, Warn Hold / Save Chief, both -> WARGII_PROGRESS 2)
+          done: function () { return flags.WARGII_PROGRESS >= 2; },
+          skip: function () { return flags.WARGII_PROGRESS <= -1 || ulaGone(); },
+          vague: "Follow her father's party into the snow. When it goes wrong, choose between him and the hold. Either way, the fight comes home.",
+          exact: "Tundra tracking scene, then \u201cWarn Hold\u201d or \u201cSave Chief\u201d. Both end at the burning hold (WARGII_PROGRESS 2)." },
+        { title: "Retake Korg'ii Hold",
+          // evidence: Syri.38814.js:293006 (wargiiScore), 292907 (War Alpha in the chief's bedroom), 290725-290760 (reward by score), 292955 (no-retreat ring)
+          done: function () { return flags.WAR_ALPHA_DEFEAT_METHOD !== undefined || flags.WARGII_PROGRESS >= 3; },
+          skip: function () { return flags.WARGII_PROGRESS <= -1 || ulaGone(); },
+          vague: "Fight room to room and free the korgonne you've befriended along the way. Try not to run from fights. Their leader is in the chieftain's bedroom.",
+          exact: function () {
+              var t = "Beat the War Alpha in the chieftain's bedroom.";
+              var sc = P(function () { return Math.round(window.wargiiScore()); }, null);
+              if (sc !== null) t += " Influence now " + sc + "% (quest log): +10 per rescued korgonne (Nenne, Tuuva, Heidrun, Lund, Maja, Kiona, Dreghan), +5 for Maja's animals, +3 per win, -5 per retreat.";
+              return t + " 50%+ and 90%+ raise the reward afterwards; never retreating earns a ring from Ula later (Signet of Bravery).";
+          } },
+        { title: "Decide the prisoners' fate",
+          // evidence: Syri.38814.js:290669-290708 (Mercy 0 / Harshness 1 / Middle 2, WARGII_PROGRESS 3)
+          done: function () { return flags.WARGII_PROGRESS >= 3; },
+          skip: function () { return flags.WARGII_PROGRESS <= -1 || ulaGone(); },
+          vague: "After the battle Ula asks what to do with the captured milodan: mercy, harshness, or something in between.",
+          exact: "Mercy releases them, Harshness enslaves them, Middle imprisons them for a while (WARGII_MILO_SOLUTION 0/1/2). Only Middle leads on to the prisoner request and Eitan." },
+        { title: "Help the Chieftess with her prisoners",
+          // evidence: CockvineAzraQuest.86476.js:46799 (MILO_SOLUTION 2, 10080 min after WARGII_OVER_TIMESTAMP), 37440-37465 (Help -> key item)
+          done: function () { return pc.hasKeyItem("Token of Ula's Favor") || flags.EITAN_PRISONER_NEGOTIATIONS !== undefined; },
+          skip: function () { return flags.WARGII_MILO_SOLUTION !== 2; },
+          gate: function () { return flags.WARGII_OVER_TIMESTAMP === undefined || GetGameTimestamp() - flags.WARGII_OVER_TIMESTAMP > 10080; },
+          vague: "About a week after the war, Ula is brooding on her throne over the unruly prisoners. Offer your help.",
+          exact: "7 days after the siege ends, visit her throne room; \u201cHelp\u201d gives the key item Token of Ula's Favor (\u201cNot Now\u201d leaves a \u201cHelp W Milo\u201d button)." },
+        { title: "Win over the War Alpha",
+          // evidence: CockvineAzraQuest.86476.js:46502 (Show Token), 37552-37625 (requests by stage), 37428-37438 (stages 5/8/10 via Ula), 37374 (freed > 10)
+          done: function () { return flags.EITAN_PRISONER_NEGOTIATIONS > 10; },
+          skip: function () { return flags.WARGII_MILO_SOLUTION !== 2; },
+          vague: "Show the token to the chained milodan leader in the mines, and do what he asks. Some of his requests have to go through Ula.",
+          exact: function () {
+              var n = flags.EITAN_PRISONER_NEGOTIATIONS;
+              var need = { 1: "bring him food (not a Healing Poultice)", 2: "bring him food again", 3: "wear something sexy",
+                  4: "bring alcohol", 5: "ask Ula: \u201cAir For Milo\u201d", 6: "bring medicine (not a Healing Poultice)",
+                  7: "bring an undershirt", 8: "ask Ula: \u201cWater\u201d", 9: "visit him in the mines again", 10: "ask Ula for an \u201cAudience\u201d" };
+              if (n === undefined) return "Bottom level of the hold (the mines): \u201cShow Token\u201d to the War Alpha. 10 requests in a row free his tribe (EITAN_PRISONER_NEGOTIATIONS > 10).";
+              return "Request " + n + " of 10: " + (need[n] || "talk to him") + ".";
+          } },
+        { title: "Visit his tribe",
+          // evidence: Dahlia.20150.js:77700-77710 (Coastal Approach north opens when freed), 79530 (Eitan's Tribe); CockvineAzraQuest.86476.js:38433 (Recruit)
+          done: function () { return flags.EITAN_CREW !== undefined; },
+          skip: function () { return flags.WARGII_MILO_SOLUTION !== 2; },
+          vague: "With his people free, find their camp on Uveto's coast. Their leader, Eitan, may be willing to come aboard.",
+          exact: "Eitan's Tribe, north of Coastal Approach (UVGR O34) on Uveto; \u201cRecruit\u201d (flags.EITAN_CREW)." },
+        { title: "The hold has fallen", ending: true,
+          // evidence: Dahlia.20150.js:75516-75522 (-1 + doom timer -> -2)
+          done: function () { return true; },
+          skip: function () { return !(flags.WARGII_PROGRESS <= -1); },
+          vague: "You turned Ula down. Korg'ii Hold is lost; nothing more to do here.",
+          exact: "WARGII_PROGRESS -1 / -2." },
+        { title: "She left before you could help", ending: true,
+          done: function () { return true; },
+          skip: function () { return !ulaGone(); },
+          vague: "The korgonne in the cave moved on. Korg'ii Hold stays hidden from you; nothing more to do here.",
+          exact: "ULA_LEAVE_TIMER + 5 days passed without ULA_SAVED (CockvineAzraQuest.86476.js:46563)." }
+      ]
+    },
         // Status only (no step data yet): met/crew and where to find them.
         { id: "celise", name: "Celise", where: "Tavros", recruit: "The goo girl from the start of the game; she waits on Tavros if you didn’t take her.",
             met: function () { return flags.RECRUITED_CELISE > 0; },
@@ -566,8 +689,8 @@
         { id: "diz", name: "Deziere", where: null, recruit: "Can join your crew.",
             met: function () { return false; },
             crew: function () { return typeof diz !== "undefined" && diz.isCrew(); } },
-        { id: "eitan", name: "Eitan", where: null, recruit: "Can join your crew.",
-            met: function () { return false; },
+        { id: "eitan", name: "Eitan", where: "Uveto", recruit: "The milodan War Alpha from Ula’s questline (see Ula): choose the middle road for the prisoners and win him over.",
+            met: function () { return flags.EITAN_PRISONER_NEGOTIATIONS !== undefined; },
             crew: function () { return typeof eitan !== "undefined" && eitan.isCrew(); } },
         { id: "gianna", name: "Gianna", where: "New Texas", recruit: "A companion droid on New Texas.",
             met: function () { return flags.GIANNA_RECRUITMENT !== undefined; },
@@ -742,6 +865,7 @@
         if (exactHints() && r.steps.length) {
             h += "<li><b>Steps:</b><ul>";
             r.steps.forEach(function (st) {
+                if (st.s.ending && st.skip) return;  // alternative endings only show when they happen
                 var mark = st.done === true ? 3 : st === r.next ? 1 : 0;
                 h += "<li>" + bullet(mark) + esc(st.s.title) + (st.skip && st.done !== true ? " <i>(not on your path right now)</i>" : "") + "</li>";
             });

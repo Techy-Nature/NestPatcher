@@ -38,7 +38,11 @@ Saved in your save file (flag `TN_QH_EXACT`). The mod menu page also shows the N
 
 Step-by-step hints: **Kiro** (her whole questline, from the distress call to the rescue and the
 optional threesomes; exact mode shows her current trust and your level), **Reaha**, **Paige**,
-**Kase**, **Syri**, **Azra**, **Penny**, **Amber**, **Anno** and **Shekka**. Every other crew
+**Kase**, **Syri**, **Azra**, **Penny**, **Amber**, **Anno** and **Shekka**. **Ula** too: she
+doesn't join your crew, but her questline is Korg'ii Hold's war on Uveto, from finding her freezing
+in a cave to the siege and, if you pick the middle road for the prisoners, winning over Eitan
+(exact mode shows how long she'll wait in her cave, your korgonne data %, the battle influence and
+which of Eitan's requests is next). Every other crew
 member (Celise, Ardia, Bess, Sera, Pexiga, Yammi, Zero Plus, ...) shows met/crew status and where
 to find them; their steps follow in later versions. Other mods can add their
 own companions with `window.tnQuestHelper.addCompanion(entry)` (same shape as the built-in data).
