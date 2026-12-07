@@ -57,6 +57,50 @@ What the engine checks:
 - Save settings that belong to one save game in `flags.TN_MYMOD_...`, and settings for the whole
   phone or computer in `localStorage`.
 
+### Wrapping a game function
+
+Many mods wrap a game function (`output`, `clearOutput`, `showShop`, a `ui` or `pc` method) to
+see or change what it does. Other mods may wrap the same one, before or after yours. Do it with
+`tnWrap`, which every build made with a NestPatcher newer than 2.3 (patcher, mod list, Android) has:
+
+```js
+function hook() {
+    if (typeof window.tnWrap !== "function") return false;
+    return window.tnWrap(window, "output", "__tnMyMod", function (orig) {
+        return function (text) {
+            // ... your part ...
+            return orig.apply(this, arguments);
+        };
+    });
+}
+var timer = setInterval(function () { if (hook()) clearInterval(timer); }, 1000);
+```
+
+`tnWrap(owner, key, mark, make)` wraps `owner[key]` once: it looks for `mark` on the function and
+on every function under it, so calling it again (every second, after another mod wrapped on top,
+after a save loads) never adds a second layer. It sets `mark` and `__tnOriginal` on your
+wrapper. `tnWrapped(fn, mark)` is the check on its own.
+
+Doing it by hand (to support older builds as well), follow both rules:
+
+1. Set `wrapper.__tnOriginal = orig` on your wrapper, so other mods can see what is under it.
+2. Before wrapping again, look for your mark on the **whole** chain, not just the top function:
+   ```js
+   function tnWrapped(fn, mark) {
+       for (var f = fn, i = 0; f && i < 500; f = f.__tnOriginal, i++) if (f[mark]) return true;
+       return false;
+   }
+   if (!tnWrapped(window.output, "__tnMyMod")) { /* wrap */ }
+   ```
+
+Why: a mod that re-checks on a timer and only looks at the top (`if (!window.output.__tnMyMod)`)
+sees another mod's wrapper there, wraps again, and that mod does the same. Each second adds a
+layer, and after half an hour or so one line of text runs through thousands of them and the game
+stops with **Maximum call stack size exceeded**. Builds from NestPatcher newer than 2.3 notice a function that
+is replaced 15 times in a minute, keep the version it has, ignore later replacements for the
+session and write a warning (console and the TN debug log, details in `window.tnWrapGuard`). That
+stops the crash, but your mod's newest wrapper may be the one ignored, so don't rely on it.
+
 ### A settings page
 
 Pages show in Options > **TN Mod Settings** (desktop) and **Android Mods** (Android). Only add one

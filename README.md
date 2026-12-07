@@ -123,6 +123,8 @@ function @@fapList@@(){var tnR=tnFapsOrig.apply(this,arguments);return tnR}funct
 
 Using the same `@@name@@` twice in one needle means the same function both times. Wildcards need NestPatcher 1.4, the Android patcher 1.3, GUI 0.5 or the Android app 0.3, or newer.
 
+`.js` mods that wrap a game function (`output`, `showShop`, ...) should use `window.tnWrap(owner, key, mark, make)`, or set `__tnOriginal` on the wrapper and check the whole chain before wrapping again. Two mods that only check the top function wrap each other every few seconds until the game stops with "Maximum call stack size exceeded"; every build also loads `mods/nest/nest-guard.js` first, which stops such a loop and logs it. Details: [`MAKING-MODS.md`](mods/guides/MAKING-MODS.md#wrapping-a-game-function).
+
 Step by step, with `.js` scripts, settings pages, testing and making a new build with the mod loader: [`mods/guides/MAKING-MODS.md`](mods/guides/MAKING-MODS.md).
 
 ## Safety rules (every version)

@@ -342,9 +342,16 @@
         setTimeout(checkNow, 0);
     }
 
+    // True if fn, or any wrapper below it (followed through __tnOriginal), carries this mod's
+    // mark. Several mods wrap the same game function and re-check every few seconds; checking
+    // only the top one made them wrap each other forever (stack overflow after a long session).
+    function tnWrapped(fn, mark) {
+        for (var f = fn, i = 0; f && i < 500; f = f.__tnOriginal, i++) if (f[mark]) return true;
+        return false;
+    }
     function wrapOutput() {
         var o = window.output;
-        if (typeof o !== "function" || o.__tnSexGallery) return !!o;
+        if (typeof o !== "function" || tnWrapped(o, "__tnSexGallery")) return !!o;
         var w = function (text) {
             try { bufferText(text); } catch (err) {}
             return o.apply(this, arguments);
@@ -356,7 +363,7 @@
     }
     function wrapClear() {
         var c = window.clearOutput;
-        if (typeof c !== "function" || c.__tnSexGallery) return !!c;
+        if (typeof c !== "function" || tnWrapped(c, "__tnSexGallery")) return !!c;
         var w = function () {
             // Many scenes call pc.orgasm() and then clearOutput() to start the next page in the
             // same breath. The scene text is on the page being cleared, so keep it for the check,
@@ -448,7 +455,7 @@
     function wrapMainMenu() {
         var host = (typeof ui !== "undefined" && ui) ? ui : null;
         if (!host || typeof host.generateMainMenuButtons !== "function") return false;
-        if (host.generateMainMenuButtons.__tnSexGallery) return true;
+        if (tnWrapped(host.generateMainMenuButtons, "__tnSexGallery")) return true;
         var orig = host.generateMainMenuButtons;
         var w = function () {
             var r = orig.apply(this, arguments);

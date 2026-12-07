@@ -209,8 +209,15 @@
         ["Feruze got your cousin out of here already", "your cousin has already slunk out on [rival.hisHer] own, leaving Feruze to whatever that goo ball is doing with her"],
         ["Feruze has already stormed off in a huff about your cousin", "your cousin has already slunk out on [rival.hisHer] own, leaving Feruze to whatever that goo ball is doing with her"]
     ];
+    // True if fn, or any wrapper below it (followed through __tnOriginal), carries this mod's
+    // mark. Several mods wrap the same game function and re-check every few seconds; checking
+    // only the top one made them wrap each other forever (stack overflow after a long session).
+    function tnWrapped(fn, mark) {
+        for (var f = fn, i = 0; f && i < 500; f = f.__tnOriginal, i++) if (f[mark]) return true;
+        return false;
+    }
     function hookOutput() {
-        if (typeof window.output !== "function" || window.output.__tnGoop) return;
+        if (typeof window.output !== "function" || tnWrapped(window.output, "__tnGoop")) return;
         var real = window.output;
         var wrapped = function (text) {
             try {
@@ -226,6 +233,7 @@
             return real.apply(this, arguments);
         };
         wrapped.__tnGoop = true;
+        wrapped.__tnOriginal = real;
         window.output = wrapped;
     }
 
