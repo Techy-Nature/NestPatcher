@@ -196,11 +196,11 @@ The Windows copy, by hand:
    can't start.
 2. Make `nestmods` in the game folder and copy in your `.mod` / `.js` files and `enabled.txt`.
    **Not** a `backup` folder: it belongs to one game copy.
-3. Install the loader, with NestPatcher 2.2 (`NestPatcher_v2.2.exe` or
-   `NestPatcher_v2.2-x86_64.AppImage`):
+3. Install the loader, with NestPatcher 2.3 (`NestPatcher_v2.3.exe` or
+   `NestPatcher_v2.3-x86_64.AppImage`):
 
    ```
-   NestPatcher_v2.2.exe --install-loader --game "<game folder>" --mods "<game folder>/nestmods"
+   NestPatcher_v2.3.exe --install-loader --game "<game folder>" --mods "<game folder>/nestmods"
    ```
 
    In Termux, or anywhere with Node.js and the repo: `node loader/install.js "<game folder>"`.

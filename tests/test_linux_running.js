@@ -1,5 +1,5 @@
 // The Linux "is TiTS running?" check with a fake /proc folder. Port of test_linux_running.py.
-//   node tests/test_linux_running.js patchers/NestPatcher_Linux_v2.2.js
+//   node tests/test_linux_running.js patchers/NestPatcher_Linux_v2.3.js
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -11,7 +11,7 @@ const base = T.tempDir("nest_linux_");
 try {
     const game = path.join(base, "TiTS-backer-0.9.168-win");
     fs.mkdirSync(path.join(game, "resources"), { recursive: true });
-    const appimage = path.join(game, "NestPatcher_v2.2-x86_64.AppImage");
+    const appimage = path.join(game, "NestPatcher_v2.3-x86_64.AppImage");
     const titsExe = path.join(game, "TiTS.exe");
     const titsBin = path.join(game, "TiTS");
     for (const p of [appimage, titsExe, titsBin]) fs.writeFileSync(p, "");

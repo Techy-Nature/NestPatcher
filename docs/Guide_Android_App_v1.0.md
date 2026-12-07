@@ -1,4 +1,4 @@
-# NestPatcher Android app v1.2 — step by step
+# NestPatcher Android app v1.3 — step by step
 
 The NestPatcher app puts your TiTS mods on your phone, without Termux and without a PC. It is **not KittyPatcher**. It is based on KittyPatcher by LibraKitty.
 
@@ -28,7 +28,7 @@ TITS-Modding/
 
 ## 1. Install the app
 
-1. Get `NestPatcher_Android_App_v1.2.apk` from the repo's **Releases**, or from the newest green **Test and build** run in **Actions** (download **nestpatcher-android-apk** and unzip it).
+1. Get `NestPatcher_Android_App_v1.3.apk` from the repo's **Releases**, or from the newest green **Test and build** run in **Actions** (download **nestpatcher-android-apk** and unzip it).
 2. Tap the APK. If Android says it can't install apps from this source, tap **Settings**, turn on **Allow from this source**, go back and tap **Install**.
 3. If Play Protect warns about an unknown app, tap **More details**, then **Install anyway**. This happens because the app isn't from the Play Store.
 
@@ -104,6 +104,10 @@ Install the new APK over the old one. Your folder choices and signing key stay.
 - **Game folder:** unpack the new game into the folder, then patch. The app notices the old backups belong to the old TiTS, moves them to `backup-old-<date>` (keeping clean copies of files the update didn't change) and makes fresh ones. Delete that folder once the game works.
 - A `MISS` line after an update means that mod doesn't fit the new TiTS yet. Turn it off, or get a newer version of it.
 
+## What changed in app 1.3
+
+- The Mac apps and AppImages that **Game Mac App** and **Game AppImage** make have **Import mods** on their mod list: players there can add `.mod` / `.js` files, an `enabled.txt` or a mod pack `.zip` without a new build. Builds made with app 1.2 or older don't have it; build them again.
+
 ## What changed in app 1.2
 
 - **Save builds in** on the Game Mac App and Game AppImage tabs: pick where finished builds go (the mods folder's `NestPatched` stays the default), and **Save a copy** saves a finished build anywhere else.
@@ -124,7 +128,7 @@ Install the new APK over the old one. Your folder choices and signing key stay.
 
 - The app is a web page inside the app (a WebView). The page runs the patch engine, `loader/engine.js`, and works out what goes into the modded APK with `loader/android/apk-plan.js`, the same files the PC tools use.
 - The app's Kotlin side only does what a page can't: read and write the folders you picked, copy the APK's entries unchanged into the new APK, sign it (with Android's own `apksig` library) and install it.
-- The desktop builds are Kotlin too (`android/app/src/main/java/.../desktop`), a port of the PC export (`src/export.js`, `loader/install.js`) including the Mac signing and the AppImage packing. It is plain JVM code, so `node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.2.js` runs it on a PC (through `android/desktop-test`) and checks it makes the same Mac app and AppImage as the PC export.
+- The desktop builds are Kotlin too (`android/app/src/main/java/.../desktop`), a port of the PC export (`src/export.js`, `loader/install.js`) including the Mac signing and the AppImage packing. It is plain JVM code, so `node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.3.js` runs it on a PC (through `android/desktop-test`) and checks it makes the same Mac app and AppImage as the PC export.
 
 ## Signing (for whoever looks after the repo)
 
