@@ -1,23 +1,45 @@
 # Anus as Vagina
 
 If you have no vagina, your anus stands in for one: every scene, sex option and check that needs
-a vagina accepts your ass instead. Files: `TN_AnusAsVagina_v3.2.mod` + `TN_AnusAsVagina_v3.2.js`.
+a vagina accepts your ass instead. With one or two real vaginas, your ass can join them as one more.
+Files: `TN_AnusAsVagina_v3.2.mod` + `TN_AnusAsVagina_v3.2.js`.
 
-## Switches
+## Settings
 
-Options > **Android Mods** / **TN Mod Settings** > **Anus as Vagina**. Saved in your save file
-(flags `TN_AV`, `TN_AV_PREG`, `TN_AV_TEXT`; missing = on, `0` = off), all on to start.
+Options > **Android Mods** / **TN Mod Settings** > **Anus as Vagina**. Saved in your save file;
+save the game after you change them. The top of the page shows what the mod is doing right now
+(real vaginas, whether your ass is standing in and as which one, a pregnancy in it, its looseness,
+wetness and capacity). Switch flags: missing = on, `0` = off.
 
-| Switch | What it does |
+| Setting | What it does |
 |---|---|
-| **Anus as vagina** | With no vagina, the game sees your ass as your vagina: vaginal sex options appear and vaginal scenes play. It uses your anus's looseness, wetness and capacity. Stretching and virginity go to your anus. |
-| **Womb pregnancy** | Cum in it counts as vaginal: you can get pregnant through your ass exactly as through a vagina, carry to term and give birth. While such a pregnancy lasts the stand-in stays on, even if you switch **Anus as vagina** off. Off: that cum goes to your ass instead (anal fill, anal pregnancy only where the father can do that). |
-| **Describe it as your asshole** | Text tags (`[pc.vagina]`, `[pc.pussy]`, `[pc.cunt]`, `[pc.vaginaNoun]`...) name your asshole. Off: the scene's own pussy words. The scenes' hand-written prose (folds, slit...) stays as written either way. |
+| **Anus as vagina** (`TN_AV`, on) | With no vagina, the game sees your ass as your vagina: vaginal sex options appear and vaginal scenes play. It uses your anus's looseness, wetness and capacity. Stretching and virginity go to your anus. |
+| **Also with real vaginas** (`TN_AV_EXTRA`, on) | With one or two real vaginas, your ass joins them as one more, after the real ones. Scenes can pick it like any other vagina, and scenes that look for the best fit use it when it fits best. Not possible with three real vaginas: the game has only three vaginal pregnancy slots. |
+| **Womb pregnancy** (`TN_AV_PREG`, on) | Cum in it counts as vaginal: you can get pregnant through your ass exactly as through a vagina, carry to term and give birth. Off: that cum goes to your ass instead (anal fill, anal pregnancy only where the father can do that). |
+| **Describe it as your asshole** (`TN_AV_TEXT`, on) | Text tags name your ass where they would say pussy (`[pc.vagina]`, `[pc.pussy]`, `[pc.cunt]`, `[pc.vaginaNoun]`...), your **prostate** where they would say clit (your **taint** if you have no cock), and a belly or hidden womb where they would say womb. Off: the scene's own words. Hand-written prose (folds, slit...) stays as written either way. |
+| **Word for it** (`TN_AV_WORD`) | Asshole (the game's own words: pucker, backdoor...), Boipussy, Tailhole, Back-pussy, Ass-pussy, or your own word. |
+| **Natural lube** (`TN_AV_WET`, off) | Your ass is at least this wet (1-5) while it stands in, for scenes that check how wet you are. |
+| **Heat** (`TN_AV_HEAT`, on) | Your ass can go into heat like a pussy: heat from scenes, items and the **Heat Cycle** perk works with it and lasts its full time, with heat's fertility, lust and tease bonuses. Items: **Breeder's Bliss** (with a cock too, it picks heat or rut like for a herm), **Soak** overdoses and the heat effects of **Laquine Ears**. Heat ends early once every "vagina" (your ass included) is pregnant, as usual. Off: heat only with a real vagina, so a male Steele loses any heat and the Heat Cycle perk. |
+
+## Pregnancy
+
+A pregnancy carried in your ass stays with it:
+
+- While it lasts, the stand-in stays on even if you switch the settings off.
+- Grow a real vagina and the pregnancy moves along with your ass to its new slot; lose a real one
+  and it moves back. Only when you end up with three real vaginas does it stay where it is and
+  carry on in the new real one (there's no fourth slot).
 
 ## What stays real
 
 - Gender and pronouns: a male stays male. Scenes that check gender (male/female/herm) rather
-  than "has a vagina" don't change.
-- The Appearance screen, saves, status effects and transformatives see your real body. A TF that grows a vagina grows a real one, and from then on the game uses it instead.
-- If you grow a real vagina while pregnant this way, the pregnancy carries on in it.
+  than "has a vagina" don't change. (Heat is the exception, see the Heat switch.)
+- The Appearance screen, saves, status effects and transformatives see your real body. A TF that
+  grows a vagina grows a real one.
 - NPCs are unaffected.
+
+## Known quirks
+
+- With real vaginas, scenes that talk about all your vaginas count your ass as one ("your pussies").
+- A scene that uses two of your vaginas at once can pick a real one and your ass, even if it also
+  mentions your ass separately.
