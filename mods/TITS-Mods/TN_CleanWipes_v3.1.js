@@ -246,10 +246,17 @@
     // ---------------------------------------------------------------------------
     // J'ejune vending machines: add the wipes to their stock
     // ---------------------------------------------------------------------------
+    // True if fn, or any wrapper below it (followed through __tnOriginal), carries this mod's
+    // mark. Several mods wrap the same game function and re-check every few seconds; checking
+    // only the top one made them wrap each other forever (stack overflow after a long session).
+    function tnWrapped(fn, mark) {
+        for (var f = fn, i = 0; f && i < 500; f = f.__tnOriginal, i++) if (f[mark]) return true;
+        return false;
+    }
     function hookShop() {
         var orig = window.showShop;
         if (typeof orig !== "function") return false;
-        if (orig.__tnWipes) return true;
+        if (tnWrapped(orig, "__tnWipes")) return true;
         var wrapped = function (opts) {
             try {
                 var keeper = opts && opts.shopkeeper;
@@ -262,6 +269,7 @@
             return orig.apply(this, arguments);
         };
         wrapped.__tnWipes = true;
+        wrapped.__tnOriginal = orig;
         // Keep any other mod's flags on the function (HeatRutCycle wraps showShop too).
         Object.keys(orig).forEach(function (k) { if (k.indexOf("__tn") === 0) wrapped[k] = orig[k]; });
         window.showShop = wrapped;
@@ -272,7 +280,7 @@
         if (tries < 2400) setTimeout(function () { waitForShop(tries + 1); }, 500);
     })(0);
     // The game can rebuild its window functions on a new game or a load; keep the hook on.
-    setInterval(function () { if (window.showShop && !window.showShop.__tnWipes) hookShop(); }, 5000);
+    setInterval(function () { if (window.showShop && !tnWrapped(window.showShop, "__tnWipes")) hookShop(); }, 5000);
 
     // ---------------------------------------------------------------------------
     // Mod menu
