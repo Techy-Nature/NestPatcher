@@ -12,24 +12,26 @@
 #     real vaginas" off the stand-in steps aside as soon as you have one.
 #   - Clit text names your prostate (taint without a cock), womb text a belly; optional
 #     natural lube (minimum wetness).
+#   - Heat (switch, on): heat and the Heat Cycle perk work with the stand-in, so the ass can
+#     go into heat (fertility, lust and tease bonuses) like a pussy.
 # Needs TN_AnusAsVagina_v3.2.js (settings: TN Mod Settings / Android Mods > Anus as Vagina,
 # saved per save). Without the .js every block falls back to the game's own behaviour.
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 # Written by Claude at TechyNest's behest. Checked against the 0.9.169 desktop files.
 
-# AnusAsVagina part 1 of 13: the PC's vaginas and defaultVaginaIndex read through window.tnAV (the virtual vagina is the anus)
+# AnusAsVagina part 1 of 15: the PC's vaginas and defaultVaginaIndex read through window.tnAV (the virtual vagina is the anus)
 Rep [main.js]:
 @@e@@.cocks=[],@@e@@.vaginas=[],@@e@@.ass=new @@T@@.@@CR@@(!1),
 W:
 @@e@@.cocks=[],Object.defineProperty(@@e@@,"vaginas",{enumerable:!0,configurable:!0,get:function(){return window.tnAV?window.tnAV.vags(this):this._tnVag},set:function(tnV){this._tnVag=tnV}}),Object.defineProperty(@@e@@,"defaultVaginaIndex",{enumerable:!0,configurable:!0,get:function(){return window.tnAV?window.tnAV.dvi(this):this._tnDVI},set:function(tnV){this._tnDVI=tnV}}),@@e@@.vaginas=[],@@e@@.ass=new @@T@@.@@CR@@(!1),
 
-# AnusAsVagina part 2 of 13: stretching and virginity: a "vaginal" stretch on the stand-in stretches the anus (anal text, anal virginity)
+# AnusAsVagina part 2 of 15: stretching and virginity: a "vaginal" stretch on the stand-in stretches the anus (anal text, anal virginity)
 Rep [main.js]:
 if(-1===@@e@@)@@o@@=this.analCapacity(),@@a@@=this.ass;else{
 W:
 if(window.tnAV&&window.tnAV.isStandIn(this,@@e@@)&&(@@e@@=-1),-1===@@e@@)@@o@@=this.analCapacity(),@@a@@=this.ass;else{
 
-# AnusAsVagina part 3 of 13: with "Womb pregnancy" off, cum in the stand-in goes to the ass instead
+# AnusAsVagina part 3 of 15: with "Womb pregnancy" off, cum in the stand-in goes to the ass instead
 # (anal fill, anal pregnancy only); on (default) it is vaginal cum and can make you pregnant.
 # Only the stand-in's own slot is redirected: cum in a real vagina stays where it is.
 Rep [main.js]:
@@ -38,44 +40,44 @@ W:
 if(window.tnAV&&window.tnAV.analOnly(this,@@t@@))return this.loadInAss(@@e@@,@@o@@);var @@n@@=@@e@@?Math.max(@@e@@.cumQ(),@@o@@?1e5:0):0;if(window.mimbraneFeed("vagina"),this.loadIn(@@e@@,@@t@@,@@n@@)
 
 
-# AnusAsVagina part 4 of 13: text: [pc.vagina], [pc.pussy], [pc.cunt] and friends describe the anus
+# AnusAsVagina part 4 of 15: text: [pc.vagina], [pc.pussy], [pc.cunt] and friends describe the anus
 Rep [main.js]:
 {key:"anyVaginaDescript",value:function(@@e@@){
 W:
 {key:"anyVaginaDescript",value:function(@@e@@){if(window.tnAV){var tnT=window.tnAV.text(this,@@e@@,!1);if(null!=tnT)return tnT}
 
-# AnusAsVagina part 5 of 13: text: the noun forms ([pc.vaginaNoun], [pc.pussySimple]...) describe the anus
+# AnusAsVagina part 5 of 15: text: the noun forms ([pc.vaginaNoun], [pc.pussySimple]...) describe the anus
 Rep [main.js]:
 {key:"vaginaNoun2",value:function(@@e@@){
 W:
 {key:"vaginaNoun2",value:function(@@e@@){if(window.tnAV){var tnT=window.tnAV.text(this,@@e@@,arguments.length>1&&!0===arguments[1]);if(null!=tnT)return tnT}
 
-# AnusAsVagina part 6 of 13: saving writes the real genitals
+# AnusAsVagina part 6 of 15: saving writes the real genitals
 Rep [main.js]:
 {key:"getSaveObject",value:function(){this.preSave();var @@t@@={};
 W:
 {key:"getSaveObject",value:function tnAVf(){if(window.tnAV&&window.tnAV.need(window.pc))return window.tnAV.real(tnAVf,this,arguments);this.preSave();var @@t@@={};
 
-# AnusAsVagina part 7 of 13: loading reads the real genitals
+# AnusAsVagina part 7 of 15: loading reads the real genitals
 Rep [main.js]:
 {key:"loadSaveObject",value:function(@@e@@){var @@t@@=@@e@@;for(var @@o@@ in(
 W:
 {key:"loadSaveObject",value:function tnAVf(@@e@@){if(window.tnAV&&window.tnAV.need(window.pc))return window.tnAV.real(tnAVf,this,arguments);var @@t@@=@@e@@;for(var @@o@@ in(
 
-# AnusAsVagina part 8 of 13: items (transformatives) see the real genitals, so a vagina TF still grows a real one
+# AnusAsVagina part 8 of 15: items (transformatives) see the real genitals, so a vagina TF still grows a real one
 Rep [main.js]:
 var @@o@@=@@e@@.useFunction(@@t@@,this._owner);
 W:
 var @@o@@=window.tnAV?window.tnAV.real(@@e@@.useFunction,@@e@@,[@@t@@,this._owner]):@@e@@.useFunction(@@t@@,this._owner);
 
-# AnusAsVagina part 9 of 13: the Appearance screen describes the real genitals
+# AnusAsVagina part 9 of 15: the Appearance screen describes the real genitals
 Rep [main.js]:
 function @@sL@@(@@e@@){var @@t@@="";window.creature=@@e@@;var @@o@@=@@e@@===pc;
 W:
 function @@sL@@(@@e@@){if(window.tnAV&&window.tnAV.need(window.pc))return window.tnAV.real(@@sL@@,this,arguments);var @@t@@="";window.creature=@@e@@;var @@o@@=@@e@@===pc;
 
-# AnusAsVagina part 10 of 13: these Creature methods run on the real genitals
-# (gender, pronouns, femininity, heat, genital TFs, status ticks)
+# AnusAsVagina part 10 of 15: these Creature methods run on the real genitals
+# (gender, pronouns, femininity, genital TFs, status ticks; heat too while "Heat" is off)
 Rep [main.js]:
 {key:"isMale",value:function(){
 W:
@@ -111,7 +113,7 @@ W:
 Rep [main.js]:
 {key:"canHeat",value:function(){
 W:
-{key:"canHeat",value:function tnAVf(){if(window.tnAV&&window.tnAV.need(this))return window.tnAV.real(tnAVf,this,arguments);
+{key:"canHeat",value:function tnAVf(){if(window.tnAV&&window.tnAV.need(this)&&!window.tnAV.heatOn())return window.tnAV.real(tnAVf,this,arguments);
 Rep [main.js]:
 {key:"resetDefaultGenitalia",value:function(){
 W:
@@ -165,7 +167,7 @@ Rep [main.js]:
 W:
 {key:"vaginaTypeUnlocked",value:function tnAVf(@@p0@@,@@p1@@){if(window.tnAV&&window.tnAV.need(this))return window.tnAV.real(tnAVf,this,arguments);
 
-# AnusAsVagina part 11 of 13: clit text for the stand-in names your prostate (or taint)
+# AnusAsVagina part 11 of 15: clit text for the stand-in names your prostate (or taint)
 # with "Describe it as your asshole" on. [pc.clit], [pc.clitNoun], [pc.clits]...
 Rep [main.js]:
 {key:"clitsDescript",value:function(){var @@e@@=arguments.length>0&&void 0!==arguments[0]?arguments[0]:-1,@@t@@=arguments.length>1&&void 0!==arguments[1]&&arguments[1];
@@ -176,15 +178,30 @@ Rep [main.js]:
 W:
 {key:"clitDescript",value:function(){var @@e@@=arguments.length>0&&void 0!==arguments[0]?arguments[0]:-1,@@t@@=arguments.length>1&&void 0!==arguments[1]&&arguments[1];if(window.tnAV){var tnT=window.tnAV.clitText(this,@@e@@,@@t@@);if(null!=tnT)return tnT}
 
-# AnusAsVagina part 12 of 13: womb text ([pc.womb]) for a pregnancy carried in the stand-in
+# AnusAsVagina part 12 of 15: womb text ([pc.womb]) for a pregnancy carried in the stand-in
 Rep [main.js]:
 {key:"wombDescript",value:function(){var @@e@@=arguments.length>0&&void 0!==arguments[0]?arguments[0]:0,@@t@@=[];
 W:
 {key:"wombDescript",value:function(){var @@e@@=arguments.length>0&&void 0!==arguments[0]?arguments[0]:0,@@t@@=[];if(window.tnAV){var tnT=window.tnAV.wombText(this,@@e@@);if(null!=tnT)return tnT}
 
-# AnusAsVagina part 13 of 13: natural lube: the stand-in's wetness gets the minimum set in the
+# AnusAsVagina part 13 of 15: natural lube: the stand-in's wetness gets the minimum set in the
 # menu (0 = off). Vagina/ass wetness() ends here; only the PC's ass is touched.
 Rep [main.js]:
 "AdjiteSolidRingPiercing"===this.clitPiercing.getClassName()&&(@@t@@+=.15),Math.max(0,@@t@@)}},{key:"looseness"
 W:
 "AdjiteSolidRingPiercing"===this.clitPiercing.getClassName()&&(@@t@@+=.15),window.tnAV?window.tnAV.wet(this,Math.max(0,@@t@@)):Math.max(0,@@t@@)}},{key:"looseness"
+
+# AnusAsVagina part 14 of 15: heat: the status tick ends Heat when you have no vagina (it runs on
+# the real genitals); with "Heat" on (default) the stand-in counts, so heat lasts its time
+# (and "every vagina is pregnant", which ends heat, is counted with the stand-in too)
+Rep [main.js]:
+case"Heat":(!this.hasVagina()||this.fertility()<=0)&&(@@g@@=!0),@@o@@&&@@g@@?AddLogEvent("You feel a little more calm and rational now that <b>your heat has ended.</b>","passive",@@E@@):this.isFullyWombPregnant()&&@@p@@.push(this.clearHeat);
+W:
+case"Heat":(!(this.hasVagina()||window.tnAV&&window.tnAV.heatHere(this))||this.fertility()<=0)&&(@@g@@=!0),@@o@@&&@@g@@?AddLogEvent("You feel a little more calm and rational now that <b>your heat has ended.</b>","passive",@@E@@):(window.tnAV&&window.tnAV.heatHere(this)?window.tnAV.unheld(this.isFullyWombPregnant,this):this.isFullyWombPregnant())&&@@p@@.push(this.clearHeat);
+
+# AnusAsVagina part 15 of 15: the Heat Cycle perk: with "Heat" on it sees the stand-in (cycles
+# continue, a pregnancy in it pauses them); off, it sees your real genitals like the rest
+Rep [main.js]:
+{key:"updateHeatPerk",value:function(@@e@@,@@t@@){
+W:
+{key:"updateHeatPerk",value:function tnAVf(@@e@@,@@t@@){if(window.tnAV&&window.tnAV.need(this)&&!window.tnAV.heatOn())return window.tnAV.real(tnAVf,this,arguments);

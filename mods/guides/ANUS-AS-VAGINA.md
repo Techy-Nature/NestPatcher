@@ -19,6 +19,7 @@ wetness and capacity). Switch flags: missing = on, `0` = off.
 | **Describe it as your asshole** (`TN_AV_TEXT`, on) | Text tags name your ass where they would say pussy (`[pc.vagina]`, `[pc.pussy]`, `[pc.cunt]`, `[pc.vaginaNoun]`...), your **prostate** where they would say clit (your **taint** if you have no cock), and a belly or hidden womb where they would say womb. Off: the scene's own words. Hand-written prose (folds, slit...) stays as written either way. |
 | **Word for it** (`TN_AV_WORD`) | Asshole (the game's own words: pucker, backdoor...), Boipussy, Tailhole, Back-pussy, Ass-pussy, or your own word. |
 | **Natural lube** (`TN_AV_WET`, off) | Your ass is at least this wet (1-5) while it stands in, for scenes that check how wet you are. |
+| **Heat** (`TN_AV_HEAT`, on) | Your ass can go into heat like a pussy: heat from scenes and effects, and the **Heat Cycle** perk, work with it and last their full time, with heat's fertility, lust and tease bonuses. Heat ends early once every "vagina" (your ass included) is pregnant, as usual. Off: heat only with a real vagina, so a male Steele loses any heat and the Heat Cycle perk. Heat-giving *items* still look at your real body (like every item), so they won't put a vagina-less Steele in heat. |
 
 ## Pregnancy
 
@@ -32,7 +33,7 @@ A pregnancy carried in your ass stays with it:
 ## What stays real
 
 - Gender and pronouns: a male stays male. Scenes that check gender (male/female/herm) rather
-  than "has a vagina" don't change.
+  than "has a vagina" don't change. (Heat is the exception, see the Heat switch.)
 - The Appearance screen, saves, status effects and transformatives see your real body. A TF that
   grows a vagina grows a real one.
 - NPCs are unaffected.

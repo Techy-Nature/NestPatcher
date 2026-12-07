@@ -14,7 +14,9 @@
      describe your asshole (word picked in the menu, TN_AV_WORD), clit tags name your prostate
      (taint with no cock) and womb tags a belly/hidden womb. Off: the scene's own words.
    - Natural lube (TN_AV_WET, 0-5, missing = off): minimum wetness of the ass while it stands in.
-   Gender, pronouns, femininity, heat, the Appearance screen, saves, status ticks and
+   - Heat (TN_AV_HEAT): heat status, canHeat() and the Heat Cycle perk see the stand-in, so the
+     ass can be in heat. Heat items still run on the real genitals (like every item).
+   Gender, pronouns, femininity, the Appearance screen, saves, status ticks and
    transformatives keep seeing your real genitals, so a vagina TF still grows a real one.
    Needs TN_AnusAsVagina_v3.2.mod (the hooks in the game). Settings: TN Mod Settings /
    Android Mods > "Anus as Vagina". */
@@ -196,6 +198,21 @@
             }
         },
         held: function () { return held; },
+        // "Heat" switch: heat and the Heat Cycle perk may use the stand-in.
+        heatOn: function () { return modOn() && flagOn("TN_AV_HEAT"); },
+        // Status tick (runs on the real genitals): would the stand-in be there? Then heat may stay.
+        // Run fn with the stand-in visible again (inside code that runs on the real genitals).
+        unheld: function (fn, self, args) {
+            var h = held;
+            held = 0;
+            try { return fn.apply(self, args || []); } finally { held = h; }
+        },
+        heatHere: function (c) {
+            if (!modOn() || !flagOn("TN_AV_HEAT")) return false;
+            var h = held;
+            held = 0;
+            try { return standInIndex(c) >= 0; } finally { held = h; }
+        },
         // Text for the stand-in, or null for the game's own pussy text.
         text: function (c, vag, simple) {
             if (vag == null || !c || vag !== c.ass || c !== window.pc) return null;
@@ -226,6 +243,7 @@
         { flag: "TN_AV", label: "Anus as vagina", text: "With no vagina, your ass stands in for one: scenes and sex options that need a vagina accept it. Stretching and virginity go to your ass." },
         { flag: "TN_AV_EXTRA", label: "Also with real vaginas", text: "If you have one or two real vaginas, your ass joins them as one more. Scenes can pick it like any other (it comes after the real ones; scenes that look for the best fit use it when it fits best), and it can be bred like one. Not possible with three real vaginas: the game has only three vaginal pregnancy slots." },
         { flag: "TN_AV_PREG", label: "Womb pregnancy", text: "Cum in it counts as vaginal: you can get pregnant through your ass exactly as through a vagina, carry to term and give birth. The pregnancy stays with your ass if you grow or lose a real vagina. Off: it goes to your ass (anal pregnancy only, where the father can do that)." },
+        { flag: "TN_AV_HEAT", label: "Heat", text: "Your ass can go into heat like a pussy: heat from scenes, effects and the Heat Cycle perk works and lasts its time, with its fertility, lust and tease bonuses. A pregnancy in it pauses the Heat Cycle like any other. Off: heat only with a real vagina (a male Steele loses heat and the Heat Cycle perk)." },
         { flag: "TN_AV_TEXT", label: "Describe it as your asshole", text: "Scene text names your ass (in the word below) where it would say pussy, your prostate (or taint, with no cock) where it would say clit, and a belly or hidden womb where it would say womb. Off: the scene's own words." }
     ];
     var WORD_CHOICES = [["asshole", "Asshole"], ["boipussy", "Boipussy"], ["tailhole", "Tailhole"], ["backpussy", "Back-pussy"], ["asspussy", "Ass-pussy"]];
