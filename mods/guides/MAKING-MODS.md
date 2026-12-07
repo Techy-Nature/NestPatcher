@@ -133,7 +133,9 @@ If your mods folder has a `backup` folder, the check uses the game files in it i
 
 - **Desktop with the loader:** copy the file into the game's `nestmods` folder and start the game
   (or press **Ctrl+Shift+M**). Tick it and press **Play with selected mods**. A changed file
-  always gets a fresh build, so there's nothing to clear.
+  always gets a fresh build, so there's nothing to clear. In a Mac app or an AppImage (or any game
+  whose folder you can't change), press **Import mods** on the list and pick your file instead;
+  import it again after each change.
 - **Android with the loader:** on the mod list, **Import mods**, pick your file, tick it, play. No
   new APK needed.
 - Turn on **Debug Mode** to see your log lines and errors.

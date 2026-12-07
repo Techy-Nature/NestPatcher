@@ -71,6 +71,15 @@ and macOS, where the game can't easily be patched in place.
     the game's own handler, with Range support.
   - The game's `main.js` runs from the last selection's build when that build is current, else
     from the clean copy.
+- [x] **Import mods (desktop).** The list's **Import mods** opens the system file picker
+  (`dialog.showOpenDialog`, from the main process, so it needs no page privileges) and copies
+  `.mod`/`.js` files, an `enabled.txt`, or a mod-pack `.zip` (its `backup/`, `logs/`, `guides/` and
+  `__MACOSX/` skipped) into `<userData>/tn-loader/imports/`, like the Android loader's Import. Those
+  files join the mods folder's and replace any with the same name; an imported `enabled.txt` wins
+  over the folder's. The worker gets their paths through `engine.build({ modPath })`, and the cache
+  key hashes whichever copy is used, so a changed import gets a fresh build. This is what lets the
+  AppImage and the Mac app, whose own `resources/nestmods` is read-only, take new mods. **Remove
+  imported mods** deletes only that folder (after a confirmation).
 - [x] **Mod order** follows `enabled.txt`, including commented-out entries' places; unlisted mods
   come after, alphabetically.
 - [x] **Installer (`install.js`).** It changes only package.json `"main"` and restores it

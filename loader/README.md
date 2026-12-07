@@ -28,6 +28,14 @@ Then start the game as usual:
 - "Play with selected mods" builds the selection once, in about 20 s, and caches it. After that it
   starts instantly.
 - "Play without mods" runs the clean game.
+- **Import mods** (on the list) adds `.mod`/`.js` files, an `enabled.txt`, or a mod-pack `.zip`
+  from anywhere, through the system's file picker. They are copied into
+  `<user data>/tn-loader/imports/`, so this works where the game's own folder can't be written or
+  reached: the AppImage, the Mac app, or a game on a read-only drive. Imported files replace ones
+  with the same name in the mods folder, an imported `enabled.txt` decides the ticks, and the
+  list marks them "(imported)". From a `.zip`, files in `backup/`, `logs/`, `guides/` and
+  `__MACOSX/` are skipped. **Remove imported mods** deletes those copies only; the mods folder is
+  never changed.
 
 - "Start with these mods directly next time" skips the list while that selection's build is
   cached. **Ctrl+Shift+M** in the game brings the list back (after asking, since unsaved progress
@@ -35,7 +43,8 @@ Then start the game as usual:
 
 How it handles your files:
 - Mods are applied in `enabled.txt` order, whatever you tick.
-- The cache keeps the last 4 builds in `<user data>/tn-loader/`.
+- The cache keeps the last 4 builds in `<user data>/tn-loader/`. Imported mods are in
+  `<user data>/tn-loader/imports/` (the list shows the full path).
 - An already patched game folder is fine: the loader starts from the patcher's clean backups in
   `nestmods/backup`.
 - A game update replaces `package.json`, so run `install.js` again afterwards.
@@ -85,7 +94,7 @@ In the app:
 | `build-worker.js` | Runs a build in a worker thread and stores it in the cache, so the game window stays responsive. |
 | `ui.js` | The mod list page, shared by the desktop loader (served as a page) and the Android loader (an overlay). |
 | `install.js` | Installs/uninstalls the loader in a game folder (changes only package.json `"main"`). |
-| `engine.js` | `build({app, mods})` works out every patched file in memory (no writes); `buildCore(...)` is the same from plain data (browser/WebView worker); `writeToDisk(result)` writes like the Python patcher (backups, rollback). Loads with `require()` or `importScripts()`. |
+| `engine.js` | `build({app, mods, modPath?})` works out every patched file in memory (no writes; `modPath(name)` can point a mod at another folder, as the desktop loader does for imported mods); `buildCore(...)` is the same from plain data (browser/WebView worker); `writeToDisk(result)` writes like the Python patcher (backups, rollback). Loads with `require()` or `importScripts()`. |
 | `android/make_apk.js` | Puts the Android loader and your mods into a copy of the official APK, aligns and signs it. Node.js only (plus Java to sign). |
 | `android/android-loader.js` | The Android loader: mod list, import, build cache (IndexedDB), starting the game with patched scripts. |
 | `android/build-worker.js` | The Android build, in a Web Worker. |

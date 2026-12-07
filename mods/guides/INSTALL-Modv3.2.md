@@ -159,6 +159,13 @@ game is fine:
    Mac password if it asks). **Older macOS:** right-click it, choose **Open**, then **Open** again.
 3. After that it opens with a normal double-click. `HOW-TO-OPEN.txt` in the zip has the same steps.
 
+**New or updated mods later (Windows, Linux, Mac app, AppImage):** on the mod list, press
+**Import mods** and pick the `.mod` / `.js` files, an `enabled.txt`, or a mod pack `.zip`. This
+works in the Mac app and the AppImage too, where you can't add files to the game's own mods
+folder. Imported files replace the ones with the same name, and an imported `enabled.txt`
+decides the ticks. **Remove imported mods** takes them out again. In a game folder you set up
+yourself, copying the files into `nestmods` works as well.
+
 **To remove the loader:** the same command with `--uninstall-loader` instead of
 `--install-loader` (or `node loader/install.js "<game folder>" --uninstall`).
 
