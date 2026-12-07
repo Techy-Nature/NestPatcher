@@ -45,8 +45,12 @@ How it handles your files:
 - Mods are applied in `enabled.txt` order, whatever you tick.
 - The cache keeps the last 4 builds in `<user data>/tn-loader/`. Imported mods are in
   `<user data>/tn-loader/imports/` (the list shows the full path).
-- An already patched game folder is fine: the loader starts from the patcher's clean backups in
-  `nestmods/backup`.
+- An already patched game folder is fine while the patcher's clean backups are in `nestmods/backup`:
+  the loader starts from them. Without them (a patched folder zipped and shared without its
+  `nestmods/backup`), every mod is built into the game's files, so the list could only show them all
+  on. `install.js` refuses such a folder, and the list says so if one turns up anyway. Build players'
+  copies from an untouched TiTS download.
+- With no mod files at all, the list says "No mods found" and points at the mods folder and Import mods.
 - A game update replaces `package.json`, so run `install.js` again afterwards.
 - `install.js` warns when the game folder can't start: `v8_context_snapshot.bin` or `snapshot_blob.bin`
   missing next to the game's program (the game closes at once; `debug.log` says "Error loading V8

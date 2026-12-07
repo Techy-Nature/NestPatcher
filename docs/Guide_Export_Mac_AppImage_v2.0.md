@@ -97,17 +97,17 @@ Open a terminal in your NestPatcher folder (where `nestmods` is).
 **Linux:**
 ```bash
 # 1. Patch
-./NestPatcher_v2.3-x86_64.AppImage --patch
+./NestPatcher_v2.4-x86_64.AppImage --patch
 # 2a. Make the AppImage
-./NestPatcher_v2.3-x86_64.AppImage --export-appimage
+./NestPatcher_v2.4-x86_64.AppImage --export-appimage
 # 2b. Make the Mac app
-./NestPatcher_v2.3-x86_64.AppImage --export-mac
+./NestPatcher_v2.4-x86_64.AppImage --export-mac
 ```
 
 **Windows (PowerShell):**
 ```
-.\NestPatcher_v2.3.exe --patch
-.\NestPatcher_v2.3.exe --export-mac
+.\NestPatcher_v2.4.exe --patch
+.\NestPatcher_v2.4.exe --export-mac
 ```
 
 Or use the menu (`--menu`): option **7** makes the Mac app, option **8** the AppImage.

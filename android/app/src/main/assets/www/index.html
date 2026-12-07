@@ -12,6 +12,7 @@
   <nav>
     <button data-tab="mods" class="on">Mods</button>
     <button data-tab="apk">Game APK</button>
+    <button data-tab="windows">Game Windows</button>
     <button data-tab="mac">Game Mac App</button>
     <button data-tab="appimage">Game AppImage</button>
     <button data-tab="folder">Game folder</button>
@@ -71,13 +72,36 @@
     </details>
   </section>
 
+  <section id="tab-windows" hidden>
+    <div class="card">
+      <p>Makes a Windows TiTS zip with the mod loader inside, ready to send to players: they unzip it, start TiTS.exe and pick their mods from the list. Your mods go in its <code>nestmods</code> folder.</p>
+      <div class="row"><div><b>Windows TiTS folder</b><div class="path desktop-label">not picked yet</div></div>
+        <button class="pick-desktop">Pick</button></div>
+      <p class="note">The untouched Windows TiTS download, unzipped (the folder with <code>TiTS.exe</code> and <code>resources</code> in it).
+        A copy that was already patched with mods is refused, since its mods couldn't be picked. All desktop tabs use the same folder.</p>
+      <div class="row"><div><b>Save builds in</b><div class="path desktop-out-label">your mods folder, in NestPatched</div></div>
+        <span><button class="pick-out">Pick</button> <button class="reset-out" hidden>Default</button></span></div>
+      <p class="note">Where finished builds go. <b>Default</b> goes back to the <code>NestPatched</code> folder in your mods folder.</p>
+      <p class="note">Nothing to download: the zip is the game you picked, with the mod list and your mods added.</p>
+      <button class="primary wide" id="make-windows">Build the Windows zip</button>
+    </div>
+    <div class="card" id="windows-built" hidden>
+      <p><b>Saved in <span class="windows-built-where">your mods folder, in NestPatched</span>:</b> <span id="windows-built-info"></span></p>
+      <button class="save-desktop">Save a copy</button>
+      <div class="warn">
+        <p><b>Tell Windows players:</b> unzip the whole zip into a new, empty folder (not over another TiTS), then start
+          TiTS.exe. <code>HOW-TO-PLAY-WITH-MODS.txt</code> in the zip has the steps.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="tab-mac" hidden>
     <div class="card">
       <p>Makes a Mac app of TiTS with the mod loader inside: Mac players get the same mod list at start as on Android, and the mods from your mods folder come along.</p>
       <div class="row"><div><b>Windows TiTS folder</b><div class="path desktop-label">not picked yet</div></div>
         <button class="pick-desktop">Pick</button></div>
       <p class="note">The unzipped Windows TiTS folder (with <code>TiTS.exe</code> and <code>resources</code> in it). A Windows
-        build that already has the mod list works too. Both desktop tabs use the same folder.</p>
+        build that already has the mod list works too, but not one already patched with mods. All desktop tabs use the same folder.</p>
       <div class="row"><div><b>Save builds in</b><div class="path desktop-out-label">your mods folder, in NestPatched</div></div>
         <span><button class="pick-out">Pick</button> <button class="reset-out" hidden>Default</button></span></div>
       <p class="note">Where finished builds go. <b>Default</b> goes back to the <code>NestPatched</code> folder in your mods folder.</p>
@@ -106,7 +130,7 @@
       <div class="row"><div><b>Windows TiTS folder</b><div class="path desktop-label">not picked yet</div></div>
         <button class="pick-desktop">Pick</button></div>
       <p class="note">The unzipped Windows TiTS folder (with <code>TiTS.exe</code> and <code>resources</code> in it). A Windows
-        build that already has the mod list works too. Both desktop tabs use the same folder.</p>
+        build that already has the mod list works too, but not one already patched with mods. All desktop tabs use the same folder.</p>
       <div class="row"><div><b>Save builds in</b><div class="path desktop-out-label">your mods folder, in NestPatched</div></div>
         <span><button class="pick-out">Pick</button> <button class="reset-out" hidden>Default</button></span></div>
       <p class="note">Where finished builds go. <b>Default</b> goes back to the <code>NestPatched</code> folder in your mods folder.</p>

@@ -6,7 +6,8 @@
 // the imported copy over the mods folder's, that changing an imported file makes a new build,
 // and Remove imported mods. A second run has no mods folder at all, as in an AppImage or Mac app
 // whose own folder holds no mods: imported mods alone still build. Each run is its own process,
-// since the loader runs once per Electron start.
+// since the loader runs once per Electron start. A third run is a game whose own files were already
+// patched and shared without the clean backup: install.js refuses it, and the list says why.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -78,8 +79,23 @@ async function scenario(name) {
             fs.rmSync(path.join(app, "mods"), { recursive: true, force: true });
             mods = path.join(root, "no-such-folder");
         }
+        if (name === "folder") {
+            // The game's files have mods in them and this mods folder has no clean backup: refused.
+            const empty = path.join(root, "empty-mods");
+            fs.mkdirSync(empty);
+            const pkg = fs.readFileSync(path.join(app, "package.json"), "utf8");
+            const said = [];
+            const refused = install.run(game, { mods: empty, say() {}, warn: (l) => said.push(l) });
+            check("install refuses a game whose files already have mods", refused === 1 &&
+                said.join("\n").includes("already patched with mods") && !fs.existsSync(path.join(app, "tn-loader")) &&
+                fs.readFileSync(path.join(app, "package.json"), "utf8") === pkg);
+        }
         const code = install.run(game, { mods, say() {}, warn() {} });
         check("loader installs", code === 0);
+        if (name === "premodded") {
+            // Installed while the clean backup was there, then shared without it (as a player gets it).
+            fs.rmSync(path.join(mods, "backup"), { recursive: true, force: true });
+        }
 
         const userData = path.join(root, "userData");
         const fake = fakeElectron(userData);
@@ -97,6 +113,12 @@ async function scenario(name) {
         const imports = path.join(userData, "tn-loader", "imports");
 
         let page = (await get(reg, "/__loader/select")).body;
+        if (name === "premodded") {
+            check("list says the game already has mods built in", page.includes("already has mods built into its files"));
+            return finish("count");
+        }
+        check("no built-in mods note on a clean game", !page.includes("already has mods built into its files"));
+        check("an empty mods folder says so", page.includes("No mods found") === (name === "nomods"));
         check("list has Import mods", page.includes('href="/__loader/import"') && page.includes(">Import mods<"));
         check("no Remove imported mods before an import", !page.includes("Remove imported mods"));
 
@@ -201,8 +223,10 @@ async function main(argv) {
         process.exit(failed ? 1 : 0);
     }
     let bad = 0;
-    for (const name of ["folder", "nomods"]) {
-        console.log("--- " + (name === "folder" ? "mods folder next to the game" : "no mods folder (AppImage / Mac app)") + " ---");
+    const titles = { folder: "mods folder next to the game", nomods: "no mods folder (AppImage / Mac app)",
+        premodded: "game files already patched, shared without their backup" };
+    for (const name of Object.keys(titles)) {
+        console.log("--- " + titles[name] + " ---");
         const r = cp.spawnSync(process.execPath, [__filename, "--scenario", name], { stdio: "inherit", timeout: 300000 });
         if (r.status !== 0) bad++;
     }

@@ -152,8 +152,7 @@ async function main(argv) {
     }
     if (args.install_loader || args.uninstall_loader) {
         const L = require("../loader/install.js");
-        if (!args.uninstall_loader && P.patchedWithoutBackup())
-            say("Note: this game's files are patched; the in-game mod list starts from the clean backups in " + S.BACKUP + ".");
+        // A patched game with no clean backup: install.js stops and says why.
         return L.run(S.GAME, { mods: S.MODS, absolute: args.absolute, uninstall: args.uninstall_loader, say, warn: say });
     }
     if (args.restore) return P.restoreOriginals();

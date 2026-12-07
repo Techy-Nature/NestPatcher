@@ -1,7 +1,7 @@
 // End-to-end check of a NestPatcher on a tiny fake game (no TiTS files needed). Port of
 // smoke_test.py.
-//   node tests/smoke_test.js patchers/NestPatcher_Linux_v2.3.js
-//   node tests/smoke_test.js dist/NestPatcher_v2.3.exe          (a native program)
+//   node tests/smoke_test.js patchers/NestPatcher_Linux_v2.4.js
+//   node tests/smoke_test.js dist/NestPatcher_v2.4.exe          (a native program)
 // The fake game has an index.html, a hashed main.<hash>.js with a version string, and one
 // content bundle. Other tests reuse build() and the texts below.
 "use strict";

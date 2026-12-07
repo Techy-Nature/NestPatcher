@@ -45,4 +45,4 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--card); pa
 @keyframes spin { to { transform: rotate(360deg); } }
 .row select { flex: 0 1 auto; min-width: 0; }
 #busy-stop { margin-top: .8em; }
-#mac-built-info, #appimage-built-info, #apk-built-info { overflow-wrap: anywhere; }
+#windows-built-info, #mac-built-info, #appimage-built-info, #apk-built-info { overflow-wrap: anywhere; }

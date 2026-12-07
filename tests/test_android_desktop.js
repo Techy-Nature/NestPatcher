@@ -1,6 +1,6 @@
 // Checks the Android app's desktop builds (Game Mac App and Game AppImage tabs; android/app/src/main/java/.../desktop, run on a PC
 // through android/desktop-test) against the PC tools, with no internet:
-//   node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.3.js
+//   node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.4.js
 // * Windows build: the Windows zip with the mod loader and the mods added, nothing else changed.
 // * Mac app: the same zip as the Linux patcher's --export-mac (made from the game with the mod
 //   loader installed), apart from the credit line in HOW-TO-OPEN.txt; same signatures.
@@ -140,6 +140,24 @@ function main(argv) {
         }
 
         // --- stops with a clear message ---
+        // A game NestPatcher already patched (mods built into its own files): every desktop build refuses it.
+        const premodded = path.join(root, "premodded");
+        fs.cpSync(game, premodded, { recursive: true });
+        const pmApp = path.join(premodded, "resources", "app");
+        fs.mkdirSync(path.join(pmApp, "mods", "nest"), { recursive: true });
+        fs.writeFileSync(path.join(pmApp, "mods", "nest", "nest-inline.js"), "/* NestPatcher runtime */\n");
+        fs.writeFileSync(path.join(pmApp, "index.html"),
+            fs.readFileSync(path.join(pmApp, "index.html"), "utf8").replace("</body>", '<script src="mods/nest/nest-inline.js"></script></body>'));
+        const pmZip = path.join(root, "TiTS-premodded-win.zip");
+        zipFolder(premodded, "TiTS-premodded-win", pmZip);
+        for (const kind of ["windows", "mac", "appimage"]) {
+            const pm = cp.spawnSync(builder, [kind, "x64", pmZip, mods, path.join(REPO, "loader"), downloads, path.join(out, "pm-" + kind)],
+                { encoding: "utf8" });
+            check(kind + " build refuses a game that already has mods built in",
+                pm.status === 3 && /STOP: .*already has mods built into its files/.test(pm.stdout) && !fs.existsSync(path.join(out, "pm-" + kind)),
+                pm.stdout + pm.stderr);
+        }
+
         const badZip = path.join(root, "TiTS-mac.zip");
         zipFolder(path.join(app), "TiTS.app/Contents/Resources/app", badZip);
         const bad = cp.spawnSync(builder, ["windows", "x64", badZip, mods, path.join(REPO, "loader"), downloads, path.join(out, "bad.zip")],

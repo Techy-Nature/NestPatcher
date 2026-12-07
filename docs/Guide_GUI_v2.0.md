@@ -8,8 +8,8 @@ Nothing goes online: the panel only answers this computer, and it uses a secret 
 
 | You are on | Download (from the Releases page) | Setting it up |
 |---|---|---|
-| Windows 10/11 | `NestPatcher_v2.3.exe` | [Guide_Windows_v2.0.md](Guide_Windows_v2.0.md) |
-| Linux, Steam Deck | `NestPatcher_v2.3-x86_64.AppImage` | [Guide_Linux_v2.0.md](Guide_Linux_v2.0.md) |
+| Windows 10/11 | `NestPatcher_v2.4.exe` | [Guide_Windows_v2.0.md](Guide_Windows_v2.0.md) |
+| Linux, Steam Deck | `NestPatcher_v2.4-x86_64.AppImage` | [Guide_Linux_v2.0.md](Guide_Linux_v2.0.md) |
 | macOS | `NestPatcher_v2.3_macOS.zip` (holds `NestPatcher.app`) | [Guide_Mac_v2.0.md](Guide_Mac_v2.0.md) |
 | Android | the NestPatcher app | [Guide_Android_App_v1.0.md](Guide_Android_App_v1.0.md) |
 | Android tablet or phone, to make a Mac app or AppImage | this panel in Termux: `bash termux/start-panel.sh` from the repo | [Guide_Export_Mac_AppImage_v2.0.md](Guide_Export_Mac_AppImage_v2.0.md) |
@@ -20,7 +20,7 @@ Put the program in a folder of its own, with your mods next to it in a folder ca
 
 ```
 NestPatcher/
-    NestPatcher_v2.3.exe      (or the .AppImage, or NestPatcher.app)
+    NestPatcher_v2.4.exe      (or the .AppImage, or NestPatcher.app)
     nestmods/
         enabled.txt
         TN_Changelog_v3.2.js
@@ -61,8 +61,8 @@ On the **2. Patch** tab, after patching, the card **Make an app to play on anoth
 Instead of patching the game files, NestPatcher can install a small **mod list into the game itself**: TiTS then shows your mods when it starts, you tick what you want, and the mods are applied in memory. The game files stay unpatched. This is for the Windows and Linux game. In the panel: **2. Patch** tab, card **Mod list inside the game**, **Install mod list** (and **Remove mod list**). **Make Mac app** and **Make AppImage** then pack your mods inside with it. On the command line:
 
 ```
-NestPatcher_v2.3.exe --install-loader          (Windows)
-./NestPatcher_v2.3-x86_64.AppImage --install-loader      (Linux)
+NestPatcher_v2.4.exe --install-loader          (Windows)
+./NestPatcher_v2.4-x86_64.AppImage --install-loader      (Linux)
 ```
 
 In the game: **Play with selected mods** builds your choice once (about 20 seconds) and starts quickly after that; **Play without mods** runs the clean game; **Ctrl+Shift+M** brings the list back. `--uninstall-loader` removes it again. The mods folder is stored relative to the game, so the game folder can move; add `--absolute` to store the full path instead.
