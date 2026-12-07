@@ -76,6 +76,8 @@ slot; anything already in it stays on until you take it off.
 
 If you use the Second Accessory mod too, the Clothing box and the Accessory 2 box share one row:
 Clothing on the left, Accessory 2 on the right. Either order in `enabled.txt` works.
+Clothing Slot v3.2 works with `TN_SecondAccessory_v3.2.mod` and with the older
+`TN_SecondAccessory_v1.0.mod`.
 
 ## Before you remove the mod
 

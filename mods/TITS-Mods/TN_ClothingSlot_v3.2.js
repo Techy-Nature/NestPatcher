@@ -263,13 +263,14 @@
             return null;
         }
     };
-    // The .mod puts the Clothing row last inside equipmentContent, under Tent / Accessory, so the
-    // game's own slot rules size it. order keeps it last if another mod adds a row after it.
+    // The .mod puts the Clothing row first inside equipmentContent, so the game's own slot rules
+    // size it; order:1 shows it last, under Tent / Accessory (and under Accessory 2 if that's on).
+    // The row above it already has the game's 4% last-row gap, so this one needs no top margin.
     function addCss() {
         if (document.getElementById("tn-clothing-slot-css")) return;
         var st = document.createElement("style");
         st.id = "tn-clothing-slot-css";
-        st.textContent = ".equipmentCard .equipmentContent .equipmentRow.tnClothRow{order:1}";
+        st.textContent = ".equipmentCard .equipmentContent .equipmentRow.tnClothRow{order:1;margin-top:0;margin-bottom:4%}";
         (document.head || document.documentElement).appendChild(st);
     }
 

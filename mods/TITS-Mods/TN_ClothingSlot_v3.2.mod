@@ -158,16 +158,17 @@ W:
 
 # ===== Inventory screen =====
 
-# ClothingSlot part 19 of 21: the Clothing box (left side, under Tent). Its row goes last inside
-# the panel's equipmentContent block, the one that holds the other slot rows, so it gets the
-# game's slot size and look. (Modv3.1 put it after the "Current Equipment" title, outside that
-# block, where nothing sized it: the empty slot's icon, a no sign, filled the whole panel.)
-# The needle starts at the bracket that closes that block, so it also matches when Second
-# Accessory has already added its row there.
+# ClothingSlot part 19 of 21: the Clothing box (left side, under Tent). Its row goes inside the
+# panel's equipmentContent block, the one that holds the other slot rows, so it gets the game's
+# slot size and look. (Modv3.1 put it after the "Current Equipment" title, outside that block,
+# where nothing sized it: the empty slot's icon, a no sign, filled the whole panel.)
+# It goes in first, before the Melee / Ranged row, and the .js's CSS (order:1) shows it last,
+# under Tent. That keeps clear of the end of the block, where Second Accessory adds its row, so
+# any Second Accessory file works with it (TN_SecondAccessory_v3.2.mod or the old v1.0).
 Rep [main.js]:
-),@@l@@.createElement("div",{className:"equipmentFooter"},@@l@@.createElement("span",{className:"title center"},"Current Equipment")))}}]),
+{className:"imageContainer".concat(@@o@@>1.425?" gradient_mask_wide":"")},this.imageElement),@@l@@.createElement("div",{className:"equipmentRow"},@@l@@.createElement("div",{onClick:function(){return @@t@@.onEquipmentSelected(@@t@@.meleeWeapon,"meleeWeapon")}
 W:
-,window.tnClothRow?window.tnClothRow(@@l@@,this):null),@@l@@.createElement("div",{className:"equipmentFooter"},@@l@@.createElement("span",{className:"title center"},"Current Equipment")))}}]),
+{className:"imageContainer".concat(@@o@@>1.425?" gradient_mask_wide":"")},this.imageElement),window.tnClothRow?window.tnClothRow(@@l@@,this):null,@@l@@.createElement("div",{className:"equipmentRow"},@@l@@.createElement("div",{onClick:function(){return @@t@@.onEquipmentSelected(@@t@@.meleeWeapon,"meleeWeapon")}
 
 # ClothingSlot part 20 of 21: taking off the armor leaves the clothes on (they move into the Armor slot)
 Rep [main.js]:
