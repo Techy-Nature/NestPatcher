@@ -15,7 +15,9 @@
      (taint with no cock) and womb tags a belly/hidden womb. Off: the scene's own words.
    - Natural lube (TN_AV_WET, 0-5, missing = off): minimum wetness of the ass while it stands in.
    - Heat (TN_AV_HEAT): heat status, canHeat() and the Heat Cycle perk see the stand-in, so the
-     ass can be in heat. Heat items still run on the real genitals (like every item).
+     ass can be in heat. Heat items work too: Breeder's Bliss runs with the stand-in visible
+     (it changes nothing else), Laquine Ears' heat effects can pick it, Soak overdose already
+     gives heat to anyone. Every other item still sees the real genitals.
    Gender, pronouns, femininity, the Appearance screen, saves, status ticks and
    transformatives keep seeing your real genitals, so a vagina TF still grows a real one.
    Needs TN_AnusAsVagina_v3.2.mod (the hooks in the game). Settings: TN Mod Settings /
@@ -145,6 +147,13 @@
         return adj + rnd(preg ? ["belly", "bred belly", "hidden womb", "womb", "stuffed belly"] : ["belly", "hidden womb", "womb", "belly"]);
     }
 
+    // Items that only cause heat/rut (checked: no genital changes) and that check hasVagina().
+    var HEAT_ITEMS = ["BreedersBliss"];
+    function heatItem(it) {
+        try { return !!it && typeof it.getClassName === "function" && HEAT_ITEMS.indexOf(it.getClassName()) >= 0; } catch (err) { return false; }
+    }
+    function heatOnNow() { return modOn() && flagOn("TN_AV_HEAT") && standIn(window.pc); }
+
     function wetMin() {
         var n = 0;
         try { n = Number(F().TN_AV_WET) || 0; } catch (err) {}
@@ -181,6 +190,10 @@
         },
         // Run fn on the real genitals; a pregnancy in the stand-in follows it if the real count changes.
         real: function (fn, self, args) {
+            // Heat-only items (no body changes) see the stand-in, so they can put it in heat.
+            if (heatItem(self) && fn === self.useFunction && args && args[0] === window.pc && heatOnNow()) {
+                return fn.apply(self, args);
+            }
             var c = window.pc, before = -1;
             try { if (self === c && c._tnVag) before = c._tnVag.length; } catch (err) {}
             held++;
@@ -243,7 +256,7 @@
         { flag: "TN_AV", label: "Anus as vagina", text: "With no vagina, your ass stands in for one: scenes and sex options that need a vagina accept it. Stretching and virginity go to your ass." },
         { flag: "TN_AV_EXTRA", label: "Also with real vaginas", text: "If you have one or two real vaginas, your ass joins them as one more. Scenes can pick it like any other (it comes after the real ones; scenes that look for the best fit use it when it fits best), and it can be bred like one. Not possible with three real vaginas: the game has only three vaginal pregnancy slots." },
         { flag: "TN_AV_PREG", label: "Womb pregnancy", text: "Cum in it counts as vaginal: you can get pregnant through your ass exactly as through a vagina, carry to term and give birth. The pregnancy stays with your ass if you grow or lose a real vagina. Off: it goes to your ass (anal pregnancy only, where the father can do that)." },
-        { flag: "TN_AV_HEAT", label: "Heat", text: "Your ass can go into heat like a pussy: heat from scenes, effects and the Heat Cycle perk works and lasts its time, with its fertility, lust and tease bonuses. A pregnancy in it pauses the Heat Cycle like any other. Off: heat only with a real vagina (a male Steele loses heat and the Heat Cycle perk)." },
+        { flag: "TN_AV_HEAT", label: "Heat", text: "Your ass can go into heat like a pussy: heat from scenes, items (Breeder\u2019s Bliss, Soak, Laquine Ears) and the Heat Cycle perk works and lasts its time, with its fertility, lust and tease bonuses. A pregnancy in it pauses the Heat Cycle like any other. Off: heat only with a real vagina (a male Steele loses heat and the Heat Cycle perk)." },
         { flag: "TN_AV_TEXT", label: "Describe it as your asshole", text: "Scene text names your ass (in the word below) where it would say pussy, your prostate (or taint, with no cock) where it would say clit, and a belly or hidden womb where it would say womb. Off: the scene's own words." }
     ];
     var WORD_CHOICES = [["asshole", "Asshole"], ["boipussy", "Boipussy"], ["tailhole", "Tailhole"], ["backpussy", "Back-pussy"], ["asspussy", "Ass-pussy"]];
