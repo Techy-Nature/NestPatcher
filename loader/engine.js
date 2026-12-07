@@ -17,6 +17,8 @@ const path = IS_NODE ? require("path") : null;
 const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
 
 const RUNTIME_NAME = "nest-inline.js";
+// Generated with every build and loaded before every mod script (see nestGuard below).
+const GUARD_NAME = "nest-guard.js";
 
 // Python's str.isspace() / re \s set. JavaScript's \s and trim() differ (U+FEFF in, U+001C-1F
 // and U+0085 out), so the port spells the set out.
@@ -402,6 +404,129 @@ function makeRuntime(blocks) {
     return parts.join("\n") + "\n";
 }
 
+// ---------------------------------------------------------------------------------------
+// Wrap guard: nest-guard.js, written with every build and loaded before any mod script.
+//
+// .js mods often wrap a game function (window.output, showShop, a ui method) and re-check every
+// few seconds that their wrapper is still there, because another mod may have wrapped on top.
+// If a mod only looks at the top function, two such mods wrap each other on every tick: the
+// chain grows by a layer a second until one call overflows the stack ("Maximum call stack size
+// exceeded"), usually half an hour or more into a session. nest-guard.js prevents that:
+//   - window.tnWrap(owner, key, mark, make) wraps owner[key] once per mark: it walks the
+//     __tnOriginal chain, so it never wraps twice however many mods sit on top. make(orig)
+//     returns the wrapper; tnWrap sets wrapper[mark] and wrapper.__tnOriginal.
+//     window.tnWrapped(fn, mark) is the check on its own.
+//   - A watchdog for mods that don't use it: every 2 s it looks at the functions on window, ui
+//     (and its prototype) and pc's prototypes. A function replaced 15 times within a minute is
+//     a wrap loop; its current value is kept for the rest of the session and later assignments
+//     are ignored, which stops the growth. It logs which marks are in the chain (console and
+//     the TN debug log); window.tnWrapGuard has the details.
+// nestGuard is never called here; its source text becomes nest-guard.js.
+function nestGuard(root) {
+    "use strict";
+    if (!root || root.tnWrapGuard) return;
+    var MAX_CHAIN = 500, SCAN_MS = 2000, WINDOW_MS = 60000, LIMIT = 15;
+
+    function tnWrapped(fn, mark) {
+        for (var f = fn, i = 0; typeof f === "function" && i < MAX_CHAIN; f = f.__tnOriginal, i++) {
+            if (f[mark]) return true;
+        }
+        return false;
+    }
+    function tnWrap(owner, key, mark, make) {
+        var orig = owner ? owner[key] : undefined;
+        if (typeof orig !== "function") return false;
+        if (tnWrapped(orig, mark)) return true;
+        var fn = make(orig);
+        if (typeof fn !== "function") return false;
+        fn[mark] = true;
+        if (!fn.__tnOriginal) fn.__tnOriginal = orig;
+        owner[key] = fn;
+        return true;
+    }
+    function marks(fn) {
+        var out = [];
+        for (var f = fn, i = 0; typeof f === "function" && i < MAX_CHAIN; f = f.__tnOriginal, i++) {
+            Object.keys(f).forEach(function (k) {
+                if (k.indexOf("__tn") === 0 && k !== "__tnOriginal" && out.indexOf(k) < 0) out.push(k);
+            });
+        }
+        return out;
+    }
+
+    var state = { frozen: [], scans: 0, lastScanMs: 0 };
+    var seen = typeof WeakMap === "function" ? new WeakMap() : null;
+    function say(msg) {
+        try { console.warn("[NestPatcher] " + msg); } catch (e) {}
+        try { if (typeof root.tnDebugLog === "function") root.tnDebugLog("[NestPatcher] " + msg); } catch (e) {}
+    }
+    function targets() {
+        var t = [[root, "window"]];
+        try {
+            if (root.ui && typeof root.ui === "object") {
+                t.push([root.ui, "ui"]);
+                var up = Object.getPrototypeOf(root.ui);
+                if (up && up !== Object.prototype) t.push([up, "ui (prototype)"]);
+            }
+        } catch (e) {}
+        try {
+            for (var p = root.pc && Object.getPrototypeOf(root.pc); p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
+                t.push([p, (p.constructor && p.constructor.name || "pc") + ".prototype"]);
+            }
+        } catch (e) {}
+        return t;
+    }
+    function freeze(owner, label, key, desc, now) {
+        var current = desc.value, blocked = 0;
+        try {
+            Object.defineProperty(owner, key, {
+                configurable: true, enumerable: desc.enumerable,
+                get: function () { return current; },
+                set: function () { blocked++; entry.blocked = blocked; }
+            });
+        } catch (e) { return; }
+        var entry = { name: label + "." + key, marks: marks(current), blocked: 0, at: now };
+        state.frozen.push(entry);
+        say(label + "." + key + " was replaced " + LIMIT + " times in a minute: mods are wrapping each other" +
+            " in a loop (marks in the chain: " + (entry.marks.join(", ") || "none") + "). Its current version is kept" +
+            " and later replacements are ignored for this session. Mod authors: use window.tnWrap() or check" +
+            " the whole __tnOriginal chain before wrapping again.");
+    }
+    function scan() {
+        if (!seen) return;
+        var t0 = Date.now();
+        targets().forEach(function (pair) {
+            var owner = pair[0], label = pair[1], recs = seen.get(owner);
+            if (!recs) { recs = Object.create(null); seen.set(owner, recs); }
+            var names;
+            try { names = Object.getOwnPropertyNames(owner); } catch (e) { return; }
+            for (var i = 0; i < names.length; i++) {
+                var key = names[i], d;
+                try { d = Object.getOwnPropertyDescriptor(owner, key); } catch (e) { continue; }
+                if (!d || typeof d.value !== "function") continue;
+                var r = recs[key];
+                if (!r) { recs[key] = { fn: d.value, times: [] }; continue; }
+                if (r.fn === d.value) continue;
+                r.fn = d.value;
+                r.times.push(t0);
+                while (r.times.length && t0 - r.times[0] > WINDOW_MS) r.times.shift();
+                if (r.times.length >= LIMIT && d.configurable) freeze(owner, label, key, d, t0);
+            }
+        });
+        state.scans++;
+        state.lastScanMs = Date.now() - t0;
+    }
+
+    root.tnWrapped = tnWrapped;
+    root.tnWrap = tnWrap;
+    state.scan = scan;
+    root.tnWrapGuard = state;
+    scan();
+    root.setInterval(function () { try { scan(); } catch (e) {} }, SCAN_MS);
+}
+const makeGuard = () => "/* NestPatcher wrap guard: generated; do not edit. Source: nestGuard() in loader/engine.js. */\n" +
+    "(" + nestGuard.toString() + ")(typeof window !== \"undefined\" ? window : this);\n";
+
 // Same check as `node --check file.js` (CommonJS wrapper), without a temp file or a process.
 // Outside Node the Function constructor parses the same function body.
 function checkJs(source, filename) {
@@ -512,14 +637,17 @@ function buildCore(input) {
         .filter((n) => n.endsWith(".js") && n in files && !touched.includes(n));
     const runtimeJs = {};
     for (const n of copyJs) runtimeJs[baseName(n)] = input.readMod(n, false);
-    if (RUNTIME_NAME in runtimeJs) return stop("STOP: " + RUNTIME_NAME + " is reserved for generated content");
+    for (const reserved of [RUNTIME_NAME, GUARD_NAME])
+        if (reserved in runtimeJs) return stop("STOP: " + reserved + " is reserved for generated content");
     runtimeJs[RUNTIME_NAME] = makeRuntime(scripts);
+    runtimeJs[GUARD_NAME] = makeGuard();
 
     if (input.index.app === null) return stop("STOP: index.html was not found");
     const indexClean = cleanIndex(input.index.backup !== null ? input.index.backup : input.index.app);
     if (!indexClean.includes("</head>")) return stop("STOP: index.html lacks </head>. No changes made.");
-    // Deferred, so the game's deferred webpack bundles run first.
-    const tags = Object.keys(runtimeJs).sort(byCodePoint)
+    // Deferred, so the game's deferred webpack bundles run first. The wrap guard goes before
+    // every mod script so tnWrap() is there when they load.
+    const tags = [GUARD_NAME].concat(Object.keys(runtimeJs).filter((n) => n !== GUARD_NAME).sort(byCodePoint))
         .map((n) => '<script defer src="mods/nest/' + n + '"></script>').join("\n");
     const at = indexClean.indexOf("</head>");
     const index = indexClean.slice(0, at) + tags + "\n" + indexClean.slice(at);
@@ -751,7 +879,7 @@ function setAsideOldBackup(app, backup, log, dryRun = false, F = nodeFs()) {
 }
 
 return {
-    RUNTIME_NAME, build, buildCore, writeToDisk, parseMod, parseModText, enabledNames, enabledNamesFromText, modOrder,
+    RUNTIME_NAME, GUARD_NAME, makeGuard, nestGuard, build, buildCore, writeToDisk, parseMod, parseModText, enabledNames, enabledNamesFromText, modOrder,
     loadGameFiles, locate,
     needlePattern, needleIn, needleCount, replaceFirst, scan, replaceAt, cleanIndex, makeRuntime, checkJs, basenameKey,
     sameModTwice, decode, copyFile, readText, strip, nodeFs, restoreBackups, modRows, rewriteEnabled, patchedWithoutBackup, gameScriptNames,

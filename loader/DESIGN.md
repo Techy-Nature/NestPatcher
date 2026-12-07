@@ -53,7 +53,8 @@ and macOS, where the game can't easily be patched in place.
    - Navigation leaves the game's `webPreferences` and scheme privileges untouched.
 5. **Play.** On "Play", the loader:
    - builds the patched files in memory with `engine.build()`;
-   - serves the patched bundles, the runtime scripts as `mods/nest/*` and the patched `index.html`;
+   - serves the patched bundles, the runtime scripts as `mods/nest/*` and the patched `index.html`
+     (`nest-guard.js`, the wrap guard from `nestGuard()` in `engine.js`, loads before every mod script);
    - reloads the page into the game.
 6. **Disk output** uses `engine.writeToDisk()` or `cli.js --out` instead.
 

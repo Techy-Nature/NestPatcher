@@ -85,6 +85,9 @@ function main(argv) {
         check("index has no mods/kitty tags", !index.includes("mods/kitty/"));
         check("KittyPatcher leftovers removed", !fs.existsSync(path.join(app, "mods", "kitty")));
         check("runtime written", fs.existsSync(path.join(app, "mods", "nest", "nest-inline.js")));
+        check("wrap guard written", fs.existsSync(path.join(app, "mods", "nest", "nest-guard.js")));
+        check("wrap guard loads before every mod script", index.indexOf('src="mods/nest/nest-guard.js"') >= 0 &&
+            index.indexOf('src="mods/nest/nest-guard.js"') === index.indexOf('src="mods/nest/'));
 
         r = run();
         check("second patch exits 0", r.code === 0);
