@@ -1,6 +1,6 @@
 // Checks that a Mac app or AppImage made from a game with the in-game mod list (mod loader) carries
 // the mods inside it, with no internet:
-//   node tests/test_export_loader.js patchers/NestPatcher_Linux_v2.3.js
+//   node tests/test_export_loader.js patchers/NestPatcher_Linux_v2.4.js
 // The mods go to resources/nestmods and tn-loader/config.json points at "../nestmods", the same
 // place in TiTS.app and in the AppImage. Clean backups go in only when the game itself is patched.
 // Also runs the export as it runs in Termux (TERMUX_VERSION set), and checks the control panel's

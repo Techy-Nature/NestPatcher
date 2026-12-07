@@ -374,8 +374,13 @@ async function route(p, u, req) {
 // ---------------------------------------------------------------------------------------
 // Pages
 // ---------------------------------------------------------------------------------------
+// The game's own files already have mods in them and there is no clean backup: the loader can only
+// run them as they are (see install.js).
+const gamePremodded = () => engine.patchedWithoutBackup(APP, BACKUP);
+
 function selectPage(message) {
     const files = modFiles();
+    const premodded = gamePremodded();
     const imported = importedFiles();
     const nImported = imported.length + (importedEnabled() ? 1 : 0);
     const selected = initialSelection();
@@ -394,6 +399,10 @@ function selectPage(message) {
             '<a class="btn" href="/__loader/reset">Reset to enabled.txt</a>',
         notes: [
             message ? "<b>" + esc(message) + "</b>" : "",
+            premodded ? "<b>This copy of the game already has mods built into its files, so they are all on and this list " +
+                "can't turn them off or add others. For a list that works, use a copy made from an untouched TiTS download " +
+                "with the loader installed.</b>" : "",
+            !premodded && !files.length ? "<b>No mods found. Put .mod and .js files in the mods folder below, or press Import mods.</b>" : "",
             "Mods are applied in memory; the game folder is not changed. Mods folder: " + esc(MODS),
             "Import mods adds .mod and .js files, an enabled.txt, or a mod pack .zip. Imported files replace ones with " +
                 "the same name in the mods folder, and an imported enabled.txt decides the ticks. They are kept in " + esc(IMPORTS),

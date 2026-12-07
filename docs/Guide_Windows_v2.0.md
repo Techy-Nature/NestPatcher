@@ -5,7 +5,7 @@
 ## What you need
 
 - Trials in Tainted Space for Windows (the folder with `TiTS.exe` and a `resources` folder inside)
-- `NestPatcher_v2.3.exe` from the Releases page. **Nothing else to install**: no Python, no Node.js.
+- `NestPatcher_v2.4.exe` from the Releases page. **Nothing else to install**: no Python, no Node.js.
 - Your mods folder (for example `TITS-Mods` from the TN pack)
 
 ## Step 1: put the game somewhere Windows lets you change it
@@ -15,12 +15,12 @@ If TiTS is inside `C:\Program Files`, Windows will block the patcher. Move or co
 ## Step 2: set up the NestPatcher folder
 
 1. Make a folder, for example `C:\Games\NestPatcher`.
-2. Put `NestPatcher_v2.3.exe` in it.
+2. Put `NestPatcher_v2.4.exe` in it.
 3. Copy your mods folder in next to it and **rename it to `nestmods`**. Inside it you should see `enabled.txt` and lots of `.mod` and `.js` files.
 
 ```
 C:\Games\NestPatcher\
-    NestPatcher_v2.3.exe
+    NestPatcher_v2.4.exe
     nestmods\
         enabled.txt
         TN_Changelog_v3.2.js
@@ -32,7 +32,7 @@ C:\Games\NestPatcher\
 ## Step 3: open it
 
 1. **Close TiTS** if it is open.
-2. Double-click **`NestPatcher_v2.3.exe`**.
+2. Double-click **`NestPatcher_v2.4.exe`**.
 3. If SmartScreen says "Windows protected your PC": click **More info**, then **Run anyway**. (The `.exe` isn't signed with a paid certificate.)
 4. A black window opens, and the control panel opens in your browser. Keep the black window open while you use the panel.
 
@@ -58,17 +58,17 @@ To turn **every** mod off: **Turn all mods off**. It copies the clean game files
 Started with options, the same `.exe` works without the panel. Open PowerShell in the NestPatcher folder (in File Explorer: **File > Open Windows PowerShell**, or Shift + right-click > **Open PowerShell window here**):
 
 ```
-.\NestPatcher_v2.3.exe --dry-run          # test my mods
-.\NestPatcher_v2.3.exe --patch            # patch the game
-.\NestPatcher_v2.3.exe --restore          # turn all mods off
-.\NestPatcher_v2.3.exe --menu             # a numbered menu instead
-.\NestPatcher_v2.3.exe --help             # every option
+.\NestPatcher_v2.4.exe --dry-run          # test my mods
+.\NestPatcher_v2.4.exe --patch            # patch the game
+.\NestPatcher_v2.4.exe --restore          # turn all mods off
+.\NestPatcher_v2.4.exe --menu             # a numbered menu instead
+.\NestPatcher_v2.4.exe --help             # every option
 ```
 
 If it can't find the game, tell it once (paste your own path between the quotes):
 
 ```
-.\NestPatcher_v2.3.exe --game "C:\Games\TiTS" --dry-run
+.\NestPatcher_v2.4.exe --game "C:\Games\TiTS" --dry-run
 ```
 
 It remembers that path, in the panel too. `--mods "D:\somewhere\TITS-Mods"` works the same way if your mods live somewhere else. `--forget` clears both, `--show` prints what it's using.
@@ -89,7 +89,7 @@ It remembers that path, in the panel too. `--mods "D:\somewhere\TITS-Mods"` work
 
 ## Making a Mac app from your patched game
 
-After patching, NestPatcher can pack the game as a macOS app for a friend's Mac (or your own): **Make Mac app** on the Patch tab, or `.\NestPatcher_v2.3.exe --export-mac`. The zip lands in `NestExports\` inside your mods folder. Unzip it **on the Mac**, not on Windows. Full steps: [Guide_Export_Mac_AppImage_v2.0.md](Guide_Export_Mac_AppImage_v2.0.md).
+After patching, NestPatcher can pack the game as a macOS app for a friend's Mac (or your own): **Make Mac app** on the Patch tab, or `.\NestPatcher_v2.4.exe --export-mac`. The zip lands in `NestExports\` inside your mods folder. Unzip it **on the Mac**, not on Windows. Full steps: [Guide_Export_Mac_AppImage_v2.0.md](Guide_Export_Mac_AppImage_v2.0.md).
 
 ## After a TiTS update
 
@@ -98,6 +98,6 @@ After patching, NestPatcher can pack the game as a macOS app for a friend's Mac 
 
 ## Coming from NestPatcher 1.x (the `.py` + `.bat`) or the GUI zip
 
-1. Put `NestPatcher_v2.3.exe` next to your existing `nestmods` folder.
+1. Put `NestPatcher_v2.4.exe` next to your existing `nestmods` folder.
 2. Delete the old `NestPatcher_TiTS_Windows_v*.py`, `NestPatcher_Windows_v*.bat`, or the old GUI folder (after moving `nestmods` out of it).
 3. Your mods, backups and saved folders carry over. You can uninstall Python and Node.js if nothing else needs them.

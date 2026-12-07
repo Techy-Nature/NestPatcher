@@ -109,8 +109,8 @@ them out again.
 If Nest gave you a ready-made zip that ends in `-ModLoader.zip`, unzip the **whole** zip into a
 new, empty folder, start the game, and skip to [Playing](#playing). Otherwise set it up yourself:
 
-Use the NestPatcher 2.3 program for your system (`NestPatcher_v2.3.exe` on Windows,
-`NestPatcher_v2.3-x86_64.AppImage` on Linux). Nothing to install.
+Use the NestPatcher 2.3 program for your system (`NestPatcher_v2.4.exe` on Windows,
+`NestPatcher_v2.4-x86_64.AppImage` on Linux). Nothing to install.
 
 1. **Unzip TiTS 0.9.169 into a new, empty folder** on the computer's own drive. Unzip the whole
    zip. The game needs `snapshot_blob.bin`, `v8_context_snapshot.bin` and `resources.pak` next to
@@ -122,12 +122,12 @@ Use the NestPatcher 2.3 program for your system (`NestPatcher_v2.3.exe` on Windo
 
    Windows:
    ```
-   NestPatcher_v2.3.exe --install-loader --game "C:\Games\TiTS-0.9.169" --mods "C:\Games\TiTS-0.9.169\nestmods"
+   NestPatcher_v2.4.exe --install-loader --game "C:\Games\TiTS-0.9.169" --mods "C:\Games\TiTS-0.9.169\nestmods"
    ```
 
    Linux:
    ```
-   ./NestPatcher_v2.3-x86_64.AppImage --install-loader --game ~/Games/TiTS-0.9.169 --mods ~/Games/TiTS-0.9.169/nestmods
+   ./NestPatcher_v2.4-x86_64.AppImage --install-loader --game ~/Games/TiTS-0.9.169 --mods ~/Games/TiTS-0.9.169/nestmods
    ```
 
    It only changes one line in `resources/app/package.json` and adds `resources/app/tn-loader/`.
@@ -206,6 +206,9 @@ Mods are always applied in `enabled.txt` order, whatever you tick.
   APK.
 - **Android says "App not installed":** the official app, or a build signed with another key, is
   still installed. Save to a file, uninstall it, then install again.
+- **The list says "already has mods built into its files", or shows 0 mod files while the mods
+  play:** that copy was patched before the loader went in, so every mod is always on. Ask Nest for a
+  copy made from the untouched download (step 1), or set one up yourself as above.
 - **`No resources/app/package.json under ...`:** pick the folder that has the TiTS program in it.
 - **After a TiTS update (desktop):** an update replaces `package.json`, so the list stops showing.
   The mods are made for 0.9.169, so wait for the next pack before updating.

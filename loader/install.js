@@ -64,6 +64,18 @@ function findApp(target) {
         .find((p) => fs.existsSync(path.join(p, "package.json"))) || null;
 }
 
+// True when the game's own files already have mods in them (index.html loads NestPatcher or
+// KittyPatcher scripts) and the mods folder has no clean backup to build from. The loader then runs
+// those modded files as they are: every mod is on and the list can't turn one off or add one.
+function premodded(app, modsAbs) {
+    const engine = EMBEDDED ? null : (() => { try { return require("./engine"); } catch (e) { return null; } })();
+    if (engine) return engine.patchedWithoutBackup(app, path.join(modsAbs, "backup"));
+    let index = "";
+    try { index = fs.readFileSync(path.join(app, "index.html"), "utf8"); } catch (e) { return false; }
+    if (fs.existsSync(path.join(modsAbs, "backup", "index.html"))) return false;
+    return /<script\b[^>]*\bsrc=["']?mods\/(nest|kitty)\//i.test(index);
+}
+
 // opts: { mods (folder or null), absolute, uninstall, say(line), warn(line) }. Returns an exit code.
 function run(target, opts = {}) {
     const say = opts.say || console.log, warn = opts.warn || console.error;
@@ -96,6 +108,14 @@ function run(target, opts = {}) {
     // The mods folder as an absolute path; a relative config entry is relative to resources/app.
     const modsAbs = opts.mods ? path.resolve(opts.mods) : (oldConfig.mods ? path.resolve(app, oldConfig.mods) : path.join(game, "nestmods"));
     if (!fs.existsSync(modsAbs)) warn("Warning: mods folder " + modsAbs + " does not exist (yet).");
+    if (premodded(app, modsAbs)) {
+        warn("STOP: this game copy's files were already patched with mods, and " + path.join(modsAbs, "backup") +
+            " has no clean copy of them.");
+        warn("  With the loader on top, every mod would stay on and the mod list couldn't pick or add any.");
+        warn("  Install the loader into an untouched TiTS download instead (unzip it into a new folder), and");
+        warn("  put the mods in " + modsAbs + ". Nothing was changed.");
+        return 1;
+    }
     // Stored relative to resources/app unless --absolute (or no relative path exists, e.g. another drive).
     const rel = path.relative(app, modsAbs);
     const mods = opts.absolute || !rel || path.isAbsolute(rel) ? modsAbs : rel.split(path.sep).join("/");
