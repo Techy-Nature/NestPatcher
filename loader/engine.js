@@ -549,13 +549,17 @@ function buildCore(input) {
 //   opts.mods     the nestmods folder (enabled.txt, .mod/.js files, backup/)
 //   opts.names    optional list of mod file names to use instead of enabled.txt
 //   opts.validate syntax-check patched bundles and runtime scripts (default true)
+//   opts.modPath  optional (name) -> full path of a mod file, or null for <mods>/<name>
 // ---------------------------------------------------------------------------------------
-// opts: { app, mods, names?, validate, log?, fs? (see nodeFs) }
+// opts: { app, mods, names?, validate, log?, fs? (see nodeFs), modPath? }
 function build(opts) {
     const F = opts.fs || nodeFs();
     const app = opts.app;
     const mods = opts.mods;
     const backup = F.join(mods, "backup");
+    // Where a mod file is read from: the mods folder, unless opts.modPath says otherwise (the
+    // desktop loader's imported mods live in its user data folder).
+    const modPath = (n) => (opts.modPath && opts.modPath(n)) || F.join(mods, n);
     const caseFixed = {};
     const textIf = (p) => (F.isFile(p) ? decode(F.read(p)) : null);
     let names = opts.names ? opts.names.slice() : null;
@@ -575,8 +579,8 @@ function build(opts) {
         backupNames: F.isDir(backup) ? F.list(backup).sort() : [],
         names,
         caseFixed,
-        hasMod: (n) => F.isFile(F.join(mods, n)),
-        readMod: (n, sig) => decode(F.read(F.join(mods, n)), { sig }),
+        hasMod: (n) => F.isFile(modPath(n)),
+        readMod: (n, sig) => decode(F.read(modPath(n)), { sig }),
         validate: opts.validate,
         backupLabel: backup,
     });

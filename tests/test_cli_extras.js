@@ -1,5 +1,5 @@
 // Edge cases for a NestPatcher on a fake game (no TiTS files). Port of test_cli_extras.py.
-//   node tests/test_cli_extras.js patchers/NestPatcher_Linux_v2.2.js
+//   node tests/test_cli_extras.js patchers/NestPatcher_Linux_v2.3.js
 // - enabled.txt saved with a BOM (Notepad) and with Windows line endings
 // - enabled.txt names with different capital letters (written on Windows, used on Linux)
 // - a .mod file saved with a BOM

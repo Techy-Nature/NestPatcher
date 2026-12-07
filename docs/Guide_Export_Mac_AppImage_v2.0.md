@@ -1,6 +1,6 @@
-# Making a Mac app or a Linux AppImage from the patched game (NestPatcher 2.2): step by step
+# Making a Mac app or a Linux AppImage from the patched game (NestPatcher 2.3): step by step
 
-> For **NestPatcher 2.2** (Windows, Linux and macOS). Older versions (1.6 or newer, GUI 0.7 or newer) work the same way. Based on KittyPatcher by LibraKitty.
+> For **NestPatcher 2.3** (Windows, Linux and macOS). Older versions (1.6 or newer, GUI 0.7 or newer) work the same way. Based on KittyPatcher by LibraKitty.
 
 Normally NestPatcher changes the game where it sits. **Export** goes one step further: it takes the patched game and packs it into something you can copy to another computer and just open:
 
@@ -97,17 +97,17 @@ Open a terminal in your NestPatcher folder (where `nestmods` is).
 **Linux:**
 ```bash
 # 1. Patch
-./NestPatcher_v2.2-x86_64.AppImage --patch
+./NestPatcher_v2.3-x86_64.AppImage --patch
 # 2a. Make the AppImage
-./NestPatcher_v2.2-x86_64.AppImage --export-appimage
+./NestPatcher_v2.3-x86_64.AppImage --export-appimage
 # 2b. Make the Mac app
-./NestPatcher_v2.2-x86_64.AppImage --export-mac
+./NestPatcher_v2.3-x86_64.AppImage --export-mac
 ```
 
 **Windows (PowerShell):**
 ```
-.\NestPatcher_v2.2.exe --patch
-.\NestPatcher_v2.2.exe --export-mac
+.\NestPatcher_v2.3.exe --patch
+.\NestPatcher_v2.3.exe --export-mac
 ```
 
 Or use the menu (`--menu`): option **7** makes the Mac app, option **8** the AppImage.

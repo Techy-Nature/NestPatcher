@@ -6,9 +6,12 @@ const path = require("path");
 const { parentPort, workerData } = require("worker_threads");
 const engine = require("./engine");
 
-const { app, mods, names, dir } = workerData;
+const { app, mods, names, dir, modPaths } = workerData;
 const t0 = Date.now();
-const r = engine.build({ app, mods, names });
+// modPaths: { name: full path } for mods that aren't in the mods folder (imported ones).
+const paths = modPaths || {};
+const r = engine.build({ app, mods, names,
+    modPath: (n) => (Object.prototype.hasOwnProperty.call(paths, n) ? paths[n] : null) });
 if (!r.ok) {
     parentPort.postMessage({ ok: false, log: r.log });
 } else {

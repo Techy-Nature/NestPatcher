@@ -133,7 +133,9 @@ If your mods folder has a `backup` folder, the check uses the game files in it i
 
 - **Desktop with the loader:** copy the file into the game's `nestmods` folder and start the game
   (or press **Ctrl+Shift+M**). Tick it and press **Play with selected mods**. A changed file
-  always gets a fresh build, so there's nothing to clear.
+  always gets a fresh build, so there's nothing to clear. In a Mac app or an AppImage (or any game
+  whose folder you can't change), press **Import mods** on the list and pick your file instead;
+  import it again after each change.
 - **Android with the loader:** on the mod list, **Import mods**, pick your file, tick it, play. No
   new APK needed.
 - Turn on **Debug Mode** to see your log lines and errors.
@@ -194,11 +196,11 @@ The Windows copy, by hand:
    can't start.
 2. Make `nestmods` in the game folder and copy in your `.mod` / `.js` files and `enabled.txt`.
    **Not** a `backup` folder: it belongs to one game copy.
-3. Install the loader, with NestPatcher 2.2 (`NestPatcher_v2.2.exe` or
-   `NestPatcher_v2.2-x86_64.AppImage`):
+3. Install the loader, with NestPatcher 2.3 (`NestPatcher_v2.3.exe` or
+   `NestPatcher_v2.3-x86_64.AppImage`):
 
    ```
-   NestPatcher_v2.2.exe --install-loader --game "<game folder>" --mods "<game folder>/nestmods"
+   NestPatcher_v2.3.exe --install-loader --game "<game folder>" --mods "<game folder>/nestmods"
    ```
 
    In Termux, or anywhere with Node.js and the repo: `node loader/install.js "<game folder>"`.

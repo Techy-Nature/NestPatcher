@@ -109,8 +109,8 @@ them out again.
 If Nest gave you a ready-made zip that ends in `-ModLoader.zip`, unzip the **whole** zip into a
 new, empty folder, start the game, and skip to [Playing](#playing). Otherwise set it up yourself:
 
-Use the NestPatcher 2.2 program for your system (`NestPatcher_v2.2.exe` on Windows,
-`NestPatcher_v2.2-x86_64.AppImage` on Linux). Nothing to install.
+Use the NestPatcher 2.3 program for your system (`NestPatcher_v2.3.exe` on Windows,
+`NestPatcher_v2.3-x86_64.AppImage` on Linux). Nothing to install.
 
 1. **Unzip TiTS 0.9.169 into a new, empty folder** on the computer's own drive. Unzip the whole
    zip. The game needs `snapshot_blob.bin`, `v8_context_snapshot.bin` and `resources.pak` next to
@@ -122,12 +122,12 @@ Use the NestPatcher 2.2 program for your system (`NestPatcher_v2.2.exe` on Windo
 
    Windows:
    ```
-   NestPatcher_v2.2.exe --install-loader --game "C:\Games\TiTS-0.9.169" --mods "C:\Games\TiTS-0.9.169\nestmods"
+   NestPatcher_v2.3.exe --install-loader --game "C:\Games\TiTS-0.9.169" --mods "C:\Games\TiTS-0.9.169\nestmods"
    ```
 
    Linux:
    ```
-   ./NestPatcher_v2.2-x86_64.AppImage --install-loader --game ~/Games/TiTS-0.9.169 --mods ~/Games/TiTS-0.9.169/nestmods
+   ./NestPatcher_v2.3-x86_64.AppImage --install-loader --game ~/Games/TiTS-0.9.169 --mods ~/Games/TiTS-0.9.169/nestmods
    ```
 
    It only changes one line in `resources/app/package.json` and adds `resources/app/tn-loader/`.
@@ -142,7 +142,7 @@ A game folder you already patched with NestPatcher works too, as long as its
 `nestmods/backup` folder is still there: the loader starts from those clean copies.
 
 **Mac:** a player on a Mac gets a ready Mac app from whoever builds the mods. Install the
-mod list on the Windows or Linux game first, then press **Make Mac app** in the NestPatcher 2.2
+mod list on the Windows or Linux game first, then press **Make Mac app** in the NestPatcher 2.3
 panel (it also runs in Termux on an Android tablet), or use the **Game Mac App** tab of the
 NestPatcher Android app (no Termux). The mods and `enabled.txt` go inside
 the app and it is signed for you. See `docs/Guide_Export_Mac_AppImage_v2.0.md` or
@@ -158,6 +158,13 @@ game is fine:
    Privacy & Security**, scroll down, click **Open Anyway** next to it, and confirm (type your
    Mac password if it asks). **Older macOS:** right-click it, choose **Open**, then **Open** again.
 3. After that it opens with a normal double-click. `HOW-TO-OPEN.txt` in the zip has the same steps.
+
+**New or updated mods later (Windows, Linux, Mac app, AppImage):** on the mod list, press
+**Import mods** and pick the `.mod` / `.js` files, an `enabled.txt`, or a mod pack `.zip`. This
+works in the Mac app and the AppImage too, where you can't add files to the game's own mods
+folder. Imported files replace the ones with the same name, and an imported `enabled.txt`
+decides the ticks. **Remove imported mods** takes them out again. In a game folder you set up
+yourself, copying the files into `nestmods` works as well.
 
 **To remove the loader:** the same command with `--uninstall-loader` instead of
 `--install-loader` (or `node loader/install.js "<game folder>" --uninstall`).

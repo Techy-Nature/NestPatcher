@@ -1,5 +1,5 @@
 // The GUI's web server on a tiny fake game (no browser needed). Port of test_gui.py.
-//   node tests/test_gui.js patchers/NestPatcher_Linux_v2.2.js       (or a native program)
+//   node tests/test_gui.js patchers/NestPatcher_Linux_v2.3.js       (or a native program)
 "use strict";
 const fs = require("fs");
 const path = require("path");
