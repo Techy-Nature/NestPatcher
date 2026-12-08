@@ -1,4 +1,5 @@
-# TN_taur-naga_text_v2.8.mod — written 2026-10-15, Tavros merged in 2026-10-24, checked for TiTS 0.9.167 on 2026-10-25, updated for 0.9.168 on 2026-11-02 (Modv2.8)
+# TN_taur-naga_text_v3.2.mod — written 2026-10-15, Tavros merged in 2026-10-24, checked for TiTS 0.9.167 on 2026-10-25, updated for 0.9.168 on 2026-11-02 (Modv2.8)
+# Modv3.2 (2026-12-08): Flahne's Get Stuffed (#39) has taur wording all the way through. Replaces TN_taur-naga_text_v2.8.mod, so delete that file.
 # Companion to TN_taur-naga_gates.mod. Adds taur/naga wording to the scenes those gates open, on every planet
 # including Tavros (the old TN_taur-naga_tavros_text.mod is merged in below, so don't enable both). Bipeds see the original text: every change wraps the
 # original words in [pc.isTaur|…|…], [pc.isNaga|…|…] or [pc.isBiped|…|…] tags.
@@ -739,15 +740,93 @@ With:
 [pc.isTaur|You shift your weight back and line your |You lean back and line your ]
 
 # --- #39 Get Stuffed (Flahne) ---
+# Modv3.2: the whole scene now has taur wording. Taurs back their hindquarters up to Flahne's chair, then
+# finish over the desk (the game's own taur line says that's the one position that fits her office).
+# Needs the Get Stuffed gate in TN_taur-naga_gates.mod and the bypass switch on.
+Replace [content_mhenga.js]
+You leap onto her with predatory grace, pulling off your [pc.gear]
+With:
+[pc.isTaur|You stalk up to her with predatory grace|You leap onto her with predatory grace], pulling off your [pc.gear]
+
 Replace [content_mhenga.js]
 The gel girl gasps as you straddle her
 With:
 [pc.isTaur|The gel girl gasps as you loom over her chair|The gel girl gasps as you straddle her]
 
 Replace [content_mhenga.js]
+her swivel chair tilts so far back that you nearly flip over. She moans into your mouth, tongue playing across yours as her hands drift down to your [pc.butt].
+With:
+[pc.isTaur|her swivel chair tilts so far back that she nearly flips over. She moans into your mouth, tongue playing across yours, and when you finally pull away and swing your hindquarters around to her, her hands drift straight to your [pc.butt].|her swivel chair tilts so far back that you nearly flip over. She moans into your mouth, tongue playing across yours as her hands drift down to your [pc.butt].]
+
+Replace [content_mhenga.js]
+Your own cock presses into Flahne’s belly, and she’s quick to free her mountainous tits, letting them flop free and envelop [pc.eachCock]. You rock your hips forward, hot-dogging Flahne as you fuck her tits. She kisses you harder as you move, wrapping her long, prehensile tongue around yours and squeezing rhythmically to the beat of your thrusting into her bust.
+With:
+[pc.isTaur|Flahne is quick to reach down under your belly and find [pc.eachCock], wrapping a soft, gooey hand around your length. You rock your hips back and forth, fucking her fist as she pumps you. Her long, prehensile tongue slips out to lap at your rump, and her grip squeezes rhythmically to the beat of your thrusting.|Your own cock presses into Flahne’s belly, and she’s quick to free her mountainous tits, letting them flop free and envelop [pc.eachCock]. You rock your hips forward, hot-dogging Flahne as you fuck her tits. She kisses you harder as you move, wrapping her long, prehensile tongue around yours and squeezing rhythmically to the beat of your thrusting into her bust.]
+
+Replace [content_mhenga.js]
+You give her a harsh kiss, grinding your ass on her cock
+With:
+[pc.isTaur|You look back over your shoulder with a hungry grin, grinding your ass on her cock|You give her a harsh kiss, grinding your ass on her cock]
+
+Replace [content_mhenga.js]
+You hug the rahn close, pulling her against yourself until your head is practically buried in her tremendous bosom, breath coming ragged
+With:
+[pc.isTaur|You brace your forelegs and push back against the rahn, lowering your human half until you’re leaning on her desk, breath coming ragged|You hug the rahn close, pulling her against yourself until your head is practically buried in her tremendous bosom, breath coming ragged]
+
+Replace [content_mhenga.js]
+Just relax, lean in and rest your head.
+With:
+[pc.isTaur|Just relax, lean on the desk and rest your head.|Just relax, lean in and rest your head.]
+
+Replace [content_mhenga.js]
+her chest heaving around your buried head as her hands
+With:
+[pc.isTaur|her chest heaving against your rump as her hands|her chest heaving around your buried head as her hands]
+
+Replace [content_mhenga.js]
+your cock, still buried between Flahne’s tits, twitches and spurts, staining her cleavage [pc.cumColor]
+With:
+[pc.isTaur|your cock, still caught in Flahne’s gooey grip, twitches and spurts, staining her fingers [pc.cumColor]|your cock, still buried between Flahne’s tits, twitches and spurts, staining her cleavage [pc.cumColor]]
+
+Replace [content_mhenga.js]
+blasts onto Flahne’s chin before dribbling down into her cleavage, pooling around your tip.
+With:
+[pc.isTaur|splatters across the floor beneath your belly, pooling between your [pc.legs].|blasts onto Flahne’s chin before dribbling down into her cleavage, pooling around your tip.]
+
+Replace [content_mhenga.js]
 and you find yourself on your back, lying sprawled out on her desk
 With:
-[pc.isTaur|and you find yourself sprawled on your side across her desk|and you find yourself on your back, lying sprawled out on her desk]
+[pc.isTaur|and you find yourself pushed forward until your forelegs are up on her desk, your human half sprawled across it|and you find yourself on your back, lying sprawled out on her desk]
+
+Replace [content_mhenga.js]
+Flahne lifts your [pc.hips], groping your upturned ass as your [pc.legOrLegs] hook
+With:
+[pc.isTaur|Flahne grabs your [pc.hips], groping your raised rump as you push your hindquarters back|Flahne lifts your [pc.hips], groping your upturned ass as your [pc.legOrLegs] hook]
+
+Replace [content_mhenga.js]
+ around her waist, pulling her into you. She’s not nearly done yet
+With:
+ [pc.isTaur|against her|around her waist], pulling her into you. She’s not nearly done yet
+
+Replace [content_mhenga.js]
+plaintively spurting milky pre onto your belly
+With:
+[pc.isTaur|plaintively spurting milky pre onto the floor beneath you|plaintively spurting milky pre onto your belly]
+
+Replace [content_mhenga.js]
+grabbing her prong and aiming it dead at your face for the last load. You try to shield yourself, but too late; a nice, thick load of steaming rahn-spooge hits you right on the cheek and dribbles down your face in hot, sticky rivulets.
+With:
+[pc.isTaur|grabbing her prong and aiming it up along your back for the last load. You try to twist away, but too late; a nice, thick load of steaming rahn-spooge splatters across your back and dribbles down your flanks in hot, sticky rivulets.|grabbing her prong and aiming it dead at your face for the last load. You try to shield yourself, but too late; a nice, thick load of steaming rahn-spooge hits you right on the cheek and dribbles down your face in hot, sticky rivulets.]
+
+Replace [content_mhenga.js]
+planting a kiss on your cheek - and licking her own eggs right off
+With:
+[pc.isTaur|planting a kiss on your flank - and licking her own eggs right off|planting a kiss on your cheek - and licking her own eggs right off]
+
+Replace [content_mhenga.js]
+rolling off the desk and leaking everywhere
+With:
+[pc.isTaur|climbing down off the desk and leaking everywhere|rolling off the desk and leaking everywhere]
 
 # --- #42 Sex (Geoff) ---
 Replace [content_mhenga.js]
