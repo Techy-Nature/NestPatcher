@@ -1,4 +1,4 @@
-/* TN HeatRutCycle for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
+/* TN HeatRutCycle for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
    A J'ejune Pharmaceutical pill that gives Steele, or one of your crew, the natural heat and
    rut cycle that the Dreadscale Behemoths on Phaedra have.
 
@@ -20,6 +20,7 @@
                       checks it (your chance of knocking them up); their rut is the game's own
                       "Rut" status, which raises their virility (their chance of knocking you up).
                       The event log tells you when it starts and ends.
+                      Not offered to Bess-13 / Ben-14 (a robot) or Gianna (a grown AI).
        Stop Mine / Stop <name>  takes the blue pill: the cycle and any heat or rut it caused end.
    - Sterilex: in the base game, a Sterilex dose makes the behemoth Heat Cycle perk vanish for
      good the next day. With "Sterilex pauses the cycle" on (the default), a cycle this pill
@@ -192,11 +193,16 @@
         return n.charAt(0).toUpperCase() + n.slice(1);
     }
     function isCrew(c) { return P(function () { return !!(c && c.isCrew && c.isCrew()); }, false); }
+    // Crew the pill can't work on, by the game's own chars key: Bess-13 / Ben-14 is a robot
+    // (one character, "BESS", whichever body and name you picked) and Gianna is a grown AI.
+    var NO_PILL = { BESS: 1, GIANNA: 1 };
+    function noPill(key) { return NO_PILL.hasOwnProperty(String(key).toUpperCase()); }
     function crewList() {
         var all = chars(), list = [];
         Object.keys(all).forEach(function (k) {
             var c = all[k];
             if (!c || c === PC() || !isCrew(c)) return;
+            if (noPill(k)) return;
             if (!hasPussy(c) && !hasCock(c)) return;
             list.push(k);
         });
@@ -243,6 +249,8 @@
         var data = readCrew(), all = chars(), t = now(), pz = pace(), changed = false;
         Object.keys(data).forEach(function (key) {
             var d = data[key], c = all[key];
+            // Given the pill before 3.2 left them out: quietly end it (no pack used).
+            if (noPill(key)) { endCrew(key, c, data); changed = true; return; }
             if (!c) return;                              // not in this save (yet); keep the data
             var name = crewName(c);
             // Heat ends
@@ -561,6 +569,7 @@
         head();
         var c = chars()[key], pz = pace();
         if (!c || !isCrew(c)) { out("They’re not aboard right now."); back(); return; }
+        if (noPill(key)) { out("The pill is made for living bodies. It would do nothing for " + crewName(c) + "."); back(); return; }
         var name = crewName(c), data = readCrew(), d = data[key] || { nh: 0, he: 0, nr: 0, re: 0 }, t = now();
         var heat = hasPussy(c), rut = hasCock(c);
         if (!heat && !rut) { out(name + " has nothing for the pill to work on."); back(); return; }

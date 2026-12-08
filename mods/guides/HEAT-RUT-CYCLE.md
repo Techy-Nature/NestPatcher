@@ -1,7 +1,7 @@
 # HeatRutCycle
 
 A J'ejune Pharmaceutical pill that gives Steele, or someone in your crew, the natural heat and rut
-cycle that the Dreadscale Behemoths have on Phaedra. File: `TN_HeatRutCycle_v3.1.js` (no `.mod`).
+cycle that the Dreadscale Behemoths have on Phaedra. File: `TN_HeatRutCycle_v3.2.js` (no `.mod`).
 
 ## Getting it
 
@@ -22,7 +22,8 @@ Every J'ejune vending machine sells the **HeatRutCycle pill** (inventory name **
      pussy and **Rut Cycle** perk if you have a cock (both if you're a herm). These are the
      same perks the behemoth crystal gives. You go into heat and/or rut right away.
    - **Give Name** (aboard your ship): a crew member with a pussy and/or a cock goes into heat
-     and/or rut now, and on the same schedule after that.
+     and/or rut now, and on the same schedule after that. Bess-13 / Ben-14 (a robot) and Gianna
+     (a grown AI) aren't offered it.
    - **Stop Mine** / **Stop Name** (the blue pill): ends that cycle, and any heat or rut it
      caused.
    - **More Crew** / **Prev Crew** page through a big crew. **Back** puts the pack away.
