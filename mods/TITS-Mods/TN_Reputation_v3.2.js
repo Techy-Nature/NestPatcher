@@ -10,6 +10,8 @@
  *   Stormguard (Uveto)       flags.STORMGUARD_HONOR   (game; 0 Inferior, 1 Equal, 2 Superior)
  *   Cousin                   friend or rival (game: RIVAL_DANCE + FARROW_SAVED_CUZ), kissed,
  *                            slept together, Taivra / Shineglass fates. Shown, not logged.
+ *   Familiarity & Affection  every affection / familiarity / trust value the save has
+ *                            (Bianca, Shelly, Saendra, Pippa, Penny, Bess, Kiro, ...). Shown, not logged.
  *   Steele Tech              flags.TN_REP_STEELETECH  (this mod; starts at 0)
  *
  * Steele Tech reputation:
@@ -309,6 +311,55 @@
         return h + "\n";
     }
 
+    // How much people like you: every affection, familiarity or trust value the game keeps
+    // (the same ones the game's Codex stats show, one character at a time), plus the
+    // NestPatcher mods' own. Only values the save already has are listed.
+    function nm(id, dflt) { return P(function () { return window[id].short; }, "") || dflt; }
+    var BONDS = [
+        { who: function () { return "Bianca"; }, what: "Familiarity", max: 100,
+          get: function (f) { return f.TN_BIANCA_FAMILIARITY !== undefined ? f.TN_BIANCA_FAMILIARITY : f.BIANCA_FAMILIARITY; } },
+        { who: function () { return "Shelly"; }, what: "Affection", max: 10, get: function (f) { return f.TN_SHELLY_AFFECTION; } },
+        { who: function () { return "Shelly"; }, what: "Trust", max: 10, get: function (f) { return f.TN_SHELLY_TRUST; } },
+        { who: function () { return "Saendra"; }, what: "Affection", max: 100, get: function (f) { return f["SAENDRA AFFECTION"]; },
+          note: function (f) { var c = num(f.SAENDRA_MAX_AFFECTION); return c && c < 100 ? "capped at " + c + "% for now" : ""; } },
+        { who: function () { return "Pippa"; }, what: "Affection", max: 100, get: function (f) { return f.PIPPA_AFFECTION; } },
+        { who: function () { return "Penny"; }, what: "Affection", max: 100, get: function (f) { return f.PENNY_AFFECTION; } },
+        { who: function () { return nm("bess", "Bess"); }, what: "Affection", max: 100, get: function (f) { return f.BESS_AFFECTION; } },
+        { who: function () { return "Brandy"; }, what: "Affection", max: 100, get: function (f) { return f.BRANDY_AFFECTION; } },
+        { who: function () { return "Ellie"; }, what: "Affection", max: 100, get: function (f) { return f.NEPH_AFFECTION; } },
+        { who: function () { return "Busky"; }, what: "Affection", max: 200, get: function (f) { return f.BUSKY_AFFECTION; } },
+        { who: function () { return "Willow"; }, what: "Affection", max: 100, get: function (f) { return f.WILLOW_AFFECTION; } },
+        { who: function () { return "Tuuva"; }, what: "Affection", max: 100,
+          get: function (f) { return f.TUUVA_AFFECTION === undefined ? undefined : P(function () { return window.tuuvaAffection(); }, f.TUUVA_AFFECTION); } },
+        { who: function () { return "Rivet"; }, what: "Affection", max: 20, get: function (f) { return f.RIVET_AFFECTION; } },
+        { who: function () { return "Chaurmine"; }, what: "Affection", max: 100, get: function (f) { return f.CHAURMINE_RELATIONSHIP; } },
+        { who: function () { return "Male naleen"; }, what: "Affection", max: 6, get: function (f) { return f.NALEEN_MATE_AFFECTION; },
+          note: function (f) { return num(f.NALEEN_MATE_AFFECTION) >= 6 ? "calls you his mate" : ""; } },
+        { who: function () { return nm("kiro", "Kiro"); }, what: "Trust", max: 100, get: function (f) { return f.KIRO_TRUST; } },
+        { who: function () { return "Fisianna"; }, what: "Trust", max: 100, get: function (f) { return f.FISI_TRUST; } },
+        { who: function () { return "Tessa"; }, what: "Trust", max: 100, get: function (f) { return f.TESSA_TRUST; } },
+        { who: function () { return "Sam"; }, what: "Trust", max: 100, get: function (f) { return f.SAM_TRUST; } },
+        { who: function () { return "Velika"; }, what: "Trust", max: 100, get: function (f) { return f.VELIKA_TRUST; } },
+        { who: function () { return "Kelly"; }, what: "Attraction", max: 100, get: function (f) { return f.KELLY_ATTRACTION; } },
+        { who: function () { return "Krym"; }, what: "Respect", max: 3, get: function (f) { return f.KRYM_RESPECT; } }
+    ];
+    function bondsHtml(f) {
+        var rows = [];
+        BONDS.forEach(function (b) {
+            var v = P(function () { return b.get(f); }, undefined);
+            if (v === undefined || v === null || v === "") return;
+            v = num(v);
+            var text = b.max === 100 ? v + "%" : v + " of " + b.max;
+            var extra = b.note ? P(function () { return b.note(f); }, "") : "";
+            rows.push({ who: P(b.who, "?"), what: b.what, text: text + (extra ? " (" + extra + ")" : "") });
+        });
+        if (!rows.length) return "";
+        rows.sort(function (a, c) { return a.who < c.who ? -1 : a.who > c.who ? 1 : 0; });
+        var h = hdr("Familiarity & Affection");
+        rows.forEach(function (r) { h += line(r.who + " " + r.what.toLowerCase(), esc(r.text)); });
+        return h + "\n";
+    }
+
     function pageHtml() {
         var f = F();
         if (!f) return "\n\nLoad a game first.";
@@ -321,6 +372,7 @@
         h += "\n<i>How your father’s company sees its new owner. Hiring Anno and Kase, being kind to your crew and Steele Tech staff, and keeping your patience with your cousin raise it. Being hard on your crew and staff, or sending crew who have nowhere to go off the ship, lowers it.</i>\n";
 
         h += cousinHtml(f);
+        h += bondsHtml(f);
 
         if (f.KIHAN_REPUTATION !== undefined) {
             any = true;

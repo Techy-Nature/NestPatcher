@@ -17,6 +17,15 @@ last 40 changes. File: `TN_Reputation_v3.2.js` (no `.mod`, so it can't miss a pa
 
 A group shows up once the game has a value for it.
 
+### Familiarity & Affection
+
+Below the groups, one line per character for every affection, familiarity or trust value your
+save has. The game keeps these for: Bianca (familiarity; Bianca Extras' own value when that mod
+is in), Saendra, Pippa, Penny, Bess, Brandy, Ellie, Busky, Willow, Tuuva, Rivet, Chaurmine and
+the male naleen (affection), Kiro, Fisianna, Tessa, Sam and Velika (trust), Kelly (attraction)
+and Krym (respect). Shelly's affection and trust come from the Shelly Cure Quest mod. Anno, Kase,
+Azra and most other crew have no such value in the game, so they aren't listed.
+
 ## Steele Tech reputation
 
 How your father's company sees its new owner.
