@@ -1,6 +1,6 @@
 # Reputation
 
-Codex > Log gets a **Reputation** button (next to **Hide Completed** / **Show All**). It opens one
+Codex > Log gets a **Reputation** button (above the Quest Helper mod's **Companions** button). It opens one
 page with every reputation the game keeps, a **Steele Tech** reputation of the mod's own, and the
 last 40 changes. File: `TN_Reputation_v3.2.js` (no `.mod`, so it can't miss a patch).
 

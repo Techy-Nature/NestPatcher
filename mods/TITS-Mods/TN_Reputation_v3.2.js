@@ -455,13 +455,14 @@
     var MARK = "__tnReputation";
     function hookGlobals() {
         var ok = true;
-        // Reputation button on the quest log, next to Hide Completed / Show All (slot 13).
+        // Reputation button on the quest log, in slot 5: right above the Quest Helper mod's Companions
+        // button (slot 10). Added when the game sets Hide Completed / Show All (slot 13).
         ok = wrap(window, "addButton", MARK, function (orig) {
             return function (slot, name) {
                 var r = orig.apply(this, arguments);
                 if (slot === 13 && (name === "Hide Completed" || name === "Show All") && modOn() &&
                     P(function () { return window.ui.state.codexFilter === "Quest Log"; }, false)) {
-                    P(function () { orig.call(window, 9, "Reputation", showPage, "Reputation", "Your standing with Steele Tech, KihaCorp, the Dhaal zaibatsu, Orryx and the Stormguard, and recent changes."); });
+                    P(function () { orig.call(window, 5, "Reputation", showPage, "Reputation", "Your standing with Steele Tech, KihaCorp, the Dhaal zaibatsu, Orryx and the Stormguard, and recent changes."); });
                 }
                 return r;
             };
