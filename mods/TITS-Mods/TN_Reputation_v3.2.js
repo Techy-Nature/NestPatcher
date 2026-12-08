@@ -15,8 +15,13 @@
  *   +5  the first time Kase joins your crew (flags.KASE_CREW)
  *   -1  each time Steele turns Hard (pc.addHard) in a scene with an employee: anyone
  *       recruited to your crew, plus Anno and Kase (Steele Tech staff) anywhere
+ *   +1  each time Steele turns Kind (pc.addNice) in a scene with an employee
  *   +1  each time Steele turns Kind or Mischievous (pc.addNice / pc.addMischievous)
  *       in a scene with your cousin
+ *   -5  sending someone off the crew (the game's "X is no longer on your crew" line),
+ *       -10 for Azra once Steele is her stud (azra.stud()). Anno and Kase don't count:
+ *       they go back to working for Steele Tech. Crew who stay with you as a follower
+ *       or as armor don't count either.
  *   Range -100 to 100. Saves that already have Anno or Kase on the crew get those
  *   bonuses the first time the save loads with this mod.
  *
@@ -24,7 +29,7 @@
  * changes the game doesn't announce itself: Orryx, Stormguard and Steele Tech.
  *
  * Reads the game's flags and wraps window.addButton, window.clearMenu, window.showName,
- * window.showBust, window.mainGameMenu and the player's addHard / addNice / addMischievous
+ * window.showBust, window.mainGameMenu, window.output, window.clearOutput and the player's addHard / addNice / addMischievous
  * (with tnWrap where the build has it). Stores TN_REP_STEELETECH, TN_REP_ST_ANNO,
  * TN_REP_ST_KASE, TN_REP_LAST and TN_REP_LOG in the save. Removing the mod leaves those
  * flags in the save, which the game ignores.
@@ -221,14 +226,57 @@
     }
     function onPersonality(kind) {
         if (!modOn() || !F()) return;
-        if (kind === "Hard") {
-            if (cousinHere()) return;
-            var who = employeesHere();
-            if (who.length) bumpSteele(-1, "Hard with " + who.join(" & "), false);
-        } else if (cousinHere()) {
+        if (cousinHere()) {
+            if (kind === "Hard") return;
             var r = P(function () { return window.rival.short; }, "") || "your cousin";
             bumpSteele(1, (kind === "Nice" ? "Kind to " : "Playful with ") + r, false);
+            return;
         }
+        var who = employeesHere();
+        if (!who.length) return;
+        if (kind === "Hard") bumpSteele(-1, "Hard with " + who.join(" & "), false);
+        else if (kind === "Nice") bumpSteele(1, "Kind to " + who.join(" & "), false);
+    }
+
+    // Sending crew away. The game ends each "leave the ship" scene with a bold line such as
+    // "(Azra is no longer on your crew. You can find her again on Mhen'ga.)". The text of the
+    // current screen is kept from clearOutput on and read when the scene sets its buttons.
+    var screenText = "";
+    var LEFT_RE = /\(<b>([^<]{1,80}?) (?:is|are) no longer (?:on|part of|a part of) your crew\.?([^<]{0,120})/g;
+    function charName(raw) {
+        return String(raw).replace(/\[(\w+)\.name\]/g, function (all, id) {
+            return P(function () { return window[id].short; }, "") || id.charAt(0).toUpperCase() + id.slice(1);
+        }).replace(/\s+/g, " ").trim();
+    }
+    function isSteeleTechStaff(name) {
+        var n = low(name);
+        return ["ANNO", "KASE"].some(function (k) {
+            var short = low(P(function () { return chars[k].short; }, "")) || low(k);
+            return n === short || n === low(k);
+        });
+    }
+    function azraIsStud(name) {
+        if (low(name) !== low(P(function () { return window.azra.short; }, "") || "azra")) return false;
+        return !!P(function () { return window.azra.stud(); }, false);
+    }
+    function checkLeaving() {
+        if (!screenText) return;
+        var text = screenText;
+        screenText = "";
+        if (!modOn() || !F()) return;
+        var m, gone = [];
+        LEFT_RE.lastIndex = 0;
+        while ((m = LEFT_RE.exec(text)) !== null) {
+            if (/following you|carrying (?:her|him|them)|wearing (?:her|him|them)/i.test(m[2])) continue;
+            charName(m[1]).split(/\s*(?:,|\band\b)\s*/).forEach(function (n) {
+                if (n && gone.indexOf(n) === -1) gone.push(n);
+            });
+        }
+        gone.forEach(function (n) {
+            if (isSteeleTechStaff(n)) return;
+            if (azraIsStud(n)) bumpSteele(-10, "Sent Azra off the crew after becoming her stud", false);
+            else bumpSteele(-5, "Sent " + n + " off the crew", false);
+        });
     }
 
     // ------------------------------------------------------------------------------------
@@ -245,7 +293,7 @@
         h += hdr("Steele Tech");
         var st = steele();
         h += line("Reputation", plusMinus(st) + ", " + steeleLabel(st));
-        h += "\n<i>How your father’s company sees its new owner. Hiring Anno and Kase raises it, being hard on your crew or Steele Tech staff lowers it, and keeping your patience with your cousin raises it.</i>\n";
+        h += "\n<i>How your father’s company sees its new owner. Hiring Anno and Kase, being kind to your crew and Steele Tech staff, and keeping your patience with your cousin raise it. Being hard on your crew and staff, or sending crew who have nowhere to go off the ship, lowers it.</i>\n";
 
         if (f.KIHAN_REPUTATION !== undefined) {
             any = true;
@@ -328,7 +376,16 @@
             };
         }) && ok;
         ok = wrap(window, "clearMenu", MARK, function (orig) {
-            return function () { check(false); return orig.apply(this, arguments); };
+            return function () { P(checkLeaving); check(false); return orig.apply(this, arguments); };
+        }) && ok;
+        ok = wrap(window, "output", MARK, function (orig) {
+            return function (t) {
+                if (typeof t === "string" && screenText.length < 50000) screenText += t;
+                return orig.apply(this, arguments);
+            };
+        }) && ok;
+        ok = wrap(window, "clearOutput", MARK, function (orig) {
+            return function () { screenText = ""; return orig.apply(this, arguments); };
         }) && ok;
         ok = wrap(window, "showName", MARK, function (orig) {
             return function (n) { scene.name = String(n === undefined ? "" : n); scene.busts = []; return orig.apply(this, arguments); };

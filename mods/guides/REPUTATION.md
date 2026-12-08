@@ -24,8 +24,12 @@ How your father's company sees its new owner.
   them aboard gets both the first time it loads with the mod.
 - **−1** each time Steele turns **Hard** in a scene with an employee: anyone recruited to your
   crew, and Anno and Kase (Steele Tech staff) anywhere.
+- **+1** each time Steele turns **Kind** in a scene with an employee.
 - **+1** each time Steele turns **Kind** or **Mischievous** in a scene with your cousin, for
   keeping your patience with them.
+- **−5** each time you send someone off the crew, and **−10** for Azra once Steele is her stud.
+  Anno and Kase don't count, since they go back to working for Steele Tech. Crew who stay
+  with you as a follower (or as armor) don't count either. Hiring someone back doesn't undo it.
 
 "In a scene with" means the person's picture or name is on screen when your personality changes.
 Ranks: Disgraced (−25 or less), Distrusted, Doubted, Unproven (0 to 4), Respected (5+),
