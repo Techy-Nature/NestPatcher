@@ -6,7 +6,9 @@ Add Javascript
 // as the game wrote them. It only provides:
 //   - the on/off switch (Options > Android Mods > Taur/Naga Scene Bypass)
 //   - window.tnBB(pc), which the generated gate patches call. It answers true
-//     only when the switch is on AND the player has 1 leg (naga) or 4 legs (taur).
+//     only when the switch is on AND the player has 1 leg (naga) or 4 or 6 legs (taur,
+//     the same leg counts the game's own isTaur() uses).
+//   Modv3.2: 6-legged taurs count too. Replaces TN_taur_naga_bypass_toggle_v2.9.mod.
 //
 // The gate patches themselves live in mods/taur_naga_gates.mod, which you create
 // by running taur_gate_scan.js (see its header). Without that file this mod does
@@ -42,7 +44,7 @@ Add Javascript
   // Called from the patched gates with the game's own player object.
   window.tnBB = function (p) {
     try {
-      return bypassOn() && !!p && (p.legCount === 1 || p.legCount === 4);
+      return bypassOn() && !!p && (p.legCount === 1 || p.legCount === 4 || p.legCount === 6);
     } catch (e) {
       return false;
     }
