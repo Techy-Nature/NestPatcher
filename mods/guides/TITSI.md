@@ -2,7 +2,7 @@
 
 TITSI is the name of Trials in Tainted Space with the TN mod pack. Three files do the renaming:
 
-- `TN_TITSI_v3.1.mod` (desktop and Android): the title screen, the window title and the credits.
+- `TN_TITSI_v3.2.mod` (desktop and Android): the title screen, the window title and the credits.
 - `TN_AppName_v3.2.cjs` (Android only): the app's name and icon.
 - `TN_ExeIcon_v3.1.py` (Windows only): the icon of the game's `.exe`.
 
@@ -18,12 +18,13 @@ and save imports work exactly as before.
   Fenoxo's credit line, the game version and the age warning stay as they are.
 - **Window title (desktop):** TITSI (TITS Improvements).
 - **Credits:** a **TITSI (TITS Improvements)** section after the game's own Core Developers,
-  Guest Writers, Guest Artists, Guest Coders and Notable Mentions, with two cards:
+  Guest Writers, Guest Artists, Guest Coders and Notable Mentions, with three cards:
   - **Nest (Techy-Nest)**: made TITSI, the TN mod pack and NestPatcher, with a link to
     NestPatcher on GitHub.
+  - **NoahGoody**: worked on the patcher and tested TITSI on desktop.
   - **Claude (Anthropic)**: helped write, fix and test the mods and NestPatcher.
 
-  Every original credit and both backer lists stay exactly as they were.
+  The picture frames on these cards stay square, like the game's own cards. Every original credit and both backer lists stay exactly as they were.
 - **Android app name and icon:** the name and picture in the app drawer, on the home screen, in
   recent apps and in the installer become **TITSI** and the TITSI icon.
 - **Windows icon:** the game's `.exe` shows the TITSI icon in File Explorer, on its window and in
@@ -31,7 +32,7 @@ and save imports work exactly as before.
 
 ## Desktop and Android: the mod
 
-`TN_TITSI_v3.1.mod` is in `enabled.txt`, so it's on with the rest of the pack. Copy the pack
+`TN_TITSI_v3.2.mod` is in `enabled.txt`, so it's on with the rest of the pack. Copy the pack
 into your mods folder, then **Test my mods** and **Patch the game** as usual. To turn it off,
 put `#` in front of its line in `enabled.txt` and patch again.
 

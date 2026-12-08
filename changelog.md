@@ -42,6 +42,7 @@ Latest: 3.2
 - **HeatRutCycle:** No more **Give** button for Bess-13 / Ben-14 (a robot) or Gianna (a grown AI). If one of them already took the pill, their cycle and any heat or rut it caused end on their own, and no pack is used. Now `TN_HeatRutCycle_v3.2.js`; delete `TN_HeatRutCycle_v3.1.js`.
 - **Taur/Naga Text:** Flahne's **Get Stuffed** reads right for taurs all the way through: you back your hindquarters up to her chair, she strokes your cock from underneath instead of a titfuck, and you finish with your forelegs up on her desk, with her last load across your back. Bipeds and nagas see the game's text. Now `TN_taur-naga_text_v3.2.mod`; delete `TN_taur-naga_text_v2.8.mod`.
 - **Taur/Naga Scene Bypass:** 6-legged taurs count as taurs now, the same as the game's own check, so the buttons the bypass opens (Flahne's **Get Stuffed** among them) open for them too. Now `TN_taur_naga_bypass_toggle_v3.2.mod`; delete `TN_taur_naga_bypass_toggle_v2.9.mod`.
+- **TITSI (TITS Improvements):** Credits now has a card for **NoahGoody**, for his work on the patcher and for testing TITSI on desktop. It sits in the **TITSI (TITS Improvements)** section between Nest and Claude. The purple picture frames on the TITSI cards stay square now, like the game's own cards, instead of stretching down the whole card. Now `TN_TITSI_v3.2.mod`; delete `TN_TITSI_v3.1.mod`.
 - **Changelog:** Shows Modv3.2 as installed. Now `TN_Changelog_v3.2.js`; delete `TN_Changelog_v3.1.js`.
 
 ## Modv3.1 — TiTS 0.9.169 (2026-11-27)
