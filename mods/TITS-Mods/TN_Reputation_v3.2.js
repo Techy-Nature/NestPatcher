@@ -18,7 +18,8 @@
  *   +5  the first time Anno joins your crew (flags.ANNO_CREWMEMBER)
  *   +5  the first time Kase joins your crew (flags.KASE_CREW)
  *   -1  each time Steele turns Hard (pc.addHard) in a scene with an employee: anyone
- *       recruited to your crew, plus Anno and Kase (Steele Tech staff) anywhere
+ *       recruited to your crew, plus Anno and Kase (Steele Tech staff) anywhere, and
+ *       Milly, the Steele Tech courier who picks up the probe on Mhen'ga
  *   +1  each time Steele turns Kind (pc.addNice) in a scene with an employee
  *   +1  each time Steele turns Kind or Mischievous (pc.addNice / pc.addMischievous)
  *       in a scene with your cousin
@@ -226,8 +227,15 @@
             var short = P(function () { return c.short; }, "") || k.charAt(0) + k.slice(1).toLowerCase();
             if (inScene(k, short)) here.push(short);
         });
+        // Steele Tech staff who aren't crew: Milly, the dzaan courier of the pick-up crew who
+        // collects the probe on Mhen'ga (and answers when you call Steele Tech from the Codex).
+        // Matched by her bust only, since her name shows as "Courier" until you've met her.
+        STAFF.forEach(function (s) {
+            if (s.busts.some(bustIs) && here.indexOf(s.name) === -1) here.push(s.name);
+        });
         return here;
     }
+    var STAFF = [ { name: "Milly", busts: ["MILLY"] } ];
     function onPersonality(kind) {
         if (!modOn() || !F()) return;
         if (cousinHere()) {

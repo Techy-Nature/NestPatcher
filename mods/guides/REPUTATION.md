@@ -33,7 +33,8 @@ How your father's company sees its new owner.
 - **+5** when Anno joins your crew, and **+5** when Kase does (once each). A save that already has
   them aboard gets both the first time it loads with the mod.
 - **−1** each time Steele turns **Hard** in a scene with an employee: anyone recruited to your
-  crew, and Anno and Kase (Steele Tech staff) anywhere.
+  crew, Anno and Kase (Steele Tech staff) anywhere, and Milly, the Steele Tech courier who
+  picks up the probe on Mhen'ga (also when she answers your Codex call to Steele Tech).
 - **+1** each time Steele turns **Kind** in a scene with an employee.
 - **+1** each time Steele turns **Kind** or **Mischievous** in a scene with your cousin, for
   keeping your patience with them.
