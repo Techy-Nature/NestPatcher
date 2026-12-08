@@ -413,7 +413,7 @@
             h += hdr("Stormguard (Uveto)");
             h += line("Honor", s + ", " + stormLabel(s)) + "\n";
         }
-        if (!any) h += "\n<i>No other group has an opinion of you yet. KihaCorp, the Dhaal zaibatsu, Orryx and the Stormguard show up here once you meet them.</i>\n";
+        if (!any) h += "\n<i>No other group has an opinion of you yet.</i>\n";
 
         h += hdr("Recent Changes");
         var log = readJson("TN_REP_LOG", []);
