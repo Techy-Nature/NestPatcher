@@ -77,6 +77,7 @@
         { mod: "Azra No Cock", text: "Fixed her edited nude pictures (plain and pregnant) not showing when a save was loaded more than 10 minutes after the game opened: the game's own picture, or Azra Family's pregnant one with her cock, showed instead for the rest of that session. Same file name, `TN_AzraNoCock_v3.2.js`." },
         { mod: "Clothing Slot", text: "Fixed a big black no sign over Steele's picture on the inventory screen, covering **Inspect**, **Use** and **Interact**. That was the empty Clothing box's icon: it sat outside the equipment panel, so nothing sized it. The Clothing box is back where it belongs, a normal-size box on the left under Tent. Now `TN_ClothingSlot_v3.2.mod` and `TN_ClothingSlot_v3.2.js`; delete `TN_ClothingSlot_v3.1.mod` and `TN_ClothingSlot_v3.1.js`. Works with Second Accessory Slot in either order, old file or new." },
         { mod: "Second Accessory Slot", text: "Now `TN_SecondAccessory_v3.2.mod`; delete `TN_SecondAccessory_v1.0.mod`. Same slot, with one patch made sturdier so it still applies when Clothing Slot is on." },
+        { mod: "HeatRutCycle", text: "No more **Give** button for Bess-13 / Ben-14 (a robot) or Gianna (a grown AI). If one of them already took the pill, their cycle and any heat or rut it caused end on their own, and no pack is used. Now `TN_HeatRutCycle_v3.2.js`; delete `TN_HeatRutCycle_v3.1.js`." },
         { mod: "Changelog", text: "Shows Modv3.2 as installed. Now `TN_Changelog_v3.2.js`; delete `TN_Changelog_v3.1.js`." }
       ]
     },
