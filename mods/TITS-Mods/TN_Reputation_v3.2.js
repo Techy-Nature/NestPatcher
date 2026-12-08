@@ -323,37 +323,41 @@
     // (the same ones the game's Codex stats show, one character at a time), plus the
     // NestPatcher mods' own. Only values the save already has are listed.
     function nm(id, dflt) { return P(function () { return window[id].short; }, "") || dflt; }
+    function known(v) { return v !== undefined && v !== null; }
     var BONDS = [
-        { who: function () { return "Bianca"; }, what: "Familiarity", max: 100,
+        { met: function (f) { return known(f.MET_BIANCA); }, who: function () { return "Bianca"; }, what: "Familiarity", max: 100,
           get: function (f) { return f.TN_BIANCA_FAMILIARITY !== undefined ? f.TN_BIANCA_FAMILIARITY : f.BIANCA_FAMILIARITY; } },
         { who: function () { return "Shelly"; }, what: "Affection", max: 10, get: function (f) { return f.TN_SHELLY_AFFECTION; } },
         { who: function () { return "Shelly"; }, what: "Trust", max: 10, get: function (f) { return f.TN_SHELLY_TRUST; } },
-        { who: function () { return "Saendra"; }, what: "Affection", max: 100, get: function (f) { return f["SAENDRA AFFECTION"]; },
+        { met: function (f) { return known(f["SAEN MET AT THE BAR"]); }, who: function () { return "Saendra"; }, what: "Affection", max: 100, get: function (f) { return f["SAENDRA AFFECTION"]; },
           note: function (f) { var c = num(f.SAENDRA_MAX_AFFECTION); return c && c < 100 ? "capped at " + c + "% for now" : ""; } },
-        { who: function () { return "Pippa"; }, what: "Affection", max: 100, get: function (f) { return f.PIPPA_AFFECTION; } },
-        { who: function () { return "Penny"; }, what: "Affection", max: 100, get: function (f) { return f.PENNY_AFFECTION; } },
-        { who: function () { return nm("bess", "Bess"); }, what: "Affection", max: 100, get: function (f) { return f.BESS_AFFECTION; } },
-        { who: function () { return "Brandy"; }, what: "Affection", max: 100, get: function (f) { return f.BRANDY_AFFECTION; } },
-        { who: function () { return "Ellie"; }, what: "Affection", max: 100, get: function (f) { return f.NEPH_AFFECTION; } },
-        { who: function () { return "Busky"; }, what: "Affection", max: 200, get: function (f) { return f.BUSKY_AFFECTION; } },
-        { who: function () { return "Willow"; }, what: "Affection", max: 100, get: function (f) { return f.WILLOW_AFFECTION; } },
-        { who: function () { return "Tuuva"; }, what: "Affection", max: 100,
+        { met: function (f) { return known(f.PIPPA_AFFECTION); }, who: function () { return "Pippa"; }, what: "Affection", max: 100, get: function (f) { return f.PIPPA_AFFECTION; } },
+        { met: function (f) { return known(f.MET_PENNY); }, who: function () { return "Penny"; }, what: "Affection", max: 100, get: function (f) { return f.PENNY_AFFECTION; } },
+        { met: function (f) { return known(f.BESS_CONFIGURED); }, who: function () { return nm("bess", "Bess"); }, what: "Affection", max: 100, get: function (f) { return f.BESS_AFFECTION; } },
+        { met: function (f) { return known(f.MET_BRANDY); }, who: function () { return "Brandy"; }, what: "Affection", max: 100, get: function (f) { return f.BRANDY_AFFECTION; } },
+        { met: function (f) { return known(f.MET_ELLIE); }, who: function () { return "Ellie"; }, what: "Affection", max: 100, get: function (f) { return f.NEPH_AFFECTION; } },
+        { met: function (f) { return known(f.MET_BUSKY); }, who: function () { return "Busky"; }, what: "Affection", max: 200, get: function (f) { return f.BUSKY_AFFECTION; } },
+        { met: function (f) { return known(f.WILLOW_MET); }, who: function () { return "Willow"; }, what: "Affection", max: 100, get: function (f) { return f.WILLOW_AFFECTION; } },
+        { met: function (f) { return known(f.MET_TUUVA); }, who: function () { return "Tuuva"; }, what: "Affection", max: 100,
           get: function (f) { return f.TUUVA_AFFECTION === undefined ? undefined : P(function () { return window.tuuvaAffection(); }, f.TUUVA_AFFECTION); } },
-        { who: function () { return "Rivet"; }, what: "Affection", max: 20, get: function (f) { return f.RIVET_AFFECTION; } },
-        { who: function () { return "Chaurmine"; }, what: "Affection", max: 100, get: function (f) { return f.CHAURMINE_RELATIONSHIP; } },
-        { who: function () { return "Male naleen"; }, what: "Affection", max: 6, get: function (f) { return f.NALEEN_MATE_AFFECTION; },
+        { met: function (f) { return known(f.RIVET_MET); }, who: function () { return "Rivet"; }, what: "Affection", max: 20, get: function (f) { return f.RIVET_AFFECTION; } },
+        { met: function (f) { return known(f.MET_CHAURMINE); }, who: function () { return "Chaurmine"; }, what: "Affection", max: 100, get: function (f) { return f.CHAURMINE_RELATIONSHIP; } },
+        { met: function (f) { return num(f.TIMES_MET_MALE_NALEEN) > 0; }, who: function () { return "Male naleen"; }, what: "Affection", max: 6, get: function (f) { return f.NALEEN_MATE_AFFECTION; },
           note: function (f) { return num(f.NALEEN_MATE_AFFECTION) >= 6 ? "calls you his mate" : ""; } },
-        { who: function () { return nm("kiro", "Kiro"); }, what: "Trust", max: 100, get: function (f) { return f.KIRO_TRUST; } },
-        { who: function () { return "Fisianna"; }, what: "Trust", max: 100, get: function (f) { return f.FISI_TRUST; } },
-        { who: function () { return "Tessa"; }, what: "Trust", max: 100, get: function (f) { return f.TESSA_TRUST; } },
-        { who: function () { return "Sam"; }, what: "Trust", max: 100, get: function (f) { return f.SAM_TRUST; } },
-        { who: function () { return "Velika"; }, what: "Trust", max: 100, get: function (f) { return f.VELIKA_TRUST; } },
-        { who: function () { return "Kelly"; }, what: "Attraction", max: 100, get: function (f) { return f.KELLY_ATTRACTION; } },
-        { who: function () { return "Krym"; }, what: "Respect", max: 3, get: function (f) { return f.KRYM_RESPECT; } }
+        { met: function (f) { return known(f.KIRO_BAR_MET) || f["RESCUE KIRO FROM BLUEBALLS"] === 1; }, who: function () { return nm("kiro", "Kiro"); }, what: "Trust", max: 100, get: function (f) { return f.KIRO_TRUST; } },
+        { met: function (f) { return known(f.FISI_MET); }, who: function () { return "Fisianna"; }, what: "Trust", max: 100, get: function (f) { return f.FISI_TRUST; } },
+        { met: function (f) { return known(f.TESSA_MET); }, who: function () { return "Tessa"; }, what: "Trust", max: 100, get: function (f) { return f.TESSA_TRUST; } },
+        { met: function (f) { return known(f.MET_SAM); }, who: function () { return "Sam"; }, what: "Trust", max: 100, get: function (f) { return f.SAM_TRUST; } },
+        { met: function (f) { return known(f.VELIKA_MET); }, who: function () { return "Velika"; }, what: "Trust", max: 100, get: function (f) { return f.VELIKA_TRUST; } },
+        { met: function (f) { return known(f.KELLY_MET); }, who: function () { return "Kelly"; }, what: "Attraction", max: 100, get: function (f) { return f.KELLY_ATTRACTION; } },
+        { met: function (f) { return known(f.MET_KRYM); }, who: function () { return "Krym"; }, what: "Respect", max: 3, get: function (f) { return f.KRYM_RESPECT; } }
     ];
     function bondsHtml(f) {
         var rows = [];
         BONDS.forEach(function (b) {
+            // Only people Steele has met: many of these values get a starting number the first
+            // time the game asks for them (Kiro's trust starts at 40), so a value alone isn't enough.
+            if (b.met && !P(function () { return b.met(f); }, false)) return;
             var v = P(function () { return b.get(f); }, undefined);
             if (v === undefined || v === null || v === "") return;
             v = num(v);

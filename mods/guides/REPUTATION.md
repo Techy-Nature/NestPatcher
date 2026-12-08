@@ -25,6 +25,9 @@ is in), Saendra, Pippa, Penny, Bess, Brandy, Ellie, Busky, Willow, Tuuva, Rivet,
 the male naleen (affection), Kiro, Fisianna, Tessa, Sam and Velika (trust), Kelly (attraction)
 and Krym (respect). Shelly's affection and trust come from the Shelly Cure Quest mod. Anno, Kase,
 Azra and most other crew have no such value in the game, so they aren't listed.
+Someone only shows up once Steele has met them, by the game's own "met" flag for that
+character, since the game gives some of these a starting value before you meet them (Kiro's
+trust starts at 40).
 
 ## Steele Tech reputation
 
