@@ -8,6 +8,8 @@
  *   Dhaal zaibatsu favor     flags.BRIGHTWATER_PP, PARAGON_PP, UTOPIAN_PP (Zaibatsu Shindig)
  *   Orryx (Myrellion)        flags.ORRYX_REP          (game; honey deal)
  *   Stormguard (Uveto)       flags.STORMGUARD_HONOR   (game; 0 Inferior, 1 Equal, 2 Superior)
+ *   Cousin                   friend or rival (game: RIVAL_DANCE + FARROW_SAVED_CUZ), kissed,
+ *                            slept together, Taivra / Shineglass fates. Shown, not logged.
  *   Steele Tech              flags.TN_REP_STEELETECH  (this mod; starts at 0)
  *
  * Steele Tech reputation:
@@ -284,6 +286,29 @@
     // ------------------------------------------------------------------------------------
     function hdr(text) { return P(function () { return window.blockHeader(text, false); }, "\n\n<b>" + text + "</b>"); }
     function line(label, value) { return "\n<b>" + esc(label) + ":</b> " + value; }
+    // Your cousin. The game keeps no number here, only rival.isFriend(): both
+    // RIVAL_DANCE (danced at the Dhaal party) and FARROW_SAVED_CUZ === 1 (saved in the Gyre).
+    function yesNo(v) { return v ? "Yes" : "Not yet"; }
+    function cousinHtml(f) {
+        if (f.RIVALCONFIGURED === undefined) return "";
+        var r = P(function () { return window.rival; }, null);
+        var name = P(function () { return r.short; }, "") || "Your cousin";
+        var h = hdr("Cousin (" + esc(name) + ")");
+        var fate = f.COUSIN_EXECUTED !== undefined ? "Executed by Queen Taivra" :
+            f.COUSIN_EGGSLUT !== undefined ? "Handed over to Queen Taivra" :
+            f.SHINEGLASS_SOLD_OUT_CUZ ? "Sold out to the hyraxes on Shineglass" : "";
+        var friend = !!f.RIVAL_DANCE && num(f.FARROW_SAVED_CUZ) === 1;
+        h += line("Standing", fate ? fate : friend ? "Friend" : "Rival");
+        if (!fate) {
+            h += line("Danced at the Dhaal party", yesNo(f.RIVAL_DANCE));
+            h += line("Saved in the Gyre", yesNo(num(f.FARROW_SAVED_CUZ) === 1));
+            if (!friend) h += "\n<i>Both make " + esc(name) + " a friend: friendlier on the Shineglass train, and Recruit Cuz on Shineglass.</i>";
+        }
+        if (f.RIVAL_KISSED) h += line("Kissed", "Yes");
+        if (P(function () { return r.fucked(); }, false)) h += line("Slept together", "Yes");
+        return h + "\n";
+    }
+
     function pageHtml() {
         var f = F();
         if (!f) return "\n\nLoad a game first.";
@@ -294,6 +319,8 @@
         var st = steele();
         h += line("Reputation", plusMinus(st) + ", " + steeleLabel(st));
         h += "\n<i>How your father’s company sees its new owner. Hiring Anno and Kase, being kind to your crew and Steele Tech staff, and keeping your patience with your cousin raise it. Being hard on your crew and staff, or sending crew who have nowhere to go off the ship, lowers it.</i>\n";
+
+        h += cousinHtml(f);
 
         if (f.KIHAN_REPUTATION !== undefined) {
             any = true;

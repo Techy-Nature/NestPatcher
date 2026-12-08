@@ -13,6 +13,7 @@ last 40 changes. File: `TN_Reputation_v3.2.js` (no `.mod`, so it can't miss a pa
 | **Dhaal zaibatsu** | Dhaal | Your favor with Bright Water LLC., Paragon Inc. and Utopian Skies at the Zaibatsu Shindig. |
 | **Orryx** | Myrellion | The honey deal. |
 | **Stormguard** | Uveto | Honor: 0 Inferior, 1 Equal, 2 Superior. Winning fights raises it. |
+| **Cousin** | Anywhere | No number in the game: **Friend** once you've danced with them at the Dhaal party *and* saved them in the Gyre (friendlier on the Shineglass train, Recruit Cuz on Shineglass), **Rival** until then. Also shows whether you've kissed or slept together, and the Taivra or Shineglass endings. |
 
 A group shows up once the game has a value for it.
 
