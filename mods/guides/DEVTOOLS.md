@@ -38,7 +38,9 @@ the way Electron always did.
 
 On in `enabled.txt` by default; it stays hidden until Debug Mode is on. Needs `AndroidModMenu_v2.9.js`.
 
-With Debug Mode on, a **DEV** button floats above the **TN DEBUG** button. Tap it for the console:
+With Debug Mode on, a small **DEV** button sits in the top left corner, in the empty strip above the
+stats sidebar, across the screen from **TN DEBUG** (bottom right). Tap it for the console, which opens
+just right of the sidebar, so it covers neither the stats nor the TN DEBUG log:
 
 - Every console message (log, info, warn, error) and every uncaught error since the game started,
   including the ones from before you opened it. Errors are red, warnings yellow.
