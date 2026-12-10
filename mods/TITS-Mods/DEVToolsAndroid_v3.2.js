@@ -8,8 +8,12 @@
        pc.inventory.maxSlots or flags.TN_INV_MULT;
      - Clear and Copy buttons.
    It only shows while Debug Mode is on: Options > Android Mods > Debug Mode. Then a
-   floating DEV button sits above the TN DEBUG button. Debug Mode off: no button, nothing
-   to tap. Needs AndroidModMenu (it is the menu that has Debug Mode).
+   small DEV button sits in the top left corner, in the empty strip above the stats
+   sidebar, across the screen from TN DEBUG and its log (bottom right). The console opens
+   just right of the sidebar, so it covers neither the stats nor the TN DEBUG log. Debug
+   Mode off: no button, nothing to tap. Needs AndroidModMenu (it is the menu that has
+   Debug Mode).
+   Fix (Dec 10): the DEV button used to sit bottom right, on top of the TN DEBUG log.
    Desktop: does nothing. Use TN_DevTools_v3.2.mod there for the real DevTools.
    Turn it off by putting # in front of DEVToolsAndroid_v3.2.js in enabled.txt and patching again.
    Written by Claude at TechyNest's behest. */
@@ -183,7 +187,8 @@
 
     function buildPanel() {
         panel = document.createElement("div");
-        panel.style.cssText = "display:none;margin-bottom:6px;width:min(94vw,560px);box-sizing:border-box;background:var(--foregroundColorB,#2C3649);" +
+        // Fixed on its own: left and top are set by place(), just right of the stats sidebar.
+        panel.style.cssText = "display:none;position:fixed;left:10px;top:51px;width:min(94vw,560px);overflow:auto;box-sizing:border-box;background:var(--foregroundColorB,#2C3649);" +
             "border:1px solid var(--paleColor,#53677B);border-radius:7px;padding:9px;box-shadow:0 4px 14px var(--shadowColor,#202735);";
         var head = document.createElement("div");
         head.style.cssText = "display:flex;align-items:center;gap:6px;margin-bottom:6px;";
@@ -240,20 +245,63 @@
         if (!document.body) return;
         root = document.createElement("aside");
         root.id = "tn-devtools-widget";
-        root.style.cssText = "position:fixed;z-index:2147483646;bottom:150px;right:10px;color:var(--textColor,#fff);font:13px sans-serif;display:flex;flex-direction:column;align-items:flex-end;";
-        root.appendChild(buildPanel());
+        // Top left, across the screen from TN DEBUG (bottom right). place() fine-tunes it.
+        root.style.cssText = "position:fixed;z-index:2147483646;top:6px;left:10px;color:var(--textColor,#fff);font:13px sans-serif;";
         var toggle = document.createElement("button");
         toggle.type = "button";
         toggle.textContent = "DEV";
         toggle.setAttribute("aria-label", "TN DevTools console");
-        toggle.style.cssText = "background:var(--highlightColor,#8D31B0);color:var(--textColor,#fff);border:2px solid var(--focusColor,#00F5EF);border-radius:7px;padding:8px 10px;font:600 12px sans-serif;";
+        toggle.style.cssText = "display:block;background:var(--highlightColor,#8D31B0);color:var(--textColor,#fff);border:2px solid var(--focusColor,#00F5EF);border-radius:7px;padding:6px 10px;font:600 12px sans-serif;line-height:1.2;";
         toggle.addEventListener("click", function () {
             var open = panel.style.display === "none";
             panel.style.display = open ? "block" : "none";
-            if (open) list.scrollTop = list.scrollHeight;
+            if (open) { place(); list.scrollTop = list.scrollHeight; }
         });
         root.appendChild(toggle);
+        root.appendChild(buildPanel());
         document.body.appendChild(root);
+        place();
+    }
+
+    // The game's stats sidebar on the left (level, stats, minimap, Z X C V).
+    function sidebarBox() {
+        try {
+            var bar = document.querySelector(".leftSideBar");
+            if (!bar) return null;
+            var box = bar.getBoundingClientRect();
+            return box.width > 0 && box.height > 0 ? box : null;
+        } catch (e) { return null; }
+    }
+
+    // The button goes in the empty strip above the sidebar (the game leaves about 50px
+    // there). If the sidebar starts too high for that, it goes at the top just right of
+    // the sidebar instead. The console opens right of the sidebar, under the strip, so
+    // it never covers the stats, the minimap (the Fly mod's wings button) or Z X C V,
+    // and stays clear of the TN DEBUG log on the right.
+    function place() {
+        if (!root) return;
+        var bar = sidebarBox();
+        var toggle = root.firstChild;
+        var tall = toggle ? toggle.offsetHeight || 32 : 32;
+        var left = 10, top = 6;
+        if (bar) {
+            if (bar.top >= tall + 8) {
+                left = Math.max(4, Math.round(bar.left) + 6);
+                top = Math.max(2, Math.round((bar.top - tall) / 2));
+            } else {
+                left = Math.ceil(bar.right) + 8;
+            }
+        }
+        root.style.left = left + "px";
+        root.style.top = top + "px";
+        if (!panel) return;
+        var panelLeft = bar ? Math.ceil(bar.right) + 14 : 10;
+        var panelTop = Math.max(51, top + tall + 6);
+        var room = (window.innerWidth || 800) - panelLeft - 14;
+        panel.style.left = panelLeft + "px";
+        panel.style.top = panelTop + "px";
+        panel.style.width = Math.max(240, Math.min(560, room)) + "px";
+        panel.style.maxHeight = Math.max(160, (window.innerHeight || 600) - panelTop - 12) + "px";
     }
 
     function hide() {
@@ -272,8 +320,9 @@
     function tick() {
         if (stopped) return;
         if (window.tnModMenuKind === "desktop") { stopped = true; hide(); return; }
-        if (debugOn()) show(); else if (root) hide();
+        if (debugOn()) { show(); place(); } else if (root) hide();
     }
+    window.addEventListener("resize", function () { place(); });
     setInterval(tick, 1000);
     tick();
 
