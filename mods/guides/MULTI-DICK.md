@@ -14,7 +14,7 @@ that mod's other scenes. With three or more cocks, the extra ones get their own 
 | `TN_BiancaExtras_v3.2.js` | `TN_BiancaExtras_v3.1.js` |
 | `TN_AnnoBianca_v3.3.js` | `TN_AnnoBianca_v3.1.js` or `_v3.2.js` |
 | `TN_AnyxineLeads_v3.2.js` | `TN_AnyxineLeads_v3.1.js` |
-| `TN_AzraNoCock_v3.2.js` | `TN_AzraNoCock_v3.1.js` |
+| `TN_AzraNoCock_v3.3.js` | `TN_AzraNoCock_v3.1.js` or `_v3.2.js` |
 | `TN_OlympiaLoyalty_v3.2.js` | `TN_OlympiaLoyalty_v3.1.js` |
 | `StephIrson_v3.2.js` | `StephIrson_v2.9.js` |
 | `TN_BreastBoobily_v3.2.js` (same name, replace it) | |

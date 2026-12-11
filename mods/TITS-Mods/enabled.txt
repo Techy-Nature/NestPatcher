@@ -102,7 +102,7 @@ TN_TITSI_v3.2.mod
 TN_ClothingSlot_v3.2.mod
 TN_ClothingSlot_v3.2.js
 TN_AzraNoCock_v3.1.mod
-TN_AzraNoCock_v3.2.js
+TN_AzraNoCock_v3.3.js
 TN_AzraStudLeave_v3.2.mod
 TN_AzraStudLeave_v3.2.js
 TN_RealBeaks_v3.2.mod
