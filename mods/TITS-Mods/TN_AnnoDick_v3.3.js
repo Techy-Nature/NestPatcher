@@ -21,7 +21,8 @@
        anno_dick_uniform  her Steele Tech uniform with the bulge (instead of "ANNO")
        anno_dick_nude     nude with her dick and balls (instead of "ANNO_NUDE")
        anno_dick_pet      nude with her dick, a collar and a leash (her nude picture in the
-                          game's petplay scenes: Pet Play and Walk Me)
+                          game's petplay scenes: Pet Play and Walk Me, when she's alone on
+                          screen; with Kase or anyone else beside her it's the plain nude one)
      Her huskar form, maid outfit and casual clothes keep the game's pictures (no edited art
      for those yet). Setting: Edited art (the default) or Game art.
    - Flags: TN_ANNO_DICK (1 = she has it), TN_ANNO_DICK_BODY (her balls before, as text, for
@@ -30,6 +31,9 @@
      already has her dick, she keeps it, the text and pictures keep working, and Remove Dick
      stays in her menu, so nothing breaks. Remove the mod only after Remove Dick: her body
      change is in your save.
+
+   Anno & Bianca (TN_AnnoBianca_v3.3.js) reads window.tnAnnoDick.on() and .color(), so its
+   threesomes and Kase's foursome have her dick in them too.
 
    Needs TN_AnnoDick_v3.3.mod (puts the buttons in her crew menu and her Sex menu).
    Written by Claude at TechyNest's behest. */
@@ -177,7 +181,9 @@
     }
     // The game's petplay scenes with Anno (HugsAlright's Pet Play, William's Walk Me) call
     // anno.showAll(true) and then author(...). We remember the author so her nude picture can
-    // be the collar-and-leash one in those scenes.
+    // be the collar-and-leash one in those scenes. HugsAlright also wrote Kase's threesome
+    // with Anno, so the collar picture is only used while Anno is alone on screen; the bust
+    // list is checked again after every showBust/addBust (refreshBusts).
     var lastAuthor = "";
     function petScene() { return lastAuthor === "William" || lastAuthor === "HugsAlright"; }
     function swapBust(args, r) {
@@ -212,7 +218,8 @@
     function refreshBusts() {
         var ui = window.ui;
         if (!ui || !ui.state || !Array.isArray(ui.state.busts) || !on() || settings.bust === "game") return;
-        var want = petScene() ? "ANNO_DICK_PET" : "ANNO_DICK_NUDE", changed = false;
+        var alone = ui.state.busts.length === 1;
+        var want = petScene() && alone ? "ANNO_DICK_PET" : "ANNO_DICK_NUDE", changed = false;
         var list = ui.state.busts.map(function (n) {
             if ((n === "ANNO_DICK_NUDE" || n === "ANNO_DICK_PET") && n !== want && useArt(want.toLowerCase())) {
                 changed = true;
@@ -223,6 +230,20 @@
         if (!changed) return;
         ui.state.busts = list;
         if (typeof ui.render === "function") ui.render();
+    }
+    function hookShowBust(key) {
+        var o = window[key];
+        if (typeof o !== "function") return false;
+        for (var w0 = o; w0; w0 = w0.__tnOriginal) if (w0.__tnAnnoDick) return true;
+        var w = function () {
+            var r = o.apply(this, arguments);
+            P(function () { refreshBusts(); return true; });
+            return r;
+        };
+        w.__tnAnnoDick = true;
+        w.__tnOriginal = o;
+        window[key] = w;
+        return true;
     }
     function hookAuthor() {
         var o = window.author;
@@ -565,18 +586,21 @@
         if (tries < 240) setTimeout(function () { waitForModMenu(tries + 1); }, 500);
     })(0);
 
-    // Hooks that need the game loaded: output(), author() and Anno's bust. window.anno only
+    // Hooks that need the game loaded: output(), author(), showBust()/addBust() and Anno's bust. window.anno only
     // exists once a save is loaded or a new game starts, so keep checking (each check is cheap
     // and does nothing once the hooks are in).
     function tryHooks() {
         var a = P(hookOutput, false), b = P(hookAuthor, false), c = P(hookBust, false);
-        return a && b && c;
+        var d = P(function () { return hookShowBust("showBust"); }, false), e = P(function () { return hookShowBust("addBust"); }, false);
+        return a && b && c && d && e;
     }
     tryHooks();
     setInterval(tryHooks, 1000);
 
     window.tnAnnoDick = {
         on: on,
+        color: color,
+        inches: inches,
         crewSlot: crewSlot,
         sexSlot: sexSlot,
         settings: function () { return { bust: settings.bust }; },

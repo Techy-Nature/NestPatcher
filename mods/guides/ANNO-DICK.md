@@ -45,7 +45,20 @@ While she has it, her Sex menu has **Her Dick** (slot 12):
 - Her **Appearance** mentions her cock, its knot and her balls.
 - The game's **Walk Me** scenes use their own "she has a cock" text, and the few lines there that
   call it "sapphire" use its real color instead.
-- Other mods' Anno scenes (Anno & Bianca, the Kase threesomes) don't mention it.
+- **Anno & Bianca** (`TN_AnnoBianca_v3.3.js`) uses it in all four of its scenes:
+  - **Fluff Sandwich:** Anno feeds it to Steele instead of sitting on Steele's face. On her turn
+    she fucks Steele's pussy if Steele has no cock; if Steele has one, she rides it and her own
+    cock goes off on Steele's belly.
+  - **Stack 'Em:** it's trapped between Anno's belly and Bianca's, and Bianca strokes it. If
+    Steele has no cock, Anno takes turns with Bianca's pussy and Steele's and finishes in one.
+  - **Daisy Chain** (Kase's **Group sex? > Anno & Bianca**): Kase sucks it while Anno sits on
+    Bianca's face. When Steele rides Kase, Anno takes Steele's ass (a naga Steele strokes it with
+    their tail instead).
+  - **Double Stack:** it's trapped between the girls' bellies.
+  - Bianca and Kase each say something about it the first time they see it.
+- Kase's own **Anno** threesome (the game's scene) keeps its text, but now shows her plain nude
+  picture next to Kase instead of the collar-and-leash one.
+- Other mods' Anno scenes don't mention it.
 
 ## Settings
 
@@ -55,7 +68,8 @@ Options > **Android Mods** / **TN Mod Settings** > **Anno's Dick**.
   **Remove Dick** still shows, and her text and pictures keep working.
 - **Pictures:** while she has it, the mod shows Nest's edited art (stored inside
   `TN_AnnoDick_v3.3.js`): her Steele Tech uniform with the bulge, nude with her dick, and a
-  collar-and-leash version for the game's petplay scenes (**Pet Play** and **Walk Me**). Her
+  collar-and-leash version for the game's petplay scenes (**Pet Play** and **Walk Me**, while
+  she's alone on screen). Her
   huskar form, maid outfit and casual clothes keep the game's pictures. Switch it to **Game art**
   to use the game's own pictures everywhere.
 
@@ -70,12 +84,14 @@ has it, she keeps it and the game's own **Walk Me** scenes keep describing it.
 - `flags.TN_ANNO_DICK_BODY` holds her balls from before, as JSON, for Remove Dick.
 - `flags.TN_ANNO_DICK_TIMES` counts how many times she's grown it; `flags.TN_ANNO_BONED` counts
   Give Bone.
-- `window.tnAnnoDick.on()` tells you whether she has it right now.
+- `window.tnAnnoDick.on()` tells you whether she has it right now; `.color()` and `.inches()`
+  give its color and length for your own text.
 - Her busts become `ANNO_DICK_UNIFORM`, `ANNO_DICK_NUDE` and `ANNO_DICK_PET`, shown through the
   game's custom-bust feature (`flags.artistOverrides` / `flags.pathOverrides`). Your own custom art
   for those names wins.
 - Text is rewritten through `window.output`, only while `on()` is true. The collar-and-leash
-  picture follows `window.author` (HugsAlright's Pet Play and William's Walk Me).
+  picture follows `window.author` (HugsAlright's Pet Play and William's Walk Me) and is only used
+  while Anno is the only bust on screen, checked again after every `showBust`/`addBust`.
 - The `.mod` puts `window.tnAnnoDick.crewSlot(12, <Sex menu>)` after her crew menu's **Sex**
   button and `window.tnAnnoDick.sexSlot(12, <Walk Me>)` before her Sex menu's **Walkies?**
   button, so it doesn't touch the text that Anno & Bianca or Roo Crew patch.
