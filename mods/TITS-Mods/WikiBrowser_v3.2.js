@@ -18,7 +18,12 @@
    header: "Wiki" opens the wiki, and while you read an entry (e.g. Gabilani) a
    "Look up: Gabilani" button searches the wiki for it. If the sidebar isn't shown, the
    Wiki button goes in the empty slot of the Codex's bottom menu (next to Appearance).
-   The same Android Mods switch (Wiki Browser) turns the Info and Codex buttons on and off. */
+   The same Android Mods switch (Wiki Browser) turns the Info and Codex buttons on and off.
+   Revision 6 (Modv3.2): the search box takes typing again. Every key pressed in the wiki
+   also reached the game's own keyboard shortcuts, which pulled the box out of focus after
+   each letter, so you had to tap the box again for every letter. Key presses inside the
+   wiki now stay in the wiki, and if the box still loses focus right after a letter
+   (without you tapping somewhere), it gets it back. */
 (function () {
     if (window.__tnWikiBrowserLoaded) return;
     window.__tnWikiBrowserLoaded = true;
@@ -115,7 +120,8 @@
             + '<button type="button" data-wiki="back">Back</button>'
             + '<button type="button" data-wiki="forward">Forward</button>'
             + '<button type="button" data-wiki="home">Home</button>'
-            + '<input data-wiki="query" type="text" placeholder="Search the wiki">'
+            + '<input data-wiki="query" type="text" placeholder="Search the wiki"'
+            + ' autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">'
             + '<button type="button" data-wiki="go">Search</button>'
             + '<button type="button" data-wiki="close">Close</button>'
             + '</div>'
@@ -152,12 +158,48 @@
             var text = query.value.trim();
             go(text ? SEARCH + encodeURIComponent(text) : HOME);
         };
-        query.addEventListener("keydown", function (event) {
-            if (event.key === "Enter") root.querySelector("[data-wiki=go]").click();
-        });
         root.querySelector("[data-wiki=close]").onclick = closeWiki;
-        root.addEventListener("keydown", function (event) {
-            if (event.key === "Escape") closeWiki();
+
+        // Keys pressed in the wiki stay in the wiki. Without this, every letter typed in the
+        // search box also reached the game's keyboard shortcuts, which took the box out of
+        // focus, so only one letter went in per tap.
+        var lastKeyAt = 0;
+        ["keydown", "keyup", "keypress"].forEach(function (type) {
+            root.addEventListener(type, function (event) {
+                event.stopPropagation();
+                if (event.target === query) lastKeyAt = Date.now();
+                if (type !== "keydown") return;
+                if (event.key === "Escape" || event.key === "Esc") {
+                    event.preventDefault();
+                    closeWiki();
+                } else if (event.key === "Enter" && event.target === query) {
+                    event.preventDefault();
+                    root.querySelector("[data-wiki=go]").click();
+                }
+            });
+        });
+        // Android's on-screen keyboard sends text through "input" events; keep those in too.
+        query.addEventListener("input", function (event) {
+            event.stopPropagation();
+            lastKeyAt = Date.now();
+        });
+
+        // Backup: if something still pulls focus out of the box right after a letter, and you
+        // didn't tap anywhere, put it back so you can keep typing.
+        var lastPointerAt = 0;
+        root.addEventListener("pointerdown", function () { lastPointerAt = Date.now(); }, true);
+        query.addEventListener("blur", function () {
+            var typedAt = lastKeyAt;
+            setTimeout(function () {
+                if (!root.isConnected) return;
+                var active = document.activeElement;
+                if (active === query || active === frame) return;          // still typing, or reading the page
+                if (active && active !== document.body && root.contains(active)) return; // a wiki button
+                if (Date.now() - typedAt > 600) return;                    // not right after a letter
+                if (lastPointerAt >= typedAt) return;                      // you tapped somewhere
+                try { query.focus({ preventScroll: true }); } catch (err) { query.focus(); }
+                debug('Search box focus restored after typing');
+            }, 0);
         });
         debug('Wiki opened');
     }
@@ -464,7 +506,7 @@
         openWiki(targetUrl(what));
         return true;
     };
-    window.TnWikiBrowser.version = '2.8';
+    window.TnWikiBrowser.version = '3.2';
     window.TnWikiBrowser.status = function () { return status(); };
     window.tnWikiEnabled = function () { return enabled(); };
 
@@ -494,7 +536,7 @@
         new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
         setInterval(schedule, 800);
         schedule();
-        setTimeout(function () { debug('Loaded v2.8 (Info and Codex buttons)'); }, 4000);
+        setTimeout(function () { debug('Loaded v3.2 (Info and Codex buttons)'); }, 4000);
     }
 
     waitForModMenu();
