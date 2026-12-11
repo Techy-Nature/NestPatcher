@@ -1,6 +1,7 @@
 Name: Bimbo-Sub Siegwulfe
 Author: Neston
-# TN_SiegwulfeSub - NestPatcher mod (TiTS 0.9.168), Modv2.9 (collar scene flipped in Modv3.0)
+# TN_SiegwulfeSub - NestPatcher mod (TiTS 0.9.169), Modv2.9 (collar scene flipped in Modv3.0)
+# Modv3.3: a sub Siegwulfe calls Steele by the name you picked on a save you just loaded too.
 # Dr. Badger can flip your bimbo-domme Siegwulfe's code around: same body, same stats, same
 # hardlight cock, but now she's the one who's infatuated. She's submissive to Steele and
 # nobody else, and anyone who threatens Steele gets a faceful of her whip-tail.
@@ -126,6 +127,30 @@ addDisabledButton(1,"Ovilium","Give Ovilium","You need 10 bottles of Ovilium and
 Add Javascript:
 (function () {
     "use strict";
+
+    // The game gives each character its own copy of its methods when it makes them
+    // (window.autobind), so a hook on the shared class misses characters that already
+    // exist, like the ones from the save that was just loaded. Those copies get the
+    // same hook here. Characters made later copy the hooked class, so they need nothing.
+    function hookOwnCopies(proto, name, make, mark) {
+        var list = [];
+        try { list.push(window.pc); } catch (err) {}
+        try { var cs = window.chars || {}; for (var k in cs) list.push(cs[k]); } catch (err) {}
+        list.forEach(function (o) {
+            try {
+                if (!o || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, name)) return;
+                var p = Object.getPrototypeOf(o);
+                while (p && !Object.prototype.hasOwnProperty.call(p, name)) p = Object.getPrototypeOf(p);
+                if (p !== proto) return;   // their own class has its own version of it
+                var own = o[name];
+                if (typeof own !== "function" || own[mark]) return;
+                var w = make(own);
+                var fixed = function () { return w.apply(o, arguments); };
+                fixed[mark] = true;
+                o[name] = fixed;
+            } catch (err) {}
+        });
+    }
     if (window.__tnWulfeSubLoaded) return;
     window.__tnWulfeSubLoaded = true;
 
@@ -173,8 +198,10 @@ Add Javascript:
         var proto = Object.getPrototypeOf(wulfe);
         while (proto && !Object.prototype.hasOwnProperty.call(proto, "pcname")) proto = Object.getPrototypeOf(proto);
         if (!proto) return false;
-        var orig = proto.pcname;
-        proto.pcname = function () { return subOn() ? callName() : orig.apply(this, arguments); };
+        var make = function (orig) { return function () { return subOn() ? callName() : orig.apply(this, arguments); }; };
+        proto.pcname = make(proto.pcname);
+        proto.pcname.__tnWulfeSub = true;
+        hookOwnCopies(proto, "pcname", make, "__tnWulfeSub");
         pcnamePatched = true;
         return true;
     }

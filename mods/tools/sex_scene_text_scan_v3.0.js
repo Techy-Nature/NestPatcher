@@ -2,7 +2,7 @@
 "use strict";
 /*
  * sex_scene_text_scan_v3.0.js  -  makes TN_SexGalleryText_v3.0.js, the optional full-text
- * add-on for the Sex Scene Gallery (TN_SexGallery_v2.9.js).
+ * add-on for the Sex Scene Gallery (TN_SexGallery_v3.3.js).
  *
  * What it does
  *   Runs the gallery scanner (sex_scene_scan_v2.9.js, which must sit next to this file) to
@@ -574,7 +574,7 @@ function main() {
   const outName = opts.out || DEFAULT_OUT;
   const body = "/* TN Sex Scene Gallery: full scene text add-on (Modv" + VERSION + ")\n" +
     "   Made by mods/tools/sex_scene_text_scan_v" + VERSION + ".js from TiTS " + (version || "?") + " on " + new Date().toISOString().slice(0, 10) + ".\n" +
-    "   " + ids.length + " scenes, packed. Needs TN_SexGallery_v2.9.js and TN_SexGalleryScenes_v2.9.js made from the same game version.\n" +
+    "   " + ids.length + " scenes, packed. Needs TN_SexGallery_v3.3.js and TN_SexGalleryScenes_v2.9.js made from the same game version.\n" +
     "   Leave this file out of enabled.txt for the lite pack (summaries and openings only). */\n" +
     "window.TN_SEX_GALLERY_TEXT = {format:1,game:" + JSON.stringify(version) + ",count:" + ids.length + ",index:" + JSON.stringify(index) +
     ",chunks:[\n" + chunks.map((c) => JSON.stringify(c)).join(",\n") + "]};\n" +

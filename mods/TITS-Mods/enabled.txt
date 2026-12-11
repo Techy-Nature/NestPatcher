@@ -13,7 +13,7 @@ TN_Changelog_v3.2.js
 NoDickLimits_v2.4.js
 DrakoHornitol_v2.4.mod
 DragoHornitol_v2.5.mod
-Stella_v2.5.js
+Stella_v3.3.js
 Stella_v2.7.mod
 OverqueenRecruit_v2.5.mod
 TN_taur-naga_gates.mod
@@ -34,7 +34,7 @@ TN_QuadWingPop_v2.4.mod
 TN_ShellyFamily_v2.4.mod
 TN_ShellyFamilyBusts.js
 TN_TattooParlor_v3.2.mod
-TN_BustGenderFilter_v3.0.js
+TN_BustGenderFilter_v3.3.js
 TN_taur-naga_text_v3.2.mod
 TN_CombatHooks.mod
 StephIrson_v2.7.mod
@@ -50,7 +50,7 @@ TN_Goopleroozer_v3.2.mod
 TN_Goopleroozer_v3.2.js
 TN_DaneCrew_v2.8.mod
 TN_SexGalleryScenes_v2.9.js
-TN_SexGallery_v2.9.js
+TN_SexGallery_v3.3.js
 TN_SexGalleryText_v3.0.js
 TN_QuadBatPop_v2.8.mod
 TN_QuadDracoPop_v2.8.mod
@@ -58,16 +58,16 @@ TN_Holoboard_v2.8.mod
 TN_SaveFixer_v2.8.js
 TN_HandSoRedemption_v2.9.mod
 TN_ResDeckFountain_v3.2.mod
-TN_SiegwulfeSub_v3.0.mod
-TN_FlashbackVisor_v2.9.mod
-TN_SceneText_v2.9.js
+TN_SiegwulfeSub_v3.3.mod
+TN_FlashbackVisor_v3.3.mod
+TN_SceneText_v3.3.js
 TN_OfflineGuard_v2.9.mod
 TN_DaneDating_v2.9.js
 TN_BiancaExtras_v3.0.mod
 TN_BiancaExtras_v3.2.js
 TN_BiancaClinic_v2.9.mod
 TN_BiancaClinic_v2.9.js
-TN_SteelePronouns_v2.9.js
+TN_SteelePronouns_v3.3.js
 TN_SteeleBody_v2.9.js
 TN_ShekkaGeneTalk_v3.0.mod
 TN_ShekkaGeneTalk_v3.0.js
@@ -95,18 +95,18 @@ TN_AnnoBianca_v3.1.mod
 TN_AnnoBianca_v3.3.js
 TN_AnnoDick_v3.3.mod
 TN_AnnoDick_v3.3.js
-TN_NudePlayerImage_v3.1.js
-TN_HeatRutCycle_v3.2.js
+TN_NudePlayerImage_v3.3.js
+TN_HeatRutCycle_v3.3.js
 TN_CleanWipes_v3.1.js
 TN_TITSI_v3.2.mod
 TN_ClothingSlot_v3.2.mod
 TN_ClothingSlot_v3.2.js
 TN_AzraNoCock_v3.1.mod
-TN_AzraNoCock_v3.2.js
+TN_AzraNoCock_v3.3.js
 TN_AzraStudLeave_v3.2.mod
 TN_AzraStudLeave_v3.2.js
 TN_RealBeaks_v3.2.mod
-TN_RealBeaks_v3.2.js
+TN_RealBeaks_v3.3.js
 # TN_DevTools_v3.2.mod   (desktop only, for modders: DevTools in a separate window while Options > TN Mod Settings > Debug Mode is on; remove the # on Windows, Linux and Mac; leave it off on Android)
 DEVToolsAndroid_v3.2.js
 TN_InventorySize_v3.2.mod
@@ -128,3 +128,5 @@ TN_AnusAsVagina_v3.2.js
 TN_QuestHelper_v3.2.mod
 TN_QuestHelper_v3.2.js
 TN_Reputation_v3.2.js
+TN_DryadSeed_v3.3.mod
+TN_DryadSeed_v3.3.js

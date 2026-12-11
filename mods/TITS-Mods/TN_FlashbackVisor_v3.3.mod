@@ -1,6 +1,8 @@
 Name: Flashback Visor
 Author: Neston
-# TN_FlashbackVisor - NestPatcher mod (TiTS 0.9.168), Modv2.9
+# TN_FlashbackVisor - NestPatcher mod (TiTS 0.9.169), Modv3.3
+# v3.3: sex scenes and loads on a save you just loaded are remembered too (before, only after
+#   a restart or a second load).
 # A VR visor that replays the battles and sex scenes Steele has already been through.
 #   - Sold by Zenn at the Mindstream VR den on Dhaal (Paragon Playground) and by Luca at her
 #     VR booths on Canadia Station. 5,000 credits. It's a key item.
@@ -19,7 +21,7 @@ Author: Neston
 #   - Each memory you relive takes one hour (a Both memory's fight and sex share that hour).
 #   - Copy Text / Save Text on a memory (sex or fight) and Save All in the visor menu: the full
 #     scene text as .rtf (bold and italics kept), or a .zip with a folder per character. Needs
-#     TN_SceneText_v2.9.js (Scene Text Saver), which records the full text. Works on every build.
+#     TN_SceneText_v3.3.js (Scene Text Saver), which records the full text. Works on every build.
 #     Scene Backup shows the copy of those scenes packed inside the save (Base64), to copy or paste.
 #   - Menus: Sex (Sub or Domme -> who -> what went where -> the memory), Battle (who -> the
 #     fight), Both (a fight and the sex right after it). Every fight memory remembers whether
@@ -59,6 +61,30 @@ addDisabledButton(2,"Broken Visor","Broken Visor","Despite the heavy discount, y
 Add Javascript:
 (function () {
     "use strict";
+
+    // The game gives each character its own copy of its methods when it makes them
+    // (window.autobind), so a hook on the shared class misses characters that already
+    // exist, like the ones from the save that was just loaded. Those copies get the
+    // same hook here. Characters made later copy the hooked class, so they need nothing.
+    function hookOwnCopies(proto, name, make, mark) {
+        var list = [];
+        try { list.push(window.pc); } catch (err) {}
+        try { var cs = window.chars || {}; for (var k in cs) list.push(cs[k]); } catch (err) {}
+        list.forEach(function (o) {
+            try {
+                if (!o || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, name)) return;
+                var p = Object.getPrototypeOf(o);
+                while (p && !Object.prototype.hasOwnProperty.call(p, name)) p = Object.getPrototypeOf(p);
+                if (p !== proto) return;   // their own class has its own version of it
+                var own = o[name];
+                if (typeof own !== "function" || own[mark]) return;
+                var w = make(own);
+                var fixed = function () { return w.apply(o, arguments); };
+                fixed[mark] = true;
+                o[name] = fixed;
+            } catch (err) {}
+        });
+    }
     if (window.__tnFbvLoaded) return;
     window.__tnFbvLoaded = true;
 
@@ -496,9 +522,12 @@ Add Javascript:
     }
     function wrapMethod(owner, name, before) {
         if (!owner || typeof owner[name] !== "function" || owner[name].__tnFbv) return;
-        var orig = owner[name];
-        var w = marks(orig, function () { try { before(this, arguments); } catch (err) {} return orig.apply(this, arguments); });
+        var make = function (orig) {
+            return marks(orig, function () { try { before(this, arguments); } catch (err) {} return orig.apply(this, arguments); });
+        };
+        var w = make(owner[name]);
         try { owner[name] = w; } catch (err) { try { Object.defineProperty(owner, name, { value: w, writable: true, configurable: true }); } catch (err2) {} }
+        hookOwnCopies(owner, name, make, "__tnFbvOwn");
     }
     var LOADS = { loadInCunt: "cunt", loadInAss: "ass", loadInMouth: "mouth", loadInNipples: "nipples", loadInTailCunt: "tailcunt" };
     var creatureDone = false;
@@ -912,9 +941,9 @@ Add Javascript:
 
     /* ---------- Replay a sex memory ---------- */
 
-    /* ---------- Copy / save scene text (needs TN_SceneText_v2.9.js) ---------- */
+    /* ---------- Copy / save scene text (needs TN_SceneText_v3.3.js) ---------- */
     function ST() { var t = window.tnSceneText; return t && typeof t.exportZip === "function" && (!t.on || t.on()) ? t : null; }
-    var NEED_ST = "Needs the Scene Text Saver mod (TN_SceneText_v2.9.js) turned on.";
+    var NEED_ST = "Needs the Scene Text Saver mod (TN_SceneText_v3.3.js) turned on.";
     function memRec(m) {
         return { kind: "sex", chars: (m.who || []).slice(), title: m.ti || ("Memory, Day " + dayOf(m.d)), pages: String(m.txt || "").split(DIV),
             d: m.d, loc: m.loc, busts: m.bu || [], pc: (pc && pc.short) || "Steele" };

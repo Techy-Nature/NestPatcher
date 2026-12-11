@@ -1,4 +1,6 @@
-/* TN HeatRutCycle for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
+/* TN HeatRutCycle for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   v3.3: after you load a second save (or start a new game) in the same session, the
+   Sterilex pause and the crew cycles keep working. Before, they stopped until a restart.
    A J'ejune Pharmaceutical pill that gives Steele, or one of your crew, the natural heat and
    rut cycle that the Dreadscale Behemoths on Phaedra have.
 
@@ -140,20 +142,21 @@
     }
 
     // Wrap the player's own perk updates, so a pill cycle waits out Sterilex instead of
-    // being lost to it. Runs once the player's class is loaded.
-    var hooked = false;
+    // being lost to it. The game gives each Steele its own copy of these, so every new Steele
+    // (a loaded save, a new game) gets hooked again.
+    var hookedPc = null;
     function ownerOf(obj, key) {
         var p = obj;
         while (p && !Object.prototype.hasOwnProperty.call(p, key)) p = Object.getPrototypeOf(p);
         return p || null;
     }
     function hook() {
-        if (hooked) return true;
         var pc = PC();
         if (!pc || typeof pc.updateHeatPerk !== "function" || typeof pc.updateRutPerk !== "function") return false;
+        if (pc === hookedPc) return true;
         var heatOwner = ownerOf(pc, "updateHeatPerk"), rutOwner = ownerOf(pc, "updateRutPerk"), timeOwner = ownerOf(pc, "processTime");
         if (!heatOwner || !rutOwner || !timeOwner) return false;
-        if (heatOwner.updateHeatPerk.__tnHrc) { hooked = true; return true; }
+        if (heatOwner.updateHeatPerk.__tnHrc) { hookedPc = pc; return true; }
         var origHeat = heatOwner.updateHeatPerk, origRut = rutOwner.updateRutPerk, origTime = timeOwner.processTime;
         var heat = function (days, minutes) {
             if (this === window.pc && modOn() && settings.sterilexPause && F().TN_HRC_HEAT === 1 &&
@@ -174,14 +177,15 @@
         heatOwner.updateHeatPerk = heat;
         rutOwner.updateRutPerk = rut;
         if (!origTime.__tnHrc) timeOwner.processTime = time;
-        hooked = true;
+        hookedPc = pc;
         dbg("hooked the player's heat/rut cycle and time");
         return true;
     }
-    (function waitForPlayer(tries) {
-        if (hook()) return;
-        if (tries < 2400) setTimeout(function () { waitForPlayer(tries + 1); }, 500);
-    })(0);
+    // Checked every second for good: cheap while Steele stays the same.
+    (function waitForPlayer() {
+        try { hook(); } catch (err) { dbg("hook failed: " + (err && err.message || err)); }
+        setTimeout(waitForPlayer, 1000);
+    })();
 
     // ---------------------------------------------------------------------------
     // Crew: a cycle the mod runs, using the game's own Heat and Rut statuses

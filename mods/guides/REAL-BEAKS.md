@@ -1,7 +1,7 @@
 # Real Beaks
 
 Makes a beak a **real beak**, not a muzzle shaped like one. Files: `TN_RealBeaks_v3.2.mod` +
-`TN_RealBeaks_v3.2.js` (first Modv3.2 mod). `TN_PhoenixThunderbird_v3.2.js` replaces
+`TN_RealBeaks_v3.3.js` (delete an older `TN_RealBeaks_v3.2.js`). `TN_PhoenixThunderbird_v3.2.js` replaces
 `TN_PhoenixThunderbird_v2.5.js` (delete the old one) so its beak change uses the new text too.
 
 ## What the game does without it
@@ -40,7 +40,7 @@ Options > **Android Mods** / **TN Mod Settings** > **Real Beaks**:
 
 ## Install
 
-1. Copy `TN_RealBeaks_v3.2.mod`, `TN_RealBeaks_v3.2.js` and `TN_PhoenixThunderbird_v3.2.js` into
+1. Copy `TN_RealBeaks_v3.2.mod`, `TN_RealBeaks_v3.3.js` and `TN_PhoenixThunderbird_v3.2.js` into
    your `nestmods` folder (Android: `TITS-Modding/mods`).
 2. Delete `TN_PhoenixThunderbird_v2.5.js`.
 3. Use the pack's `enabled.txt`, or add the two RealBeaks lines and change the Phoenix line.

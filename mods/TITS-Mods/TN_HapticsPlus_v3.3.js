@@ -315,23 +315,17 @@
         return orig.stop.apply(this, arguments);
     }
 
-    // Wraps showBust once. Other mods wrap it on top and re-check every second, so the check walks
-    // the whole __tnOriginal chain (window.tnWrap when the loader provides it) and the wrapper
-    // links its original; checking only the top function made two mods wrap each other forever.
     function wrapBust(owner, key) {
-        if (!owner || typeof owner[key] !== "function") return;
-        var make = function (fn) {
-            return function () {
-                try { noteBust(Array.prototype.slice.call(arguments)); } catch (err) {}
-                return fn.apply(this, arguments);
-            };
+        var fn = owner && owner[key];
+        if (typeof fn !== "function") return;
+        // v3.3: other mods (like Anno's Dick) wrap showBust on top of ours. Look down the
+        // whole chain of wrappers for ours before adding another, or the two mods keep
+        // re-wrapping each other until the game freezes showBust.
+        for (var f = fn, n = 0; f && n < 500; f = f.__tnOriginal, n++) if (f.__tnHaptics) return;
+        var w = function () {
+            try { noteBust(Array.prototype.slice.call(arguments)); } catch (err) {}
+            return fn.apply(this, arguments);
         };
-        if (typeof window.tnWrap === "function") { window.tnWrap(owner, key, "__tnHaptics", make); return; }
-        var fn = owner[key];
-        for (var f = fn, i = 0; typeof f === "function" && i < 500; f = f.__tnOriginal, i++) {
-            if (f.__tnHaptics) return;
-        }
-        var w = make(fn);
         w.__tnHaptics = true;
         w.__tnOriginal = fn;
         owner[key] = w;

@@ -1,7 +1,7 @@
 # TN_RealBeaks (Modv3.2) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
 # Makes a beak a real beak: hard keratin tips on the upper and lower halves, soft,
 # flexible inner edges, and no teeth, instead of the game's "beak-like muzzle".
-# Needs TN_RealBeaks_v3.2.js (the settings and the text). Without the .js file these
+# Needs TN_RealBeaks_v3.3.js (or the older v3.2.js) (the settings and the text). Without the .js file these
 # blocks show the game's own text, so nothing changes.
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 #

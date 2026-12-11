@@ -1,4 +1,6 @@
-/* TN Real Beaks for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
+/* TN Real Beaks for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   v3.3: works on a save you just loaded too (before, beaks still read as muzzles until a
+   restart or a second load).
    Makes a beak a real beak, not a muzzle shaped like one.
 
    How the game handles beaks (0.9.168 and 0.9.169):
@@ -28,6 +30,30 @@
    Console: tnRealBeaks.status(), tnRealBeaks.set(true|false), tnRealBeaks.setNpc(true|false). */
 (function () {
     "use strict";
+
+    // The game gives each character its own copy of its methods when it makes them
+    // (window.autobind), so a hook on the shared class misses characters that already
+    // exist, like the ones from the save that was just loaded. Those copies get the
+    // same hook here. Characters made later copy the hooked class, so they need nothing.
+    function hookOwnCopies(proto, name, make, mark) {
+        var list = [];
+        try { list.push(window.pc); } catch (err) {}
+        try { var cs = window.chars || {}; for (var k in cs) list.push(cs[k]); } catch (err) {}
+        list.forEach(function (o) {
+            try {
+                if (!o || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, name)) return;
+                var p = Object.getPrototypeOf(o);
+                while (p && !Object.prototype.hasOwnProperty.call(p, name)) p = Object.getPrototypeOf(p);
+                if (p !== proto) return;   // their own class has its own version of it
+                var own = o[name];
+                if (typeof own !== "function" || own[mark]) return;
+                var w = make(own);
+                var fixed = function () { return w.apply(o, arguments); };
+                fixed[mark] = true;
+                o[name] = fixed;
+            } catch (err) {}
+        });
+    }
     if (window.tnRealBeaks) return;
 
     var MOD_ID = "TN_RealBeaks";
@@ -131,6 +157,7 @@
         w.__tnRealBeaks = true;
         w.__tnOriginal = f;
         owner[name] = w;
+        hookOwnCopies(owner, name, make, "__tnRealBeaks");
         W.orig[name] = f;
         W.wraps[name] = true;
         return true;

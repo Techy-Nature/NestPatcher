@@ -1,4 +1,6 @@
 /* TN Anno's Dick for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   Fix (Dec 11): her pictures now swap on a save you just loaded. The game gives each Anno her
+   own copy of her methods (window.autobind), so the copy on the loaded Anno is hooked too.
    Steele can ask Anno about growing a dick. If she agrees, she brews an ausar-spec
    treatment in her lab and comes back with a red, tapered, knotted ausar cock and a pair of
    balls. Her body really changes (it's saved in your save), and she keeps a counter-dose,
@@ -195,22 +197,42 @@
         if (!key) return r;
         return P(function () { return useArt(key); }, false) ? key.toUpperCase() : r;
     }
+    // True if fn, or any wrapper below it (followed through __tnOriginal), is ours.
+    function ours(fn) {
+        for (var w0 = fn, i = 0; w0 && i < 500; w0 = w0.__tnOriginal, i++) if (w0.__tnAnnoDick) return true;
+        return false;
+    }
+    function wrapBust(orig, self) {
+        var w = function () {
+            var t = self || this, r = orig.apply(t, arguments);
+            if (t !== window.anno) return r;
+            return swapBust(arguments, r);
+        };
+        w.__tnAnnoDick = true;
+        w.__tnOriginal = orig;
+        return w;
+    }
+    // Two places to hook. The Anno class (so every Anno the game makes from now on gets it),
+    // and the Anno that's already loaded: the game's window.autobind copies each method onto
+    // her when she's made, bound to her, and that copy never looks at the class again. A save
+    // you load makes a new Anno, so this runs every second and hooks each new one.
+    var hookedAnno = null;
     function hookBust() {
         var a = A();
         if (!a) return false;
         var proto = Object.getPrototypeOf(a);
         if (!proto || typeof proto.bustString !== "function") return false;
-        for (var w0 = proto.bustString; w0; w0 = w0.__tnOriginal) if (w0.__tnAnnoDick) return true;
-        var orig = proto.bustString;
-        var w = function () {
-            var r = orig.apply(this, arguments);
-            if (this !== window.anno) return r;
-            return swapBust(arguments, r);
-        };
-        w.__tnAnnoDick = true;
-        w.__tnOriginal = orig;
-        proto.bustString = w;
-        dbg("bust hook in");
+        if (!ours(proto.bustString)) {
+            proto.bustString = wrapBust(proto.bustString, null);
+            dbg("bust hook in");
+        }
+        if (hookedAnno !== a) {
+            if (Object.prototype.hasOwnProperty.call(a, "bustString") && typeof a.bustString === "function" && !ours(a.bustString)) {
+                a.bustString = wrapBust(a.bustString, a);
+                dbg("bust hook in (loaded Anno)");
+            }
+            hookedAnno = a;
+        }
         return true;
     }
     // Swap a picture already on screen (nude <-> collar-and-leash) when the scene's author shows
