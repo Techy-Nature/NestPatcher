@@ -1,5 +1,7 @@
 /*
- * TN_SceneText_v2.9.js - "Scene Text Saver" (NestPatcher runtime mod, TiTS 0.9.168), Modv2.9
+ * TN_SceneText_v3.3.js - "Scene Text Saver" (NestPatcher runtime mod, TiTS 0.9.169), Modv3.3
+ * v3.3: sex scenes on a save you just loaded are saved too (before, only after a restart or a
+ * second load).
  * Author: Neston
  *
  * Records the FULL text of every sex scene and every ground fight Steele goes through, page by
@@ -12,7 +14,7 @@
  *   - On Linux, each character folder gets their nude portrait (the artist you picked in the
  *     game's Gallery) as its folder image, through a .directory file (KDE Dolphin and other file
  *     managers that read .directory files; GNOME Files ignores them).
- * The buttons live in the Flashback Visor (TN_FlashbackVisor_v2.9.mod): Copy Text / Save Text on a
+ * The buttons live in the Flashback Visor (TN_FlashbackVisor_v3.3.mod): Copy Text / Save Text on a
  * memory, and Save All in the visor menu. Other mods can call window.tnSceneText.
  *
  * Where the text lives: the device's own browser storage (IndexedDB), kept per save (a
@@ -33,6 +35,30 @@
  */
 (function () {
     "use strict";
+
+    // The game gives each character its own copy of its methods when it makes them
+    // (window.autobind), so a hook on the shared class misses characters that already
+    // exist, like the ones from the save that was just loaded. Those copies get the
+    // same hook here. Characters made later copy the hooked class, so they need nothing.
+    function hookOwnCopies(proto, name, make, mark) {
+        var list = [];
+        try { list.push(window.pc); } catch (err) {}
+        try { var cs = window.chars || {}; for (var k in cs) list.push(cs[k]); } catch (err) {}
+        list.forEach(function (o) {
+            try {
+                if (!o || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, name)) return;
+                var p = Object.getPrototypeOf(o);
+                while (p && !Object.prototype.hasOwnProperty.call(p, name)) p = Object.getPrototypeOf(p);
+                if (p !== proto) return;   // their own class has its own version of it
+                var own = o[name];
+                if (typeof own !== "function" || own[mark]) return;
+                var w = make(own);
+                var fixed = function () { return w.apply(o, arguments); };
+                fixed[mark] = true;
+                o[name] = fixed;
+            } catch (err) {}
+        });
+    }
     if (window.__tnSceneTextInstalled) return;
     window.__tnSceneTextInstalled = true;
 
@@ -330,9 +356,12 @@
     }
     function wrapOrgasm(owner) {
         if (!owner || typeof owner.orgasm !== "function" || owner.orgasm.__tnSceneText) return;
-        var orig = owner.orgasm;
-        var w = marks(orig, function () { try { noteOrgasm(this); } catch (err) {} return orig.apply(this, arguments); });
+        var make = function (orig) {
+            return marks(orig, function () { try { noteOrgasm(this); } catch (err) {} return orig.apply(this, arguments); });
+        };
+        var w = make(owner.orgasm);
         try { owner.orgasm = w; } catch (err) { try { Object.defineProperty(owner, "orgasm", { value: w, writable: true, configurable: true }); } catch (err2) {} }
+        hookOwnCopies(owner, "orgasm", make, "__tnSceneTextOwn");
     }
     function wrapCreature() {
         if (hooked.creature) return true;

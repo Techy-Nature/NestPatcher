@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 /*
- * sex_scene_scan_v2.9.js  -  companion to TN_SexGallery_v2.9.js (the Sex Scene Gallery mod).
+ * sex_scene_scan_v2.9.js  -  companion to TN_SexGallery_v3.3.js (the Sex Scene Gallery mod).
  *
  * What it does
  *   Reads the game's clean scripts (the backup folder first, then the live files), parses
@@ -23,7 +23,7 @@
  *       loaded save can unlock scenes played before the gallery was installed.
  *
  *   It writes all of that to TN_SexGalleryScenes_v2.9.js in your mods folder. That file is
- *   the gallery's scene list, so keep it in enabled.txt next to TN_SexGallery_v2.9.js.
+ *   the gallery's scene list, so keep it in enabled.txt next to TN_SexGallery_v3.3.js.
  *   The pack already ships one made from TiTS 0.9.168. Run this again after a game update.
  *
  * Where things are

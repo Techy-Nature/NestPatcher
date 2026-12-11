@@ -1,4 +1,6 @@
-/* TN Sex Scene Gallery v2.9 (Techy-Nest, 2026-11-02; main menu button 2026-11-05; character link 2026-11-11)
+/* TN Sex Scene Gallery v3.3 (Techy-Nest, 2026-11-02; main menu button 2026-11-05; character link 2026-11-11)
+   v3.3 (2026-12-11): scenes on a save you just loaded count too (before, some were only
+   counted after a restart or a second load).
    A gallery of every sex scene in the game, with a summary of each one, that fills in as you
    play, plus four achievements for filling it:
      25%  Sex Hound
@@ -43,6 +45,30 @@
    Debug: window.TnSexGallery.status() */
 (function () {
     "use strict";
+
+    // The game gives each character its own copy of its methods when it makes them
+    // (window.autobind), so a hook on the shared class misses characters that already
+    // exist, like the ones from the save that was just loaded. Those copies get the
+    // same hook here. Characters made later copy the hooked class, so they need nothing.
+    function hookOwnCopies(proto, name, make, mark) {
+        var list = [];
+        try { list.push(window.pc); } catch (err) {}
+        try { var cs = window.chars || {}; for (var k in cs) list.push(cs[k]); } catch (err) {}
+        list.forEach(function (o) {
+            try {
+                if (!o || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, name)) return;
+                var p = Object.getPrototypeOf(o);
+                while (p && !Object.prototype.hasOwnProperty.call(p, name)) p = Object.getPrototypeOf(p);
+                if (p !== proto) return;   // their own class has its own version of it
+                var own = o[name];
+                if (typeof own !== "function" || own[mark]) return;
+                var w = make(own);
+                var fixed = function () { return w.apply(o, arguments); };
+                fixed[mark] = true;
+                o[name] = fixed;
+            } catch (err) {}
+        });
+    }
     if (window.__tnSexGalleryLoaded) return;
     window.__tnSexGalleryLoaded = true;
 
@@ -378,6 +404,18 @@
         return true;
     }
     var orgasmWrapped = false;
+    function makeOrgasm(orig) {
+        return function () {
+            try { noteOrgasm(); } catch (err) {}
+            return orig.apply(this, arguments);
+        };
+    }
+    function makeSexed(origS) {
+        return function (n) {
+            try { if (arguments.length && n && n !== "0") noteOrgasm(); } catch (err) {}
+            return origS.apply(this, arguments);
+        };
+    }
     function wrapOrgasm() {
         if (orgasmWrapped) return true;
         if (typeof pc === "undefined" || !pc) return false;
@@ -390,10 +428,7 @@
         if (!owner) return false;
         if (owner.orgasm.__tnSexGallery) { orgasmWrapped = true; return true; }
         var orig = owner.orgasm;
-        var w = function () {
-            try { noteOrgasm(); } catch (err) {}
-            return orig.apply(this, arguments);
-        };
+        var w = makeOrgasm(orig);
         w.__tnSexGallery = true;
         w.__tnOriginal = orig;
         try {
@@ -402,6 +437,7 @@
             try { Object.defineProperty(owner, "orgasm", { value: w, writable: true, configurable: true, enumerable: false }); }
             catch (err2) { return false; }
         }
+        hookOwnCopies(owner, "orgasm", makeOrgasm, "__tnSexGallery");
         // classes that override orgasm without calling up to the base
         orgasmWrapped = true;
         debug("watching orgasms");
@@ -412,13 +448,10 @@
         try {
             var p = Object.getPrototypeOf(obj);
             if (p && Object.prototype.hasOwnProperty.call(p, "orgasm") && !p.orgasm.__tnSexGallery) {
-                var orig = p.orgasm;
-                var w = function () {
-                    try { noteOrgasm(); } catch (err) {}
-                    return orig.apply(this, arguments);
-                };
+                var w = makeOrgasm(p.orgasm);
                 w.__tnSexGallery = true;
                 p.orgasm = w;
+                hookOwnCopies(p, "orgasm", makeOrgasm, "__tnSexGallery");
             }
         } catch (err) {}
         // anno.sexed(1), pippa.sexed(1): some scenes only record the sex this way (Anno's vibrator
@@ -428,13 +461,11 @@
                 if (!Object.prototype.hasOwnProperty.call(q, "sexed") || typeof q.sexed !== "function") continue;
                 if (!q.sexed.__tnSexGallery) {
                     var origS = q.sexed;
-                    var ws = function (n) {
-                        try { if (arguments.length && n && n !== "0") noteOrgasm(); } catch (err) {}
-                        return origS.apply(this, arguments);
-                    };
+                    var ws = makeSexed(origS);
                     ws.__tnSexGallery = true;
                     ws.__tnOriginal = origS;
                     q.sexed = ws;
+                    hookOwnCopies(q, "sexed", makeSexed, "__tnSexGallery");
                 }
                 break;
             }
