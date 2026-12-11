@@ -17,7 +17,7 @@ Game version: **TiTS 0.9.168** (Modv2.8). Librakitty's pack was made for 0.9.166
 | Overqueen Recruit | **Neston** | `OverqueenRecruit_v2.5.mod` | v2.1: Recruit after every ending, works for taurs. Replaces `OverqueenRecruit.mod`. |
 | Crew Size | **Neston** | `CrewSize_v3.2.js` | Has Librakitty’s Bypass crew limit checkbox merged in. Delete `CrewSize_v2.4.js`. |
 | No Dick Limits | **Neston** | `NoDickLimits_v2.4.js` | Newer, with an on/off switch. |
-| Wiki Browser | **Neston** | `WikiBrowser_v2.8.js` | Newer. It lives in the sidebar's Info section, not on the main menu, and also adds Wiki buttons to the Codex sidebar. |
+| Wiki Browser | **Neston** | `WikiBrowser_v3.2.js` | Newer. It lives in the sidebar's Info section, not on the main menu, and also adds Wiki buttons to the Codex sidebar. v3.2 fixes the search box only taking one letter at a time. Delete `WikiBrowser_v2.8.js`. |
 | Zheniya | **Librakitty's, via Neston's pack** | `Zheniya_v2.7.mod`, `Zheniya.js` | Librakitty's mod with TN names, patches fixed for 0.9.168. |
 | Pregnancy | **Librakitty's, fixed in Neston's pack** | `Pregnancy_v2.9.js` | Librakitty's original never found the game's pregnancy system, so the bars stayed at 0% and Pause did nothing. Fixed. |
 | Editor | **Removed in Modv2.8** | | Librakitty's main-menu Editor wrote straight into the running game and kept breaking things. Use the Save Editor below. Delete `TitsEditor.js`. |
