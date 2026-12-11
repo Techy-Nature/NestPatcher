@@ -1,4 +1,8 @@
-/* TN Azra No Cock for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
+/* TN Azra No Cock for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   v3.3: her edited nude pictures now show on a save you just loaded. The game gives each
+   Azra her own copy of her methods when it makes her (window.autobind), so the hook on the
+   shared Azra class missed the Azra that was already loaded; the copy on her is hooked too.
+   The TN DEBUG log says "showing edited picture" the first time each one is used.
    v3.2: "Double Dick" (slot 8) in her Sex menu for Steeles with two or more cocks, whether
    or not she still has her own. Needs TN_MultiDick_v3.2.js; without it the button doesn't show.
    Once Steele is Azra's stud, Steele can ask her to give up her cock. If she agrees, she
@@ -186,28 +190,55 @@
     }
     // The name to show for a bust the game picked: her nude busts become Nest's edited art (or
     // her clothed picture, per the setting) while she has no cock. Anything else is left alone.
+    var loggedArt = {};
     function swapBust(self, orig, r) {
         if (typeof r !== "string" || !/_NUDE$/.test(r) || !on()) return r;
         var preg = /_PREG_NUDE$/.test(r);
         if (settings.bust !== "clothed") {
             var name = preg ? "azra_nc_preg_nude" : "azra_nc_nude";
-            if (P(function () { return useArt(name); }, false)) return name.toUpperCase();
+            if (P(function () { return useArt(name); }, false)) {
+                if (!loggedArt[name]) { loggedArt[name] = true; dbg("showing edited picture " + name.toUpperCase() + " for " + r); }
+                return name.toUpperCase();
+            }
         }
         return clothedBust(self, orig);
     }
+    // True if fn, or any wrapper below it (followed through __tnOriginal), is ours.
+    function ours(fn) {
+        for (var w0 = fn, i = 0; w0 && i < 500; w0 = w0.__tnOriginal, i++) if (w0.__tnAzraNC) return true;
+        return false;
+    }
+    function wrapBust(orig, self) {
+        var w = function () { var t = self || this; return swapBust(t, orig, orig.apply(t, arguments)); };
+        w.__tnAzraNC = true;
+        w.__tnOriginal = orig;
+        return w;
+    }
+    // Two places to hook. The Azra class (so every Azra the game makes from now on gets it),
+    // and the Azra that's already loaded: the game's window.autobind copies each method onto
+    // her when she's made, bound to her, and that copy never looks at the class again. A save
+    // you load makes a new Azra, so this runs every second and hooks each new one.
+    var hookedAzra = null;
     function hookBust() {
         var a = A();
         if (!a) return false;
         var proto = Object.getPrototypeOf(a);
         if (!proto || typeof proto.bustString !== "function") return false;
-        for (var w0 = proto.bustString; w0; w0 = w0.__tnOriginal) if (w0.__tnAzraNC) return true;
-        var orig = proto.bustString;
-        var w = function () { return swapBust(this, orig, orig.apply(this, arguments)); };
-        w.__tnAzraNC = true;
-        w.__tnOriginal = orig;
-        proto.bustString = w;
-        dbg("bust hook in");
-        P(function () { refreshBusts(); return true; });
+        var changed = false;
+        if (!ours(proto.bustString)) {
+            proto.bustString = wrapBust(proto.bustString, null);
+            dbg("bust hook in");
+            changed = true;
+        }
+        if (hookedAzra !== a) {
+            if (Object.prototype.hasOwnProperty.call(a, "bustString") && typeof a.bustString === "function" && !ours(a.bustString)) {
+                a.bustString = wrapBust(a.bustString, a);
+                dbg("bust hook in (loaded Azra)");
+                changed = true;
+            }
+            hookedAzra = a;
+        }
+        if (changed) P(function () { refreshBusts(); return true; });
         return true;
     }
     // If the hook goes in while one of her uncut nude busts is already on screen, swap that one too.
