@@ -1,5 +1,8 @@
 /*
- * TN_SteelePronouns_v2.9.js - NestPatcher runtime mod (TiTS 0.9.168), Modv2.9
+ * TN_SteelePronouns_v3.3.js - NestPatcher runtime mod (TiTS 0.9.169), Modv3.3
+ * v3.3: the pronouns now apply on a save you just loaded too (before, only after a restart or
+ * a second load), and "they" gets its verbs fixed ("they are", not "they is"): the fix
+ * never reached the game's text before.
  * Author: Neston
  *
  * Picks the pronouns other characters use for Steele from Steele's femininity:
@@ -37,6 +40,30 @@
  */
 (function () {
     "use strict";
+
+    // The game gives each character its own copy of its methods when it makes them
+    // (window.autobind), so a hook on the shared class misses characters that already
+    // exist, like the ones from the save that was just loaded. Those copies get the
+    // same hook here. Characters made later copy the hooked class, so they need nothing.
+    function hookOwnCopies(proto, name, make, mark) {
+        var list = [];
+        try { list.push(window.pc); } catch (err) {}
+        try { var cs = window.chars || {}; for (var k in cs) list.push(cs[k]); } catch (err) {}
+        list.forEach(function (o) {
+            try {
+                if (!o || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, name)) return;
+                var p = Object.getPrototypeOf(o);
+                while (p && !Object.prototype.hasOwnProperty.call(p, name)) p = Object.getPrototypeOf(p);
+                if (p !== proto) return;   // their own class has its own version of it
+                var own = o[name];
+                if (typeof own !== "function" || own[mark]) return;
+                var w = make(own);
+                var fixed = function () { return w.apply(o, arguments); };
+                fixed[mark] = true;
+                o[name] = fixed;
+            } catch (err) {}
+        });
+    }
     if (window.__tnSteelePronounsLoaded) return;
     window.__tnSteelePronounsLoaded = true;
 
@@ -320,10 +347,9 @@
         var proto = Object.getPrototypeOf(pc);
         if (!proto || typeof proto.mfn !== "function") return false;
         if (proto.mfn.__tnSteelePronouns) return true;
-        var base = proto.mfn;
         // The game's Force Male/Female/It Gender effects are overridden unless the player
         // turns on "Force effects win" (the 4th argument to mfn skips them, like the game does).
-        var wrapped = function (m, f, n, ignoreForce) {
+        var make = function (base) { return function (m, f, n, ignoreForce) {
             try {
                 var forceIt = cfg.itThey && !ignoreForce && on() && cfg.mode !== "off" && hasFx(this, "Force It Gender");
                 if (typeof m === "string" && typeof f === "string" && this.getClassName() === "PlayerCharacter"
@@ -344,10 +370,13 @@
                 }
             } catch (err) { console.warn("[TN] Steele Pronouns", err); }
             return base.apply(this, arguments);
-        };
+        }; };
+        var base = proto.mfn;
+        var wrapped = make(base);
         wrapped.__tnSteelePronouns = true;
         wrapped.__tnBase = base;
         proto.mfn = wrapped;
+        hookOwnCopies(proto, "mfn", make, "__tnSteelePronouns");
         return true;
     }
 
@@ -465,27 +494,38 @@
     }
     SP.fixText = fixText;
 
+    var parseDepth = 0;   // the parser calls itself for nested tags; fix only the outermost result
     function patchParser() {
         var parser = window.parser;
         if (!parser) return false;
         var proto = Object.getPrototypeOf(parser);
         if (!proto || typeof proto.parse !== "function") return false;
-        if (proto.parse.__tnSteelePronouns) return true;
-        var base = proto.parse;
-        var depth = 0;   // the parser calls itself for nested tags; fix only the outermost result
-        var wrapped = function () {
-            var out;
-            depth++;
-            try { out = base.apply(this, arguments); }
-            finally { depth--; }
-            if (depth === 0 && typeof out === "string" && out.indexOf(MARK) >= 0) {
-                try { out = fixText(out); } catch (err) { console.warn("[TN] Steele Pronouns verb fix", err); out = out.split(MARK).join(""); }
-            }
-            return out;
+        var make = function (base) {
+            return function () {
+                var out;
+                parseDepth++;
+                try { out = base.apply(this, arguments); }
+                finally { parseDepth--; }
+                if (parseDepth === 0 && typeof out === "string" && out.indexOf(MARK) >= 0) {
+                    try { out = fixText(out); } catch (err) { console.warn("[TN] Steele Pronouns verb fix", err); out = out.split(MARK).join(""); }
+                }
+                return out;
+            };
         };
-        wrapped.__tnSteelePronouns = true;
-        wrapped.__tnBase = base;
-        proto.parse = wrapped;
+        if (!proto.parse.__tnSteelePronouns) {
+            var base = proto.parse;
+            var wrapped = make(base);
+            wrapped.__tnSteelePronouns = true;
+            wrapped.__tnBase = base;
+            proto.parse = wrapped;
+        }
+        // The game made the parser before this mod ran, so it has its own copy of parse.
+        if (Object.prototype.hasOwnProperty.call(parser, "parse") && typeof parser.parse === "function" && !parser.parse.__tnSteelePronouns) {
+            var own = parser.parse, w = make(own);
+            var fixed = function () { return w.apply(parser, arguments); };
+            fixed.__tnSteelePronouns = true;
+            parser.parse = fixed;
+        }
         return true;
     }
 

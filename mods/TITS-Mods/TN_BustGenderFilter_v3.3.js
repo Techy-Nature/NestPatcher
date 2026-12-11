@@ -1,4 +1,6 @@
-/* Bust Gender Filter for Trials in Tainted Space (checked against 0.9.168).
+/* Bust Gender Filter for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   v3.3: also works on the characters of a save you just loaded (before, an NPC's bust
+   could be judged by the wrong genitals until the game was restarted).
    Hides NPC busts by the NPC's gender: Male (1), Female (2), Herm (3), plus
    optional Sexless and Unidentified groups. Each one is toggled on its own page in
    the Android Mod Menu. Your own (PC) bust is never hidden.
@@ -33,6 +35,30 @@
    Settings are device-wide (localStorage), like the Mod Menu's own toggles. */
 (function () {
     var MOD_ID = "TN_BustGenderFilter";
+
+    // The game gives each character its own copy of its methods when it makes them
+    // (window.autobind), so a hook on the shared class misses characters that already
+    // exist, like the ones from the save that was just loaded. Those copies get the
+    // same hook here. Characters made later copy the hooked class, so they need nothing.
+    function hookOwnCopies(proto, name, make, mark) {
+        var list = [];
+        try { list.push(window.pc); } catch (err) {}
+        try { var cs = window.chars || {}; for (var k in cs) list.push(cs[k]); } catch (err) {}
+        list.forEach(function (o) {
+            try {
+                if (!o || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, name)) return;
+                var p = Object.getPrototypeOf(o);
+                while (p && !Object.prototype.hasOwnProperty.call(p, name)) p = Object.getPrototypeOf(p);
+                if (p !== proto) return;   // their own class has its own version of it
+                var own = o[name];
+                if (typeof own !== "function" || own[mark]) return;
+                var w = make(own);
+                var fixed = function () { return w.apply(o, arguments); };
+                fixed[mark] = true;
+                o[name] = fixed;
+            } catch (err) {}
+        });
+    }
     var STORAGE_KEY = "tn.bustGenderFilter.v1";
     var GROUPS = [
         { key: "male", label: "Male", num: 1 },
@@ -277,15 +303,18 @@
             p = Object.getPrototypeOf(p);
         }
         if (!p || p === Object.prototype || p.showAll.__tnBustFilter) return;
-        var orig = p.showAll;
-        var wrapped = function () {
-            var prev = contextCreature;
-            contextCreature = this === window.pc ? null : this;
-            try { return orig.apply(this, arguments); }
-            finally { contextCreature = prev; }
+        var make = function (orig) {
+            return function () {
+                var prev = contextCreature;
+                contextCreature = this === window.pc ? null : this;
+                try { return orig.apply(this, arguments); }
+                finally { contextCreature = prev; }
+            };
         };
+        var wrapped = make(p.showAll);
         wrapped.__tnBustFilter = true;
         p.showAll = wrapped;
+        hookOwnCopies(p, "showAll", make, "__tnBustFilter");
     }
 
     // ---- Battle busts ----

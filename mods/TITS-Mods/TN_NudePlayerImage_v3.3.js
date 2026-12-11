@@ -1,4 +1,6 @@
-/* TN Nude Player Image for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
+/* TN Nude Player Image for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   v3.3: Steele cumming or getting stretched now starts the nude image on a save you just
+   loaded too, not only after a restart.
    Shows your own custom NUDE image of Steele during sex scenes, and your normal image
    everywhere else.
 
@@ -27,6 +29,30 @@
 (function () {
     "use strict";
     if (window.tnNudePlayerImage) return;
+
+    // The game gives each character its own copy of its methods when it makes them
+    // (window.autobind), so a hook on the shared class misses characters that already
+    // exist, like the ones from the save that was just loaded. Those copies get the
+    // same hook here. Characters made later copy the hooked class, so they need nothing.
+    function hookOwnCopies(proto, name, make, mark) {
+        var list = [];
+        try { list.push(window.pc); } catch (err) {}
+        try { var cs = window.chars || {}; for (var k in cs) list.push(cs[k]); } catch (err) {}
+        list.forEach(function (o) {
+            try {
+                if (!o || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, name)) return;
+                var p = Object.getPrototypeOf(o);
+                while (p && !Object.prototype.hasOwnProperty.call(p, name)) p = Object.getPrototypeOf(p);
+                if (p !== proto) return;   // their own class has its own version of it
+                var own = o[name];
+                if (typeof own !== "function" || own[mark]) return;
+                var w = make(own);
+                var fixed = function () { return w.apply(o, arguments); };
+                fixed[mark] = true;
+                o[name] = fixed;
+            } catch (err) {}
+        });
+    }
 
     var MOD_ID = "TN_NudePlayerImage";
     var STORE = "tn.nudePlayerImage.v1";
@@ -115,13 +141,17 @@
             }
             if (!owner || typeof owner[name] !== "function") { all = false; return; }
             var f = owner[name];
-            var w = function () {
-                if (this === window.pc && !fighting()) { try { start(name === "orgasm" ? "orgasm" : name); } catch (err) {} }
-                return f.apply(this, arguments);
+            var make = function (f) {
+                return function () {
+                    if (this === window.pc && !fighting()) { try { start(name === "orgasm" ? "orgasm" : name); } catch (err) {} }
+                    return f.apply(this, arguments);
+                };
             };
+            var w = make(f);
             w.__tnNudePlayerImage = true;
             w.__tnOriginal = f;
             owner[name] = w;
+            hookOwnCopies(owner, name, make, "__tnNudePlayerImage");
             S.wraps[name] = true;
         });
         return all;

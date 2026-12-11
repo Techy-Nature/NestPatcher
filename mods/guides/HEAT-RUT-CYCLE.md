@@ -1,7 +1,7 @@
 # HeatRutCycle
 
 A J'ejune Pharmaceutical pill that gives Steele, or someone in your crew, the natural heat and rut
-cycle that the Dreadscale Behemoths have on Phaedra. File: `TN_HeatRutCycle_v3.2.js` (no `.mod`).
+cycle that the Dreadscale Behemoths have on Phaedra. File: `TN_HeatRutCycle_v3.3.js` (no `.mod`; delete an older `TN_HeatRutCycle_v3.2.js`).
 
 ## Getting it
 

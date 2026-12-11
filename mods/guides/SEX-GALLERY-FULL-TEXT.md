@@ -12,7 +12,7 @@ The only difference is one file: `TN_SexGalleryText_v3.0.js`.
 ## Switching versions
 
 1. Open `enabled.txt` in your mods folder (`nestmods`).
-2. For **Full text**, make sure this line is there, right after `TN_SexGallery_v2.9.js`:
+2. For **Full text**, make sure this line is there, right after `TN_SexGallery_v3.3.js`:
    `TN_SexGalleryText_v3.0.js`
 3. For **Lite**, delete that line or put `#` in front of it.
 4. Patch again with NestPatcher.

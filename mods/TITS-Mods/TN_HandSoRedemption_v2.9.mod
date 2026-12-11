@@ -25,7 +25,7 @@ Author: Neston
 #     Codex > Extra get a "Hand So" button that plugs the bead into your ship's computer.
 #     (Uses the pilot's chair hook from TN_DaneCrew_v2.8.mod, so keep that mod in the pack.)
 # Toggle: Options -> Android Mods -> "Hand So's Redemption". Flags (TN_HSR_*) stay in your save.
-# Flashback Visor (TN_FlashbackVisor_v2.9.mod): with the visor's Codex Link on, she can ask about
+# Flashback Visor (TN_FlashbackVisor_v3.3.mod): with the visor's Codex Link on, she can ask about
 #   your flashback logs ("Flashbacks" in her comm), and "Victory or Loss" becomes a fourth answer:
 #   you show her a fight you won that ended in sex and a sexual loss, and it leads to the Nursery.
 # No sex scenes. Bodies: taur and naga Steele get their own lines where the body shows up.

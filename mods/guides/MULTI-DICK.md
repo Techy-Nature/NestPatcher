@@ -24,7 +24,7 @@ that mod's other scenes. With three or more cocks, the extra ones get their own 
 | `TN_ShekkaEggs_v3.2.js` | `TN_ShekkaEggs_v3.0.js` |
 | `OverqueenRecruit_v2.5.mod` (same name, replace it) | |
 | `TN_ShellyCureQuest_v2.9.mod` (same name, replace it) | |
-| `TN_SiegwulfeSub_v3.0.mod` (same name, replace it) | |
+| `TN_SiegwulfeSub_v3.3.mod` | `TN_SiegwulfeSub_v3.0.mod` |
 | `TN_WildDoubleDick_v3.2.js` (new: wild encounters) | |
 | `TN_StackEmAnyCocks_v3.2.mod` (new: Zheng Shi's Stack 'Em) | |
 
