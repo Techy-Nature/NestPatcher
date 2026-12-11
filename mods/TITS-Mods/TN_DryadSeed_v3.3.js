@@ -17,12 +17,12 @@
        3. Once you have both: an orchid blooms in your hair (the game's own "Hair Flower",
           the one Cerespirin gives), sap milk, sap cum, sweet nectar girlcum, a
           wetter pussy, and your cocks turn into Venus Pitcher cocks (setting).
+       4. Once the orchid has bloomed: flowering vines on your arms, flower pussies (one at a
+          time), and fruity girlcum and cum (the sap and nectar ripen). These are the parts the
+          game counts toward "dryad", so a mostly human Steele now reads as a dryad. A body
+          with a lot of another race (wings, tail, scales) may still keep its old race name.
      It never removes a cock, never adds one and never touches your legs: the game has no
      plant lower body for Steele, so you keep your own legs.
-   - Race: the game names your race from all your parts. Plant skin, leaf hair and the orchid
-     count toward "dryad", but on their own they don't outweigh the rest of a human (or other)
-     body, so the game usually keeps your old race name. Cerespirin's flower arms, flower
-     pussy and fruit juices are what tip it over.
    - Settings (Android Mods / TN Mod Settings > "Dryad Seed", saved on this device):
        Grow a pussy: On (default) lets stage 2 give you a pussy if you have none.
        Venus Pitcher cocks: On (default) lets stage 3 turn your cocks into Venus Pitcher cocks.
@@ -87,7 +87,8 @@
     function plantHair(c) { return c.hairType === G().HAIR_TYPE_PLANT; }
     function stage(c) {
         var s = plantSkin(c), h = plantHair(c);
-        return s && h ? 3 : s || h ? 2 : 1;
+        if (s && h) return P(function () { return c.hasStatusEffect("Hair Flower"); }, false) ? 4 : 3;
+        return s || h ? 2 : 1;
     }
     function cup(c) { return P(function () { return c.breastRows[0].breastRatingRaw; }, 0); }
     function lactates(c) { return P(function () { return c.biggestTitSize() >= 1; }, false); }
@@ -234,7 +235,7 @@
         },
         {
             id: "girlcum", stage: 3,
-            ok: function (c) { return c.hasVagina() && c.girlCumType !== G().FLUID_TYPE_NECTAR; },
+            ok: function (c) { return c.hasVagina() && c.girlCumType !== G().FLUID_TYPE_NECTAR && c.girlCumType !== G().FLUID_TYPE_FRUIT_GIRLCUM; },
             open: function (c) { return c.girlCumTypeUnlocked(G().FLUID_TYPE_NECTAR); },
             locked: function (c) { return c.girlCumTypeLockedMessage(); },
             run: function (c) {
@@ -254,7 +255,7 @@
         },
         {
             id: "cum", stage: 3,
-            ok: function (c) { return c.hasCock() && c.cumType !== G().FLUID_TYPE_CUMSAP; },
+            ok: function (c) { return c.hasCock() && c.cumType !== G().FLUID_TYPE_CUMSAP && c.cumType !== G().FLUID_TYPE_FRUIT_CUM; },
             open: function (c) { return c.cumTypeUnlocked(G().FLUID_TYPE_CUMSAP); },
             locked: function (c) { return c.cumTypeLockedMessage(); },
             run: function (c) {
@@ -274,8 +275,64 @@
                 c.shiftCock(i, G().TYPE_VENUSPITCHER);
                 return parse("Your " + before + " stiffens all on its own and goes green and glossy from root to tip. Its skin goes smooth as a stem, and its head swells into a slick bulb that drips sweet sap. <b>You now have a Venus Pitcher cock!</b>");
             }
+        },
+        // ---- Stage 4: plant skin, leaf hair and the orchid. The parts that make the game call you a dryad ----
+        {
+            id: "arms", stage: 4,
+            ok: function (c) { return c.armType !== G().TYPE_FLOWER; },
+            open: function () { return true; },
+            run: function (c) {
+                c.armType = G().TYPE_FLOWER;
+                P(function () { c.clearArmFlags(); });
+                return parse("Something tickles its way out of your shoulders and down your [pc.arms]: slender green creepers that curl snugly around them, unfolding little dark green leaves as they go, with a few tiny buds tucked in among them. You flex, and the ivy flexes with you. <b>Your arms are now wreathed in flowering vines.</b>");
+            }
+        },
+        {
+            id: "flowerPussy", stage: 4,
+            ok: function (c) { return nextVagina(c) >= 0; },
+            open: function (c) { return openVagina(c) >= 0; },
+            locked: function (c) { return c.vaginaTypeLockedMessage(); },
+            run: function (c) {
+                var i = openVagina(c);
+                if (i < 0) return "";
+                c.shiftVagina(i, G().TYPE_FLOWER);
+                return parse("A slow, blooming heat gathers in your groin. Your outer lips thin and stretch, splitting into soft petals that curl open around your entrance until " + (c.vaginas.length > 1 ? "one of your pussies" : "your pussy") + " looks like a big, wet orchid, [pc.vaginaColor " + i + "] at the tips and paler toward its glistening heart. <b>You now have a flower pussy, like a true dryad’s!</b>");
+            }
+        },
+        {
+            id: "fruitGirlcum", stage: 4,
+            ok: function (c) { return c.hasVagina() && c.girlCumType !== G().FLUID_TYPE_FRUIT_GIRLCUM; },
+            open: function (c) { return c.girlCumTypeUnlocked(G().FLUID_TYPE_FRUIT_GIRLCUM); },
+            locked: function (c) { return c.girlCumTypeLockedMessage(); },
+            run: function (c) {
+                c.girlCumType = G().FLUID_TYPE_FRUIT_GIRLCUM;
+                return parse("The sweetness between your legs ripens. A dab of your fingers against [pc.oneVagina] brings a rich, juicy scent to your nose, like " + pick(["fizzy citrus", "a juicy pear", "a sweet apple"]) + ". <b>Your pussy now makes fruity girlcum.</b>");
+            }
+        },
+        {
+            id: "fruitCum", stage: 4,
+            ok: function (c) { return c.hasCock() && c.cumType !== G().FLUID_TYPE_FRUIT_CUM; },
+            open: function (c) { return c.cumTypeUnlocked(G().FLUID_TYPE_FRUIT_CUM); },
+            locked: function (c) { return c.cumTypeLockedMessage(); },
+            run: function (c) {
+                c.cumType = G().FLUID_TYPE_FRUIT_CUM;
+                return parse("[pc.EachCock] swells, heavy and juicy, and a pale, creamy bead wells at the tip. It smells like ripe fruit and tastes even sweeter. <b>You now cum fruit juice.</b>");
+            }
         }
     ];
+    function nextVagina(c) {
+        return P(function () {
+            for (var i = 0; i < c.vaginas.length; i++) if (c.vaginas[i].type !== G().TYPE_FLOWER) return i;
+            return -1;
+        }, -1);
+    }
+    function openVagina(c) {
+        return P(function () {
+            for (var i = 0; i < c.vaginas.length; i++)
+                if (c.vaginas[i].type !== G().TYPE_FLOWER && c.vaginaTypeUnlocked(i, G().TYPE_FLOWER)) return i;
+            return -1;
+        }, -1);
+    }
     function nextCock(c) {
         return P(function () {
             for (var i = 0; i < c.cocks.length; i++) if (c.cocks[i].cType !== G().TYPE_VENUSPITCHER) return i;
@@ -471,7 +528,7 @@
     // Mod menu
     // ---------------------------------------------------------------------------
     function pageHtml() {
-        var html = "Kelly sells the Dryad Seed (" + PRICE.toLocaleString() + " credits) at the Xenogen Biotech outpost on Mhen’ga. Eat it from your inventory to look more and more like the femme Venus Pitchers of the jungle: smooth green skin, leafy hair, green eyes, a fuller figure, and a few seeds in, an orchid in your hair. Your legs stay your own, and the game keeps your old race name unless enough of you is plant (Cerespirin’s flower parts help)." +
+        var html = "Kelly sells the Dryad Seed (" + PRICE.toLocaleString() + " credits) at the Xenogen Biotech outpost on Mhen’ga. Eat it from your inventory to look more and more like the femme Venus Pitchers of the jungle: smooth green skin, leafy hair, green eyes, a fuller figure, and a few seeds in, an orchid in your hair. After that, vines on your arms, a flower pussy and fruity juices make the game call you a dryad. Your legs stay your own." +
             "\n\n<b>Grow a pussy: " + (settings.growPussy ? "On" : "Off") + "</b>\n" +
             (settings.growPussy ? "If you don’t have one, the seed can give you a pussy." : "The seed never gives you a pussy.") +
             "\n\n<b>Venus Pitcher cocks: " + (settings.plantCocks ? "On" : "Off") + "</b>\n" +

@@ -22,16 +22,17 @@ random from what's still left for you:
 | 1 | Nothing | Smooth pale-green plant skin, leaf hair (grows out toward 24 inches), green eyes, a more feminine face (toward 95 femininity) |
 | 2 | Plant skin **or** leaf hair | Wider hips (up to 11), breasts up a cup at a time (up to E), dark green nipples, viridian lips that fill out a little, a pussy if you have none (setting) |
 | 3 | Plant skin **and** leaf hair | An orchid in your hair (the game's own Hair Flower, as Cerespirin gives), sap milk, sap cum, nectar girlcum, a wetter pussy, Venus Pitcher cocks (setting) |
+| 4 | The orchid | Flowering vines on your arms, flower pussies (one at a time), fruity girlcum and cum (the nectar and sap ripen) |
 
 When nothing is left, the seed says so and does nothing else.
 
 It never adds or removes a cock and never touches your legs. The game has no plant lower body for
 Steele, so you keep your own legs.
 
-**Race name:** the game names your race from all your parts. Plant skin, leaf hair and the orchid
-count toward *dryad*, but on their own they don't outweigh the rest of a human body, so the game
-usually keeps your old race name. Cerespirin's flower arms, flower pussy and fruit juices are what
-tip it over.
+**Race name:** the game names your race from all your parts. Stage 4 adds the parts it counts
+toward *dryad* (flower arms, flower pussy, fruit juices), so a mostly human Steele reads as a
+**dryad** once it's done. Two cases may keep the old name: a body with a lot of another race
+(wings, tail, scales), and a Steele with no pussy while **Grow a pussy** is off.
 
 ## Settings
 
