@@ -1,5 +1,15 @@
 /*
- * TN_AnnoBianca_v3.2.js - "Anno & Bianca" (NestPatcher runtime mod, TiTS 0.9.168 / 0.9.169), Modv3.2
+ * TN_AnnoBianca_v3.3.js - "Anno & Bianca" (NestPatcher runtime mod, TiTS 0.9.168 / 0.9.169), Modv3.3
+ *
+ * Modv3.3: when Anno has her dick (Anno's Dick, TN_AnnoDick_v3.3.js), every scene here uses it.
+ *   Fluff Sandwich: she feeds it to Steele instead of sitting on Steele's face, and fucks
+ *   Steele's pussy on her turn when Steele has no cock (her own cock spurts on Steele's belly
+ *   when Steele does). Stack 'Em: it's trapped between her belly and Bianca's (Bianca strokes
+ *   it), or, when Steele has no cock, she takes turns with Bianca's pussy and Steele's.
+ *   Daisy Chain: Kase sucks it while Anno sits on Bianca's face; when Steele rides Kase, Anno
+ *   takes Steele's ass (naga: Steele's tail strokes it). Double Stack: trapped between the
+ *   girls' bellies. Bianca and Kase each get a first-time line about it. Needs nothing new;
+ *   without Anno's Dick (or while Anno has no dick) the scenes are exactly as before.
  * Author: Neston. Scene text written for this mod (no doc).
  *
  * Needs TN_AnnoBianca_v3.1.mod (the game hooks) and Bianca Extras (TN_BiancaExtras_v3.0.mod +
@@ -120,6 +130,36 @@
             var t = window.tnSteeleSex.vag({ who: who, clits: 1, cock: cock, mode: mode || "thrust" });
             return t ? "\n\n" + t : "";
         }, "");
+    }
+
+    /* Anno's dick (Anno's Dick, TN_AnnoDick_v3.3.js): a red, tapered, knotted ausar cock in a
+       furry sheath, with balls, and her pussy still behind them. AD() is true while she has it. */
+    function AD() { return safe(function () { return !!(window.tnAnnoDick && window.tnAnnoDick.on()); }, false); }
+    function aRace() { return H("huskar", "ausar"); }
+    function aCk() { return safe(function () { return window.tnAnnoDick.color(); }, "bright red") + " " + aRace() + " cock"; }
+    function annoVol() { return safe(function () { return anno.cockVolume(0); }, 120); }
+    function pcHole() { return safe(function () { var i = pc.cuntThatFits(annoVol()); return i >= 0 ? i : 0; }, 0); }
+    // Steele takes Anno's cock: pussy ("cunt") or ass.
+    function takeAnno(where) {
+        safe(function () {
+            if (where === "cunt") { var i = pcHole(); pc.cuntChange(i, annoVol(), pc.vaginalVirgin, false, false); pc.loadInCunt(anno, i); }
+            else { pc.buttChange(annoVol(), pc.analVirgin, false, false); pc.loadInAss(anno); }
+        });
+    }
+    // First time Bianca (or Kase) sees it in one of these scenes. Empty after that.
+    function biancaSees() {
+        if (!AD() || flags.TN_AB_BIANCA_SAW_DICK) return "";
+        flags.TN_AB_BIANCA_SAW_DICK = 1;
+        return "Bianca’s eyes drop to what’s swinging between Anno’s legs, and stay there. Both of her ears go straight up. <i>“Anno. That’s… new.”</i>\n\n<i>“Brewed it myself,”</i> Anno says proudly, and gives it a little wag to match her tail. <i>“Tailored Throbb base, " + aRace() + " markers. Knot and everything.”</i>\n\n<i>“So I see.”</i> Bianca pushes her glasses up her nose with the faintly dazed look of a doctor who has just been handed a very interesting chart. <i>“I want to read your notes. Afterward.”</i>\n\n<i>“Deal.”</i>";
+    }
+    function kaseSees() {
+        if (!AD() || flags.TN_AB_KASE_SAW_DICK) return "";
+        flags.TN_AB_KASE_SAW_DICK = 1;
+        return "Kase, for his part, has gone very still, staring at the " + aCk() + " bobbing between Anno’s legs. <i>“M-Miss Dorna, is that…”</i>\n\n<i>“Yep,”</i> Anno says, and gives it a proud little bounce. <i>“Eyes up here, kitty. Or don’t. I’m not picky.”</i>";
+    }
+    function sees(list) {
+        var out = list.filter(function (x) { return x; });
+        return out.length ? "\n\n" + out.join("\n\n") : "";
     }
 
     /* ---------- Availability ---------- */
@@ -275,12 +315,14 @@
         // Setup
         if (dressed()) t += "Two sets of hands make short work of your [pc.gear]. Anno handles the top half with enthusiasm and very little regard for fasteners; Bianca handles the bottom half with a surgeon’s efficiency, folding everything neatly over the back of a chair before she turns back to you.\n\n";
         else t += "You’re already bare, which Anno takes as a personal compliment. Bianca takes it as an excuse to look you over from head to toe, slowly, with the professional thoroughness of a woman who very much enjoys her work.\n\n";
+        var bs = biancaSees();
+        if (bs) t += bs + "\n\n";
         if (b === "taur") {
-            t += "There’s no lying back on a bed for a body like yours, so Bianca improvises. <i>“Stand right there,”</i> she instructs, patting your flank, and lies down along the edge of the mattress on her back, sliding herself beneath your barrel until her head is somewhere under your belly and her hips are angled up toward your hindquarters. Anno climbs up onto the bed in front of you and stands on it, which, with your height, puts the " + H("plump, fluffy white mound between her thick thighs", "fluffy white thatch between her thighs") + " at exactly the right level for your face.\n\n<i>“Doctor’s a genius,”</i> Anno says, wobbling a little on the mattress as she braces both hands on your shoulders" + H(", her heavy breasts swaying with every wobble") + ".\n\n<i>“Doctor took anatomy,”</i> Bianca calls from somewhere beneath you.";
+            t += "There’s no lying back on a bed for a body like yours, so Bianca improvises. <i>“Stand right there,”</i> she instructs, patting your flank, and lies down along the edge of the mattress on her back, sliding herself beneath your barrel until her head is somewhere under your belly and her hips are angled up toward your hindquarters. Anno climbs up onto the bed in front of you and stands on it, which, with your height, puts " + (AD() ? "her stiffening " + aCk() + ", sliding out of its furry sheath above a pair of heavy balls," : "the " + H("plump, fluffy white mound between her thick thighs", "fluffy white thatch between her thighs")) + " at exactly the right level for your face.\n\n<i>“Doctor’s a genius,”</i> Anno says, wobbling a little on the mattress as she braces both hands on your shoulders" + H(", her heavy breasts swaying with every wobble") + ".\n\n<i>“Doctor took anatomy,”</i> Bianca calls from somewhere beneath you.";
         } else if (b === "naga") {
             t += "You settle into the middle of the bed and let your tail do what it does best: loop after loop of [pc.skinFurScales] spilling across the mattress and curling up around its edges, until you’re lying back in a nest of your own coils. Bianca steps over one loop, then another, and kneels down in the middle of it all with an appreciative hum, running her palm along your scales. Anno doesn’t bother stepping; she just crawls up the length of you on all fours, grinning, " + H("her enormous breasts dragging along your scales the whole way, ") + "until she’s straddling your chest" + H(" with her thick, soft thighs and her plush belly resting warm against you") + ".\n\n<i>“Comfy,”</i> she decides, wiggling. <i>“Like a big scaly beanbag.”</i>\n\n<i>“Be nice,”</i> Bianca says, and then, quieter, to you: <i>“It </i>is<i> comfy.”</i>";
         } else {
-            t += "They push you back onto the bed together, one hand each on your [pc.chest], and you go down without a fight. Bianca settles between your [pc.legs], tails swaying lazily behind her. Anno crawls up the other way, over your [pc.belly] and up your chest, until she’s kneeling over you with her " + H("thick, fluffy thighs bracketing your head, wide hips filling your whole view, and that plump, puffy pussy", "thighs on either side of your head and that fluffy white bush") + " hovering a few inches above your face" + H(", already dripping onto your chin") + ".\n\n<i>“Hi, boss,”</i> she says from up there, grinning down past " + H("the huge, pillowy curve of her breasts, which hide most of her face", "her breasts") + ".";
+            t += "They push you back onto the bed together, one hand each on your [pc.chest], and you go down without a fight. Bianca settles between your [pc.legs], tails swaying lazily behind her. Anno crawls up the other way, over your [pc.belly] and up your chest, until she’s kneeling over you with her " + (AD() ? H("thick, fluffy thighs bracketing your head, ", "thighs on either side of your head, ") + "her heavy balls swaying over your chin, and her " + aCk() + ", already sliding out of its sheath," : H("thick, fluffy thighs bracketing your head, wide hips filling your whole view, and that plump, puffy pussy", "thighs on either side of your head and that fluffy white bush")) + " hovering a few inches above your face" + (AD() ? ", a bead of pre gathering at its tapered tip" : H(", already dripping onto your chin")) + ".\n\n<i>“Hi, boss,”</i> she says from up there, grinning down past " + H("the huge, pillowy curve of her breasts, which hide most of her face", "her breasts") + ".";
         }
         P.push(t);
 
@@ -306,10 +348,11 @@
                 t += "Between your [pc.legs], Bianca hooks her arms under your thighs, spreads you wide, and presses a soft kiss to your [pc.vagina]. Then another, a little lower. Then her tongue, long and flat and unhurried, dragging up the length of your slit to swirl around your [pc.clit].";
             }
         }
-        t += "\n\nAbove you, Anno has run out of patience. " + (b === "taur"
+        if (AD()) t += sandwichFeed(b, c);
+        else t += "\n\nAbove you, Anno has run out of patience. " + (b === "taur"
             ? "She grabs a fistful of your [pc.hair] and pulls your face forward into her crotch"
             : "She lowers herself the last few inches and plants her pussy right on your mouth") + ", already wet, already hot, and grinds down with a happy little growl." + H(" Anno is a lot of woman to have sitting on you these days: soft, heavy thighs smother your cheeks, her puffy lips spread wide over your mouth, and she’s so wet that she’s running down your chin before you’ve even started.") + " <i>“Get to it, boss.”</i>\n\nYou do. You lick into her, find her clit, and suck, and the growl turns into a yelp. Her fluffy white tail starts thumping " + (b === "taur" ? "against the mattress behind her" : "against your [pc.chest]") + " like a metronome. Somewhere " + (b === "taur" ? "beneath you" : "past her hips") + ", Bianca " + (c ? "picks up her pace" : "matches you lick for lick") + ", and for a while there’s nothing but the wet sounds of three bodies and two women moaning in harmony.";
-        t += "\n\nThen Anno leans forward. You can’t see much past her thighs, but you hear it: the soft, surprised noise Bianca makes when Anno’s mouth finds hers, and the deeper, needier one that follows. They’re kissing over you, " + (c ? "Bianca still riding you" : "Bianca’s tongue still buried in you") + ", Anno still grinding on your face, and the knowledge of it hits you like a shot of something strong.";
+        t += "\n\nThen Anno leans forward. You can’t see much past her thighs, but you hear it: the soft, surprised noise Bianca makes when Anno’s mouth finds hers, and the deeper, needier one that follows. They’re kissing over you, " + (c ? "Bianca still riding you" : "Bianca’s tongue still buried in you") + (AD() ? ", Anno still rocking her cock into your mouth," : ", Anno still grinding on your face,") + " and the knowledge of it hits you like a shot of something strong.";
         if (b === "naga") t += " The tip of your tail finds Anno’s bushy one and winds around its base, tugging lightly, and she whines straight into Bianca’s mouth.";
         P.push(t);
 
@@ -320,7 +363,10 @@
             else if (b === "naga") t += "Anno doesn’t do slow. She grabs your " + ck(ai) + ", lines it up, and drops onto it with a howl, all at once, all the way down, her " + H("thick, furry thighs and wide, soft ass slapping against your coils", "furry thighs slapping against your coils") + ".";
             else t += "Anno doesn’t do slow. She swings a leg over your hips, grabs your " + ck(ai) + ", and drops onto it with a howl, all at once, her fluffy tail flagging high behind her." + H(" Her huge ass claps down against your hips, and every bounce after that sends a ripple through all of her, from her thick thighs to her soft belly to the massive breasts jiggling above you.") + "";
             t += SB("Anno", ai, b === "taur" ? "thrust" : "ride");
+            if (AD()) t += "\n\n" + (b === "taur" ? "Her own " + aCk() + " slaps against her belly with every thrust you give her, drooling pre into her fur." : "Her own " + aCk() + " bobs and slaps against " + (b === "naga" ? "your scales" : "your [pc.belly]") + " with every bounce, drooling pre, while her heavy balls rest warm against the base of your cock.");
             if (knot(ai)) t += "\n\n<i>“And don’t you dare hold that knot back,”</i> she growls, grinding down against the swell of it. You don’t.";
+        } else if (AD()) {
+            t += sandwichMount(b);
         } else {
             if (b === "taur") t += "Anno ducks under your barrel and replaces Bianca there, and the difference is immediate: where Bianca was patient and precise, Anno is pure, eager hunger, her long ausar tongue lapping at your [pc.vagina] like she hasn’t eaten in a week.";
             else t += "Anno drops down between your " + (b === "naga" ? "coils" : "[pc.legs]") + " and replaces Bianca there, and the difference is immediate: where Bianca was patient and precise, Anno is pure, eager hunger, her long ausar tongue lapping at your [pc.vagina] like she hasn’t eaten in a week.";
@@ -330,9 +376,11 @@
         P.push(t);
 
         // Climax
-        t = "It can’t last. Not with this much fluff and heat and noise. Anno goes first, the way she does everything: loudly, all at once, " + (c ? "clamping down around you" : "burying her face in you") + " and howling loud enough that you’re fairly sure the whole ship knows exactly what’s going on in your quarters. Bianca follows close behind with a soft, breathless cry, her thighs trembling around your head, her fingers tightening in your hair as she rides it out against your tongue.\n\nAnd then it’s your turn. ";
+        t = "It can’t last. Not with this much fluff and heat and noise. Anno goes first, the way she does everything: loudly, all at once, " + sandwichPeak(b, c) + " and howling loud enough that you’re fairly sure the whole ship knows exactly what’s going on in your quarters. Bianca follows close behind with a soft, breathless cry, her thighs trembling around your head, her fingers tightening in your hair as she rides it out against your tongue.\n\nAnd then it’s your turn. ";
         if (c) {
             t += "You groan into Bianca’s pussy as your " + ck(ai) + " swells and pulses inside Anno, and she grinds down hard to take every drop, her tail wagging so fast it’s a white blur" + H(", her pussy gushing around you as she rides out her own peak") + ". " + (balls() ? "Your [pc.balls] draw tight and empty themselves into her in thick, heavy ropes of [pc.cum]. " : "") + (knot(ai) ? "Your knot locks her to you, and she makes a delighted, wordless noise about it. " : "") + (cocks() >= 2 ? "Bianca reaches back and catches your other cock as it goes off, painting her fingers and Anno’s furry thigh with your seed. " : "") + (herm() ? "Your [pc.vagina] clenches on nothing, gushing [pc.girlCum] down " + (b === "biped" ? "your thighs" : "your [pc.skinFurScales]") + ". " : "");
+        } else if (AD()) {
+            t += "Anno’s knot, locked tight inside you, presses on exactly the right spot with every twitch, and you come apart around it with a muffled cry into Bianca’s pussy, your [pc.vagina] clenching and milking her for every last drop. She just grinds into you, whimpering happily, until the two of you are twitching and begging each other to stop.";
         } else {
             t += "Anno’s tongue finds exactly the right spot and refuses to leave it, and you come apart under her with a muffled cry into Bianca’s pussy, your [pc.vagina] clenching and gushing [pc.girlCum] all over the eager ausar’s face. She just laps it up and keeps going until you’re twitching and begging her to stop.";
         }
@@ -341,17 +389,39 @@
             : (b === "naga" ? "Your coils go loose around the two of them, and they settle into the loops on either side of you like they were made to fit there."
                 : "Anno flops down on one side of you, Bianca on the other, and the two of them throw an arm each across your [pc.chest] and meet in the middle" + H(". Anno’s mane makes a better pillow than the actual pillow") + ".")) + "\n\n<i>“I’m prescribing that,”</i> Bianca murmurs, eyes closed. <i>“Twice weekly.”</i>\n\n<i>“Only twice?”</i> Anno says.\n\n<i>“Minimum.”</i>";
         P.push(t);
-        return { pages: P, ci: ci, ai: ai };
+        return { pages: P, ci: ci, ai: ai, annoIn: AD() && !c ? "cunt" : null };
+    }
+    function sandwichFeed(b, c) {
+        var t = "\n\nAbove you, Anno has run out of patience. ";
+        if (b === "taur") t += "She grabs a fistful of your [pc.hair] and pulls your face forward, and the tapered tip of her " + aCk() + " bumps against your lips.";
+        else if (b === "naga") t += "She shuffles up your chest on her knees until the tapered tip of her " + aCk() + " bumps against your lips.";
+        else t += "She lowers her hips the last few inches, and the tapered tip of her " + aCk() + " bumps against your lips.";
+        t += " <i>“Open up, boss. I’ve been thinking about this all night.”</i>\n\nYou open, and she slides in with a happy little growl: slow at first, then deeper, until her furry sheath is pressed to your lips and her balls are resting on your chin. She tastes like clean fur and salt. You suck, and the growl turns into a yelp; her knot gives a fat, eager throb against your mouth, and she has to hold herself back from pushing it in." + H(" Her heavy breasts sway above you with every careful thrust.") + " Her fluffy white tail starts thumping " + (b === "taur" ? "against the mattress behind her" : "against your [pc.chest]") + " like a metronome. Somewhere " + (b === "taur" ? "beneath you" : "past her hips") + ", Bianca " + (c ? "picks up her pace" : "keeps pace with her") + ", and for a while there’s nothing but the wet sounds of three bodies and two women moaning in harmony.";
+        return t;
+    }
+    function sandwichMount(b) {
+        var t;
+        if (b === "taur") t = "Anno doesn’t go back under your barrel. She hops off the bed, circles around behind you, and grabs two fistfuls of your flanks. <i>“Hold still, boss.”</i> Her " + aCk() + ", still slick with your spit, slides up between your hind legs, finds your [pc.vagina] on the second try, and sinks in, all the way down to the knot.";
+        else if (b === "naga") t = "Anno slides down into the loops of your tail, finds the slit of your [pc.vagina] by feel, and pushes her " + aCk() + " into you, still slick with your spit, all the way down to the knot.";
+        else t = "Anno drops down between your [pc.legs], hooks them over her hips, and lines up her " + aCk() + ", still slick with your spit. She sinks into your [pc.vagina] in one long push, all the way down to the knot, and lets out a long, shaky groan.";
+        t += "\n\n<i>“Oh, stars,”</i> she pants. <i>“Okay. Okay, </i>now<i> I get it.”</i> Then she starts to move, quick and eager, the way she does everything, her balls slapping against you on every stroke and her knot thumping at your entrance like it’s knocking to be let in.";
+        return t;
+    }
+    function sandwichPeak(b, c) {
+        if (!AD()) return c ? "clamping down around you" : "burying her face in you";
+        if (c) return "clamping down around you while her " + aCk() + " goes off untouched, spraying hot " + aRace() + " cum " + (b === "taur" ? "across her own belly and up the underside of your barrel," : "across your [pc.belly],");
+        return "shoving her knot into you and flooding your [pc.vagina] with hot " + aRace() + " cum,";
     }
 
     /* ---------- Scene 2: Stack 'Em ---------- */
     function stackText() {
         var b = body(), c = hasCock();
         var ci = c ? cockIn(biancaCap()) : -1, ai = c ? cockIn(annoCap()) : -1;
+        var aInto = AD() && !c ? (Math.random() < 0.5 ? "pc" : "Bianca") : null;
         var P = [], t = "";
         t += "You have an idea. You share it, in a low voice, with a hand on each of their backs, and watch it land: first Anno’s ears shoot straight up, then Bianca’s face goes pink all the way to the tips of hers.\n\n<i>“Oh, I </i>like<i> the way the boss thinks,”</i> Anno says.\n\n<i>“That’s,”</i> Bianca says, and swallows, and pushes her glasses up her nose, and doesn’t finish the sentence. She’s already reaching for the clasp of her bra.\n\n";
         if (dressed()) t += "You shed your [pc.gear] while they arrange themselves. ";
-        t += "Bianca lies back across the " + (b === "taur" ? "end of the bed, hips right at the edge of the mattress" : "bed") + ", golden hair fanned out, both tails spilling off to one side. Anno climbs on top of her, chest to chest, belly to belly" + H(" (Bianca lets out a soft <i>“oof”</i> as all that huskar settles onto her, then laughs and wraps her arms around it)") + ", and the two of them settle into place with a lot of wriggling and giggling: Anno’s " + H("enormous, pillowy breasts spilling out around Bianca’s heavy ones, Anno’s soft belly pressed to Bianca’s", "big, perky breasts pressed down into Bianca’s heavy ones") + ", Anno’s knees planted wide on either side of Bianca’s hips, and Bianca’s legs wrapped up around the backs of Anno’s " + H("thick ", "") + "thighs. From behind, it’s a sight that deserves its own holo: " + H("two plush, fluffy asses, one gold and one snowy white and very, very wide, and two glistening pussies stacked one atop the other, close enough to kiss, Anno’s fat and puffy and already dripping onto Bianca’s.", "two plush, fluffy asses, one snowy white, one gold, and two glistening pussies stacked one atop the other, close enough to kiss.") + "\n\nWhich, up at the other end, is exactly what their owners are doing.";
+        t += "Bianca lies back across the " + (b === "taur" ? "end of the bed, hips right at the edge of the mattress" : "bed") + ", golden hair fanned out, both tails spilling off to one side. Anno climbs on top of her, chest to chest, belly to belly" + H(" (Bianca lets out a soft <i>“oof”</i> as all that huskar settles onto her, then laughs and wraps her arms around it)") + ", and the two of them settle into place with a lot of wriggling and giggling: Anno’s " + H("enormous, pillowy breasts spilling out around Bianca’s heavy ones, Anno’s soft belly pressed to Bianca’s", "big, perky breasts pressed down into Bianca’s heavy ones") + ", Anno’s knees planted wide on either side of Bianca’s hips, and Bianca’s legs wrapped up around the backs of Anno’s " + H("thick ", "") + "thighs. From behind, it’s a sight that deserves its own holo: " + H("two plush, fluffy asses, one gold and one snowy white and very, very wide, and two glistening pussies stacked one atop the other, close enough to kiss, Anno’s fat and puffy and already dripping onto Bianca’s.", "two plush, fluffy asses, one snowy white, one gold, and two glistening pussies stacked one atop the other, close enough to kiss.") + "\n\nWhich, up at the other end, is exactly what their owners are doing." + (AD() ? " Down below, a pair of heavy, fluffy balls hangs beneath Anno’s pussy, and her " + aCk() + " is out of sight, trapped hot and hard between their bellies." : "") + sees([biancaSees()]);
         P.push(t);
 
         t = "";
@@ -363,6 +433,7 @@
             t += "\n\nYou give her a dozen long, slow strokes, until she’s panting into Bianca’s mouth and pushing back against you, and then you pull out.\n\n<i>“Heeey,”</i> Anno whines.\n\nBut you’re already lining up with the pussy below, and Bianca’s answering moan when you sink into her drowns Anno out entirely. She’s tighter than Anno, softer somehow, and you feel her legs squeeze around Anno’s thighs as she takes you.";
             t += SB("Bianca", ci, "thrust");
             t += "\n\nAnd so it goes: a dozen strokes for one, a dozen for the other, back and forth, until you’ve lost count and the two of them are a single moaning, writhing pile of fur and tails. Each time you pull out of one, your " + ck(ci) + " drags up through the wet, slippery valley where their pussies meet, and both of them gasp at once.";
+            if (AD()) t += "\n\nEvery stroke into Anno grinds her trapped " + aCk() + " along Bianca’s belly, and before long Bianca slips a hand down between them and wraps her fingers around it, pumping it in time with you.";
             if (cocks() >= 2) t += "\n\nEventually you stop being polite about it. You line up two cocks at once, one for each of them, and push into both together. The noise they make is incredible.";
             if (herm()) t += "\n\nBianca’s hand snakes back between all of your bodies and finds your [pc.vagina], and her slim, clever doctor’s fingers slip inside you in time with your thrusts.";
             if (b === "naga") t += "\n\nThe tip of your tail, meanwhile, has found its way between Anno’s cheeks, and teases at her tailhole until she’s whining.";
@@ -374,15 +445,19 @@
             } else {
                 t += "Anno shifts up a little to make room, and you slide in underneath her, on top of Bianca, until all three of you are stacked. Your [pc.vagina] presses down against Bianca’s, slick against slick, and Anno settles back on top of you both, her " + H("huge, heavy breasts pillowing over your back, her soft belly resting on you,", "soft breasts on your back") + " and her wet pussy grinding against your [pc.butt].";
             }
-            t += "\n\nThen Anno slides back and down, off the pile, and settles in behind all of you on her knees. You feel her breath first, then her tongue: one long, wet lick that starts on Bianca, drags up through the place where you and the doctor are pressed together, and ends on you.\n\n<i>“Two for one,”</i> she says, muffled. <i>“Best deal on Tavros.”</i>\n\nAnd then she gets serious. Back and forth, her long ausar tongue switches between you, sometimes lapping at one, sometimes both, sometimes just pressing flat into the slick place in between and letting the two of you grind against it. Bianca clings to you, moaning into your neck, her nails digging into your back.";
+            if (AD()) t += stackAnnoTurns(b);
+            else t += "\n\nThen Anno slides back and down, off the pile, and settles in behind all of you on her knees. You feel her breath first, then her tongue: one long, wet lick that starts on Bianca, drags up through the place where you and the doctor are pressed together, and ends on you.\n\n<i>“Two for one,”</i> she says, muffled. <i>“Best deal on Tavros.”</i>\n\nAnd then she gets serious. Back and forth, her long ausar tongue switches between you, sometimes lapping at one, sometimes both, sometimes just pressing flat into the slick place in between and letting the two of you grind against it. Bianca clings to you, moaning into your neck, her nails digging into your back.";
         }
         P.push(t);
 
-        t = "Bianca goes first, and it’s a beautiful thing: a long, helpless cry, her back arching off the mattress, both tails going rigid and then curling tight. " + (c ? "Her pussy squeezes you like a fist" : "You feel her pussy pulse against yours") + ", and that sets Anno off a moment later, howling " + (c ? "into Bianca’s shoulder" : "into the both of you") + ".\n\nYou last about three more seconds. ";
+        t = "Bianca goes first, and it’s a beautiful thing: a long, helpless cry, her back arching off the mattress, both tails going rigid and then curling tight. " + (c ? "Her pussy squeezes you like a fist" : "You feel her pussy pulse against yours") + ", and that sets Anno off a moment later, howling " + stackHowl(c, aInto) + ".\n\nYou last about three more seconds. ";
         if (c) {
             var into = Math.random() < 0.5 ? "Anno" : "Bianca";
             t += "You pull out at the last moment and drive into " + (into === "Anno" ? "Anno’s" : "Bianca’s") + " pussy for the finish, burying yourself to the hilt and emptying " + (balls() ? "your [pc.balls]" : "yourself") + " in thick, hot ropes of [pc.cum]. " + (knot(into === "Anno" ? ai : ci) ? "Your knot swells and locks you inside her, and the whole pile collapses together with a groan. " : "") + (cocks() >= 2 ? "Your other cock spurts all over the girls’ stacked asses and drips down between them. " : "") + "\n\nWhen you finally slide free, [pc.cum] runs out of her and down into the other one, and Anno starts giggling and can’t stop.";
             t = { text: t, into: into };
+        } else if (AD()) {
+            t += "Your [pc.vagina] clenches " + (aInto === "pc" ? "around Anno’s knot" : "against Bianca’s") + ", and you cry out and grind down hard, gushing [pc.girlCum] all over the both of them, until all three of you are twitching and begging for mercy.";
+            t = { text: t, into: null };
         } else {
             t += "Your [pc.vagina] clenches against Bianca’s, and you cry out and grind down hard, gushing [pc.girlCum] all over her and all over Anno’s face, and Anno just keeps licking until all three of you are twitching and begging for mercy.";
             t = { text: t, into: null };
@@ -390,7 +465,15 @@
         var into = t.into;
         t = t.text + "\n\nThe pile collapses sideways into a heap of limbs and tails. Nobody untangles it. Bianca ends up with her face tucked into your neck, and Anno ends up draped over both of you like a " + H("very large, very soft, very fluffy", "large") + ", sweaty, satisfied blanket.\n\n<i>“Okay,”</i> Anno says, after a while. <i>“New favorite. Sorry, everything else.”</i>\n\nBianca just laughs, quiet and breathless, and reaches across to scratch behind her ear.";
         P.push(t);
-        return { pages: P, ci: ci, ai: ai, into: into };
+        return { pages: P, ci: ci, ai: ai, into: into, aInto: aInto };
+    }
+    function stackAnnoTurns(b) {
+        return "\n\nThen Anno slides back and down, off the pile, and " + (b === "taur" ? "comes up behind your hindquarters" : "settles in behind all of you on her knees") + ". You feel her balls first, heavy and warm, bumping against you as she lines up, and then her " + aCk() + ": the tapered tip dragging through the slick place where you and the doctor are pressed together.\n\n<i>“Two for one,”</i> she says, grinning. <i>“Best deal on Tavros.”</i>\n\nShe takes Bianca first, sliding into the doctor with a long, happy groan, a dozen quick strokes that rock all three of you, and then she pulls out and pushes into your [pc.vagina] instead. Then back. Then you again. Back and forth she goes, a dozen for one and a dozen for the other, her knot thumping against whichever of you she’s in, until Bianca is clinging to you and moaning into your neck, her nails digging into your back.";
+    }
+    function stackHowl(c, aInto) {
+        if (!AD()) return c ? "into Bianca’s shoulder" : "into the both of you";
+        if (c) return "into Bianca’s shoulder, her trapped " + aCk() + " pulsing in Bianca’s hand and pumping hot " + aRace() + " cum all over both their bellies";
+        return "into the both of you as she buries herself in " + (aInto === "pc" ? "your [pc.vagina]" : "Bianca") + " one last time, her knot swelling tight and her balls emptying in thick, hot spurts";
     }
 
     /* ---------- Scene 3: Daisy Chain (with Kase) ---------- */
@@ -400,7 +483,7 @@
         var ai = c ? cockIn(annoCap()) : -1;
         var mode = c ? (ki >= 0 ? "kase" : (fits(annoCap()) >= 0 ? "anno" : "hotdog")) : "ride";
         var P = [], t = "";
-        t += "Kase doesn’t really know what to do with his hands. Bianca solves that by taking them in hers, sitting down on the edge of the bed and pulling him gently down between her knees.\n\n<i>“You don’t have to do anything you don’t want to,”</i> she tells him, very softly, brushing a lock of pine-green hair out of his mismatched eyes. <i>“Understand?”</i>\n\n<i>“Yes, ma’am,”</i> Kase whispers. <i>“I want to. I really, really want to.”</i>\n\n<i>“Good boy,”</i> she murmurs, and his tails go straight up.\n\nAnno, meanwhile, is less interested in gentleness. She’s already naked and has gotten " + (dressed() ? "your [pc.gear] halfway off you" : "a hand on your [pc.butt]") + " by the time you look back over. <i>“They’re cute,”</i> she says, nodding toward the pair on the bed, <i>“but I’m impatient. What’s the plan, boss?”</i>\n\nYou tell her. She grins so wide you can see every one of her teeth.";
+        t += "Kase doesn’t really know what to do with his hands. Bianca solves that by taking them in hers, sitting down on the edge of the bed and pulling him gently down between her knees.\n\n<i>“You don’t have to do anything you don’t want to,”</i> she tells him, very softly, brushing a lock of pine-green hair out of his mismatched eyes. <i>“Understand?”</i>\n\n<i>“Yes, ma’am,”</i> Kase whispers. <i>“I want to. I really, really want to.”</i>\n\n<i>“Good boy,”</i> she murmurs, and his tails go straight up.\n\nAnno, meanwhile, is less interested in gentleness. She’s already naked and has gotten " + (dressed() ? "your [pc.gear] halfway off you" : "a hand on your [pc.butt]") + " by the time you look back over. <i>“They’re cute,”</i> she says, nodding toward the pair on the bed, <i>“but I’m impatient. What’s the plan, boss?”</i>\n\nYou tell her. She grins so wide you can see every one of her teeth." + sees([biancaSees(), kaseSees()]);
         P.push(t);
 
         t = "";
@@ -412,8 +495,8 @@
             } else {
                 t += "Bianca coaxes Kase down onto his back in the middle of the bed, and you climb on top of him, knees on either side of his slim hips. His barbed little cock is already hard and leaking, and he stares up at you, red to the ears, as you take it in hand and sink down onto it.\n\nKase lets out a squeak. You let out something a lot lower.";
             }
-            t += " Those soft, nubby barbs drag along your inner walls with every inch, and you can’t help rocking your hips to feel them again.\n\nThen Bianca climbs up onto the bed beside his head, tails swaying, and looks down at him. <i>“May I?”</i>\n\nKase nods so fast his ears flap. Bianca swings a leg over and settles herself onto his face, facing you, and his muffled moan of happiness vibrates up through his cock and into you.\n\nAnno takes the last spot, kneeling up beside you and pulling you into a messy, eager kiss" + H(", her thick mane brushing your cheek and her huge, soft breasts squashed against your side") + ". Her hand slides between your bodies to find your [pc.clit], and she rubs it in slow circles while you ride. Across from you, Bianca’s eyes have gone half-lidded behind her glasses; she reaches out, takes your hand, and pulls it to her breast.";
-            t += "\n\nSo there you are: riding the shy kitty-boy, kissing your ausar, fondling your doctor, while Kase eats Bianca out with the desperate dedication of a boy who has wanted to do exactly this for a very long time. Every time Bianca moans, Kase bucks up into you, and every time Kase bucks up into you, you moan into Anno’s mouth.";
+            t += " Those soft, nubby barbs drag along your inner walls with every inch, and you can’t help rocking your hips to feel them again.\n\nThen Bianca climbs up onto the bed beside his head, tails swaying, and looks down at him. <i>“May I?”</i>\n\nKase nods so fast his ears flap. Bianca swings a leg over and settles herself onto his face, facing you, and his muffled moan of happiness vibrates up through his cock and into you.\n\n" + chainAnnoRide(b) + " Across from you, Bianca’s eyes have gone half-lidded behind her glasses; she reaches out, takes your hand, and pulls it to her breast.";
+            t += "\n\nSo there you are: riding the shy kitty-boy, " + (annoBack(b) ? "stuffed full of your ausar from behind" : "kissing your ausar") + ", fondling your doctor, while Kase eats Bianca out with the desperate dedication of a boy who has wanted to do exactly this for a very long time. Every time Bianca moans, Kase bucks up into you, and every time Kase bucks up into you, you moan " + (annoBack(b) ? "and rock back onto Anno’s cock" : "into Anno’s mouth") + ".";
         } else {
             // Kase in Bianca, Anno on Bianca's face
             if (b === "taur") {
@@ -431,7 +514,8 @@
             } else {
                 t += "\n\nYour " + ck(ai) + " is, frankly, too much for anyone in this room tonight, so Anno takes matters into her own hands. Literally. She reaches back, grabs it, and wedges it between the " + H("enormous, pillowy cheeks of her huskar ass, which swallow it whole, squeezing them together around you with both hands until you can barely see anything of yourself but the tip", "soft, plush cheeks of her ass, squeezing them together around you with both hands") + ". <i>“There,”</i> she says. <i>“Problem solved. Hump away, boss.”</i>\n\nYou do, grinding along the " + H("deep, soft valley of her ass, every thrust sending a wave through all that plush white flesh,", "soft valley of her ass") + " while she rides Bianca’s face, and Kase fucks Bianca, and Bianca moans into Anno.";
             }
-            t += "\n\nUp at the top of the pile, Anno is grinding down on Bianca’s face with her eyes half closed and her tongue hanging out, and Bianca’s muffled moans rise and fall in time with Kase’s thrusts. Anno reaches out, grabs a fistful of Kase’s hair, and kisses him, hard; he squeaks into her mouth and his whole body shudders.";
+            if (AD()) t += chainTop(mode);
+            else t += "\n\nUp at the top of the pile, Anno is grinding down on Bianca’s face with her eyes half closed and her tongue hanging out, and Bianca’s muffled moans rise and fall in time with Kase’s thrusts. Anno reaches out, grabs a fistful of Kase’s hair, and kisses him, hard; he squeaks into her mouth and his whole body shudders.";
             if (herm()) t += "\n\nAnno’s free hand finds your [pc.vagina] too, and she fingers you lazily the whole time, just because she can.";
             if (mode === "kase" && b === "naga") t += "\n\nYour coils tighten around all three of them, squeezing the pile closer, and every squeeze pulls Kase back onto your cock and drives him forward into Bianca.";
         }
@@ -439,25 +523,43 @@
 
         t = "It’s Kase who breaks first, of course. Poor boy never stood a chance. He comes with a long, keening yowl";
         if (mode === "ride") {
-            t += ", hips bucking up into you, that barbed little cock pulsing as he fills your [pc.vagina] with hot kitty cum. The feeling of it, of those barbs flaring and dragging as he twitches inside you, sends you right over the edge after him, and you clench down on him and cry out into Anno’s mouth.";
+            t += ", hips bucking up into you, that barbed little cock pulsing as he fills your [pc.vagina] with hot kitty cum. The feeling of it, of those barbs flaring and dragging as he twitches inside you, sends you right over the edge after him, and you clench down on him and cry out " + (annoBack(b) ? "loud enough to rattle the bulkheads, clenching down on Anno too" : "into Anno’s mouth") + ".";
             if (hasCock()) t += b === "biped" ? " Your own [pc.cocks] " + (cocks() > 1 ? "spray" : "sprays") + " [pc.cum] all across Kase’s heaving chest." : " Your own [pc.cocks] " + (cocks() > 1 ? "spray" : "sprays") + " [pc.cum] across the mattress beneath you.";
-            t += "\n\nBianca goes next, grinding down on Kase’s face with a soft, shuddering cry, and Anno last, loudest, with her own fingers buried between her thighs and her forehead pressed to yours.";
+            t += "\n\nBianca goes next, grinding down on Kase’s face with a soft, shuddering cry, and Anno last, loudest, " + chainRideAnnoCum(b) + ".";
         } else {
             t += ", spilling himself deep inside Bianca, and she wraps her legs around him and holds him there, moaning into Anno’s pussy as she comes around him.";
             if (mode === "kase") t += " The way his tailhole clamps down on you as he cums is too much, and you bury yourself in him and let go, flooding the little kaithrit’s ass with " + (balls() ? "everything your [pc.balls] have to give" : "your [pc.cum]") + ". He sobs with happiness." + (knot(ki) ? " Your knot pops into him, and he gasps, and Bianca strokes his hair and tells him he’s taking it so well." : "");
-            else if (mode === "anno") t += " Anno howls as she comes on your " + ck(ai) + ", clamping down hard, and drags your orgasm out of you with her. You flood the eager ausar with " + (balls() ? "everything your [pc.balls] have to give" : "your [pc.cum]") + "." + (knot(ai) ? " She pushes back to take your knot, too, because of course she does." : "");
+            else if (mode === "anno") t += " Anno howls as she comes on your " + ck(ai) + ", clamping down hard, and drags your orgasm out of you with her. You flood the eager ausar with " + (balls() ? "everything your [pc.balls] have to give" : "your [pc.cum]") + "." + (knot(ai) ? " She pushes back to take your knot, too, because of course she does." : "") + (AD() ? " Her own " + aCk() + " goes off in Bianca’s fist a moment later, splattering the sheets." : "");
             else t += " Anno squeezes her cheeks around you one last time and you come all over her back, thick ropes of [pc.cum] striping her white fur and dripping down onto Bianca’s belly. Anno howls her own orgasm into the room a second later.";
-            if (mode !== "anno") t += "\n\nAnno comes last and loudest, grinding down on Bianca’s tongue and howling at the ceiling.";
+            if (mode !== "anno") t += "\n\nAnno comes last and loudest, grinding down on Bianca’s tongue and howling at the ceiling" + (AD() ? " as she pumps hot " + aRace() + " cum down Kase’s throat. He swallows every drop, red to the ears, and licks his lips after." : ".");
         }
         t += "\n\nAfterwards, the four of you collapse into one big, damp heap" + (b === "taur" ? " on the floor around you, the girls and Kase curled against your flanks" : (b === "naga" ? ", wrapped up in the warm loops of your tail" : "")) + ". Kase ends up in the middle, purring so loudly you can feel it in your teeth, with Bianca holding him from one side and Anno from the other and you holding all of them.\n\n<i>“Group sex,”</i> Anno announces to the ceiling, <i>“is the best idea you’ve ever had, boss.”</i>\n\n<i>“M-mhm,”</i> Kase agrees, muffled, from somewhere inside " + H("Anno’s cleavage, which has swallowed his whole head. Bianca, who has very nice breasts of her own, looks almost jealous", "Bianca’s cleavage") + ".";
         P.push(t);
-        return { pages: P, mode: mode, ki: ki, ai: ai };
+        return { pages: P, mode: mode, ki: ki, ai: ai, annoIn: AD() ? (mode === "ride" ? (b !== "naga" ? "ass" : null) : (mode !== "anno" ? "kase" : null)) : null };
+    }
+    // Daisy Chain with Anno's dick. Steele riding Kase (no cock): Anno takes Steele's ass
+    // (biped, taur); a naga Steele strokes it with her tail instead.
+    function annoBack(b) { return AD() && b !== "naga"; }
+    function chainAnnoRide(b) {
+        if (!AD()) return "Anno takes the last spot, kneeling up beside you and pulling you into a messy, eager kiss" + H(", her thick mane brushing your cheek and her huge, soft breasts squashed against your side") + ". Her hand slides between your bodies to find your [pc.clit], and she rubs it in slow circles while you ride.";
+        if (b === "naga") return "Anno takes the last spot, kneeling up beside you and pulling you into a messy, eager kiss" + H(", her thick mane brushing your cheek and her huge, soft breasts squashed against your side") + ". Her " + aCk() + " pokes hard against your side, so you curl the tip of your tail around it and pump it in time with your hips, and she whines into your mouth while you ride.";
+        return "Anno takes the last spot, " + (b === "taur" ? "coming up behind your hindquarters" : "kneeling up behind you") + ", and you feel her " + aCk() + " slide hot and wet between your cheeks. <i>“Your pussy’s taken, boss,”</i> she says, " + (b === "taur" ? "squeezing your flank" : "nipping at your ear") + ". <i>“So I’m calling dibs on the back door.”</i> She slicks herself with a palmful of lube and eases in, slow and careful for once, until her sheath is snug against your [pc.butt] and her balls are resting against Kase’s. Every time Kase bucks up into you, you rock back onto her.";
+    }
+    function chainRideAnnoCum(b) {
+        if (!AD()) return "with her own fingers buried between her thighs and her forehead pressed to yours";
+        if (b === "naga") return "spraying hot " + aRace() + " cum across your coils with her forehead pressed to yours";
+        return "burying her knot in your [pc.asshole] with a howl and flooding you with hot " + aRace() + " cum until it runs down over Kase’s balls";
+    }
+    function chainTop(mode) {
+        if (mode === "anno") return "\n\nAnno’s " + aCk() + " swings heavy beneath her with every thrust you give her, slapping against her belly, until Bianca reaches over and wraps her fingers around it. Anno grabs a fistful of Kase’s hair and kisses him, hard; he squeaks into her mouth and his whole body shudders.";
+        return "\n\nUp at the top of the pile, Anno is grinding down on Bianca’s face with her eyes half closed, her balls resting on the doctor’s nose and her " + aCk() + " bobbing right in front of Kase. She grabs a fistful of his pine-green hair and guides him to it. He squeaks, goes red to the tips of his ears, and then, very obediently, opens his mouth; his whole body shudders as she slides in. Bianca’s muffled moans rise and fall in time with all of it.";
     }
 
     /* ---------- Finishers ---------- */
     function finishSandwich(r) {
         cum(); annoSexed(); biancaSexed(); inc("TN_AB_SANDWICH");
         if (hasCock()) load(anno, "cunt", r.ai);
+        if (r.annoIn) takeAnno(r.annoIn);
         safe(function () { pc.lust(0, true); });
         safe(function () { processTime(50 + rand(20)); });
         next(function () { morning(false); });
@@ -465,6 +567,8 @@
     function finishStack(r) {
         cum(); annoSexed(); biancaSexed(); inc("TN_AB_STACK");
         if (hasCock() && r.into) load(r.into === "Anno" ? anno : bianca, "cunt", r.into === "Anno" ? r.ai : r.ci);
+        if (r.aInto === "pc") takeAnno("cunt");
+        else if (r.aInto === "Bianca") safe(function () { bianca.loadInCunt(anno, 0); });
         safe(function () { processTime(50 + rand(20)); });
         next(function () { morning(false); });
     }
@@ -481,6 +585,8 @@
             if (r.mode === "kase") load(kase, "ass");
             else if (r.mode === "anno") load(anno, "cunt", r.ai);
         }
+        if (r.annoIn === "ass") takeAnno("ass");
+        else if (r.annoIn === "kase") safe(function () { kase.loadInMouth(anno); });
         safe(function () { processTime(60 + rand(20)); });
         next(function () { morning(true); });
     }
@@ -502,7 +608,7 @@
         var P = [], t = "";
         t += "You have an idea, and this time you don’t bother explaining it. You just " + (b === "taur" ? "step up close and let them look" : "take each of them by the hand and guide it down") + " to your " + (MD.n() > 2 ? "[pc.cocksLight]" : "pair of cocks") + ", and watch it land: first Anno’s ears shoot straight up, then Bianca’s face goes pink all the way to the tips of hers.\n\n<i>“Oh, I </i>like<i> the way the boss thinks,”</i> Anno says. <i>“One each? No waiting?”</i>\n\n<i>“That’s very… efficient,”</i> Bianca manages, and swallows, and pushes her glasses up her nose. She’s already wriggling out of her panties.\n\n";
         if (dressed()) t += "You shed your [pc.gear] while they arrange themselves. ";
-        t += "Bianca lies back across the " + (b === "taur" ? "end of the bed, hips right at the edge of the mattress" : "bed") + ", golden hair fanned out, both tails spilling off to one side. Anno climbs on top of her, chest to chest" + H(", all that soft huskar weight settling onto the doctor with an <i>“oof”</i> and a giggle", "") + ", knees planted wide on either side of Bianca’s hips. From behind, it’s a sight that deserves its own holo: two plush, fluffy asses, one " + H("snowy white and very, very wide", "snowy white") + " and one gold, and two glistening pussies stacked one atop the other, close enough to kiss.";
+        t += "Bianca lies back across the " + (b === "taur" ? "end of the bed, hips right at the edge of the mattress" : "bed") + ", golden hair fanned out, both tails spilling off to one side. Anno climbs on top of her, chest to chest" + H(", all that soft huskar weight settling onto the doctor with an <i>“oof”</i> and a giggle", "") + ", knees planted wide on either side of Bianca’s hips. From behind, it’s a sight that deserves its own holo: two plush, fluffy asses, one " + H("snowy white and very, very wide", "snowy white") + " and one gold, and two glistening pussies stacked one atop the other, close enough to kiss." + (AD() ? " Below Anno’s hangs a pair of heavy, fluffy balls; her " + aCk() + " is trapped hot and hard between their bellies." : "") + sees([biancaSees()]);
         P.push(t);
 
         t = "";
@@ -518,7 +624,7 @@
         P.push(t);
 
         t = "You find a rhythm, and it’s a filthy one: both hips moving as one, both cocks pistoning in and out of two different pussies at once, the wet slap of it echoing through the room. The girls are a single moaning, writhing pile of fur and tails beneath you, kissing each other sloppily between gasps, Anno’s hands buried in Bianca’s golden hair and Bianca’s legs locked around Anno’s " + H("thick ", "") + "thighs.";
-        t += "\n\nAnno cums first, of course, loud and sudden, her pussy clamping down on your " + MD.ck(ai) + " so hard you have to grit your teeth. The way she shakes on top of Bianca sets the doctor off a moment later, and then you’ve got two pussies squeezing and fluttering around two cocks at once, which is more than anyone could be expected to hold out against.";
+        t += "\n\nAnno cums first, of course, loud and sudden, her pussy clamping down on your " + MD.ck(ai) + " so hard you have to grit your teeth." + (AD() ? " Her trapped " + aCk() + " pulses between their bellies, pumping hot " + aRace() + " cum all over Bianca’s stomach." : "") + " The way she shakes on top of Bianca sets the doctor off a moment later, and then you’ve got two pussies squeezing and fluttering around two cocks at once, which is more than anyone could be expected to hold out against.";
         t += "\n\nYou bury both shafts to the hilt and let go, pumping Anno and Bianca full at the same time" + (knot(ai) || knot(ci) ? ", your knot" + (knot(ai) && knot(ci) ? "s" : "") + " swelling and locking you in" : "") + (balls() ? ", your [pc.balls] tightening and emptying into both girls at once" : "") + "." + (extra ? " " + (extra === 1 ? "Your extra cock goes off" : "Your extra cocks go off") + " between their bellies at the same moment, glazing both of them from navel to tits." : "") + " Bianca moans your name. Anno just howls.";
         t += "\n\nAfterwards, the three of you collapse into one big, damp heap" + (b === "taur" ? " on the bed and the floor beside it" : (b === "naga" ? ", wrapped up in the warm loops of your tail" : "")) + ". Anno ends up sprawled on top of everyone, as usual. <i>“Best idea you ever had, boss,”</i> she mumbles into somebody’s fur. <i>“Make a note.”</i> Bianca, half-crushed and leaking you, only laughs and kisses her ear.";
         P.push(t);

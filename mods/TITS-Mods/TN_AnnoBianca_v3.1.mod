@@ -3,7 +3,7 @@ Author: Neston
 # TN_AnnoBianca - NestPatcher mod (TiTS 0.9.168 / 0.9.169), Modv3.1
 # Two Steele + Anno + Bianca threesomes (Fluff Sandwich, Stack 'Em) and a Steele + Anno + Bianca +
 # Kase foursome (Daisy Chain). Biped, taur and naga versions, with Huskar Anno lines when she's
-# a huskar. Needs TN_AnnoBianca_v3.2.js (or v3.1.js) and
+# a huskar. Needs TN_AnnoBianca_v3.3.js (or v3.2.js, v3.1.js) and
 # Bianca Extras (TN_BiancaExtras_v3.0.mod + TN_BiancaExtras_v3.2.js), loaded first.
 #   - Bianca's ship night, when Anno stays: the threesomes next to Sleep (Bianca Extras calls in).
 #   - Anno's crew Sex menu: "Bianca?" (slot 13) - Anno and Steele call Bianca over. The first
