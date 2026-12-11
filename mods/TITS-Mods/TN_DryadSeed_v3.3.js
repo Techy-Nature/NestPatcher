@@ -18,11 +18,13 @@
           the one Cerespirin gives), sap milk, sap cum, sweet nectar girlcum, a
           wetter pussy, and your cocks turn into Venus Pitcher cocks (setting).
        4. Once the orchid has bloomed: flowering vines on your arms, flower pussies (one at a
-          time), and fruity girlcum and cum (the sap and nectar ripen). These are the parts the
-          game counts toward "dryad", so a mostly human Steele now reads as a dryad. A body
-          with a lot of another race (wings, tail, scales) may still keep its old race name.
-     It never removes a cock, never adds one and never touches your legs: the game has no
-     plant lower body for Steele, so you keep your own legs.
+          time), fruity girlcum and cum (the sap and nectar ripen), sap-amber plant eyes and a
+          leafy beard if you have a beard. It also sheds anything from another race that keeps
+          the game from calling you a dryad: wings, horns, tails and antennae drop away, gills
+          seal, and legs, talons, hooves, taur and naga bodies become two smooth human-shaped
+          legs, with a human-shaped face, ears and tongue. Dryad horns and cockvine wings and
+          tails are plant parts, so they stay. When it's done, the game calls you a dryad.
+     It never removes a cock and never adds one.
    - Settings (Android Mods / TN Mod Settings > "Dryad Seed", saved on this device):
        Grow a pussy: On (default) lets stage 2 give you a pussy if you have none.
        Venus Pitcher cocks: On (default) lets stage 3 turn your cocks into Venus Pitcher cocks.
@@ -318,6 +320,124 @@
                 c.cumType = G().FLUID_TYPE_FRUIT_CUM;
                 return parse("[pc.EachCock] swells, heavy and juicy, and a pale, creamy bead wells at the tip. It smells like ripe fruit and tastes even sweeter. <b>You now cum fruit juice.</b>");
             }
+        },
+        {
+            id: "sapEyes", stage: 4,
+            ok: function (c) { return c.eyeType !== G().TYPE_COCKVINE; },
+            open: function (c) { return c.eyeTypeUnlocked(G().TYPE_COCKVINE); },
+            locked: function (c) { return c.eyeTypeLockedMessage(); },
+            run: function (c) {
+                if (GREEN_EYES.indexOf(c.eyeColor) < 0 && P(function () { return c.eyeColorUnlocked("green"); }, true)) c.eyeColor = "green";
+                c.eyeType = G().TYPE_COCKVINE;
+                return parse("The light around you blooms bright and golden for a moment, and you squint until it settles. A look in your codex’s mirror shows sap-gold eyes looking back, glistening like amber, each with a hexagonal [pc.eyeColor] iris and no pupil at all. <b>You now have the sap-amber eyes of a plant creature!</b>");
+            }
+        },
+        {
+            id: "leafBeard", stage: 4,
+            ok: function (c) { return c.hasBeard() && c.beardType !== G().HAIR_TYPE_PLANT; },
+            open: function (c) { return c.beardTypeUnlocked(G().HAIR_TYPE_PLANT); },
+            locked: function (c) { return c.beardTypeLockedMessage(); },
+            run: function (c) {
+                c.beardType = G().HAIR_TYPE_PLANT;
+                c.beardColor = c.hairColor;
+                return parse("Your chin itches as your beard sheds and grows back in tiny, soft leaves that match your hair. <b>You now have a leafy beard!</b>");
+            }
+        },
+        // ---- Stage 4, shedding: parts from other races that keep the game from calling you a dryad ----
+        {
+            id: "noWings", stage: 4,
+            ok: function (c) { return c.wingCount > 0 && c.wingType !== G().TYPE_COCKVINE; },
+            open: function () { return true; },
+            run: function (c) {
+                var t = parse("Your back aches, then itches fiercely. Your [pc.wings] go limp and heavy, and with a soft rustle they wither, dry out and drop away like autumn leaves, leaving smooth green skin behind. <b>You no longer have wings.</b>");
+                c.removeWings();
+                return t;
+            }
+        },
+        {
+            id: "noHorns", stage: 4,
+            ok: function (c) { return c.hasHorns() && !c.hasHorns(G().TYPE_DRYAD); },
+            open: function () { return true; },
+            run: function (c) {
+                var t = parse("Your scalp throbs around your [pc.horns]. They loosen, crumble like old bark and fall away, and the leaves of your hair close over where they were. <b>You no longer have horns.</b>");
+                c.removeHorns();
+                return t;
+            }
+        },
+        {
+            id: "noTail", stage: 4,
+            ok: function (c) { return c.hasTail() && c.tailType !== G().TYPE_COCKVINE; },
+            open: function (c) { return c.tailCountUnlocked(0); },
+            locked: function (c) { return P(function () { return c.tailTypeLockedMessage(); }, "Your tail twitches, resisting a change."); },
+            run: function (c) {
+                var t = parse("A dull ache settles at the base of your spine. Your [pc.tails] " + (c.tailCount > 1 ? "go" : "goes") + " numb, shrivel" + (c.tailCount > 1 ? "" : "s") + " like a dry vine and drop" + (c.tailCount > 1 ? "" : "s") + " away, and your backside smooths over. <b>You no longer have a tail.</b>");
+                c.removeTails();
+                return t;
+            }
+        },
+        {
+            id: "humanLegs", stage: 4,
+            ok: function (c) { return c.legType !== G().TYPE_HUMAN || c.legCount !== 2 || !c.hasLegFlag(G().FLAG_PLANTIGRADE); },
+            open: function (c) { return c.legTypeUnlocked(G().TYPE_HUMAN) && c.legCountUnlocked(2); },
+            locked: function (c) { return P(function () { return c.legTypeLockedMessage(); }, "Your legs tingle, resisting a change."); },
+            run: function (c) {
+                var t = parse("A deep, rooting ache spreads through your [pc.legs]. You sink to the ground as they reshape, " + (c.legCount !== 2 ? "your lower body drawing in and splitting into a pair of shapely legs, " : "") + "until you’re left with two smooth green legs ending in soft, human-shaped feet. You wiggle your toes in the dirt and feel right at home. <b>You now have two human-shaped legs, smooth and green as the rest of you.</b>");
+                c.legType = G().TYPE_HUMAN;
+                c.legCount = 2;
+                c.legFlags = [G().FLAG_PLANTIGRADE];
+                c.genitalSpot = 0;
+                return t;
+            }
+        },
+        {
+            id: "humanFace", stage: 4,
+            ok: function (c) { return c.faceType !== G().TYPE_HUMAN; },
+            open: function () { return true; },
+            run: function (c) {
+                var t = parse("Your [pc.face] goes numb and tight. You feel it soften and draw in, and when the feeling returns, your fingers find a smooth, gentle face with full lips, as delicate as a Venus Pitcher’s. <b>You now have a human-shaped face.</b>");
+                c.faceType = G().TYPE_HUMAN;
+                P(function () { c.clearFaceFlags(); });
+                return t;
+            }
+        },
+        {
+            id: "humanEars", stage: 4,
+            ok: function (c) { return c.earType !== G().TYPE_HUMAN; },
+            open: function () { return true; },
+            run: function (c) {
+                var t = parse("Your [pc.ears] itch and tingle, then shrink down, smoothing into small, rounded ears that hide among your leaves. <b>You now have human-shaped ears.</b>");
+                c.earType = G().TYPE_HUMAN;
+                P(function () { c.earLength = 0; c.clearEarFlags(); });
+                return t;
+            }
+        },
+        {
+            id: "humanTongue", stage: 4,
+            ok: function (c) { return c.tongueType !== G().TYPE_HUMAN; },
+            open: function () { return true; },
+            run: function (c) {
+                c.tongueType = G().TYPE_HUMAN;
+                P(function () { c.clearTongueFlags(); });
+                return "Your tongue tingles and shrinks back until it sits comfortably in your mouth, soft and sweet-tasting. <b>You now have a human-shaped tongue.</b>";
+            }
+        },
+        {
+            id: "noAntennae", stage: 4,
+            ok: function (c) { return c.antennae > 0; },
+            open: function () { return true; },
+            run: function (c) {
+                c.removeAntennae();
+                return "Your antennae droop, curl up like dry tendrils and fall away into your leafy hair. <b>You no longer have antennae.</b>";
+            }
+        },
+        {
+            id: "noGills", stage: 4,
+            ok: function (c) { return !!c.gills; },
+            open: function () { return true; },
+            run: function (c) {
+                c.gills = false;
+                return "The sides of your neck tighten, and your gills seal over into smooth green skin. <b>You no longer have gills.</b>";
+            }
         }
     ];
     function nextVagina(c) {
@@ -435,7 +555,7 @@
         }
         return window.TnDryadSeedItem || null;
     }
-    var TOOLTIP = "A plum-sized seed, green and glossy as a beetle’s shell, sealed in a Xenogen Biotech blister. The label reads <i>“DRYAD SEED: grown from Venus Pitcher cultures at the Xenogen Mhen’ga outpost.”</i> Kelly’s handwriting is on a sticker underneath: <i>“For anyone who’s ever looked at those gorgeous jungle girls and thought ‘me too.’ Eat one at a time, honey!”</i>\n\nThe small print promises smooth green plant skin, leafy hair, a softer face and a fuller figure, and that a few seeds in, an orchid of your own and sweet sap and nectar where it counts. It says nothing about roots, so you get to keep your legs.";
+    var TOOLTIP = "A plum-sized seed, green and glossy as a beetle’s shell, sealed in a Xenogen Biotech blister. The label reads <i>“DRYAD SEED: grown from Venus Pitcher cultures at the Xenogen Mhen’ga outpost.”</i> Kelly’s handwriting is on a sticker underneath: <i>“For anyone who’s ever looked at those gorgeous jungle girls and thought ‘me too.’ Eat one at a time, honey!”</i>\n\nThe small print promises smooth green plant skin, leafy hair, a softer face and a fuller figure, and that a few seeds in, an orchid of your own and sweet sap and nectar where it counts. Further down, in much smaller print: <i>“Persistent users may shed non-plant features.”</i>";
     function defineItem(parts) {
         var Base = parts.Base, reg = parts.reg, names = parts.names, text = parts.text;
         if (!Base) throw new Error("the game's item class wasn't found");
@@ -528,7 +648,7 @@
     // Mod menu
     // ---------------------------------------------------------------------------
     function pageHtml() {
-        var html = "Kelly sells the Dryad Seed (" + PRICE.toLocaleString() + " credits) at the Xenogen Biotech outpost on Mhen’ga. Eat it from your inventory to look more and more like the femme Venus Pitchers of the jungle: smooth green skin, leafy hair, green eyes, a fuller figure, and a few seeds in, an orchid in your hair. After that, vines on your arms, a flower pussy and fruity juices make the game call you a dryad. Your legs stay your own." +
+        var html = "Kelly sells the Dryad Seed (" + PRICE.toLocaleString() + " credits) at the Xenogen Biotech outpost on Mhen’ga. Eat it from your inventory to look more and more like the femme Venus Pitchers of the jungle: smooth green skin, leafy hair, green eyes, a fuller figure, and a few seeds in, an orchid in your hair. After that, vines on your arms, a flower pussy, fruity juices and sap-amber eyes make the game call you a dryad, and the seed sheds wings, horns, tails and other non-plant parts along the way (legs, talons, hooves and taur or naga bodies become two human-shaped legs)." +
             "\n\n<b>Grow a pussy: " + (settings.growPussy ? "On" : "Off") + "</b>\n" +
             (settings.growPussy ? "If you don’t have one, the seed can give you a pussy." : "The seed never gives you a pussy.") +
             "\n\n<b>Venus Pitcher cocks: " + (settings.plantCocks ? "On" : "Off") + "</b>\n" +
