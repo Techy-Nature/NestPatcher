@@ -1,4 +1,6 @@
 /* TN Haptics Plus for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   Modv3.3: no longer wraps showBust in a loop with other mods that wrap it (the "window.showBust
+   was replaced 15 times in a minute" console warning).
    More control over the game's own buttplug.io haptics (Options > Haptics).
 
    - Max intensity, Manual: a cap on the header vibrate button. The game's own
