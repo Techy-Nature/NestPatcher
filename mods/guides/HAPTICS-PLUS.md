@@ -1,6 +1,6 @@
 # Haptics Plus (Modv3.0)
 
-`TN_HapticsPlus_v3.0.js` adds more control over the game's own buttplug.io haptics
+`TN_HapticsPlus_v3.3.js` adds more control over the game's own buttplug.io haptics
 (Options > **Haptics**): intensity caps, a smooth ramp-up, and a choice of which game
 events start the buzz in Auto mode.
 
@@ -10,7 +10,7 @@ the game sends it.
 
 ## Setting up
 
-1. Make sure `TN_HapticsPlus_v3.0.js` is in your `nestmods` folder and in `enabled.txt`, then patch.
+1. Make sure `TN_HapticsPlus_v3.3.js` is in your `nestmods` folder and in `enabled.txt`, then patch.
 2. In the game, set up haptics as usual: Options > **Haptics**, Haptic Devices **On**,
    start Intiface Central, pick **Manual** or **Auto**.
 3. Open the settings page:
@@ -52,6 +52,6 @@ The "sex scene" check goes by busts: a scene that never shows a nude bust counts
 ## Turning it off
 
 - **Android:** the **Disable Mod** button on its page. The game's own haptics then work as before.
-- **Desktop:** put `#` in front of `TN_HapticsPlus_v3.0.js` in `enabled.txt` and patch again.
+- **Desktop:** put `#` in front of `TN_HapticsPlus_v3.3.js` in `enabled.txt` and patch again.
 
 Settings are saved on this device only, like the game's own haptics options.

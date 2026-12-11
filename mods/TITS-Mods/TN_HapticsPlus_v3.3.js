@@ -1,4 +1,4 @@
-/* TN Haptics Plus for Trials in Tainted Space (Modv3.0, checked against 0.9.168).
+/* TN Haptics Plus for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
    More control over the game's own buttplug.io haptics (Options > Haptics).
 
    - Max intensity, Manual: a cap on the header vibrate button. The game's own
@@ -315,12 +315,17 @@
 
     function wrapBust(owner, key) {
         var fn = owner && owner[key];
-        if (typeof fn !== "function" || fn.__tnHaptics) return;
+        if (typeof fn !== "function") return;
+        // v3.3: other mods (like Anno's Dick) wrap showBust on top of ours. Look down the
+        // whole chain of wrappers for ours before adding another, or the two mods keep
+        // re-wrapping each other until the game freezes showBust.
+        for (var f = fn, n = 0; f && n < 500; f = f.__tnOriginal, n++) if (f.__tnHaptics) return;
         var w = function () {
             try { noteBust(Array.prototype.slice.call(arguments)); } catch (err) {}
             return fn.apply(this, arguments);
         };
         w.__tnHaptics = true;
+        w.__tnOriginal = fn;
         owner[key] = w;
     }
 
