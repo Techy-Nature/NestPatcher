@@ -75,11 +75,16 @@ window.tnStellaRun = function (fn) {
     fn();
 };
 
+// v3.3: the game makes output() a moment after the mods load, so this used to give up straight
+// away and the beach lines were never swapped for the ship. Now it keeps trying until output()
+// is there, and marks its wrapper so other mods that wrap output() can find it.
 (function tnStellaWrapOutput() {
-    if (window.tnStellaOutputWrapped || typeof output !== "function") return;
+    if (window.tnStellaOutputWrapped) return;
+    if (typeof window.output !== "function") { setTimeout(tnStellaWrapOutput, 250); return; }
+    for (var f = window.output, n = 0; f && n < 500; f = f.__tnOriginal, n++) if (f.__tnStella) return;
     window.tnStellaOutputWrapped = true;
-    var orig = output;
-    output = window.output = function (s) {
+    var orig = window.output;
+    var wrapped = function (s) {
         if (window.tnStellaEnabled() && typeof flags !== "undefined" && flags.TN_STELLA_ON_SHIP === 1 && typeof s === "string") {
             var place = window.tnStellaPlace();
             s = s.replace(/back to the beach/g, "back to your cabin");
@@ -96,6 +101,9 @@ window.tnStellaRun = function (fn) {
         for (var i = 1; i < arguments.length; i++) args.push(arguments[i]);
         return orig.apply(this, args);
     };
+    wrapped.__tnStella = true;
+    wrapped.__tnOriginal = orig;
+    window.output = wrapped;
 })();
 
 window.tnStellaBeachEmpty = function () {

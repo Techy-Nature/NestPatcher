@@ -408,6 +408,12 @@
         for (var i = 0; i < bytes.length; i += CH) out += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
         return btoa(out);
     }
+    // v3.3: turn bytes into a string in pieces. All at once overflows the stack on a big pack.
+    function binStr(bytes) {
+        var out = "", CH = 0x8000;
+        for (var i = 0; i < bytes.length; i += CH) out += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+        return out;
+    }
     function unb64(str) {
         var bin = atob(str), a = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
@@ -556,7 +562,7 @@
         var p = kind === "d:" ? unDeflateRaw(bytes)
             : kind === "j:" ? Promise.resolve(bytes) : Promise.reject(new Error("not a scene backup code"));
         return p.then(function (b) {
-            var txt = typeof TextDecoder !== "undefined" ? new TextDecoder().decode(b) : decodeURIComponent(escape(String.fromCharCode.apply(null, b)));
+            var txt = typeof TextDecoder !== "undefined" ? new TextDecoder().decode(b) : decodeURIComponent(escape(binStr(b)));
             var o = JSON.parse(txt);
             if (!o || !Array.isArray(o.r)) throw new Error("not a scene backup code");
             return o.r;
