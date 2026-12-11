@@ -130,3 +130,5 @@ TN_QuestHelper_v3.2.js
 TN_Reputation_v3.2.js
 TN_DryadSeed_v3.3.mod
 TN_DryadSeed_v3.3.js
+TN_ReahaNursery_v3.3.mod
+TN_ReahaNursery_v3.3.js
