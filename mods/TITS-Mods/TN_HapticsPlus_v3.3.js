@@ -1,4 +1,6 @@
-/* TN Haptics Plus for Trials in Tainted Space (Modv3.0, checked against 0.9.168).
+/* TN Haptics Plus for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   Modv3.3: no longer wraps showBust in a loop with other mods that wrap it (the "window.showBust
+   was replaced 15 times in a minute" console warning).
    More control over the game's own buttplug.io haptics (Options > Haptics).
 
    - Max intensity, Manual: a cap on the header vibrate button. The game's own
@@ -313,14 +315,25 @@
         return orig.stop.apply(this, arguments);
     }
 
+    // Wraps showBust once. Other mods wrap it on top and re-check every second, so the check walks
+    // the whole __tnOriginal chain (window.tnWrap when the loader provides it) and the wrapper
+    // links its original; checking only the top function made two mods wrap each other forever.
     function wrapBust(owner, key) {
-        var fn = owner && owner[key];
-        if (typeof fn !== "function" || fn.__tnHaptics) return;
-        var w = function () {
-            try { noteBust(Array.prototype.slice.call(arguments)); } catch (err) {}
-            return fn.apply(this, arguments);
+        if (!owner || typeof owner[key] !== "function") return;
+        var make = function (fn) {
+            return function () {
+                try { noteBust(Array.prototype.slice.call(arguments)); } catch (err) {}
+                return fn.apply(this, arguments);
+            };
         };
+        if (typeof window.tnWrap === "function") { window.tnWrap(owner, key, "__tnHaptics", make); return; }
+        var fn = owner[key];
+        for (var f = fn, i = 0; typeof f === "function" && i < 500; f = f.__tnOriginal, i++) {
+            if (f.__tnHaptics) return;
+        }
+        var w = make(fn);
         w.__tnHaptics = true;
+        w.__tnOriginal = fn;
         owner[key] = w;
     }
 
