@@ -1,0 +1,60 @@
+# Nighthawk
+
+A transformative that **Jade** sells on Tavros. It turns Steele into a four-winged avian
+nighthawk: dark brown feathers mottled with black and speckled with white, big dark eyes, a short,
+wide-gaped beak, feathered ears, avian arms, taloned legs, a notched tail with a white band, and
+two pairs of long, pointed wings with a white bar near each tip.
+
+File: `TN_Nighthawk_v3.3.js` (one file, in `enabled.txt`). The Echolocation button also needs
+`TN_CombatHooks.mod`, which is already in `enabled.txt`.
+
+## Getting it
+
+Open Jade's shop on Tavros. The **Nighthawk Capsule** (inventory name
+`Nighthawk`) is 1,500 credits.
+
+## What it does
+
+Eat it from your inventory. Like the game's Amber Seed, one capsule makes 1 to 4 changes, picked
+at random from what's still left for you:
+
+| Stage | Needs | Changes |
+|---|---|---|
+| 1 | Nothing | Dark brown feathers mottled with black, white speckles, dark brown feather hair, big dark avian eyes |
+| 2 | The nighthawk plumage | Short, wide-gaped avian beak, feathered avian ears, feathered avian arms, two taloned avian legs (taur and naga bodies become two legs), one avian tail, a first pair of avian wings (wings you already have turn avian) |
+| 3 | Avian wings | The second pair of wings (more than four drop to exactly four), the **Echolocation** perk, and it sheds horns, antennae and gills |
+
+When nothing is left, the capsule says so and does nothing else. It never changes your genitals.
+With TN Real Beaks on, the beak is a real beak.
+
+**Race name:** with the full look (an avian body, exactly four avian wings and the nighthawk
+plumage), the game calls Steele a **nighthawkrian**. Short forms, like `[pc.raceShort]`, say
+**nighthawk**. The avian perks (Hollow Bones, Oviposition) aren't needed. A two-winged avian with
+the plumage is still avian (or whatever the game picks), and a plain avian stays avian. New cocks
+grown later come out avian.
+
+## Echolocation
+
+A special attack in combat, 10 energy, for a Steele with the Echolocation perk. Steele gives a
+sharp nighthawk *peent!* and a string of high clicks, and the echoes paint the fight in their
+head. For the rest of the fight, blindness doesn't count against Steele: Blinded, smoke, Lust Smoke
+and pitch darkness no longer cause blind misses or the blind tease penalty. The Blinded status
+itself stays on the status bar and wears off as usual. The button greys out while it's active.
+
+## Settings
+
+Android Mods / TN Mod Settings > **Nighthawk** shows what the mod does and Steele's race right
+now. The Android switch turns the mod off: Jade stops selling the capsule, the race name goes back
+to the game's own pick, and the Echolocation button hides. Capsules you already have still work.
+
+## Removing the mod
+
+Everything the capsule changes is the game's own body data, so the changes stay. The game will
+call Steele avian (or a near match) again. Sell or eat any capsules in your inventory first.
+
+## Testing
+
+Tested headless (a 0.9.169 copy with the full NestPatcher build and a player's save): Jade's shop
+gets the capsule and other shops don't, every stage applies with clean text, the appearance screen
+shows four wings and white speckles, the race reads nighthawkrian / nighthawk, Echolocation removes
+blindness while active, and a save round trip keeps capsules. Not tried in the real game yet.
