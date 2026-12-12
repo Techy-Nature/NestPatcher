@@ -54,7 +54,8 @@ penalty, so there's nothing there to change.
 Bat-morphs get both gifts too, with no capsule or perk needed: the **Echolocation** button in
 combat and seeing in the dark. A bat-morph is any Steele the game itself calls a bat race:
 vampire batfolk, fruit batfolk, flying fox-morph or vampire bat-morph (a "half-" in front counts).
-A bat's Echolocation uses squeaks and big ears in its text instead of a beak. Turning the mod off
+A bat's Echolocation is a train of loud, high clicks: too high for most humans to hear, but
+ausar and other sharp-eared races hear them clearly. Turning the mod off
 takes both away from bats as well.
 
 ## Settings

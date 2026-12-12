@@ -32,8 +32,8 @@
      Darkness outside of fights is only story text in the game, so there's nothing to change.
    - Bat-morphs: any Steele the game calls a bat race (vampire batfolk, fruit batfolk,
      flying fox-morph, vampire bat-morph) gets the Echolocation button and sees in the
-     dark too, with no capsule or perk needed. Their Echolocation text uses squeaks and
-     big ears instead of a beak.
+     dark too, with no capsule or perk needed. Their Echolocation is a train of loud, high
+     clicks (too high for most humans, clear to ausar ears) instead of a nighthawk's peent.
    - Turned off (Android switch): Jade stops selling it, the race name goes back to the
      game's own (avian), and the Echolocation button hides, and pitch darkness counts again. Capsules and changes stay.
    - Everything it changes is the game's own body data, so the changes stay if you remove
@@ -631,7 +631,7 @@
         }
         var bat = isPC && !P(function () { return attacker.hasPerk(PERK); }, false) && isBat(attacker);
         if (bat) {
-            window.combatOutput("You open your mouth and let out a rapid burst of squeaks and clicks, far too high for most ears. Your big ears catch every echo as it bounces back and paint the fight in your head: every shape, every edge, every enemy, " +
+            window.combatOutput("You open your mouth and let loose a rapid train of loud, high-pitched clicks. Most humans wouldn’t hear a thing, but any ausar or other sharp-eared foe flinches at the racket. Your big ears catch every echo as it bounces back and paints the fight in your head: every shape, every edge, every enemy, " +
                 (wasBlind ? "<b>blind or not.</b> You don’t need your eyes to find them now." : "<b>sharp as daylight.</b> Let them try to blind you now.") +
                 " <b>You’re echolocating for the rest of the fight!</b>", null, attacker);
         } else if (isPC) {
