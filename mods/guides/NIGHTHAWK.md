@@ -41,11 +41,20 @@ head. For the rest of the fight, blindness doesn't count against Steele: Blinded
 and pitch darkness no longer cause blind misses or the blind tease penalty. The Blinded status
 itself stays on the status bar and wears off as usual. The button greys out while it's active.
 
+## Seeing in the dark
+
+A nighthawkrian who knows Echolocation (four avian wings, the nighthawk plumage and the perk) sees
+in the dark all the time, no button needed. The game's only darkness effect is **Pitch Black**, in
+Saendra's dark hangar fight: it lowers aim and reflexes by a third and counts as blindness. It no
+longer touches such a Steele. Darkness outside of fights is only story text in the game, with no
+penalty, so there's nothing there to change.
+
 ## Settings
 
 Android Mods / TN Mod Settings > **Nighthawk** shows what the mod does and Steele's race right
 now. The Android switch turns the mod off: Jade stops selling the capsule, the race name goes back
-to the game's own pick, and the Echolocation button hides. Capsules you already have still work.
+to the game's own pick, the Echolocation button hides, and pitch darkness counts again. Capsules you already have still
+work.
 
 ## Removing the mod
 
@@ -57,4 +66,4 @@ call Steele avian (or a near match) again. Sell or eat any capsules in your inve
 Tested headless (a 0.9.169 copy with the full NestPatcher build and a player's save): Jade's shop
 gets the capsule and other shops don't, every stage applies with clean text, the appearance screen
 shows four wings and white speckles, the race reads nighthawkrian / nighthawk, Echolocation removes
-blindness while active, and a save round trip keeps capsules. Not tried in the real game yet.
+blindness while active, a nighthawkrian ignores Pitch Black, and a save round trip keeps capsules. Not tried in the real game yet.

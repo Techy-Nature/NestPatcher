@@ -26,8 +26,12 @@
      fight, blindness (Blinded, smoke, Lust Smoke, pitch darkness) no longer counts against
      Steele: no blind misses, no blind tease penalty. The Blinded status itself stays on and
      wears off as usual.
+   - Night eyes: a nighthawkrian with Echolocation sees in the dark all the time, no button
+     needed. The game's only darkness effect is "Pitch Black" (Saendra's dark hangar fight,
+     lower aim and reflexes, counts as blindness); it no longer touches such a Steele.
+     Darkness outside of fights is only story text in the game, so there's nothing to change.
    - Turned off (Android switch): Jade stops selling it, the race name goes back to the
-     game's own (avian), and the Echolocation button hides. Capsules and changes stay.
+     game's own (avian), and the Echolocation button hides, and pitch darkness counts again. Capsules and changes stay.
    - Everything it changes is the game's own body data, so the changes stay if you remove
      this mod. Remove any capsules from your inventory before removing the mod.
    - Save-load: the race and blindness hooks also go onto the characters that already exist
@@ -556,8 +560,22 @@
     function echolocating(c) {
         return P(function () { return modOn() && c.hasStatusEffect(ECHO_STATUS); }, false);
     }
+    // A nighthawkrian (the Echolocation perk plus four avian wings and the nighthawk
+    // plumage) sees in the dark all the time. The game's only darkness effect is the
+    // "Pitch Black" status (Saendra's dark hangar fight): it lowers aim and reflexes
+    // and counts as blindness. For such a Steele the game doesn't see that status.
+    var DARK_STATUS = "Pitch Black";
+    function nightEyes(c) {
+        return P(function () { return modOn() && fourWings(c) && hasPlumage(c) && c.hasPerk(PERK); }, false);
+    }
     function hookCreatures() {
         var ok = true;
+        ok = wrap("hasStatusEffect", function (f) {
+            return function (name) {
+                if (name === DARK_STATUS && nightEyes(this)) return false;
+                return f.apply(this, arguments);
+            };
+        }) && ok;
         ok = wrap("raceShort", function (f) {
             return function () {
                 var r = f.apply(this, arguments);
@@ -639,7 +657,7 @@
         var race = P(function () { return pc.race(); }, "?");
         var echo = P(function () { return pc.hasPerk(PERK); }, false);
         var html = "Jade sells the Nighthawk Capsule (" + PRICE.toLocaleString() + " credits) on Tavros. Eat it from your inventory to become a four-winged avian nighthawk, a few changes at a time: dark brown feathers mottled with black and speckled with white, big dark eyes, a wide-gaped beak, talons, a white-banded tail, and two pairs of long, pointed wings. With the full look, the game calls you a <b>nighthawkrian</b> (short: <b>nighthawk</b>)." +
-            "\n\nOnce you have avian wings, a capsule can also teach you <b>Echolocation</b>: a special attack in combat (10 energy) that lets you fight through blindness, smoke and darkness for the rest of the fight. It needs TN_CombatHooks.mod." +
+            "\n\nOnce you have avian wings, a capsule can also teach you <b>Echolocation</b>: a special attack in combat (10 energy) that lets you fight through blindness, smoke and darkness for the rest of the fight. It needs TN_CombatHooks.mod. A nighthawkrian who knows Echolocation also sees in the dark all the time, so pitch darkness never lowers their aim or reflexes." +
             "\n\nSteele right now: " + race + (echo ? ", knows Echolocation." : ".") +
             "\nEcholocation button: " + (abilityDone ? "ready" : "not loaded (TN_CombatHooks.mod missing?)") + ".";
         return html;
@@ -678,6 +696,7 @@
         _hookShop: hookShop,
         _item: ensureItem,
         _echo: function () { return echolocationImpl([], [], window.pc); },
+        _nightEyes: function (c) { return nightEyes(c || window.pc); },
         _page: pageHtml
     };
 })();
