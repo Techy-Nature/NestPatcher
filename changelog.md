@@ -39,6 +39,9 @@ Latest: 3.3
 - **Nude Player Image:** Starts on cumming or stretching on a save you just loaded. Now `TN_NudePlayerImage_v3.3.js`; delete `TN_NudePlayerImage_v3.1.js`.
 - **Bimbo-Sub Siegwulfe:** Uses the name you picked for her on a save you just loaded, not Steele's. Now `TN_SiegwulfeSub_v3.3.mod`; delete `TN_SiegwulfeSub_v3.0.mod`.
 - **Stella D'Amore:** Fixed her text swap (beach lines changed to the ship while she's aboard) never running, because the mod gave up before the game was ready. Now `Stella_v3.3.js`; delete `Stella_v2.5.js`.
+- **TiTS 0.9.170:** The pack now works on TiTS 0.9.170 as well as 0.9.169. Two mods needed changes; everything else applies as it is.
+- **Implant Slots:** The Phallus Tuner app works with TiTS 0.9.170, which changed its code. Now `TN_ImplantSlots_v3.3.mod`; delete `TN_ImplantSlots_v3.1.mod`. The .js keeps its name.
+- **Game Fixes:** Dropped the Ceria's salon "You already have undefined" fix, because TiTS 0.9.170 fixes it itself. Now `TN_GameFixes_v3.3.mod`; delete `TN_GameFixes_v3.0.mod`.
 - **Changelog:** Shows Modv3.3 as installed. Now `TN_Changelog_v3.3.js`; delete `TN_Changelog_v3.2.js`.
 
 ## Modv3.2 — New crew, Multi-Dick scenes and Noah's tools (2026-12-04)

@@ -1,4 +1,5 @@
-# TN_GameFixes (Modv3.0) - NestPatcher mod
+# TN_GameFixes (Modv3.3) - NestPatcher mod
+# (Was TN_GameFixes_v3.0.mod: delete that file when you add this one.)
 # Fixes bugs in the base game (TiTS 0.9.168) itself, not in any mod.
 # Each block below fixes one bug. @@x@@ is a NestPatcher wildcard, so the same
 # block matches the PC and Android builds even where their short names differ.
@@ -42,15 +43,9 @@ W:
 null==@@h@@.handlesType&&
 
 # ---------------------------------------------------------------------------
-# 4. Ceria's salon shows "You already have undefined".
-# For a hairstyle you already have, the greyed-out button's tooltip should say
-# "You already have <style>." 24 of the 31 styles have no second description, so
-# the tooltip read "You already have undefined", and it never had a full stop.
+# 4. (Removed in Modv3.3.) Ceria's salon "You already have undefined" is fixed
+# in the game itself from TiTS 0.9.170, and the old block stopped the patch there.
 # ---------------------------------------------------------------------------
-Rep [content_tavros.js]:
-null!==(@@t@@="You already have "+@@s@@.hairDescB)&&void 0!==@@t@@?@@t@@:@@s@@.hairDescA+"."
-W:
-"You already have "+(null!=@@s@@.hairDescB?@@s@@.hairDescB:@@s@@.hairDescA)+"."
 
 # ---------------------------------------------------------------------------
 # 5. Lund (Uveto) drains lust twice as fast as meant.

@@ -1,4 +1,5 @@
-# TN_ImplantSlots (Modv3.1) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
+# TN_ImplantSlots (Modv3.3) - NestPatcher mod (TiTS 0.9.169 and 0.9.170). Desktop and Android.
+# (Was TN_ImplantSlots_v3.1.mod: delete that file when you add this one.)
 # Lets Sabrae on Dhaal install up to three combat implants and three utility (sex)
 # implants at once, instead of one of each. Needs TN_ImplantSlots_v3.1.js (the slot
 # logic and the on/off switch). Without the .js file the game keeps one of each.
@@ -22,7 +23,7 @@
 #     working until she removes them.
 #   - If you remove this mod, implants in slots 2 and 3 are lost from your save.
 #     Have Sabrae take them out first if you want them back in slot 1.
-# Written by Claude at TechyNest's behest. Checked against the 0.9.169 desktop files.
+# Written by Claude at TechyNest's behest. Checked against the 0.9.169 and 0.9.170 desktop files.
 
 # ===== Core: three slots of each type =====
 
@@ -227,10 +228,11 @@ W:
 var @@e@@=(pc.inventory.equippedImplants.asList.find(function(tnI){return!!tnI&&tnI.getClassName()==="PhallusTuner"})||pc.inventory["utilityImplant"]),@@t@@=pc.cocks[0]
 
 # ImplantSlots part 34 of 142: Phallus Tuner app (5 of 5)
+# 0.9.170 dropped the "o.cockIdx=0," that followed, so this block stops at "o.".
 Rep [main.js]:
-var @@o@@=pc.inventory.utilityImplant;@@o@@.cockIdx=0
+var @@o@@=pc.inventory.utilityImplant;@@o@@.
 W:
-var @@o@@=(pc.inventory.equippedImplants.asList.find(function(tnI){return!!tnI&&tnI.getClassName()==="PhallusTuner"})||pc.inventory["utilityImplant"]);@@o@@.cockIdx=0
+var @@o@@=(pc.inventory.equippedImplants.asList.find(function(tnI){return!!tnI&&tnI.getClassName()==="PhallusTuner"})||pc.inventory["utilityImplant"]);@@o@@.
 
 # ImplantSlots part 35 of 142: Prostitute Pro name in the Breedwell menu (1 of 2)
 Rep [content_tavros.js]:
