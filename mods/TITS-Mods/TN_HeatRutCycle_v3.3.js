@@ -1,6 +1,9 @@
 /* TN HeatRutCycle for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
    v3.3: after you load a second save (or start a new game) in the same session, the
    Sterilex pause and the crew cycles keep working. Before, they stopped until a restart.
+   Also v3.3: Steele's rut now starts the way Breeder's Bliss's does, whenever your seed can
+   breed (the game's cumQuality). Before, any birth control held it back, so a Synthetic Womb
+   set to birth control blocked the rut, and with it the rut scenes like meeting Roxy on Uveto.
    A J'ejune Pharmaceutical pill that gives Steele, or one of your crew, the natural heat and
    rut cycle that the Dreadscale Behemoths on Phaedra have.
 
@@ -27,6 +30,9 @@
    - Sterilex: in the base game, a Sterilex dose makes the behemoth Heat Cycle perk vanish for
      good the next day. With "Sterilex pauses the cycle" on (the default), a cycle this pill
      started just waits while Sterilex works (the game's Infertile status), then carries on.
+     Your rut half goes by your seed instead of birth control, like Breeder's Bliss: it waits
+     while your seed can't breed (Sterilex without Priapin), and a womb implant set to birth
+     control doesn't touch it.
      Sterilex still ends a heat or rut you're in, like it always does. Crew on birth control
      skip their heat the same way.
    - Losing your pussy or your cock still ends that half of your cycle, as the game says in the
@@ -113,6 +119,11 @@
     }
     function fertile(c) { return P(function () { return c.fertility() > 0; }, false); }
     function canCum(c) { return P(function () { return c.cumQ() > 0; }, true); }
+    // Can Steele's seed breed right now? The same test Breeder's Bliss uses for its rut
+    // (cumQuality: 0 on Sterilex without Priapin, Infertile, Firing Blanks and the like).
+    // Birth control for the womb (a Synthetic Womb's setting) doesn't change it.
+    function virile(c) { return P(function () { return c.cumQuality() > 0; }, true); }
+    function onSterilex(c) { return P(function () { return !!c.hasStatusEffect("Infertile"); }, false); }
 
     // Can this half of the cycle start (or keep going) for Steele? "" = yes, else why not.
     function heatBlock(c) {
@@ -165,7 +176,7 @@
         };
         var rut = function (days, minutes) {
             if (this === window.pc && modOn() && settings.sterilexPause && F().TN_HRC_RUT === 1 &&
-                hasRutCycle(this) && hasCock(this) && onBirthControl(this)) return;     // paused
+                hasRutCycle(this) && hasCock(this) && !virile(this)) return;            // paused
             return origRut.apply(this, arguments);
         };
         var time = function () {
@@ -535,7 +546,7 @@
             f.TN_HRC_RUT = 1;
             out(doHeat ? " and" : ", and");
             out(" swelling your [pc.cocks] to a stubborn half-mast" + (P(function () { return pc.balls > 0; }, false) ? " while your [pc.balls] tighten, already heavier" : ""));
-            if (onBirthControl(pc)) out("\n\nThe Sterilex in your system dulls the urge for now, but it’s only waiting.");
+            if (!virile(pc)) out(onSterilex(pc) ? "\n\nThe Sterilex in your system dulls the urge for now, but it’s only waiting." : "\n\nYour seed can’t take right now, so the urge settles in to wait until it can.");
             else {
                 P(function () {
                     if (pc.inRut()) pc.extendRut(pz.hours * HOUR);
@@ -628,7 +639,7 @@
         });
         if (pillRut()) P(function () {
             var e = pc.getPerkEffect("Rut Cycle");
-            rows.push("You: rut " + (pc.inRut() ? "now" : "in about " + Math.max(0, e.value2 - e.value1) + " d") + (settings.sterilexPause && onBirthControl(pc) ? " (paused by Sterilex)" : ""));
+            rows.push("You: rut " + (pc.inRut() ? "now" : "in about " + Math.max(0, e.value2 - e.value1) + " d") + (settings.sterilexPause && !virile(pc) ? (onSterilex(pc) ? " (paused by Sterilex)" : " (waiting until your seed can breed)") : ""));
         });
         var data = readCrew(), all = chars();
         Object.keys(data).forEach(function (k) {

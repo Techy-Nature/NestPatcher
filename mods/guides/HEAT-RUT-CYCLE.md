@@ -51,6 +51,12 @@ Every J'ejune vending machine sells the **HeatRutCycle pill** (inventory name **
 In the base game, a dose of Sterilex makes the behemoth's Heat Cycle perk disappear for good the
 next day. With **Sterilex pauses the cycle** on (the default), a cycle from this pill just waits
 while Sterilex works, then carries on. Sterilex still ends a heat or rut you're in right now.
+
+Your rut goes by the same rule as Breeder's Bliss: it starts whenever your seed can breed, and
+only waits while it can't (Sterilex without Priapin, for example). Birth control for your womb,
+like a Synthetic Womb set to birth control, doesn't hold back your rut. Since it's the game's own
+Rut status, scenes that check for rut (like meeting Roxy on Uveto for the first time) see it the
+same way they see Breeder's Bliss.
 Turn the setting off for the game's own rule.
 
 ## Settings
