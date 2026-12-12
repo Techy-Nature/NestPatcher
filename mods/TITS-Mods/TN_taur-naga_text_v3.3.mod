@@ -1,5 +1,6 @@
-# TN_taur-naga_text_v3.2.mod — written 2026-10-15, Tavros merged in 2026-10-24, checked for TiTS 0.9.167 on 2026-10-25, updated for 0.9.168 on 2026-11-02 (Modv2.8)
+# TN_taur-naga_text_v3.3.mod — written 2026-10-15, Tavros merged in 2026-10-24, checked for TiTS 0.9.167 on 2026-10-25, updated for 0.9.168 on 2026-11-02 (Modv2.8)
 # Modv3.2 (2026-12-08): Flahne's Get Stuffed (#39) has taur wording all the way through. Replaces TN_taur-naga_text_v2.8.mod, so delete that file.
+# Modv3.3 (2026-12-11): Roxy's rut breeding on Uveto opens to taurs (the bypass switch decides, like every gate) and reads right for a taur body. Replaces TN_taur-naga_text_v3.2.mod, so delete that file.
 # Companion to TN_taur-naga_gates.mod. Adds taur/naga wording to the scenes those gates open, on every planet
 # including Tavros (the old TN_taur-naga_tavros_text.mod is merged in below, so don't enable both). Bipeds see the original text: every change wraps the
 # original words in [pc.isTaur|…|…], [pc.isNaga|…|…] or [pc.isBiped|…|…] tags.
@@ -1695,3 +1696,72 @@ Replace [content_vesperia.js]
 You sit down, open your hips, slide your fingers through her dark hair and gently bend her head to your crotch
 With:
 [pc.isTaur|You fold your legs and settle down beside her, roll a hip aside, slide your fingers through her dark hair and gently guide her head down to your crotch|[pc.isNaga|You sink down onto your coils, slide your fingers through her dark hair and gently bend her head to your crotch|You sit down, open your hips, slide your fingers through her dark hair and gently bend her head to your crotch]]
+
+# ===== content_uveto.js: Roxy's rut breeding (Modv3.3, 13 changes) =====
+# Meeting Roxy while you're in rut starts her breeding scene, but the game skips that intro for taurs.
+# These two blocks open it through the bypass switch (same check as the gates mod). [x2]: one for her text, one for her Yes / No buttons.
+Replace [content_uveto.js]
+t&&!pc.isTaur()&&void 0===flags.ROXY_PREG_TIMER
+With:
+t&&!(window.tnBB&&window.tnBB(pc)?!1:pc.isTaur())&&void 0===flags.ROXY_PREG_TIMER
+
+Replace [content_uveto.js]
+t&&!pc.isTaur()&&void 0===flags.ROXY_PREG_TIMER
+With:
+t&&!(window.tnBB&&window.tnBB(pc)?!1:pc.isTaur())&&void 0===flags.ROXY_PREG_TIMER
+
+# --- Roxy's breeding scene (Yes in her rut intro) ---
+Replace [content_uveto.js]
+output(" against her pre-coated bellyfur.")
+With:
+output(" [pc.isTaur|under your barrel, slapping against her thighs|against her pre-coated bellyfur].")
+
+Replace [content_uveto.js]
+She encloses your"),pc.isCrotchExposed()
+With:
+[pc.isTaur|She ducks under your barrel and traps your|She encloses your]"),pc.isCrotchExposed()
+
+Replace [content_uveto.js]
+The way you do it isn’t quite normal, but it works: you’re pressed up against her, jerkily working your hips against her inky entrance,
+With:
+The way you do it isn’t quite normal, but it works: [pc.isTaur|she’s pinned to the lockers under your barrel, your forelegs braced to either side of her, and you’re jerkily working your hindquarters against her inky entrance,|you’re pressed up against her, jerkily working your hips against her inky entrance,]
+
+Replace [content_uveto.js]
+Roxy’s muzzle twists into a pout while you stumble down on top of the cushioned bench, gripping her waist.
+With:
+Roxy’s muzzle twists into a pout while you [pc.isTaur|stumble over the cushioned bench, legs tangling, and drag her down onto it by the waist.|stumble down on top of the cushioned bench, gripping her waist.]
+
+Replace [content_uveto.js]
+Roxy grins, grinding your backside into the furniture.
+With:
+Roxy grins, grinding [pc.isTaur|her backside into the cushions under your barrel.|your backside into the furniture.]
+
+Replace [content_uveto.js]
+She bounces up to plant a wet smooch on your chin, missing your [pc.lipColor] lips.
+With:
+[pc.isTaur|She arches up to plant a wet smooch on your [pc.chestNoun] as you lean down over her, nowhere near your [pc.lipColor] lips.|She bounces up to plant a wet smooch on your chin, missing your [pc.lipColor] lips.]
+
+Replace [content_uveto.js]
+She locks her legs around your [pc.hips] and her hands behind your neck.
+With:
+[pc.isTaur|She locks her legs around your barrel and her hands around your forelegs.|She locks her legs around your [pc.hips] and her hands behind your neck.]
+
+Replace [content_uveto.js]
+grip Roxy’s ankles, throwing them over her head and spreading her crotch in a perfect example of the mating press. Bracing her feet against your shoulders you ram back in, punching your balled fists to either side of her head, utterly consumed.
+With:
+[pc.isTaur|hook Roxy’s ankles up over your forelegs, folding her in half under your barrel in a tauric take on the mating press. Pinning her to the bench with your weight you ram back in, planting your forelegs to either side of her head, utterly consumed.|grip Roxy’s ankles, throwing them over her head and spreading her crotch in a perfect example of the mating press. Bracing her feet against your shoulders you ram back in, punching your balled fists to either side of her head, utterly consumed.]
+
+Replace [content_uveto.js]
+bellowing out, gripping to her head until you can see a tear
+With:
+bellowing out, [pc.isTaur|reaching down between your forelegs to grip her ears|gripping to her head] until you can see a tear
+
+Replace [content_uveto.js]
+thumbs sinking into Roxy’s neck almost too tight
+With:
+[pc.isTaur|fingers twisting into Roxy’s ears almost too tight|thumbs sinking into Roxy’s neck almost too tight]
+
+Replace [content_uveto.js]
+output(" you roll off her")
+With:
+output(" [pc.isTaur|you heave your tauric bulk off her|you roll off her]")

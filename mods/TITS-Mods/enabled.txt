@@ -35,7 +35,7 @@ TN_ShellyFamily_v2.4.mod
 TN_ShellyFamilyBusts.js
 TN_TattooParlor_v3.2.mod
 TN_BustGenderFilter_v3.3.js
-TN_taur-naga_text_v3.2.mod
+TN_taur-naga_text_v3.3.mod
 TN_CombatHooks.mod
 StephIrson_v2.7.mod
 StephIrson_v3.2.js
