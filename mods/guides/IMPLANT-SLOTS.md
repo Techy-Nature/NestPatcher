@@ -3,7 +3,7 @@
 Sabrae's shop on Dhaal normally fits one combat implant and one utility (sex) implant. With
 Implant Slots she can fit **three of each**, and every implant works from any slot.
 
-Files: `TN_ImplantSlots_v3.1.mod` + `TN_ImplantSlots_v3.1.js` (both in `enabled.txt`).
+Files: `TN_ImplantSlots_v3.3.mod` + `TN_ImplantSlots_v3.1.js` (both in `enabled.txt`).
 
 ## Using it
 
