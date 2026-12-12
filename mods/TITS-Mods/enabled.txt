@@ -132,3 +132,5 @@ TN_DryadSeed_v3.3.mod
 TN_DryadSeed_v3.3.js
 TN_ReahaNursery_v3.3.mod
 TN_ReahaNursery_v3.3.js
+TN_TlakoContract_v3.3.mod
+TN_TlakoContract_v3.3.js
