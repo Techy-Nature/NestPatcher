@@ -4,9 +4,9 @@
    a short, wide-gaped beak, feathered ears, avian arms and taloned legs, a nighthawk's
    notched tail, and two pairs of long, pointed wings.
 
-   - Where: Jade's shop on Tavros sells the "Nighthawk Capsule" (inventory name
-     "Nighthawk"), 1,500 credits each.
-   - Eat it from your inventory. Like the game's Amber Seed, one capsule makes 1 to 4
+   - Where: Jade's shop on Tavros sells the "Moonseed" (inventory name
+     "Moonseed"), 1,500 credits each.
+   - Eat it from your inventory. Like the game's Amber Seed, one Moonseed makes 1 to 4
      changes, picked at random from what's left for you, in three stages:
        1. Dark brown feathers mottled with black, white speckles, dark brown feather hair,
           and big, dark avian eyes.
@@ -16,7 +16,8 @@
           have turn avian).
        3. Once you have avian wings: the second pair of wings (more than four drop to
           exactly four), the Echolocation perk, and it sheds horns, antennae and gills.
-     It never changes your genitals.
+     Stage 2 also turns every cock and pussy avian, dark teal in color (Nest's pick). It
+     doesn't add or remove any, and leaves synthetic parts and a Goo Crotch alone.
    - Race: with the full look (avian body, exactly four avian wings and the nighthawk plumage)
      the game calls you a "nighthawkrian". The avian perks (Hollow Bones, Oviposition)
      aren't needed. Short forms ([pc.raceShort]) say
@@ -32,12 +33,12 @@
      Darkness outside of fights is only story text in the game, so there's nothing to change.
    - Bat-morphs: any Steele the game calls a bat race (vampire batfolk, fruit batfolk,
      flying fox-morph, vampire bat-morph) gets the Echolocation button and sees in the
-     dark too, with no capsule or perk needed. Their Echolocation is a train of loud, high
+     dark too, with no Moonseed or perk needed. Their Echolocation is a train of loud, high
      clicks (too high for most humans, clear to ausar ears) instead of a nighthawk's peent.
    - Turned off (Android switch): Jade stops selling it, the race name goes back to the
-     game's own (avian), and the Echolocation button hides, and pitch darkness counts again. Capsules and changes stay.
+     game's own (avian), and the Echolocation button hides, and pitch darkness counts again. Moonseeds and changes stay.
    - Everything it changes is the game's own body data, so the changes stay if you remove
-     this mod. Remove any capsules from your inventory before removing the mod.
+     this mod. Remove any Moonseeds from your inventory before removing the mod.
    - Save-load: the race and blindness hooks also go onto the characters that already exist
      when the game starts (the v3.3 own-copy fix), so a just-loaded save works.
    Written by Claude at TechyNest's behest.
@@ -50,8 +51,8 @@
     var MOD_ID = "TN_Nighthawk";
     var NAME = "Nighthawk";
     var ITEM_CLASS = "TnNighthawkCapsule";
-    var SHORT = "Nighthawk";
-    var LONG = "Nighthawk Capsule";
+    var SHORT = "Moonseed";
+    var LONG = "Moonseed";
     var PRICE = 1500;
     var SELLER = "Jade";
     var RACE = "nighthawkrian";
@@ -65,6 +66,7 @@
     var SPECKLE_PATTERN = 4;                     // GLOBAL.ACCENT_MARKINGS[4] = speckles
     var HAIR_COLOR = "dark brown";
     var EYE_COLORS = ["deep brown", "dark brown", "black"];
+    var GENITAL_COLOR = "dark teal";            // Nest's pick for cocks and pussies
 
     function P(fn, dflt) { try { var v = fn(); return v === undefined ? dflt : v; } catch (err) { return dflt; } }
     function dbg(msg) {
@@ -102,6 +104,22 @@
         return avianWings(c) ? 3 : 2;
     }
     function hasFlag(list, f) { return !!list && list.indexOf(f) !== -1; }
+    // Cocks and pussies that aren't avian and dark teal yet (and aren't locked, like
+    // synthetic parts or a Goo Crotch).
+    function cocksToChange(c) {
+        var out = [];
+        P(function () { (c.cocks || []).forEach(function (k, i) {
+            if ((k.cType !== G().TYPE_AVIAN || k.cockColor !== GENITAL_COLOR) && unlocked(c, "cockTypeUnlocked", i, G().TYPE_AVIAN)) out.push(i);
+        }); });
+        return out;
+    }
+    function vaginasToChange(c) {
+        var out = [];
+        P(function () { (c.vaginas || []).forEach(function (v, i) {
+            if ((v.type !== G().TYPE_AVIAN || v.vaginaColor !== GENITAL_COLOR) && unlocked(c, "vaginaTypeUnlocked", i, G().TYPE_AVIAN)) out.push(i);
+        }); });
+        return out;
+    }
 
     var CHANGES = [
         // ---- Stage 1: the plumage ----
@@ -245,6 +263,35 @@
         },
         // ---- Stage 3: the second pair, Echolocation, and shedding ----
         {
+            id: "genitals", stage: 2,
+            ok: function (c) { return cocksToChange(c).length + vaginasToChange(c).length > 0; },
+            open: function () { return true; },
+            run: function (c) {
+                var ks = cocksToChange(c), vs = vaginasToChange(c), t = "A slow, humming heat pools low in your groin and settles there.";
+                if (ks.length) {
+                    ks.forEach(function (i) {
+                        if (c.cocks[i].cType !== G().TYPE_AVIAN) c.shiftCock(i, G().TYPE_AVIAN);
+                        c.cocks[i].cockColor = GENITAL_COLOR;
+                    });
+                    t += ks.length > 1 || c.cocks.length > 1
+                        ? " Your cocks stiffen and reshape all at once, smoothing out and tapering to slender, pointed tips, and their skin darkens to a deep, glossy teal."
+                        : " Your cock stiffens and reshapes, smoothing out and tapering to a slender, pointed tip, and its skin darkens to a deep, glossy teal.";
+                }
+                if (vs.length) {
+                    vs.forEach(function (i) {
+                        if (c.vaginas[i].type !== G().TYPE_AVIAN) c.shiftVagina(i, G().TYPE_AVIAN);
+                        c.vaginas[i].vaginaColor = GENITAL_COLOR;
+                    });
+                    t += (ks.length ? " Below, your " : " Your ") + (vs.length > 1 || c.vaginas.length > 1 ? "pussies clench and shift" : "pussy clenches and shifts") +
+                        ", the lips smoothing into a softer, rounder avian shape as the flesh flushes a deep, glossy teal.";
+                }
+                var what = [];
+                if (ks.length) what.push((ks.length > 1 ? "avian cocks" : "an avian cock"));
+                if (vs.length) what.push((vs.length > 1 ? "avian pussies" : "an avian pussy"));
+                return parse(t + " <b>You now have " + what.join(" and ") + ", dark teal in color!</b>");
+            }
+        },
+        {
             id: "fourWings", stage: 3,
             ok: function (c) { return !fourWings(c); },
             open: function () { return true; },
@@ -309,7 +356,7 @@
 
     function eat(c, count) {
         var parts = [];
-        parts.push("You crack the capsule between your teeth. It tastes like cool night air and crushed moth wings, oddly pleasant, and a fluttery warmth spreads out from your chest.");
+        parts.push("You crack the Moonseed between your teeth. It tastes like cool night air and crushed moth wings, oddly pleasant, and a fluttery warmth spreads out from your chest.");
         var n = count || changeCount(), done = 0, lockedText = "";
         while (done < n) {
             var av = available(c);
@@ -326,7 +373,7 @@
         }
         if (!done) {
             if (lockedText) parts.push(lockedText);
-            else parts.push("The warmth fades into a drowsy, twilight calm, and nothing else happens. You’re already as much of a nighthawk as the capsule can make you.");
+            else parts.push("The warmth fades into a drowsy, twilight calm, and nothing else happens. You’re already as much of a nighthawk as the Moonseed can make you.");
         }
         P(function () { c.changeLust(3 + done * 2); });
         if (done) P(function () { c._cachedRace = null; });
@@ -382,7 +429,7 @@
         }
         return window.TnNighthawkItem || null;
     }
-    var TOOLTIP = "A smooth, oval capsule the size of a fingertip, dark brown and mottled with black, flecked all over with tiny white specks, like a nighthawk’s egg. The label on the blister reads <i>“NIGHTHAWK: four wings, dusk eyes, and a voice that sees in the dark.”</i>\n\nThe small print promises feathers, wings and talons a few capsules at a time, and, further down, <i>“Persistent users may lose non-avian features. May cause sudden urges to sit very still on fence posts at sunset.”</i>";
+    var TOOLTIP = "A smooth, oval seed the size of a fingertip, dark brown and mottled with black, flecked all over with tiny white specks, like a nighthawk’s egg. It has a faint silver sheen, as if it had soaked up moonlight. The tag on its little pouch reads <i>“MOONSEED: four wings, dusk eyes, and a voice that sees in the dark.”</i>\n\nThe small print promises feathers, wings and talons a few seeds at a time, and, further down, <i>“Persistent users may lose non-avian features. May cause sudden urges to sit very still on fence posts at sunset.”</i>";
     function defineItem(parts) {
         var Base = parts.Base, reg = parts.reg, names = parts.names, text = parts.text;
         if (!Base) throw new Error("the game's item class wasn't found");
@@ -397,7 +444,7 @@
                 this.shortName = SHORT;
                 this.longName = LONG;
                 if (names) P(function () { names.addFullName(SHORT, text ? text.toTitleCase(LONG) : LONG); });
-                this.description = "a Nighthawk capsule";
+                this.description = "a Moonseed";
                 this.tooltip = TOOLTIP;
                 if (names) P(function () { names.addTooltip(SHORT, TOOLTIP); });
                 this.basePrice = PRICE;
@@ -406,13 +453,13 @@
             }
             getClassName() { return ITEM_CLASS; }
             static getClassName() { return ITEM_CLASS; }
-            // Returns false: the game takes one capsule and puts up its own Next button.
+            // Returns false: the game takes one seed and puts up its own Next button.
             useFunction(target) {
                 var c = target || window.pc;
                 window.clearOutput();
                 P(function () { window.clearBust(); });
                 if (!c || P(function () { return c.getClassName(); }, "") !== "PlayerCharacter") {
-                    window.output("The capsule is meant for you. Better keep it for yourself.");
+                    window.output("The Moonseed is meant for you. Better keep it for yourself.");
                     return false;
                 }
                 window.output(eat(c));
@@ -676,8 +723,8 @@
         var pc = window.pc;
         var race = P(function () { return pc.race(); }, "?");
         var echo = P(function () { return pc.hasPerk(PERK); }, false);
-        var html = "Jade sells the Nighthawk Capsule (" + PRICE.toLocaleString() + " credits) on Tavros. Eat it from your inventory to become a four-winged avian nighthawk, a few changes at a time: dark brown feathers mottled with black and speckled with white, big dark eyes, a wide-gaped beak, talons, a white-banded tail, and two pairs of long, pointed wings. With the full look, the game calls you a <b>nighthawkrian</b> (short: <b>nighthawk</b>)." +
-            "\n\nOnce you have avian wings, a capsule can also teach you <b>Echolocation</b>: a special attack in combat (10 energy) that lets you fight through blindness, smoke and darkness for the rest of the fight. It needs TN_CombatHooks.mod. A nighthawkrian who knows Echolocation also sees in the dark all the time, so pitch darkness never lowers their aim or reflexes. Bat-morphs get Echolocation and seeing in the dark too, with no capsule needed." +
+        var html = "Jade sells the Moonseed (" + PRICE.toLocaleString() + " credits) on Tavros. Eat it from your inventory to become a four-winged avian nighthawk, a few changes at a time: dark brown feathers mottled with black and speckled with white, big dark eyes, a wide-gaped beak, talons, a white-banded tail, dark teal avian genitals, and two pairs of long, pointed wings. With the full look, the game calls you a <b>nighthawkrian</b> (short: <b>nighthawk</b>)." +
+            "\n\nOnce you have avian wings, a Moonseed can also teach you <b>Echolocation</b>: a special attack in combat (10 energy) that lets you fight through blindness, smoke and darkness for the rest of the fight. It needs TN_CombatHooks.mod. A nighthawkrian who knows Echolocation also sees in the dark all the time, so pitch darkness never lowers their aim or reflexes. Bat-morphs get Echolocation and seeing in the dark too, with no Moonseed needed." +
             "\n\nSteele right now: " + race + (echo ? ", knows Echolocation." : ".") +
             "\nEcholocation button: " + (abilityDone ? "ready" : "not loaded (TN_CombatHooks.mod missing?)") + ".";
         return html;
@@ -688,7 +735,7 @@
             id: MOD_ID,
             name: NAME,
             author: "TN",
-            description: "Jade's Nighthawk Capsule: a four-winged avian nighthawk transformation, the nighthawkrian race, and Echolocation.",
+            description: "Jade's Moonseed: a four-winged avian nighthawk transformation, the nighthawkrian race, and Echolocation.",
             supportsToggle: true,
             getHtml: pageHtml,
             onAct: function () { return false; }
