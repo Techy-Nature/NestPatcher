@@ -49,6 +49,14 @@ Saendra's dark hangar fight: it lowers aim and reflexes by a third and counts as
 longer touches such a Steele. Darkness outside of fights is only story text in the game, with no
 penalty, so there's nothing there to change.
 
+## Bat-morphs
+
+Bat-morphs get both gifts too, with no capsule or perk needed: the **Echolocation** button in
+combat and seeing in the dark. A bat-morph is any Steele the game itself calls a bat race:
+vampire batfolk, fruit batfolk, flying fox-morph or vampire bat-morph (a "half-" in front counts).
+A bat's Echolocation uses squeaks and big ears in its text instead of a beak. Turning the mod off
+takes both away from bats as well.
+
 ## Settings
 
 Android Mods / TN Mod Settings > **Nighthawk** shows what the mod does and Steele's race right
@@ -66,4 +74,4 @@ call Steele avian (or a near match) again. Sell or eat any capsules in your inve
 Tested headless (a 0.9.169 copy with the full NestPatcher build and a player's save): Jade's shop
 gets the capsule and other shops don't, every stage applies with clean text, the appearance screen
 shows four wings and white speckles, the race reads nighthawkrian / nighthawk, Echolocation removes
-blindness while active, a nighthawkrian ignores Pitch Black, and a save round trip keeps capsules. Not tried in the real game yet.
+blindness while active, a nighthawkrian and a batfolk Steele ignore Pitch Black, a batfolk Steele gets the Echolocation button, and a save round trip keeps capsules. Not tried in the real game yet.

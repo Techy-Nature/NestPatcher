@@ -30,6 +30,10 @@
      needed. The game's only darkness effect is "Pitch Black" (Saendra's dark hangar fight,
      lower aim and reflexes, counts as blindness); it no longer touches such a Steele.
      Darkness outside of fights is only story text in the game, so there's nothing to change.
+   - Bat-morphs: any Steele the game calls a bat race (vampire batfolk, fruit batfolk,
+     flying fox-morph, vampire bat-morph) gets the Echolocation button and sees in the
+     dark too, with no capsule or perk needed. Their Echolocation text uses squeaks and
+     big ears instead of a beak.
    - Turned off (Android switch): Jade stops selling it, the race name goes back to the
      game's own (avian), and the Echolocation button hides, and pitch darkness counts again. Capsules and changes stay.
    - Everything it changes is the game's own body data, so the changes stay if you remove
@@ -564,9 +568,20 @@
     // plumage) sees in the dark all the time. The game's only darkness effect is the
     // "Pitch Black" status (Saendra's dark hangar fight): it lowers aim and reflexes
     // and counts as blindness. For such a Steele the game doesn't see that status.
+    // Bat-morphs get the same two gifts with no perk needed: Echolocation and seeing in
+    // the dark. A bat-morph is any Steele the game itself names a bat race: vampire
+    // batfolk, fruit batfolk, flying fox-morph or vampire bat-morph (prefixes like
+    // "half-" count too).
     var DARK_STATUS = "Pitch Black";
+    var BAT_RACE = /batfolk|bat-morph|flying fox/i;
+    function isBat(c) {
+        return P(function () { return BAT_RACE.test(String(c.race())); }, false);
+    }
     function nightEyes(c) {
-        return P(function () { return modOn() && fourWings(c) && hasPlumage(c) && c.hasPerk(PERK); }, false);
+        return P(function () { return modOn() && ((fourWings(c) && hasPlumage(c) && c.hasPerk(PERK)) || isBat(c)); }, false);
+    }
+    function canEcholocate(c) {
+        return P(function () { return modOn() && (c.hasPerk(PERK) || isBat(c)); }, false);
     }
     function hookCreatures() {
         var ok = true;
@@ -614,7 +629,12 @@
             attacker.createStatusEffect(ECHO_STATUS, 0, 0, 0, 0, false, "Icon_RadioSignal",
                 "Your calls and clicks show you everything around you. Blindness, smoke and darkness don’t throw off your aim.", true);
         }
-        if (isPC) {
+        var bat = isPC && !P(function () { return attacker.hasPerk(PERK); }, false) && isBat(attacker);
+        if (bat) {
+            window.combatOutput("You open your mouth and let out a rapid burst of squeaks and clicks, far too high for most ears. Your big ears catch every echo as it bounces back and paint the fight in your head: every shape, every edge, every enemy, " +
+                (wasBlind ? "<b>blind or not.</b> You don’t need your eyes to find them now." : "<b>sharp as daylight.</b> Let them try to blind you now.") +
+                " <b>You’re echolocating for the rest of the fight!</b>", null, attacker);
+        } else if (isPC) {
             window.combatOutput("You open your wide beak and let out a sharp, buzzing <i>“peent!”</i>, then a rapid train of clicks too high for most ears. The echoes come back off every surface and paint the fight in your head: every shape, every edge, every enemy, " +
                 (wasBlind ? "<b>blind or not.</b> You don’t need your eyes to find them now." : "<b>sharp as daylight.</b> Let them try to blind you now.") +
                 " <b>You’re echolocating for the rest of the fight!</b>", null, attacker);
@@ -631,14 +651,14 @@
         var echo = new SCA();
         echo.ButtonName = "Echolocation";
         echo.TooltipTitle = "Echolocation";
-        echo.TooltipBody = "Call out and listen to the echoes. For the rest of the fight, blindness, smoke and darkness don’t count against you: no blind misses and no blind tease penalty. Requires the Echolocation perk.";
+        echo.TooltipBody = "Call out and listen to the echoes. For the rest of the fight, blindness, smoke and darkness don’t count against you: no blind misses and no blind tease penalty. Needs the Echolocation perk, or a bat-morph body.";
         echo.EnergyCost = 10;
-        echo.RequiresPerk = PERK;
+        echo.RequiresPerk = null;   // the perk or a bat-morph body, checked below
         echo.RequiresTarget = false;
         echo.SetAttackTypeFlags(SCA.ATF_SPECIAL);
         echo.DisabledIfEffectedBy = [ECHO_STATUS];
         echo.Implementor = echolocationImpl;
-        echo.ExtendedDisplayabilityCheck = function () { return modOn(); };
+        echo.ExtendedDisplayabilityCheck = function (c) { return canEcholocate(c); };
         CA.TnEcholocation = echo;
         CA.a.push(echo);
         return true;
@@ -657,7 +677,7 @@
         var race = P(function () { return pc.race(); }, "?");
         var echo = P(function () { return pc.hasPerk(PERK); }, false);
         var html = "Jade sells the Nighthawk Capsule (" + PRICE.toLocaleString() + " credits) on Tavros. Eat it from your inventory to become a four-winged avian nighthawk, a few changes at a time: dark brown feathers mottled with black and speckled with white, big dark eyes, a wide-gaped beak, talons, a white-banded tail, and two pairs of long, pointed wings. With the full look, the game calls you a <b>nighthawkrian</b> (short: <b>nighthawk</b>)." +
-            "\n\nOnce you have avian wings, a capsule can also teach you <b>Echolocation</b>: a special attack in combat (10 energy) that lets you fight through blindness, smoke and darkness for the rest of the fight. It needs TN_CombatHooks.mod. A nighthawkrian who knows Echolocation also sees in the dark all the time, so pitch darkness never lowers their aim or reflexes." +
+            "\n\nOnce you have avian wings, a capsule can also teach you <b>Echolocation</b>: a special attack in combat (10 energy) that lets you fight through blindness, smoke and darkness for the rest of the fight. It needs TN_CombatHooks.mod. A nighthawkrian who knows Echolocation also sees in the dark all the time, so pitch darkness never lowers their aim or reflexes. Bat-morphs get Echolocation and seeing in the dark too, with no capsule needed." +
             "\n\nSteele right now: " + race + (echo ? ", knows Echolocation." : ".") +
             "\nEcholocation button: " + (abilityDone ? "ready" : "not loaded (TN_CombatHooks.mod missing?)") + ".";
         return html;
@@ -697,6 +717,8 @@
         _item: ensureItem,
         _echo: function () { return echolocationImpl([], [], window.pc); },
         _nightEyes: function (c) { return nightEyes(c || window.pc); },
+        _isBat: function (c) { return isBat(c || window.pc); },
+        _canEcholocate: function (c) { return canEcholocate(c || window.pc); },
         _page: pageHtml
     };
 })();
