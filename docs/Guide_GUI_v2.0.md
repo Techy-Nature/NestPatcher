@@ -23,7 +23,7 @@ NestPatcher/
     NestPatcher_v2.4.exe      (or the .AppImage, or NestPatcher.app)
     nestmods/
         enabled.txt
-        TN_Changelog_v3.2.js
+        TN_Changelog_v3.3.js
         ...
 ```
 

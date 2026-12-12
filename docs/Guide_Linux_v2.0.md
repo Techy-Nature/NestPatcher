@@ -25,7 +25,7 @@ Put in it the AppImage, and your mods folder **renamed to `nestmods`** (it holds
     NestPatcher_v2.4-x86_64.AppImage
     nestmods/
         enabled.txt
-        TN_Changelog_v3.2.js
+        TN_Changelog_v3.3.js
         ...
 ```
 
