@@ -67,6 +67,7 @@ TN_BiancaExtras_v3.0.mod
 TN_BiancaExtras_v3.2.js
 TN_BiancaClinic_v2.9.mod
 TN_BiancaClinic_v2.9.js
+TN_BiancaFamily_v3.3.js
 TN_SteelePronouns_v3.3.js
 TN_SteeleBody_v2.9.js
 TN_ShekkaGeneTalk_v3.0.mod
