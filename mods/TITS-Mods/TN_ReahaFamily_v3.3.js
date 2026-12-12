@@ -1,7 +1,8 @@
 /* TN Reaha's Family for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
    Written by Claude for Neston. Needs TN_ReahaFamily_v3.3.mod (the hooks in the game's scenes).
 
-   Once Reaha is cured, on your crew and free of her debt to you, she can have Steele's children.
+   Once Reaha is cured, on your crew and free of her debt to you, she can have Steele's children,
+   and (Amazon Reaha) Steele can have hers.
 
    - Children? talk: Reaha's Talk menu (slot 7). She talks about her mother, the "brood mare" of
      Tee's ranch, and the sisters who never knew their fathers, and about why she'd still like a
@@ -29,11 +30,25 @@
      already under way isn't checked while it's off; if its due date passed meanwhile, she gives
      birth within a second of switching it back on.
    - After a birth she waits 30 days before she can conceive again.
-   - Only Steele fathering Reaha's children. Amazon Reaha's own cock (Get Fucked) doesn't make
-     Steele pregnant here.
+   - The other way round: Amazon Reaha can get Steele pregnant too. Same agreement (Children?),
+     same Take a Break. Only in her Get Fucked scene (her cock in Steele's pussy). This one is a
+     real game pregnancy ("ReahaPregnancy"): the game's own chance roll (Steele's fertility and
+     Reaha's cum, so Sterilex, birth control and the like stop it), Steele's belly grows, the
+     game's pregnancy text and the Pregnancy list mod show it. 15% chance of twins. Same length
+     as hers (the settings page). About two weeks in a log line says you're pregnant and Reaha
+     reacts the next time you see her; the belly grows at a third, 60% and 85% of the way, with
+     lactation at 60%. At term Steele gives birth (a scene of its own, the way the game does
+     Chance's), the kids go to the Tavros nursery (game child records, parent "Reaha") and count
+     toward the game's "total births" and "day care" stats, and Reaha has something to say
+     next time. While the mod is switched off Steele's pregnancy waits too.
+     Before removing the mod, end any pregnancy of Steele's with it on the settings page (End
+     Steele's Pregnancy), since the game can't read a pregnancy type nothing handles.
    Flags (saved with the game): TN_RF_OK, TN_RF_PAUSED, TN_RF_PREG_START, TN_RF_PREG_TERM,
    TN_RF_PREG_COUNT, TN_RF_PREG_HOLD, TN_RF_TOLD, TN_RF_KIDS, TN_RF_DAUGHTERS, TN_RF_SONS,
-   TN_RF_LAST_BIRTH, TN_RF_LAST_COUNT, TN_RF_LAST_GIRLS, TN_RF_BIRTH_NEWS, TN_RF_ROLL_TS. */
+   TN_RF_LAST_BIRTH, TN_RF_LAST_COUNT, TN_RF_LAST_GIRLS, TN_RF_BIRTH_NEWS, TN_RF_ROLL_TS,
+   and for Steele's pregnancy TN_RF_PC_TOTAL, TN_RF_PC_STAGE, TN_RF_PC_TOLD, TN_RF_PC_ROLL_TS,
+   TN_RF_PC_KIDS, TN_RF_PC_LAST_BIRTH, TN_RF_PC_LAST_COUNT, TN_RF_PC_LAST_GIRLS,
+   TN_RF_PC_BIRTH_NEWS. */
 (function () {
     "use strict";
     if (window.tnReahaFamily) return;
@@ -150,7 +165,7 @@
     }
     // One record per baby, the way the game does Roxy's and Feruze's: each with a parent name,
     // a race (human crossed with Steele's), a gender and colours from both parents.
-    function addNurseryKids(n, girls, born) {
+    function addNurseryKids(n, girls, born, carried) {
         var added = 0;
         try {
             var cm = gameModule(36956), uc = gameModule(7417), cl = gameModule(66376);
@@ -185,8 +200,13 @@
         try {
             var st = gameModule(31317);
             if (st && st.s && typeof st.s.track === "function") {
-                st.s.track("pregnancy/reaha sired", n);
-                st.s.track("pregnancy/total sired", n);
+                if (carried) {
+                    st.s.track("pregnancy/reaha births", n);
+                    st.s.track("pregnancy/total births", n);
+                } else {
+                    st.s.track("pregnancy/reaha sired", n);
+                    st.s.track("pregnancy/total sired", n);
+                }
                 st.s.track("pregnancy/total day care", n);
             }
         } catch (err) {}
@@ -217,6 +237,190 @@
             if (P(function () { return inCombat(); }, false)) return;
             if (now() >= num("TN_RF_PREG_START") + term()) giveBirth();
         } catch (err) {}
+    }
+
+
+    /* ---------- The other way round: Steele carrying Amazon Reaha's children ----------
+       A real game pregnancy: a handler of the game's own kind, registered under "ReahaPregnancy". */
+    var PTYPE = "ReahaPregnancy";
+    var BIRTH_EVENT = "tnReahaFamilyPcBirth";
+    var handler = null;
+    function pm() { var m = gameModule(5262); return m && m.k && m.f ? m : null; }
+    function pcSlot() {
+        return P(function () {
+            for (var i = 0; i < pc.pregnancyData.length; i++) if (pc.pregnancyData[i] && pc.pregnancyData[i].pregnancyType === PTYPE) return i;
+            return -1;
+        }, -1);
+    }
+    function pcPregnant() { return pcSlot() >= 0; }
+    function pcData() { var i = pcSlot(); return i < 0 ? null : pc.pregnancyData[i]; }
+    function pcTotal() { return num("TN_RF_PC_TOTAL") || settings.termDays * DAY; }
+    function pcProgress() {
+        var d = pcData();
+        if (!d) return 0;
+        var left = Number(d.pregnancyIncubation);
+        if (!(left >= 0)) return 1;
+        return Math.max(0, Math.min(1, 1 - left / pcTotal()));
+    }
+    function pcCount() { var d = pcData(); return d ? (Number(d.pregnancyQuantity) || 1) : 0; }
+    function pcKnows() { return pcPregnant() && num("TN_RF_PC_STAGE") >= 1; }
+    function pcTold() { return pcKnows() && num("TN_RF_PC_TOLD") === 1; }
+    function pcKids() { return num("TN_RF_PC_KIDS"); }
+    function pcStageAt(i) { return [Math.min(14 * DAY / pcTotal(), 0.2), 0.33, 0.6, 0.85][i]; }
+    function pcLog(t) { P(function () { AddLogEvent(ParseText(t), "passive"); }, P(function () { AddLogEvent(t, "passive"); })); }
+    function pcStageEvent(st, slot) {
+        var twins = pcCount() > 1;
+        if (st === 1) {
+            pcLog("Your period is late, so you pull out your Codex and run a quick medical scan. A couple of minutes later the result comes up: <b>you’re pregnant</b>" + (twins ? ", <b>with twins</b>" : "") + ". The father is listed as a human with heavy New Texan gene-mods. Reaha. You should tell her the next time you see her.");
+            P(function () { pc.addPregnancyBellyMod(slot, 3, true); });
+        } else if (st === 2) {
+            pcLog("Your [pc.belly] has started to round out, a soft little swell that your hands keep finding on their own. Reaha’s " + (twins ? "twins are" : "baby is") + " making " + (twins ? "themselves" : "itself") + " known.");
+            P(function () { pc.addPregnancyBellyMod(slot, 10, true); });
+        } else if (st === 3) {
+            pcLog("You’re very obviously pregnant now, your belly round and heavy with Reaha’s " + (twins ? "twins" : "child") + "." + P(function () { return pc.hasBreasts() ? " Your [pc.breastsNoun] have been aching and swelling too, and this morning you found them beading with [pc.milkNoun]. Some of Reaha must have rubbed off on you." : ""; }, ""));
+            P(function () { pc.addPregnancyBellyMod(slot, 15, true); });
+            P(function () { if (pc.hasBreasts()) pc.boostLactation(10); });
+        } else if (st === 4) {
+            pcLog("Your belly is huge and taut now, and the little kicks have turned into proper thumps. You’re close to term with Reaha’s " + (twins ? "twins" : "baby") + ". Any day now.");
+            P(function () { pc.addPregnancyBellyMod(slot, 15, true); });
+        }
+    }
+    function pcStages(slot) {
+        var d = P(function () { return pc.pregnancyData[slot]; }, null);
+        if (!d || d.pregnancyType !== PTYPE) return;
+        var left = Number(d.pregnancyIncubation);
+        if (!(left >= 0)) return;
+        var p = 1 - left / pcTotal(), st = num("TN_RF_PC_STAGE");
+        while (st < 4 && p >= pcStageAt(st)) { st++; setF("TN_RF_PC_STAGE", st); pcStageEvent(st, slot); }
+    }
+    function pcClear() {
+        ["TN_RF_PC_TOTAL", "TN_RF_PC_STAGE", "TN_RF_PC_TOLD"].forEach(function (k) { setF(k, undefined); });
+    }
+    function pcBirth(mother, slot) {
+        var d = mother.pregnancyData[slot];
+        var n = Number(d.pregnancyQuantity) || 1, girls = 0;
+        for (var i = 0; i < n; i++) if (rnd(2) === 0) girls++;
+        addNurseryKids(n, girls, now(), true);
+        P(function () { mother.bellyRatingMod -= d.pregnancyBellyRatingContribution; });
+        P(function () { d.reset(); });
+        setF("TN_RF_KIDS", kids() + n);
+        setF("TN_RF_PC_KIDS", pcKids() + n);
+        setF("TN_RF_DAUGHTERS", num("TN_RF_DAUGHTERS") + girls);
+        setF("TN_RF_SONS", num("TN_RF_SONS") + (n - girls));
+        setF("TN_RF_PC_LAST_BIRTH", now());
+        setF("TN_RF_PC_LAST_COUNT", n);
+        setF("TN_RF_PC_LAST_GIRLS", girls);
+        setF("TN_RF_PC_BIRTH_NEWS", 1);
+        pcClear();
+        var queued = P(function () {
+            if (!window.EventFunctorMap || !window.EventFunctorMap.has(BIRTH_EVENT)) return false;
+            var q = getEventQueue();
+            if (!q.hasEvent(BIRTH_EVENT)) q.addEvent(BIRTH_EVENT);
+            return true;
+        }, false);
+        if (!queued) P(function () { AddLogEvent("You gave birth to Reaha’s " + babyWord(n, girls) + "! The Tavros nursery has them now.", "good"); });
+        dbg("Steele gave birth to " + n + (queued ? "" : " (no birth scene queued)") + ".");
+    }
+    function pcBirthScene() {
+        clearMenu();
+        clearOutput();
+        P(function () { showName("\nBIRTH!"); });
+        P(function () { author("TN"); });
+        var n = num("TN_RF_PC_LAST_COUNT") || 1, girls = num("TN_RF_PC_LAST_GIRLS");
+        var who = n === 1 ? (girls ? "a little girl" : "a little boy") : babyWord(n, girls);
+        output(para(
+            "A deep, rolling ache low in your belly stops you in your tracks. Then another, closer than the last. Your water breaks a moment later, and there’s no more wondering: Reaha’s " + (n > 1 ? "twins are" : "baby is") + " coming, right now.",
+            "You get yourself somewhere safe and call the Tavros nursery’s emergency line. Their medical staff stay with you every step of the way, and the next few hours are a blur of breathing and pushing and swearing.",
+            "And then you’re holding " + who + ", pink and wrinkly and furious about the whole business" + (n > 1 ? ", both of them squalling in perfect stereo" : "") + ". You count fingers and toes. Strawberry-blonde fuzz, or near enough. You laugh, a little shakily.",
+            (onShip() ? "Reaha is there by the end of it, hair a mess, tears streaming, both hands gripping one of yours. " : "Reaha’s on the comm before it’s even over, crying so hard she can barely talk. ") + say("You did it,") + " she sniffles. " + say("Look at them. Look at what we made."),
+            "A nursery transport comes for the little" + (n > 1 ? " ones" : " one") + " once you’ve all had a while together. They’ll be safe and looked after in the Tavros nursery until you can visit."
+        ));
+        addButton(0, "Next", function () { P(function () { mainGameMenu(); }); });
+    }
+    function ensureHandler() {
+        var m = pm();
+        if (!m) return null;
+        if (m.f.PregHandlers && m.f.PregHandlers[PTYPE]) return (handler = m.f.PregHandlers[PTYPE]);
+        var h = new m.k();
+        h._handlesType = PTYPE;
+        h._basePregnancyIncubationTime = settings.termDays * DAY;
+        h._basePregnancyChance = 0.45;
+        h._definedAverageLoadSize = 15000;
+        h._allowMultiplePregnancies = true;
+        h._canImpregnateButt = false;
+        h._canImpregnateVagina = true;
+        h._canFertilizeEggs = false;
+        h._pregnancyQuantityMinimum = 1;
+        h._pregnancyQuantityMaximum = 2;
+        h._pregnancyChildType = GLOBAL.CHILD_TYPE_LIVE;
+        h._pregnancyChildRace = GLOBAL.TYPE_HUMAN;
+        h._onSuccessfulImpregnation = function (father, mother, slot, me) {
+            m.k.defaultOnSuccessfulImpregnation(father, mother, slot, me);
+            var d = mother.pregnancyData[slot];
+            d.pregnancyQuantity = rnd(100) < 15 ? 2 : 1;
+            setF("TN_RF_PC_TOTAL", Number(d.pregnancyIncubation) || settings.termDays * DAY);
+            setF("TN_RF_PC_STAGE", 0);
+            setF("TN_RF_PC_TOLD", undefined);
+            dbg("Steele conceived Reaha's " + d.pregnancyQuantity + " (slot " + slot + ").");
+        };
+        // The scene already did the orgasms; the game's default failure handler would do them again.
+        h._onFailedImpregnation = function () {};
+        h._onDurationEnd = function (mother, slot) { pcBirth(mother, slot); };
+        var base = h.updatePregnancyStage;
+        h.updatePregnancyStage = function (c, minutes, slot) {
+            if (!modOn()) return;
+            var r = base.call(this, c, minutes, slot);
+            if (c === window.pc) P(function () { pcStages(slot); });
+            return r;
+        };
+        h.pregBellyFragment = function (c, slot) {
+            var p = pcProgress(), twins = pcCount() > 1;
+            if (!pcKnows()) return "Your belly is a touch softer than it used to be.";
+            if (p < 0.33) return "You’re pregnant with Reaha’s " + (twins ? "twins" : "child") + ", though it doesn’t show yet.";
+            if (p < 0.6) return "Your belly has started to round out with Reaha’s " + (twins ? "twins" : "child") + ".";
+            if (p < 0.85) return "Your belly is round and heavy with Reaha’s " + (twins ? "twins" : "child") + "; anyone can see you’re pregnant.";
+            return "Your belly is huge and taut with Reaha’s " + (twins ? "twins" : "child") + ". You’re due any day now.";
+        };
+        m.f.insertNewHandler(h);
+        P(function () { if (window.EventFunctorMap && !window.EventFunctorMap.has(BIRTH_EVENT)) window.EventFunctorMap.set(BIRTH_EVENT, pcBirthScene); });
+        dbg("pregnancy handler registered");
+        return (handler = h);
+    }
+    // Called by the .mod at the end of Amazon Reaha's Get Fucked.
+    function afterFucked(force) {
+        try {
+            if (!on() || !eligible() || !agreed() || paused()) return false;
+            if (!amazon() || !P(function () { return reaha.hasCock(); }, false)) return false;
+            if (!P(function () { return pc.hasVagina(); }, false) || pcPregnant()) return false;
+            var t = now();
+            if (!force && f("TN_RF_PC_ROLL_TS") !== undefined && num("TN_RF_PC_ROLL_TS") === t) return false;
+            setF("TN_RF_PC_ROLL_TS", t);
+            var h = ensureHandler();
+            if (!h) return false;
+            h._basePregnancyIncubationTime = settings.termDays * DAY;
+            var slot = P(function () { var i = pc.defaultVaginaIndex; i = typeof i === "function" ? i.call(pc) : i; return i >= 0 && i <= 2 && pc.pregnancyData[i].pregnancyType === "" ? i : -1; }, -1);
+            if (slot < 0) slot = P(function () { return pc.findEmptyPregnancySlot(GLOBAL.PREGSLOT_VAG); }, -1);
+            if (slot < 0) return false;
+            var was = h._alwaysImpregnate;
+            if (force) h._alwaysImpregnate = true;
+            var hit = false;
+            try { hit = !!h.tryKnockUp(reaha, pc, slot); } finally { h._alwaysImpregnate = was; }
+            dbg("Roll from Get Fucked: " + (hit ? "Steele conceived" : "no"));
+            return hit;
+        } catch (err) { dbg("Steele conception check failed: " + err); }
+        return false;
+    }
+    function pcEnd() {
+        var i = pcSlot();
+        if (i < 0) return;
+        P(function () { var d = pc.pregnancyData[i]; pc.bellyRatingMod -= d.pregnancyBellyRatingContribution; d.reset(); });
+        pcClear();
+    }
+    function pcAdvance(minutes) {
+        var i = pcSlot(), h = ensureHandler();
+        if (i < 0 || !h) return;
+        var d = pc.pregnancyData[i], multi = Number(d.pregnancyIncubationMulti) || 1;
+        h.updatePregnancyStage(pc, Math.ceil(minutes / multi), i);
     }
 
     /* ---------- Text ---------- */
@@ -303,6 +507,30 @@
         );
     }
 
+    function pcAnnounceText() {
+        var twins = pcCount() > 1;
+        return para(
+            "You tell Reaha you’ve got news, and that she might want to sit down for it. She sits. You tell her: you ran a scan, and you’re pregnant" + (twins ? ", with twins" : "") + ". With hers.",
+            "For a second she just stares at you. Then her eyes drop to your belly, and back up, and her whole face crumples into the biggest, wettest smile you’ve ever seen. " + say("Mine? Like, </i>mine<i> mine?") + " She claps both hands over her mouth. " + say("Oh my gosh. Oh my </i>gosh<i>, [pc.name]."),
+            say("I never thought...") + " She laughs, shaky. " + say("I got these mods to look good for the boys at the ranch. I didn’t think it’d ever mean I could give somebody a family.") + " Her hands hover over your stomach. " + say("Can I? I know there’s nothing to feel yet. I just wanna.") + " You let her, and she rests her palm there for a long, quiet minute, tail swishing.",
+            say("Anything you need,") + " she says firmly. " + say("Backrubs. Snacks. Weird snacks. I’m </i>so<i> good at weird snacks.")
+        );
+    }
+    function pcBirthNewsText() {
+        var n = num("TN_RF_PC_LAST_COUNT") || 1;
+        return para(
+            "Reaha practically tackles you, then remembers herself and turns it into the gentlest hug in the galaxy. " + say("How are you feeling? Are you okay? You look okay. You look amazing.") + " She pulls back far enough to grin at you. " + say("I’ve been to see " + (n > 1 ? "them" : "the baby") + " like six times already. The nurse droids know my name now."),
+            say("Thank you,") + " she says, quieter, forehead against yours. " + say("For " + (n > 1 ? "them" : "our little one") + ". For all of it.")
+        );
+    }
+    function pcBellyLine() {
+        if (!pcTold() || pcProgress() < 0.33) return "";
+        var p = pcProgress();
+        if (p < 0.6) return "Reaha’s eyes keep drifting to the swell of your belly, and every so often she reaches over to rest a hand on it, like she’s making sure it’s still there.";
+        if (p < 0.85) return "Reaha fusses over you the moment you walk in: a pillow behind your back, a glass of something cold, her hand on your round belly waiting for a kick. " + say("Hi, baby,") + " she coos at it. " + say("It’s your mom. Your other mom. The cow one.");
+        return "Reaha can barely let you out of her sight now that you’re so close to term. " + say("If anything happens, you call me,") + " she says for the fifth time. " + say("I’ll run. I can run. I’ll figure out how to run with these.");
+    }
+
     /* ---------- Menus ---------- */
     var backTo = null;
     function goBack() {
@@ -347,6 +575,10 @@
         } else {
             lines.push("You talk about the family you’re hoping for. Reaha stopped getting her shots " + (kids() ? "again after the last birth" : "after you decided") + ". " + say("No pressure,") + " she says, then grins. " + say("Okay, maybe a little pressure. The fun kind."));
         }
+        if (pcTold()) {
+            var q = pcProgress();
+            lines.push("You’re " + (q < 0.33 ? "in your first trimester" : q < 0.66 ? "in your second trimester" : "in your third trimester") + " with Reaha’s " + (pcCount() > 1 ? "twins" : "child") + ", and she wants to hear about every single twinge.");
+        }
         if (kids()) lines.push("You have " + kids() + " " + (kids() === 1 ? "child" : "children") + " together in the Tavros nursery.");
         output(para.apply(null, lines));
         var b = 0;
@@ -358,7 +590,7 @@
             }, "Try Again", "She stops getting her contraceptive shots again.");
             else addButton(b++, "Take a Break", function () {
                 setF("TN_RF_PAUSED", 1);
-                scene(para("You tell Reaha you’d like to wait a while before trying for " + (kids() ? "another" : "a baby") + ".", "She nods. " + say("Sure thing. I’ll swing by the med bay for a shot.") + " She squeezes your hand. " + say("Just tell me when you’re ready. No rush.")), familyMenu);
+                scene(para("You tell Reaha you’d like to wait a while before trying for " + (kids() ? "another" : "a baby") + ".", "She nods. " + say("Sure thing. I’ll swing by the med bay for a shot.") + (amazon() ? " She pats the bulge in her lap. " + say("Something for this guy, too, so you’re safe.") : "") + " She squeezes your hand. " + say("Just tell me when you’re ready. No rush.")), familyMenu);
             }, "Take a Break", "Ask her to go back on her contraceptive shots for now.");
         }
         addButton(14, "Back", goBack);
@@ -367,21 +599,23 @@
     function news() {
         if (!on() || !eligible()) return "";
         if (num("TN_RF_BIRTH_NEWS") === 1) { setF("TN_RF_BIRTH_NEWS", undefined); return birthNewsText(); }
+        if (num("TN_RF_PC_BIRTH_NEWS") === 1) { setF("TN_RF_PC_BIRTH_NEWS", undefined); return pcBirthNewsText(); }
         if (knows() && !told()) { setF("TN_RF_TOLD", 1); return announceText(); }
+        if (pcKnows() && !pcTold()) { setF("TN_RF_PC_TOLD", 1); return pcAnnounceText(); }
         return "";
     }
     function familyButton(slot, back) {
         if (!on() || !eligible()) return;
         backTo = back || null;
         if (!agreed()) addButton(slot, "Children?", childrenTalk, "Children?", "Ask Reaha whether she’d ever want to have kids. With you.");
-        else addButton(slot, "Our Family", familyMenu, "Our Family", told() ? "Talk with Reaha about the baby." : kids() ? "Talk with Reaha about your family." : "Talk with Reaha about the family you’re hoping for.");
+        else addButton(slot, "Our Family", familyMenu, "Our Family", told() || pcTold() ? "Talk with Reaha about the baby." : kids() ? "Talk with Reaha about your family." : "Talk with Reaha about the family you’re hoping for.");
     }
 
     /* ---------- Hooks called by the .mod ---------- */
     // End of her quarters' greeting: news first, otherwise her belly.
     function approach() {
         if (!on() || !eligible()) return;
-        var t = news() || bellyLine();
+        var t = news() || bellyLine() || pcBellyLine();
         if (t) output("\n\n" + t);
     }
     function appearance() {
@@ -405,7 +639,7 @@
                 if (slot === 0 && label === "Her Work" && typeof ttB === "string" && ttB.indexOf("Ask Reaha how the job") === 0 && atNursery()) {
                     P(function () {
                         if (!on() || !eligible()) return;
-                        var t = news() || bellyLine();
+                        var t = news() || bellyLine() || pcBellyLine();
                         if (t) output("\n\n" + t);
                         familyButton(4, function () { P(function () { mainGameMenu(); }); });
                     });
@@ -454,15 +688,17 @@
     function pageHtml() {
         if (!window.flags || !window.pc) return "Load a save to see how Reaha is doing.";
         var L = [];
-        L.push("Once Reaha is cured and free of her debt to you, ask her Children? in her Talk menu. If she agrees, she can get pregnant from your cock in Milk Reaha (when you fit her) and Amazon Reaha’s Plow the Cow. She tells you about two weeks in, gives birth at term in the Tavros nursery, and the kids stay there.");
+        L.push("Once Reaha is cured and free of her debt to you, ask her Children? in her Talk menu. If she agrees, she can get pregnant from your cock in Milk Reaha (when you fit her) and Amazon Reaha’s Plow the Cow. She tells you about two weeks in, gives birth at term in the Tavros nursery, and the kids stay there. The other way round, Amazon Reaha can get you pregnant in Get Fucked (a normal game pregnancy, so your fertility and birth control count).");
         L.push("<b>Cured:</b> " + (cured() ? "Yes" : "Not yet"));
         L.push("<b>Debt freed:</b> " + (debtFree() ? "Yes" : "Not yet (she needs to be free of her debt to you)"));
         L.push("<b>Where she is:</b> " + (onShip() ? "On your ship" : atNursery() ? "Working at the Tavros nursery" : "Not on your crew"));
         L.push("<b>Agreed to children:</b> " + (agreed() ? (paused() ? "Yes, taking a break" : "Yes") : "Not yet"));
         L.push("<b>Pregnant:</b> " + (pregnant() ? "Yes, day " + pregDay() + " of " + Math.round(term() / DAY) + (count() > 1 ? ", twins" : "") + (held() ? " (paused)" : "") + (told() ? "" : " (she hasn’t told you yet)") : "No"));
-        L.push("<b>Children with Reaha:</b> " + kids());
+        L.push("<b>You pregnant with hers:</b> " + (pcPregnant() ? "Yes, " + Math.round(pcProgress() * 100) + "% of the way" + (pcCount() > 1 ? ", twins" : "") + (pcKnows() ? "" : " (you don’t know yet)") : "No") + (pcPregnant() ? "<button data-mod-act=\"pcend\">End Steele’s Pregnancy</button>" : ""));
+        L.push("<b>Children with Reaha:</b> " + kids() + (pcKids() ? " (" + pcKids() + " that you carried)" : ""));
         L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for the next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
-        L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"agree\">Skip Talk: She Agrees</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Give Birth Now</button>");
+        L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"agree\">Skip Talk: She Agrees</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Give Birth Now</button><button data-mod-act=\"pcconceive\">Make Steele Pregnant</button><button data-mod-act=\"pcskip\">Steele: Skip 14 Days</button><button data-mod-act=\"pcbirth\">Steele Gives Birth Now</button>");
+        L.push("Removing this mod? Use End Steele’s Pregnancy first if you’re carrying Reaha’s children.");
         return L.join("\n");
     }
     function register() {
@@ -471,7 +707,7 @@
             id: MOD_ID,
             name: NAME,
             author: "Claude for Neston",
-            description: "Cured Reaha can have Steele’s children once she’s free of her debt and agrees. Off = no new pregnancies and no Children?/Our Family buttons; a pregnancy under way waits until it’s back on.",
+            description: "Cured Reaha can have Steele’s children once she’s free of her debt and agrees, and Amazon Reaha can get Steele pregnant. Off = no new pregnancies and no Children?/Our Family buttons; a pregnancy under way waits until it’s back on.",
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
@@ -482,6 +718,10 @@
                 if (act === "conceive" && !pregnant()) conceive();
                 if (act === "skip" && pregnant()) setF("TN_RF_PREG_START", num("TN_RF_PREG_START") - 14 * DAY);
                 if (act === "birth" && pregnant()) giveBirth();
+                if (act === "pcconceive" && !pcPregnant()) { var keep = f("TN_RF_PC_ROLL_TS"); afterFucked(true); if (keep === undefined) setF("TN_RF_PC_ROLL_TS", undefined); }
+                if (act === "pcskip" && pcPregnant()) pcAdvance(14 * DAY);
+                if (act === "pcbirth" && pcPregnant()) { var d = pcData(); pcAdvance((Number(d.pregnancyIncubation) || 0) + 5); }
+                if (act === "pcend") pcEnd();
                 return true;
             }
         });
@@ -491,6 +731,8 @@
     window.tnReahaFamily = {
         version: "3.3",
         afterSex: function (why) { return P(function () { return afterSex(why); }, false); },
+        afterFucked: function () { return P(function () { return afterFucked(false); }, false); },
+        steelePregnant: function () { return on() && pcPregnant(); },
         approach: function () { P(approach); },
         appearance: function () { P(appearance); },
         crewBlurb: crewBlurb,
@@ -499,15 +741,16 @@
         told: function () { return on() && told(); },
         progress: function () { return on() ? progress() : 0; },
         kids: kids,
-        _test: { conceive: conceive, giveBirth: giveBirth, tick: tick, news: news, childrenTalk: childrenTalk, familyMenu: familyMenu, bellyLine: bellyLine, settings: settings, pageHtml: pageHtml }
+        _test: { conceive: conceive, giveBirth: giveBirth, tick: tick, news: news, childrenTalk: childrenTalk, familyMenu: familyMenu, bellyLine: bellyLine, settings: settings, pageHtml: pageHtml, afterFucked: afterFucked, ensureHandler: ensureHandler, pcAdvance: pcAdvance, pcProgress: pcProgress, pcEnd: pcEnd, pcBirthScene: pcBirthScene }
     };
 
     var tries = 0;
     function boot() {
         hookNursery();
+        P(ensureHandler);
         if (!register() && tries++ < 120) setTimeout(boot, 500);
     }
     boot();
-    setInterval(function () { hookNursery(); tick(); }, 1000);
+    setInterval(function () { hookNursery(); if (!handler) P(ensureHandler); tick(); }, 1000);
     dbg("loaded");
 })();

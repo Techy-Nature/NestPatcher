@@ -1,7 +1,7 @@
 # Reaha’s Family (TN_ReahaFamily_v3.3)
 
-Cured Reaha can have Steele’s children once she’s free of her debt to you and agrees. The kids
-are born in the Tavros nursery. Checked against TiTS 0.9.169. Works with or without Reaha’s
+Cured Reaha can have Steele’s children once she’s free of her debt to you and agrees, and Amazon
+Reaha can get Steele pregnant too. The kids go to the Tavros nursery. Checked against TiTS 0.9.169. Works with or without Reaha’s
 Nursery Job (`TN_ReahaNursery_v3.3`).
 
 ## Files
@@ -38,10 +38,21 @@ Nursery Job (`TN_ReahaNursery_v3.3`).
 7. **Our Family** (replaces Children? once she’s agreed): how she’s doing, **Our Kids** once you
    have some, and **Take a Break** / **Try Again** (she goes back on, or off, her shots).
    With Reaha’s Nursery Job it’s also in her milk bank menu at the nursery (slot 4).
+8. **The other way round: Steele carrying hers.** Same agreement, same Take a Break. Amazon
+   Reaha can get Steele pregnant in **Get Fucked** (her cock in your pussy). This is a normal
+   game pregnancy, so the game rolls it: Steele’s fertility and Reaha’s cum count, and Sterilex,
+   birth control and the like stop it. 15% chance of twins.
+   - Same length as hers (the setting), sped up by Steele’s own pregnancy speed perks like any
+     game pregnancy.
+   - A log line tells you when you find out, and Reaha reacts the next time you see her. Your
+     belly grows at a third, 60% and 85% of the way (milk comes in at 60% if you have breasts),
+     and the game’s own Appearance text and pregnancy list show it.
+   - At term you give birth in a scene of its own. The kids go to the Tavros nursery (same
+     kind of records, parent Reaha) and count toward the game’s “total births” and “day care”
+     stats. Reaha has something to say next time.
 
 Also:
 - The Pregnancy list mod (`Pregnancy_v2.9.js`) lists her pregnancy, with pause, advance and birth.
-- Only Steele fathers here. Amazon Reaha’s own cock (Get Fucked) doesn’t make Steele pregnant.
 - There’s no pregnant picture of Reaha in the game, so her picture stays the same.
 
 ## Settings
@@ -50,12 +61,16 @@ Options > TN Mod Settings (Android Mods) > **Reaha’s Family**:
 - Status for the loaded save.
 - **Pregnancy length**: 60, 90, 120, 180 or 270 days (this device; applies to the next pregnancy).
 - **Testing** (changes your save): Skip Talk: She Agrees, Make Her Pregnant, Skip 14 Days,
-  Give Birth Now.
+  Give Birth Now, and for Steele: Make Steele Pregnant, Steele: Skip 14 Days, Steele Gives
+  Birth Now.
+- **End Steele’s Pregnancy** (shows while you’re carrying hers).
 - Switch it off: no new pregnancies and no Children?/Our Family buttons. A pregnancy under way
   isn’t checked while it’s off; if its due date passed meanwhile, she gives birth right after you
-  switch it back on.
+  switch it back on. Steele’s pregnancy waits while it’s off too.
 
 ## Saves
 
 Everything is saved in flags starting `TN_RF_`, plus the kids in the game’s own nursery list.
 Removing the mod leaves the flags in the save, harmless, and the kids stay in the nursery.
+**If Steele is carrying Reaha’s children, use End Steele’s Pregnancy first.** The game can’t
+handle a pregnancy type that no mod looks after.
