@@ -51,9 +51,13 @@ roll per act.
 - Two weeks in, a log line says she has news. Open **Pups** and she tells you.
 - Her belly shows in the **Pups** text as she goes along.
 - Pictures: once her belly shows (a third of the way to term), her pictures become Nest's
-  pregnant edits of Adjatha's art: her shirt, her shirt with the jacket, and nude. Only with
-  Adjatha as Syri's artist, and only her usual ausar look: hellhound Syri, the Steelesuit and the
-  maid outfit keep the game's pictures. Back to the game's own after the birth.
+  pregnant edits of Adjatha's art. Only with Adjatha as Syri's artist. Back to the game's own
+  after the birth.
+  - Ausar Syri: her shirt, her shirt with the jacket, and nude. Her Steelesuit and maid outfit
+    keep the game's pictures.
+  - Hellhound Syri: her maid outfit, her coat, and her Steelesuit with the coat. The Steelesuit
+    without the coat uses the coat picture too. Her nude and nude-with-coat pictures stay the
+    game's for now.
 - At term she gives birth at the Steele Tech nursery on Tavros. The pups join the game's nursery
   as ausar children, the game's "sired" and "day care" stats count them, and a log line tells
   you. Open **Pups** for her news and pictures.
