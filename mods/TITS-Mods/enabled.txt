@@ -39,8 +39,8 @@ TN_taur-naga_text_v3.3.mod
 TN_CombatHooks.mod
 StephIrson_v2.7.mod
 StephIrson_v3.2.js
-Zheniya_v2.7.mod
-Zheniya.js
+Zheniya_v3.3.mod
+Zheniya_v3.3.js
 Pregnancy_v2.9.js
 TN_Virine_v2.4.mod
 TN_HoloChastity_v2.6.mod
