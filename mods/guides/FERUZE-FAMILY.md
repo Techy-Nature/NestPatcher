@@ -67,6 +67,7 @@ Options > TN Mod Settings (Android Mods) > **Feruze’s Family**:
 
 - status: agreed, pregnant (day, twins), kids so far
 - **Change Length:** 90, 120, 180 or 270 days, for her next pregnancy
+- **Use Game Pictures / Use Pregnant Pictures:** turns the pregnant pictures off or on (this device)
 - test buttons: **Skip Talk: She Agrees**, **Make Her Pregnant**, **Skip 14 Days**, **Birth Now**
 
 Switched off: no new pregnancies and no buttons. A pregnancy under way waits. If its due date
@@ -76,7 +77,17 @@ The Pregnancy list mod (`Pregnancy_v2.9.js`) lists her pregnancy too, with pause
 
 ## Pictures
 
-She keeps the game's pictures for now.
+Techy-Nest's pregnant Feruze pictures are built into the file (WebP), one in her suit and one
+nude. They replace her game pictures once her belly shows (she's told you and she's a third of
+the way along), while she's on your crew:
+
+- `FERUZE` (her suit) becomes `FERUZE_PREG`
+- `FERUZE_NUDE` becomes `FERUZE_PREG_NUDE`
+
+They go back to the game's pictures after the birth, while the Flashback Visor is on (those
+are memories from before), and with **Use Game Pictures**. With Hide Nudity on, the nude one
+shows her suit picture instead. If you set your own custom picture for one of these names, yours
+wins.
 
 ## Removing the mod
 
