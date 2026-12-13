@@ -581,11 +581,18 @@
         } catch (err) { artUrls[key] = data; }
         return artUrls[key];
     }
+    // The game looks custom pictures up by lower-case name (ANNO_PREG_NUDE -> anno_preg_nude),
+    // so the override goes under the lower-case key. Mod 3.3 before this fix stored them under
+    // the upper-case name, where the game never looked; those leftovers are removed here.
     function useArt(key) {
-        var fl = window.flags, url = artUrl(key), name = key.toUpperCase();
+        var fl = window.flags, url = artUrl(key), name = key.toLowerCase(), old = key.toUpperCase();
         if (!fl || !url) return false;
         if (!fl.artistOverrides) fl.artistOverrides = {};
         if (!fl.pathOverrides) fl.pathOverrides = {};
+        if (old !== name && fl.pathOverrides[old] && fl.pathOverrides[old].tnAnnoPups) {
+            delete fl.pathOverrides[old];
+            if (fl.artistOverrides[old] === "custom") delete fl.artistOverrides[old];
+        }
         var cur = fl.pathOverrides[name];
         if (cur && !cur.tnAnnoPups) return fl.artistOverrides[name] === "custom";
         if (!(cur && cur.x1 === url && fl.artistOverrides[name] === "custom")) {
