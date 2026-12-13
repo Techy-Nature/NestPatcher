@@ -79,6 +79,7 @@ TN_RooCrew_v2.9.mod
 TN_RooCrew_v3.2.js
 TN_HapticsPlus_v3.3.js
 TN_GameFixes_v3.3.mod
+TN_ImplantTasticFix_v3.3.js
 TN_Fly_v3.0.mod
 TN_Fly_v3.0.js
 TN_FemmeFormer_v3.0.mod
