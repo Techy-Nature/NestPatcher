@@ -57,6 +57,24 @@ This needs **Anno's Dick** (`TN_AnnoDick_v3.3`) and Anno's yes to pups.
   Synthetic Womb set to birth control), Steele won't get pregnant.
 - You can turn this side off in the settings.
 
+## Pictures
+
+Techy-Nest's edited pregnant Anno pictures are built into the mod file. They show once her belly
+shows (she's told you and she's a third of the way along), and go back to the game's own after the
+birth.
+
+| Game picture | Pregnant picture |
+|---|---|
+| Uniform (and Anno's Dick bulge uniform) | Pregnant, uniform |
+| Casual (blue blouse) | Pregnant, casual |
+| Nude | Pregnant, nude |
+| Collar & leash (Pet Play, Walk Me, when she's alone) | Pregnant, collar & leash |
+| Nude or collar with Anno's Dick | Pregnant, nude with her dick |
+| Huskar uniform, casual, nude | Huskar pregnant uniform, casual, nude |
+
+Her maid outfit keeps the game's picture. If you set your own custom art for one of these names,
+yours wins. Turn them off in the settings with **Use Game Art**.
+
 ## Family menu
 
 - **The Pups:** how your pups are doing (once there are some).
@@ -70,6 +88,7 @@ Options > TN Mod Settings (Android Mods) > **Anno’s Pups**:
 - status: agreed, pregnant (day and litter), pups so far
 - **Change Length:** 90, 120, 180 or 270 days, for her next pregnancy
 - **Steele carries:** on or off
+- **Pictures:** Edited art or Game art
 - test buttons: **Skip Talk: She Agrees**, **Make Her Pregnant**, **Skip 14 Days**, **Birth Now**
 
 Switched off: no new pregnancies and no buttons. A pregnancy under way waits. If its due date
