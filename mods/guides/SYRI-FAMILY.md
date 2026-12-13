@@ -58,8 +58,6 @@ roll per act.
   - Hellhound Syri: her maid outfit, her coat, her Steelesuit with the coat, and nude. The
     Steelesuit without the coat uses the coat picture too. Her nude-with-coat picture stays
     the game's.
-  - The ausar Steelesuit pictures and the hellhound nude are Claude's edits of Nest's and the
-    game's pictures; the rest are Nest's.
 - At term she gives birth at the Steele Tech nursery on Tavros. The pups join the game's nursery
   as ausar children, the game's "sired" and "day care" stats count them, and a log line tells
   you. Open **Pups** for her news and pictures.
