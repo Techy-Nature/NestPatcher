@@ -50,6 +50,10 @@ roll per act.
 - Litter of 2 to 4 (she and Anno are twins). 180 days by default.
 - Two weeks in, a log line says she has news. Open **Pups** and she tells you.
 - Her belly shows in the **Pups** text as she goes along.
+- Pictures: once her belly shows (a third of the way to term), her pictures become Nest's
+  pregnant edits of Adjatha's art: her shirt, her shirt with the jacket, and nude. Only with
+  Adjatha as Syri's artist, and only her usual ausar look: hellhound Syri, the Steelesuit and the
+  maid outfit keep the game's pictures. Back to the game's own after the birth.
 - At term she gives birth at the Steele Tech nursery on Tavros. The pups join the game's nursery
   as ausar children, the game's "sired" and "day care" stats count them, and a log line tells
   you. Open **Pups** for her news and pictures.
@@ -68,6 +72,7 @@ Options > TN Mod Settings (Android Mods) > **Syri’s Family**:
 
 - status: lover, her pussy, each side, pregnant (day and litter), pups so far
 - **Change Length:** 90, 120, 180 or 270 days, for her next pregnancy
+- **Pregnant pictures:** Turn Off / Turn On (on by default)
 - test buttons: **Skip Talk: Both Ways**, **Make Her Pregnant**, **Skip 14 Days**, **Birth Now**
 
 Switched off: no new pregnancies and no buttons. A pregnancy under way waits. If its due date
