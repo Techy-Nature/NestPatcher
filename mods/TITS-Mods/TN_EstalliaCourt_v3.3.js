@@ -1,0 +1,881 @@
+/* TN Estallia's Court for Trials in Tainted Space (Modv3.3, checked against 0.9.170).
+   Written by Claude for Neston. Needs TN_EstalliaCourt_v3.3.mod (the two new rooms).
+
+   Once Queen Estallia's gold myr colony has moved to Mhen'ga (the game's own myrOnMhenga(): the
+   Federation quest ends with her leaving Myrellion), her Audience Chamber west of West Esbeth
+   gets more to do.
+
+   Audience Chamber (after you've spoken with her once):
+   - "Sex": three scenes with the War Queen.
+       Breed Her (needs a cock): take her plush abdomen and its rear quim. Puts your eggs in her.
+       Honey Tits: drink from her four breasts while four hands go to work on you.
+       Her Tongue: she pulls you up onto the throne and puts her mouth on you.
+   - "Myr Orgy" (needs Dane on your crew, from the Dane Crew mod, and a cock): about ten hours
+     with Dane and her handmaidens, mostly dicking the myr. Dane gets his say about his memories
+     of Mhen'ga. If Syri is on your crew and dating Dane (Dane's Wingman mod), you can bring her
+     too. Everyone gets a turn at the queen at the end, and she keeps eggs from each of you.
+   - Estallia lays a clutch a week after she's bred. The chamber tells you when your eggs are
+     carried up to the nursery.
+
+   Royal Nursery (north of the chamber) and Brood Fields (south of it):
+   - Family visits with your hybrid daughters, by age, from eggs to ten years old in the nursery
+     (Eggs, Hatchlings to five months, Little Ones, Small Kids, Big Kids), then out in the Brood
+     Fields learning to farm and help feed the hive. Wholesome family scenes only; none of the
+     adult scenes above are reachable from these rooms.
+   - The kids call Steele by the game's parent title for Steele, so the Steele Pronouns mod's
+     choice (they/them when androgynous or set to "Always they") carries through.
+
+   Settings: Options > TN Mod Settings (Android Mods) > "Estallia's Court": your clutches and their
+   ages, growth speed (normal, a year a month, a year a week), and "Show all ages" (adds an All Ages
+   button so you can read every stage's scenes, for testing).
+   Flags (saved with the game): TN_EC_CLUTCHES (JSON list), TN_EC_SEXED, TN_EC_ORGIES. */
+(function () {
+    "use strict";
+    if (window.tnEstalliaCourt) return;
+
+    var MOD_ID = "TN_EstalliaCourt";
+    var NAME = "Estallia's Court";
+    var MARK = "__tnEstalliaCourt";
+    var STORE = "tn.estalliaCourt.v1";
+    var HOUR = 60, DAY = 1440, MONTH = 43200, YEAR = 525600;
+    var LAY = 7 * DAY;
+    var MENU_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+
+    /* ---------- Helpers ---------- */
+    function P(fn, d) { try { var v = fn(); return v === undefined ? d : v; } catch (err) { return d; } }
+    function dbg(msg) {
+        try { console.info("[TN] [EstalliaCourt] " + msg); } catch (e) {}
+        try { if (window.tnModMenuActive === true && typeof window.tnDebugLog === "function") window.tnDebugLog("[EstalliaCourt] " + msg); } catch (e) {}
+    }
+    function modOn() {
+        return P(function () {
+            return (window.tnModMenuActive !== true || typeof window.isTnModEnabled !== "function") || window.isTnModEnabled(MOD_ID);
+        }, true);
+    }
+    function on() { return modOn() && !!window.flags; }
+    function f(k) { return window.flags ? flags[k] : undefined; }
+    function num(k) { var v = Number(f(k)); return isNaN(v) ? 0 : v; }
+    function setF(k, v) { if (!window.flags) return; if (v === undefined) delete flags[k]; else flags[k] = v; }
+    function now() { return P(function () { return GetGameTimestamp(); }, 0); }
+    function rnd(n) { return P(function () { return rand(n); }, Math.floor(Math.random() * n)); }
+    function pick(list) { return list[rnd(list.length)]; }
+    function q(t) { return "<i>“" + t + "”</i>"; }
+    function para() { return Array.prototype.slice.call(arguments).filter(function (x) { return !!x; }).join("\n\n"); }
+    function numWord(n) { return ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] || String(n); }
+    function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+    function colonyHere() { return P(function () { return typeof window.myrOnMhenga === "function" && !!window.myrOnMhenga(); }, false); }
+    function met() { return f("MET_ESTALLIA_MHENGA") !== undefined; }
+
+    /* ---------- Steele ---------- */
+    function hasCock() { return P(function () { return pc.hasCock(); }, false); }
+    function hasCunt() { return P(function () { return pc.hasVagina(); }, false); }
+    function multi() { return P(function () { return pc.cockTotal() > 1; }, false); }
+    function cocks() { return multi() ? "[pc.cocks]" : "[pc.cock]"; }
+    function isTaur() { return P(function () { return pc.isTaur(); }, false); }
+    function isNaga() { return P(function () { return pc.isNaga(); }, false); }
+    function body(biped, taur, naga) { return isTaur() ? taur : isNaga() ? naga : biped; }
+    // Pronouns the kids and staff use for Steele. The Steele Pronouns mod decides them when it
+    // is on (they/them when Steele is androgynous or it's set to "Always they"); the game's own
+    // choice otherwise. pc.mf() goes through that mod too, so titles follow it.
+    function theyMode() {
+        return P(function () { var sp = window.tnSteelePronouns; return !!(sp && typeof sp.pick === "function" && sp.pick(window.pc) === "n"); }, false);
+    }
+    function pro() {
+        var t = theyMode();
+        var s = t ? "they" : P(function () { return pc.mf("he", "she"); }, "they");
+        var o = t ? "them" : P(function () { return pc.mf("him", "her"); }, "them");
+        var p = t ? "their" : P(function () { return pc.mf("his", "her"); }, "their");
+        return {
+            they: t, s: s, S: cap(s), o: o, p: p, P: cap(p),
+            v: function (one, many) { return t ? many : one; }
+        };
+    }
+    function littleTitle() { return P(function () { return pc.mf("Daddy", "Mommy"); }, "Daddy"); }
+    function bigTitle() { return P(function () { return pc.mf("Dad", "Mom"); }, "Dad"); }
+    function hair() { return P(function () { return pc.hairColor || "dark"; }, "dark"); }
+    function eyes() { return P(function () { return pc.eyeColor || "bright"; }, "bright"); }
+
+    /* ---------- Crew ---------- */
+    function daneCrew() { return num("TN_DANE_CREW") === 1; }
+    function syriCrew() { return num("SYRI_CREWMEMBER") === 1; }
+    function syriWithDane() { return num("TN_DDATE_SYRI") === 1; }
+    function syriCanJoin() { return daneCrew() && syriCrew() && syriWithDane(); }
+    function daneBust() { return "DANE_NUDE"; }
+    function syriBust() { return P(function () { return syri.bustString(true); }, "SYRI_NUDE") || "SYRI_NUDE"; }
+
+    /* ---------- Settings (this device) ---------- */
+    var settings = { preview: false, speed: 1 };
+    var SPEEDS = [1, 12, 52];
+    try {
+        var raw = JSON.parse(localStorage.getItem(STORE) || "{}");
+        if (raw.preview === true) settings.preview = true;
+        if (SPEEDS.indexOf(raw.speed) >= 0) settings.speed = raw.speed;
+    } catch (err) {}
+    function saveSettings() { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (err) {} }
+
+    /* ---------- Clutches ---------- */
+    // Each clutch: { c: bred (timestamp), L: laid (timestamp), s: Steele's eggs, d: Dane's, y: Syri's,
+    //                a: 1 once the chamber has told you they were laid }
+    function clutches() {
+        var r = f("TN_EC_CLUTCHES");
+        if (!r) return [];
+        try { var l = JSON.parse(r); return Array.isArray(l) ? l.filter(function (x) { return x && x.L > 0 && (x.s + x.d + x.y) > 0; }) : []; } catch (err) { return []; }
+    }
+    function saveClutches(list) { setF("TN_EC_CLUTCHES", JSON.stringify(list)); }
+    function addEggs(s, d, y) {
+        var list = clutches(), t = now();
+        var open = list.filter(function (x) { return x.L > t; })[0];
+        if (open) {
+            open.s = Math.min(24, open.s + s); open.d = Math.min(24, open.d + d); open.y = Math.min(24, open.y + y);
+        } else {
+            open = { c: t, L: t + LAY, s: s, d: d, y: y, a: 0 };
+            list.push(open);
+        }
+        saveClutches(list);
+        dbg("Eggs: +" + s + " Steele, +" + d + " Dane, +" + y + " Syri; lays at " + open.L);
+        return open;
+    }
+    function laid(list) { var t = now(); return (list || clutches()).filter(function (x) { return x.L <= t; }); }
+    function carrying() { var t = now(); return clutches().filter(function (x) { return x.L > t; })[0] || null; }
+    function total(x) { return x.s + x.d + x.y; }
+    function ageMin(x) { return Math.max(0, now() - x.L) * settings.speed; }
+    var STAGES = [
+        { name: "Eggs", max: 60 * DAY },
+        { name: "Hatchlings", max: 5 * MONTH },
+        { name: "Little Ones", max: 2 * YEAR },
+        { name: "Small Kids", max: 5 * YEAR },
+        { name: "Big Kids", max: 10 * YEAR },
+        { name: "In the Fields", max: Infinity }
+    ];
+    var FIELDS = 5;
+    function stageOf(x) {
+        var m = ageMin(x);
+        for (var i = 0; i < STAGES.length; i++) if (m < STAGES[i].max) return i;
+        return STAGES.length - 1;
+    }
+    function ageText(x) {
+        var m = ageMin(x);
+        if (m < 60 * DAY) { var d = Math.floor(m / DAY); return d < 1 ? "laid today" : d === 1 ? "laid yesterday" : "laid " + (d < 14 ? numWord(d) + " days" : Math.floor(d / 7) + " weeks") + " ago"; }
+        var h = m - 60 * DAY;
+        if (h < 14 * DAY) { var hd = Math.floor(h / DAY); return hd < 1 ? "hatched today" : "hatched " + numWord(Math.min(hd, 12)) + (hd === 1 ? " day" : " days") + " ago"; }
+        if (m < 2 * YEAR) return Math.floor(m / MONTH) + " months old";
+        var y = Math.floor(m / YEAR), r = Math.floor((m - y * YEAR) / MONTH);
+        return numWord(y) + " years old" + (y < 10 && r >= 6 ? " and a half" : "");
+    }
+    function whose(x) {
+        var parts = [];
+        if (x.s) parts.push(x.s + " yours");
+        if (x.d) parts.push(x.d + " Dane’s");
+        if (x.y) parts.push(x.y + " Syri’s");
+        return parts.join(", ");
+    }
+    function clutchLabel(x, list) {
+        var i = list.indexOf(x);
+        return "Clutch " + (i + 1);
+    }
+    function clutchLine(x, list) {
+        return clutchLabel(x, list) + ": " + numWord(total(x)) + " " + (total(x) === 1 ? "daughter" : "daughters") + " (" + whose(x) + "), " + ageText(x) + ".";
+    }
+
+    /* ---------- Words for a clutch ---------- */
+    function ctx(x) {
+        var pr = pro();
+        var n = total(x);
+        return {
+            x: x, n: n, N: numWord(n), s: x.s, d: x.d, y: x.y, pr: pr,
+            kids: n === 1 ? "daughter" : "daughters", them: n === 1 ? "her" : "them",
+            T: littleTitle(), B: bigTitle(), hair: hair(), eyes: eyes(),
+            dane: x.d > 0 && daneCrew() && rnd(2) === 0,
+            syri: x.y > 0 && syriCrew() && rnd(2) === 0
+        };
+    }
+    // What the hybrids got from each parent.
+    function looks(c) {
+        var L = [];
+        if (c.s) L.push((c.s === c.n ? "Every one of them" : c.s === 1 ? "Your one" : "Your " + numWord(c.s)) + " " + (c.s === 1 ? "has" : "have") + " a little of you in " + (c.s === 1 ? "her" : "them") + ": " + c.hair + " hair in place of the usual myr gold, and " + c.eyes + " eyes that don’t look anything like an insect’s");
+        if (c.d) L.push((c.d === 1 ? "Dane’s one has" : "Dane’s " + numWord(c.d) + " have") + " tufts of white fluff along the edges of their chitin and his crimson eyes");
+        if (c.y) L.push((c.y === 1 ? "Syri’s one has" : "Syri’s " + numWord(c.y) + " have") + " dark, fluffy ears poking out between their antennae and a stubborn set to the jaw");
+        return L.length ? L.join(". ") + "." : "";
+    }
+
+    /* ======================================================================
+       ADULT SCENES (Audience Chamber only)
+       ====================================================================== */
+    function estalliaBust() { P(function () { showBust("ESTALLIA_NUDE"); }); P(function () { showName("Queen\nEstallia"); }); }
+    function sceneStart() { P(function () { clearOutput(); }); P(function () { clearMenu(); }); estalliaBust(); P(function () { author("Claude"); }); }
+    function backToCourt() { P(function () { clearMenu(); }); P(function () { addButton(0, "Next", mainGameMenu); }); }
+    function out(t) { P(function () { output(t); }); }
+    function cum() { P(function () { pc.orgasm(); }); }
+    function steeleEggs() { return 3 + rnd(4); }
+
+    function sexMenu() {
+        sceneStart();
+        out(para(
+            "You step up onto the gold carpet and catch the War Queen’s eye, then let your gaze wander lower, across the four tank-tread-bound breasts and the zil boys busy at her backside, and back up again.",
+            "Estallia’s one dark eye narrows with amusement. She shoos the nearest drone off her armrest with a flick of a lower hand. " + q("You wear your hungers on your face, Steele. Good. A queen should never have to guess.") + " She leans back into the cushions, and the throne groans under her. " + q("You gave my daughters a world. Name what you want of me, and I’ll give it.")
+        ));
+        P(function () { addButton(0, "Breed Her", hasCock() ? breedHer : null, "Breed Her", "Take her plush abdomen and give the queen some eggs of your own."); });
+        if (!hasCock()) P(function () { addDisabledButton(0, "Breed Her", "Breed Her", "You need a cock to breed her."); });
+        P(function () { addButton(1, "Honey Tits", honeyTits, "Honey Tits", "Drink from her four honey-heavy breasts while her four hands go to work on you."); });
+        P(function () { addButton(2, "Her Tongue", herTongue, "Her Tongue", "Let her pull you up onto the throne and put her mouth on you."); });
+        P(function () { addButton(14, "Back", mainGameMenu); });
+    }
+
+    function breedHer() {
+        sceneStart();
+        var first = num("TN_EC_BRED") === 0;
+        out(para(
+            "You tell her plainly: you want her abdomen.",
+            first
+                ? "For a heartbeat the whole court goes quiet. Then Estallia throws her head back and laughs, a big barracks laugh that makes the zil boys jump. " + q("The Steele heir wants to breed a queen. Ha! Do you know how long it’s been since anyone asked me that to my face? Every drone and soldier on Myrellion was too afraid.") + " She claps two of her hands. " + q("Out of the way, boys. Make room for our guest.")
+                : q("Back for more, are you?") + " Estallia grins and claps two hands, and the zil boys scatter from her backside like startled birds. " + q("Good. My girls have been asking when the alien eggs would come."),
+            "She shifts on the throne, chitin creaking, and the huge, plush globe of her abdomen slides further out through the gap in the backrest. It’s bigger than you are, warm gold and soft as a cushion where it isn’t plated, and the rear-mounted slit at its tip is already puffy and glistening from the zil’s attentions."
+        ));
+        out("\n\n" + body(
+            "You walk around the throne and lay both hands on that warm curve. It gives under your palms like a heated mattress. You climb up onto the lip of the throne, " + cocks() + " already stiff and aching, and line yourself up with the queen’s slit.",
+            "You trot around the back of the throne, and it turns out a myr queen’s abdomen sits at the perfect height for a tauric body. You rear up and plant your forelegs on either side of her plush golden bulk, your weight settling across it, and your " + cocks() + " slide" + (multi() ? "" : "s") + " along the soft underside until " + (multi() ? "they find" : "it finds") + " her slit.",
+            "You slither around the back of the throne and coil the length of your tail around the base of her abdomen, hauling yourself up until your hips are level with her slit. She shivers at the squeeze of your coils. " + q("Oh, that is a nice embrace,") + " she purrs over her shoulder."
+        ));
+        out(para("",
+            "You push in. Estallia’s quim is hot and slick and impossibly deep, and it swallows " + (multi() ? "your cocks" : "your cock") + " in one long, slow slide that pulls a groan out of both of you. Inner walls ripple along your length, flexing with a muscle control no human could manage.",
+            q("Oh, yes,") + " the queen sighs from the other side of her throne. All four of her hands grip the armrests. " + q("That is no zil prick. Harder, Steele. I won’t break. I have taken a whole battlefield’s worth of soldiers’ pride and I never broke."),
+            "So you give it to her harder. Your hips slap against her soft abdomen, sending ripples across its surface, and every thrust sloshes the honey-scented slick out around your " + (multi() ? "cocks" : "cock") + ". The zil boys watch from the steps with open envy. One of them gets brave and crawls up to suckle at one of her breasts, and Estallia pulls his head in close and lets him.",
+            "She cums first, with a roar fit for a battlefield. Her whole abdomen clenches around you in waves, milking you from root to tip, and that’s all it takes. You bury yourself as deep as you can go and flood the War Queen’s egg-chamber with [pc.cum], pulse after pulse of it, until it’s leaking out around you and running down her golden sides.",
+            "When you finally pull out, Estallia is slumped in her throne, breathing hard and grinning. She pats the curve of her belly with one hand like a satisfied general. " + q("There. Those will take. A queen knows.") + " She waves a lazy hand at you. " + q("They’ll come out in a week or so and go up to the nursery with the rest of my brood. Come and see them, Steele. They’re yours as much as mine.")
+        ));
+        cum();
+        P(function () { processTime(35 + rnd(15)); });
+        addEggs(steeleEggs(), 0, 0);
+        setF("TN_EC_BRED", num("TN_EC_BRED") + 1);
+        setF("TN_EC_SEXED", 1);
+        backToCourt();
+    }
+
+    function honeyTits() {
+        sceneStart();
+        var reach = body(
+            "She doesn’t wait for an answer. Two of her hands scoop you up under the arms like you weigh nothing and set you on her lap, and the other two unclasp the tank treads across her chest.",
+            "Your tauric body is far too big for her lap, so she leans down to you instead. Her lower hands brace on the armrests while her upper hands unclasp the tank treads across her chest.",
+            "You coil up the steps and drape yourself across the cushions beside her. Two of her hands guide your head to her chest while the other two unclasp the tank treads binding it."
+        );
+        out(para(
+            "Your eyes keep drifting to her chest. Estallia notices, of course. " + q("Thirsty?") + " she asks, and doesn’t wait for an answer.",
+            reach,
+            "Four enormous breasts tumble free, each one bigger than your head, bronze-skinned and capped with thick, dark nipples that are already beading with gold. The smell of honey hits you like a warm wave. She presses the nearest one to your lips. " + q("Drink. That’s royal honey. My daughters would fight each other bloody for a taste of it."),
+            "You latch on and suck, and your mouth floods with sweetness. It’s thicker than any honey you’ve had before, rich and floral, and it goes straight to your head. Warmth blooms in your chest and spreads down to your groin. Estallia strokes your hair with one hand while you drink, humming a low, rumbling myrish tune."
+        ));
+        var hands = [];
+        if (hasCock()) hands.push("One of her lower hands wraps around " + (multi() ? "your [pc.cocks], then a second hand joins it, and between them she somehow keeps every one of them busy" : "your [pc.cock], her grip strong and warm and sticky with spilled honey") + ".");
+        if (hasCunt()) hands.push("Another hand slips between your legs and finds your [pc.vagina], two thick fingers sliding inside while her thumb rolls over your [pc.clit].");
+        if (!hasCock() && !hasCunt()) hands.push("Her lower hands knead your [pc.butt], then one slick finger finds your [pc.asshole] and presses slowly in.");
+        hands.push("Her fourth hand keeps tugging her other breasts toward you, one after another, so that you never run dry.");
+        out(para("",
+            "Then her other hands go to work.",
+            hands.join(" "),
+            "The honey has you burning up, and she knows exactly what she’s doing. She switches you from breast to breast every time you get close, so that you’re drinking, gasping and squirming in her lap all at once, until your belly is round with honey and you can’t think about anything but her hands. Only then does she let you finish.",
+            hasCock()
+                ? "You cum hard, shooting [pc.cum] all over her fist and up across her tight, bronze stomach while you whimper around her nipple."
+                : hasCunt() ? "You cum hard, clenching around her fingers and shaking in her arms while honey spills down your chin." : "You cum hard, shaking in her arms around that one thick finger while honey spills down your chin.",
+            "Estallia laughs softly and lets you rest against her chest until you can breathe again. " + q("There. Now you know why my soldiers fought so hard to come home.") + " She wipes your face with the corner of a golden blanket, which might be the most maternal thing you’ve ever seen her do."
+        ));
+        cum();
+        P(function () { pc.energy(30); });
+        P(function () { processTime(30 + rnd(15)); });
+        setF("TN_EC_SEXED", 1);
+        backToCourt();
+    }
+
+    function herTongue() {
+        sceneStart();
+        out(para(
+            "You ask whether that royal mouth of hers is good for anything besides giving orders.",
+            "Estallia’s eye glints. " + q("Insolent. I like it.") + " " + body(
+                "Two of her hands grab you by the hips and lift you right up onto the throne, standing on the cushions in front of her with your crotch level with her face.",
+                "She has a pair of zil boys drag a heavy bench in front of the throne, and you climb up onto it so that your hindquarters are level with her face when she leans forward.",
+                "She hooks two hands under your coils and lifts you up onto the throne, propping you against the backrest with your hips level with her face."
+            ) + " " + q("Hold still,") + " she says. " + q("Or don’t. Squirming suits you.")
+        ));
+        if (hasCock()) {
+            out(para("",
+                "She takes " + (multi() ? "the biggest of your [pc.cocks]" : "your [pc.cock]") + " into her mouth in one long slide, then keeps going. A queen’s throat is apparently built to the same scale as the rest of her, because she swallows you to the root without a hint of effort and looks up at you with one smug, dark eye while she does it.",
+                multi() ? "Her four hands find the rest of your cocks and stroke them in time with her bobbing head, so that every one of them is in a warm, tight grip at once." : "Two of her hands squeeze your [pc.butt] and pull you deeper into her throat, while the other two " + (P(function () { return pc.balls > 0; }, false) ? "play with your [pc.balls] and the base of your shaft." : "stroke the base of your shaft."),
+                hasCunt() ? "One finger slips lower and teases your [pc.vagina] as well, until you don’t know which part of you to pay attention to." : "",
+                "She works you like she’s savouring a fine wine, slow and deep and thorough, and when you finally cum she drinks down every drop of [pc.cum] with a satisfied hum that you can feel in your spine."
+            ));
+        } else if (hasCunt()) {
+            out(para("",
+                "She buries her face between your legs and runs a long, broad tongue up the length of your [pc.vagina] in one slow lick. Then she does it again. Then she slides that tongue inside you, and it keeps going, deeper and thicker than you were ready for, curling against places you didn’t know you had.",
+                "Her four hands hold you open and steady while she eats you out with the same total, single-minded focus she must have brought to a battlefield. Her lips close on your [pc.clit] and she sucks, and you grab her antennae for something to hold on to. She lets you.",
+                "You cum on her tongue with a cry that echoes off the chamber walls. She keeps going through it, lapping gently, until you’re twitching and begging her to stop."
+            ));
+        } else {
+            out(para("",
+                "She turns you around, spreads your [pc.butt] with two of her hands and presses her face between your cheeks. Her long tongue circles your [pc.asshole] once, twice, then pushes inside, slow and thick and warm.",
+                "She rims you with royal thoroughness until your legs shake, while her other two hands rub soothing circles into your back and thighs. When you finally cum, it hits you like a wave, and she holds you up through every bit of it."
+            ));
+        }
+        out(para("",
+            "Afterward, she licks her lips and settles back into her cushions as if nothing happened. The zil boys return to her abdomen at once. " + q("Come back whenever you’re hungry, Steele,") + " she says. " + q("My court’s doors are open to you. All of them.")
+        ));
+        cum();
+        P(function () { processTime(25 + rnd(15)); });
+        setF("TN_EC_SEXED", 1);
+        backToCourt();
+    }
+
+    /* ---------- The orgy ---------- */
+    function orgyStart() {
+        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
+        P(function () { showName("Myr\nOrgy"); });
+        P(function () { showBust("ESTALLIA_NUDE", daneBust()); });
+        out(para(
+            "You call Dane down from the ship, and he’s at the embassy door in twenty minutes, four arms folded, looking around the lavish audience chamber like he’s checking sight lines. " + q("You said ‘bring your appetite’, boss. That a dinner thing, or...?")
+        ));
+        P(function () { addButton(0, "Just Dane", function () { orgyIntro(false); }, "Just Dane", "Go in with Dane."); });
+        if (syriCanJoin()) P(function () { addButton(1, "Bring Syri", function () { orgyIntro(true); }, "Bring Syri", "Syri’s been seeing Dane. Bring her along for the fun."); });
+        else if (syriCrew()) P(function () { addDisabledButton(1, "Bring Syri", "Bring Syri", "Syri would come if she and Dane were together (Dane’s Wingman)."); });
+        P(function () { addButton(14, "Never Mind", mainGameMenu); });
+    }
+
+    function orgyIntro(withSyri) {
+        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
+        P(function () { showName("Myr\nOrgy"); });
+        P(function () { showBust.apply(null, withSyri ? ["ESTALLIA_NUDE", daneBust(), syriBust()] : ["ESTALLIA_NUDE", daneBust()]); });
+        var lost = num("LOST_TO_DANE_ON_MHENGA") === 1, fought = num("FOUGHT_DANE_ON_MHENGA") === 1;
+        out(para(
+            withSyri ? "Syri tags along, hands in her jacket pockets, tail swishing. " + q("If this turns out to be a diplomatic function I’m leaving,") + " she warns, and bumps her shoulder into Dane’s side anyway." : "",
+            "You lay it out for Estallia: you, " + (withSyri ? "Dane and Syri" : "Dane") + ", her handmaidens, and as long as everyone can keep going.",
+            "The queen sits forward. For a moment she studies Dane the way she might study a new recruit: the broad white-furred shoulders, the four arms, the crimson eyes, the scars. " + (withSyri ? "Then her gaze moves to Syri, who stares right back at her without blinking. " : "") + "Then she smiles, slow and hungry.",
+            q("Do you know what I lost, leaving Myrellion?") + " she asks. " + q("Half my daughters. My cities. My whole bloodline’s stores of honey. I have to remake my entire people on this world, Steele, and I won’t do it with zil alone.") + " She points one finger at Dane. " + q("This one is strong, and he thinks before he swings. I saw it the moment he walked in.") + (withSyri ? " The finger moves to Syri. " + q("And this one is clever. She hides it under that scowl, but she’s clever.") + " Syri’s ears twitch. " + q("Mostly,") + " Estallia adds, and Dane snorts." : "") + " " + q("Put that with the Steele blood, and my daughters will be the strongest brood this planet has ever seen. Yes. Yes, we’ll do this."),
+            "She claps all four hands together, and the chamber fills with gold myr: handmaidens and workers who came with her from Myrellion, every one of them grown and broad-hipped and bare-chested, their plush abdomens swaying behind them. They’ve clearly been waiting for this sort of thing.",
+            "Dane lets out a long, low whistle and starts unbuckling his harness. " + (fought
+                ? lost
+                    ? q("Mhen’ga, huh,") + " he rumbles to you, grinning. " + q("Last time I was on this rock I pinned you in the mud and had my way with you. Best part of that whole shitty job.") + " He tosses the harness on a cushion and cracks his knuckles. " + q("Good memories. Let’s make some more.")
+                    : q("Mhen’ga, huh,") + " he rumbles to you, rubbing his jaw. " + q("Last time I was on this rock you knocked my teeth loose in front of a swamp full of zil. And I still count that as a good day.") + " He tosses the harness on a cushion and cracks his knuckles. " + q("Let’s make some better memories here, boss.")
+                : q("Mhen’ga, huh,") + " he rumbles to you. " + q("Spent a month on this rock with your cuz in my ear and zil all over me, and I couldn’t touch a single one. Got some good memories here anyway.") + " He tosses the harness on a cushion and cracks his knuckles. " + q("Let’s make better ones.")),
+            withSyri ? "Syri is already half out of her clothes, her own cock bobbing free. " + q("Ten hours, huh? I’ve done longer raids than that,") + " she says. " + q("Granted, with fewer naked ant-girls.") : ""
+        ));
+        P(function () { pc.changeLust(40); });
+        P(function () { processTime(20); });
+        P(function () { addButton(0, "Next", function () { orgyHandmaidens(withSyri); }); });
+    }
+
+    function orgyHandmaidens(withSyri) {
+        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
+        P(function () { showName("Myr\nOrgy"); });
+        P(function () { showBust("MYR_GOLD_BATHERS", daneBust()); });
+        out(para(
+            "The handmaidens don’t need instructions. They drag cushions and blankets into a great golden nest in front of the throne, then line up along it on their hands and knees, abdomens raised and swaying, their rear slits puffy and wet and pointed right at you.",
+            body(
+                "You take the first one in line by the hips and sink into her. A gold myr’s quim is snug and hot and drips honey-scented slick, and she moans into the cushions and pushes back against you as you start to thrust.",
+                "You rear up over the first one in line and drop your weight across her abdomen, and she squeals happily as your " + cocks() + " find" + (multi() ? "" : "s") + " her slit. She’s snug and hot and drips honey-scented slick, and she braces her four arms and pushes back into every thrust.",
+                "You wrap your coils around the first one in line, pinning her abdomen in place, and sink into her. She’s snug and hot and drips honey-scented slick, and she moans into the cushions as you squeeze and thrust."
+            ) + (multi() ? " The rest of your cocks don’t go to waste: the handmaidens on either side shuffle over so that you’re never without a slit to fill." : ""),
+            "Next to you, Dane has a myr in each of his upper hands and a third pinned under his lower ones, and he’s fucking them in turn with the patience of a man who has done this before. Whenever he sinks into one, she gives a startled little squeak at his size, and then he knots her and the squeak becomes a long, wobbly moan.",
+            withSyri ? "Syri has claimed the far end of the line, where two handmaidens are fighting over who gets her first. She solves it by fucking one and making the other kiss her, and she looks incredibly pleased with herself about it." : "",
+            "It’s loud and sweaty and sticky, and it doesn’t stop. You lose count of the slits and the moans and the orgasms, theirs and yours. The handmaidens keep rotating through, and every one that’s been filled waddles off happily to sit on the cushions and drink honey wine with her sisters while the next one takes her place."
+        ));
+        cum(); cum();
+        P(function () { processTime(180); });
+        P(function () { addButton(0, "Next", function () { orgyLater(withSyri); }); });
+    }
+
+    function orgyLater(withSyri) {
+        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
+        P(function () { showName("Myr\nOrgy"); });
+        P(function () { showBust.apply(null, withSyri ? ["MYR_GOLD_BATHERS", daneBust(), syriBust()] : ["MYR_GOLD_BATHERS", daneBust()]); });
+        out(para(
+            "Some hours later, the zil boys bring out trays of honey wine and fruit, and everyone takes a break that isn’t much of a break at all. A handmaiden settles in your lap and feeds you honey straight from her own breast, and you’re hard again before she’s halfway done.",
+            "Dane is sprawled on a pile of cushions with a myr riding him, two more licking his knot clean and a cup of wine in his fourth hand. " + q("This,") + " he announces to nobody in particular, " + q("is why I took the job.") + " Then he looks at you. " + q("Not the job with your cuz. This job. Your job. Just so we’re clear."),
+            withSyri ? "Syri flops down next to him with her fur sticking up in every direction and steals his wine. " + q("I’ve been keeping score,") + " she says. " + q("I’m winning.") + " Dane points out that it isn’t a competition. Syri says that’s exactly what a loser would say, and goes straight back to the line of handmaidens to prove it." : "",
+            "Then it’s back to it. You fuck your way down the line of eager myr again, and again after that. The handmaidens are tireless and endlessly delighted with their alien guests, and between the honey and the wine and the musk hanging over the chamber, you never quite run out of steam.",
+            "Through all of it, Estallia watches from her throne. The zil boys are still busy at her abdomen, but they aren’t enough for her any more, and you can see it. She shifts and squirms and drums her fingers on the armrests, and her one dark eye follows every thrust."
+        ));
+        cum(); cum();
+        P(function () { processTime(240); });
+        P(function () { addButton(0, "Next", function () { orgyQueen(withSyri); }); });
+    }
+
+    function orgyQueen(withSyri) {
+        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
+        P(function () { showName("Myr\nOrgy"); });
+        P(function () { showBust.apply(null, withSyri ? ["ESTALLIA_NUDE", daneBust(), syriBust()] : ["ESTALLIA_NUDE", daneBust()]); });
+        out(para(
+            "At last the queen loses her patience. " + q("Enough!") + " she bellows, and the whole court freezes. She sweeps the zil boys aside with two hands and pushes her vast abdomen all the way out through the back of the throne, so that its dripping slit faces the three of you. " + q("My handmaidens can’t carry eggs. I can. All of you. Now."),
+            "You go first. " + body(
+                "You climb up onto the throne’s lip and sink into her, and her abdomen swallows " + (multi() ? "your cocks" : "you") + " to the root with a wet, eager squelch.",
+                "You rear up over her abdomen and settle your weight across it, and her quim swallows " + (multi() ? "your cocks" : "you") + " to the root with a wet, eager squelch.",
+                "You coil around the base of her abdomen and pull yourself into her, and her quim swallows " + (multi() ? "your cocks" : "you") + " to the root with a wet, eager squelch."
+            ) + " " + q("There you are,") + " she sighs. You fuck her slow and deep, with the stamina of somebody who has been doing nothing else all day, and when you cum it’s a long, heavy load right into her egg chamber.",
+            "Dane goes next. He takes her abdomen in all four hands like it’s something precious and sinks in with a deep groan. Estallia makes a noise you’ve never heard from a War Queen before when his knot swells inside her, and the two of them stay locked together for a long time while he grinds and pours into her. " + q("Strong,") + " she pants. " + q("I knew it. Strong.") ,
+            withSyri ? "Then it’s Syri’s turn. She climbs up with a grin, her cock throbbing and her knot already swelling. " + q("Hope you like gamers,") + " she says. " + q("We’ve got great stamina.") + " She does too: she ties with the queen and keeps rocking her hips long after anyone else would have stopped, until Estallia is shaking and laughing and cursing in myrish all at once." : "",
+            "By the end of it, the queen’s abdomen is visibly swollen and drooling a mixture of cum and honey down the back of her throne. Estallia slumps in her cushions with all four arms hanging limp, utterly content.",
+            q("Good,") + " she murmurs, patting her belly. " + q("Very good. Those will take, every one of them. In a week I’ll lay them, and they’ll go up to the nursery with the rest of my brood.") + " She looks at the " + (withSyri ? "three" : "two") + " of you with naked fondness. " + q("Steele blood, " + (withSyri ? "Dane’s strength and Syri’s wits" : "and Dane’s strength") + ". My people will be remade stronger than they ever were.")
+        ));
+        cum();
+        P(function () { processTime(120); });
+        P(function () { addButton(0, "Next", function () { orgyEnd(withSyri); }); });
+    }
+
+    function orgyEnd(withSyri) {
+        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
+        P(function () { showName("Myr\nOrgy"); });
+        P(function () { showBust.apply(null, withSyri ? [daneBust(), syriBust()] : [daneBust()]); });
+        out(para(
+            "When it’s finally over, about ten hours after it started, you wake up in a heap of cushions, sticky with honey and sore in the best way. A handmaiden is asleep on your legs. The chamber smells like a bakery that also hosted a very loud party.",
+            "Dane is already up and buckling his harness back on, moving a little stiffly. He catches your eye and smirks. " + q("Good memories, boss. Told you.") + (withSyri ? " Syri is still asleep face-down in a pile of cushions behind him, snoring. He scoops her up in his lower arms without waking her and heads for the door. " + q("I’ve got her. See you on the ship.") : " He gives your shoulder a squeeze on his way out. " + q("See you on the ship.")),
+            "Up on the throne, Estallia is fast asleep, both pairs of hands folded over her swollen abdomen, smiling."
+        ));
+        var s = 4 + rnd(4), d = 3 + rnd(4), y = withSyri ? 3 + rnd(3) : 0;
+        addEggs(s, d, y);
+        setF("TN_EC_ORGIES", num("TN_EC_ORGIES") + 1);
+        setF("TN_EC_SEXED", 1);
+        P(function () { processTime(40); });
+        P(function () { pc.energy(-30); });
+        P(function () { addButton(0, "Next", mainGameMenu); });
+    }
+
+    /* ---------- The chamber ---------- */
+    function chamberLine() {
+        var list = clutches(), t = now();
+        var fresh = list.filter(function (x) { return x.L <= t && !x.a; });
+        var lines = [];
+        if (fresh.length) {
+            var n = 0; fresh.forEach(function (x) { n += total(x); x.a = 1; });
+            saveClutches(list);
+            lines.push("When she sees you, Estallia raises a hand. " + q("Steele! Your eggs came out this week, all " + numWord(n) + " of them, fat and healthy. My girls carried them up to the nursery. Go and see them."));
+        } else if (carrying()) {
+            lines.push("Estallia keeps one hand resting on the curve of her abdomen, where your eggs are still growing.");
+        }
+        lines.push("Behind the throne, a short ramp leads north up to the royal nursery, and a wide doorway to the south opens onto the cleared fields where the older kids help farm.");
+        return lines.join(" ");
+    }
+    function firstFree() {
+        for (var i = 0; i < MENU_SLOTS.length; i++) if (!P(function () { return window.hasButton(MENU_SLOTS[i]); }, false)) return MENU_SLOTS[i];
+        return -1;
+    }
+    function inChamber() {
+        if (!on() || !colonyHere()) return;
+        out("\n\n" + chamberLine());
+        if (!met()) return;
+        var a = firstFree();
+        if (a >= 0) P(function () { addButton(a, "Sex", sexMenu, "Sex", "See what the War Queen wants from her savior."); });
+        var b = firstFree();
+        if (b < 0) return;
+        if (!daneCrew()) P(function () { addDisabledButton(b, "Myr Orgy", "Myr Orgy", "You’d want Dane along for this one. Recruit him first (Dane Crew)."); });
+        else if (!hasCock()) P(function () { addDisabledButton(b, "Myr Orgy", "Myr Orgy", "This one is all about dicking the myr. You need a cock."); });
+        else P(function () { addButton(b, "Myr Orgy", orgyStart, "Myr Orgy", "Bring Dane (and maybe Syri) and spend about ten hours with the queen and her handmaidens."); });
+    }
+    function hookChamber() {
+        if (typeof window.myrMhengaChamber !== "function") return false;
+        var make = function (orig) {
+            var w = function () {
+                var r = orig.apply(this, arguments);
+                if (r) return r;
+                try { inChamber(); } catch (err) { dbg("Chamber hook failed: " + err); }
+                return r;
+            };
+            return w;
+        };
+        if (typeof window.tnWrap === "function") return window.tnWrap(window, "myrMhengaChamber", MARK, make);
+        var cur = window.myrMhengaChamber, c = cur;
+        while (c) { if (c[MARK]) return true; c = c.__tnOriginal; }
+        var w = make(cur); w[MARK] = true; w.__tnOriginal = cur;
+        window.myrMhengaChamber = w;
+        return true;
+    }
+
+    /* ======================================================================
+       FAMILY SCENES (Royal Nursery and Brood Fields only). Wholesome, nothing adult.
+       ====================================================================== */
+    function famStart(title) {
+        P(function () { clearOutput(); }); P(function () { clearMenu(); });
+        P(function () { showBust(""); }); P(function () { showName(title); }); P(function () { author("Claude"); });
+    }
+    function nurse(c) {
+        var pr = c.pr;
+        return pick([
+            "The nursemaid on duty, a soft-spoken worker with flour on her lower hands, beams at you. " + q("Look, little ones! Your " + c.T.toLowerCase() + " came all the way down from the stars to see you, didn’t " + pr.s + "?"),
+            "The head nursemaid gives you a four-armed bow. " + q("They always settle better when their " + c.T.toLowerCase() + " has been by. " + pr.S + " " + pr.v("has", "have") + " the right smell, the queen says."),
+            "A young nursemaid waves you in. " + q("Oh good, it’s you. I was hoping their " + c.T.toLowerCase() + " would come. " + pr.v("Is", "Are") + " " + pr.s + " staying long?") + " she asks the room at large, and then blushes and corrects herself. " + q("Are you, I mean. Sorry. I talk to the little ones all day.")
+        ]);
+    }
+    function crewLine(c, stage) {
+        var L = [];
+        if (c.dane) L.push([
+            "Dane came down with you. He stands by the egg racks with his arms folded and pretends he isn’t counting his, but you catch him resting one huge hand on the warm shell of each in turn. " + q("Tough little shells,") + " he mutters. " + q("Good."),
+            "Dane came along too. Within a minute he has a hatchling asleep in each of his four hands and an expression of total, terrified concentration. " + q("Nobody talk,") + " he whispers.",
+            "Dane came along too, and he gets down on the rug on all fours so the little ones can climb him like a mountain. They do. He lets them.",
+            "Dane came along too. He sits cross-legged with his kids and shows them how to make a fist properly, thumb outside, and the nursemaids pretend not to see.",
+            "Dane came along. His daughters drag him off to see a fort they built, and he inspects it like a drill sergeant, and they’ve clearly never been prouder.",
+            "Dane came along and he’s already out between the rows, swinging a hoe in each of his four hands and losing a race against two of his girls. He insists he’s letting them win. He isn’t."
+        ][stage]);
+        if (c.syri) L.push([
+            "Syri came too. She crouches by the racks with her nose almost touching a shell. " + q("You think they can hear us in there? Hey. Hey, it’s your mom. Kind of. Long story.") + " The egg doesn’t answer, which she seems to take as a good sign.",
+            "Syri came too, and she’s holding one of her hatchlings at arm’s length like it might explode. It sneezes on her. " + q("Okay,") + " she says. " + q("Okay. We’re cool now. Right?"),
+            "Syri came too. She teaches the little ones to growl, which the nursemaids definitely did not ask for.",
+            "Syri came too. She is losing a tickle fight with three of her daughters and making no real effort to win it.",
+            "Syri came too. Her girls want to know about her games, and within ten minutes she’s drawing maps on a slate and explaining a dungeon raid to an audience that hangs on every word.",
+            "Syri came too. She is lying in the shade at the end of a row, supervising, which she insists is a real job. Her daughters bring her water anyway."
+        ][stage]);
+        return L.join("\n\n");
+    }
+
+    var FAM = [
+        // 0: Eggs (0 to 2 months)
+        [
+            { label: "See the Eggs", tip: "Visit the egg racks.", run: function (c) {
+                return para(
+                    "The nursery’s brood room is warm and quiet and dim, lit by soft amber lamps. Rows of wax-lined racks run along the walls, each one cradling eggs the size of melons, and a pair of nursemaids walk slowly between them turning each egg a little every hour.",
+                    nurse(c),
+                    "They show you yours: " + c.N + " pale golden " + (c.n === 1 ? "egg" : "eggs") + " in their own rack, with a little tag in myrish glyphs. When you hold your hand close to a shell you can feel the warmth coming off it, and very faintly, if you’re patient, something inside shifts.",
+                    crewLine(c, 0),
+                    "You stay a while, just watching them. It’s strangely peaceful."
+                );
+            } },
+            { label: "Talk to Them", tip: "The nursemaids say the eggs can hear. Tell them about the stars.", run: function (c) {
+                return para(
+                    "The nursemaids swear the eggs can hear voices by now, so you pull a stool up to the rack and talk.",
+                    "You tell them about your ship, and about the stars between here and the core worlds, and about their grandfather, Victor Steele, who made a career out of going places nobody had been. You tell them that their mother is the bravest queen on two worlds. You tell them Mhen’ga is a good place to grow up: warm, green, and full of things to climb.",
+                    "One of the eggs rocks very slightly in its cradle. The nursemaid at your shoulder smiles. " + q("That one likes your voice."),
+                    crewLine(c, 0),
+                    "When you get up to go, you find you’ve been talking for most of an hour."
+                );
+            } },
+            { label: "Candle Them", tip: "Help the nursemaids hold a lamp to the shells.", run: function (c) {
+                return para(
+                    "It’s candling day. The nursemaids hand you a small, bright lamp and show you how to hold it against a shell so the light glows through.",
+                    "Inside each egg is a dark little shape, curled up tight. You can make out the bump of a head, the thin lines of what will be antennae, and if you watch long enough, the tiniest flutter of movement.",
+                    c.n > 1 ? "The nursemaids note each one in a ledger. " + q("Strong,") + " one of them says, " + q("strong, strong, oh, this one is kicking, strong.") : "The nursemaid notes it in her ledger. " + q("Strong,") + " she says. " + q("Very strong."),
+                    crewLine(c, 0),
+                    "You hand the lamp back carefully, as though it might break, and the nursemaid pats your arm."
+                );
+            } }
+        ],
+        // 1: Hatchlings (2 to 5 months)
+        [
+            { label: "Hold Them", tip: "Sit with your hatchlings.", run: function (c) {
+                return para(
+                    "The hatchlings live in a round, cushioned room off the brood room, where they sleep in a big golden pile under a warming lamp. Myr hatch small: a newborn fits in the crook of your arm, with soft, still-pale chitin, a round little abdomen and two pairs of stubby arms that grab at everything.",
+                    nurse(c),
+                    "The nursemaid passes your " + c.kids + " to you one at a time. " + looks(c) + " The first one grabs your finger with all four hands at once and won’t let go.",
+                    crewLine(c, 1),
+                    "You hold them until they’re all asleep again, then lay them back in the pile, where they wriggle together into a warm, buzzing heap."
+                );
+            } },
+            { label: "Feeding Time", tip: "Help feed them from the honey stores.", run: function (c) {
+                return para(
+                    "It’s feeding time, and the nursery smells wonderful. Along one wall stand the honey stores: big waxed vats sealed with wooden lids, and next to them a row of food bins full of mashed fruit and soft, sweet grain that the older kids grow in the fields.",
+                    "A nursemaid ladles honey and mash into little wooden bowls, and you sit on the floor with your hatchlings and feed them with a small spoon. They are not neat about it. They are very enthusiastic about it. Within five minutes there is honey in their antennae, honey in your hair and honey somewhere you’ll be finding it for days.",
+                    "One of them figures out how to hold her own spoon with her lower hands while she grabs yours with her upper hands, and looks so proud of herself that the nursemaids clap.",
+                    crewLine(c, 1),
+                    "When they’re done, they’re round-bellied and sleepy, and the nursemaids wipe everyone down with warm cloths, you included."
+                );
+            } },
+            { label: "Nap Time", tip: "Stay through nap time.", run: function (c) {
+                var pr = c.pr;
+                return para(
+                    "You arrive just as the nursemaids are dimming the lamps for nap time. The hatchlings have other ideas, and one of yours is buzzing her tiny wings and crawling over everyone else in the pile.",
+                    "You sit down on the cushions and pick her up, and she settles against your chest almost at once, listening to your heartbeat. Then the rest of your " + c.kids + " crawl over to see what she’s found, and before long you have a lapful of warm, dozing hatchlings and can’t move at all.",
+                    "The head nursemaid tiptoes past and smiles. " + q("Their " + c.T.toLowerCase() + " is the best nap spot in the nursery,") + " she whispers to a younger nursemaid. " + q("Don’t wake " + pr.o + "."),
+                    crewLine(c, 1),
+                    "You don’t mind. You stay there until the nap is over."
+                );
+            } }
+        ],
+        // 2: Little Ones (5 months to 2 years)
+        [
+            { label: "First Steps", tip: "Watch them toddle about the play room.", run: function (c) {
+                return para(
+                    "Your " + c.kids + " have moved into the play room, where the floor is padded and the furniture is low. Myr children get onto their feet faster than humans do, and right now they are wobbling around on two legs with all four arms out for balance, falling over, laughing, and getting up again.",
+                    looks(c),
+                    "One of them sees you come in and makes a beeline for you, stumbling the whole way, shouting " + q(c.T + "! " + c.T + "!") + " She doesn’t quite make it, but she lands on your feet, which seems to count.",
+                    crewLine(c, 2),
+                    "You spend the afternoon on the floor, being climbed on."
+                );
+            } },
+            { label: "Block Tower", tip: "Build a tower with them in the play room.", run: function (c) {
+                return para(
+                    "The play room has a big basket of wooden blocks, carved and polished by the colony’s carpenters, and your " + c.kids + " have decided that today the two of you are building the tallest tower in the whole hive.",
+                    "It goes about how you’d expect. You stack, they stack, someone knocks it over with an elbow, and everyone shrieks with laughter and starts again. Four hands each turn out to be very useful for building and even more useful for knocking things down.",
+                    "On the fifth try the tower gets taller than the smallest one, who stands next to it on her tiptoes and announces to the nursemaids that " + q("my " + c.T.toLowerCase() + " is the best at towers."),
+                    crewLine(c, 2),
+                    "Then it falls over again. Nobody minds."
+                );
+            } },
+            { label: "Antenna Games", tip: "Play the myr kids’ game with them.", run: function (c) {
+                return para(
+                    "The little ones are playing a game you’ve never seen before: they touch antennae, wiggle them, and then shriek with laughter. A nursemaid explains that myr talk a little with their antennae, by touch and scent, and the little ones are learning by making silly faces with them.",
+                    "You don’t have antennae, but your " + c.kids + " decide that doesn’t matter. They make you hold two fingers up on top of your head and copy their wiggles, and every time you get one wrong they laugh until they fall over.",
+                    "Then one of them puts her forehead against yours, very seriously, and wiggles her antennae against your fingers. The nursemaid smiles. " + q("That one means ‘mine’,") + " she says. " + q("As in, my family."),
+                    crewLine(c, 2),
+                    "You keep your fingers up for the rest of the visit."
+                );
+            } }
+        ],
+        // 3: Small Kids (2 to 5 years)
+        [
+            { label: "Story Time", tip: "Tell them a story at bedtime.", run: function (c) {
+                return para(
+                    "You arrive at bedtime, and the nursemaids are happy to hand the story over to you. Your " + c.kids + " pile onto a big floor cushion in their sleeping clothes, eyes wide.",
+                    "You tell them about the time you landed on a world covered in jungle, with a ship full of strange things, and met a queen with two big swords who decided not to fight you after all. They know who it’s about by the halfway point, and they all shout it out at once.",
+                    q("Mama’s the queen!") + " " + q("Mama’s got the swords!") + " " + q("Did you win, " + c.T + "?"),
+                    "You tell them nobody had to win. That was the best part.",
+                    crewLine(c, 3),
+                    "By the end, half of them are asleep and the other half are pretending not to be. You help the nursemaids tuck them in."
+                );
+            } },
+            { label: "Bug Hunt", tip: "Take them out to the nursery garden to look at Mhen’ga’s critters.", run: function (c) {
+                return para(
+                    "Behind the nursery there’s a small walled garden, safe and shady, where the little ones are allowed to dig and explore. Today your " + c.kids + " are on a bug hunt, and they’ve decided you’re in charge.",
+                    "Mhen’ga has plenty to find. They turn over stones and peer under leaves and bring you every beetle and shiny-winged thing they can catch in cupped hands, for your inspection, and then let them go again because the nursemaids say so. One of them finds a tiny frog and is convinced it’s a dragon.",
+                    "On the way back in, the smallest one takes your hand and keeps it. " + q("When I’m big I’m going to have a garden,") + " she tells you. " + q("A huge one. For the whole hive."),
+                    crewLine(c, 3),
+                    "You tell her that sounds like a good plan."
+                );
+            } },
+            { label: "Big Questions", tip: "Answer whatever they want to know.", run: function (c) {
+                var pr = c.pr;
+                return para(
+                    "Your " + c.kids + " have reached the age of questions, and they have saved them all up for you.",
+                    q("Why is the sky blue?") + " " + q("Do you have a house in space?") + " " + q("Is your ship faster than a zil?") + " " + q("Why don’t you have four arms?") + " " + q("Can I come in your ship?") + " " + q("Do stars have honey?"),
+                    "You answer every one as best you can. When they ask why you don’t live here all the time, one of the nursemaids answers for you. " + q("Your " + c.T.toLowerCase() + " has very important work out in the stars,") + " she says, " + q("and " + pr.s + " always " + pr.v("comes", "come") + " back to see you. That’s what matters."),
+                    crewLine(c, 3),
+                    "That seems to satisfy them. Then the smallest one asks whether stars have honey again, because you didn’t answer that one properly."
+                );
+            } }
+        ],
+        // 4: Big Kids (5 to 10 years)
+        [
+            { label: "Lessons", tip: "Sit in on their lessons.", run: function (c) {
+                return para(
+                    "Your " + c.kids + " are in the nursery’s schoolroom now: a bright room full of slates and low desks, where an old soldier-turned-teacher drills them on numbers, myrish letters and the common language the colonists speak.",
+                    "They’re thrilled to have you there. Every hand goes up for every question, all four of each child’s hands in some cases, and they keep looking over at you to make sure you saw. When the teacher asks about other worlds, one of yours stands up and gives a short, very confident speech about your ship that is only about half true.",
+                    "At the end of the lesson, they each show you a slate with their name written on it in two alphabets.",
+                    crewLine(c, 4),
+                    "You tell them all their handwriting is excellent. Some of it even is."
+                );
+            } },
+            { label: "Garden Boxes", tip: "Help them get their first seedlings started.", run: function (c) {
+                return para(
+                    "The older nursery kids each get a wooden garden box on the sunny side of the building, to learn on before they go down to the real fields. Your " + c.kids + " are planting today, and they want your help.",
+                    "You kneel with them in the dirt and show them how to make the hole with a finger, drop in the seed and pat the soil down without squashing it. They’re very serious about it. One of them labels each row with a little painted stick. Another one names each seed.",
+                    q("When I go down to the fields,") + " one of them tells you, " + q("I’m going to grow the most food. More than anyone. So nobody in the hive is ever hungry."),
+                    crewLine(c, 4),
+                    "You both have dirt up to your elbows when you’re done. The nursemaids send you to wash."
+                );
+            } },
+            { label: "Show and Tell", tip: "They’ve got something to show you.", run: function (c) {
+                var pr = c.pr;
+                return para(
+                    "Your " + c.kids + " have been waiting for you all week. They’ve made you things.",
+                    "There’s a drawing of your ship, with the queen standing on top of it holding both swords. There’s a carved wooden zil, slightly lopsided. There’s a jar of honey with a ribbon on it, and a very long poem about the jungle that rhymes most of the time.",
+                    "The head nursemaid watches from the doorway. " + q("They’ve been asking every day when their " + c.T.toLowerCase() + " was coming,") + " she tells you quietly. " + q("Every day. They were so worried " + pr.s + " " + pr.v("would", "would") + " miss it."),
+                    crewLine(c, 4),
+                    "You take everything they give you, and you mean it when you say you’ll keep it all."
+                );
+            } }
+        ],
+        // 5: In the Fields (ten and up)
+        [
+            { label: "Help Farm", tip: "Spend the morning working the fields with them.", run: function (c) {
+                return para(
+                    "Out in the Brood Fields, your " + c.kids + " are hard at work. They’ve shot up since the nursery, all long limbs and gleaming chitin, and the farm hands treat them as part of the crew now.",
+                    looks(c),
+                    "They hand you a hoe and put you to work between the rows of sweet tubers. Working with four arms, they clear a row twice as fast as you, and they’re very kind about it. They explain everything as they go: which plants feed the hive, which ones go to the honey makers, which ones the zil traders want, and how to tell when the berry vines are ready.",
+                    crewLine(c, 5),
+                    "By noon you’re sunburnt and sore, and you have learned more about farming on Mhen’ga than you ever thought you would."
+                );
+            } },
+            { label: "Lunch Break", tip: "Share a meal with them in the shade.", run: function (c) {
+                return para(
+                    "The farm hands break for lunch in the shade of a big, broad-leafed tree at the edge of the field, and your " + c.kids + " drag you along.",
+                    "Lunch is flatbread, cold sweet tubers and a jug of honey water, passed from hand to hand to hand to hand. Your " + c.kids + " argue about who grew the best tuber, argue about which zil trader tells the best stories, and ask you what the food is like on other worlds. When you describe a burger, they are horrified.",
+                    q("Mama says we’ll feed the whole colony one day,") + " one of them tells you. " + q("Like the old hives on Myrellion. But better, because nobody’s fighting."),
+                    crewLine(c, 5),
+                    "You stay until the bell calls them back to work."
+                );
+            } },
+            { label: "Their Plans", tip: "Ask what they want to do with their lives.", run: function (c) {
+                var pr = c.pr;
+                return para(
+                    "You walk the edge of the fields with your " + c.kids + " in the late afternoon and ask what they want to do when they’re grown.",
+                    "They all have answers. One wants to run the fields one day. One wants to learn to fly a ship like you. One wants to be a soldier like the queen’s guard, and one wants to be a teacher at the nursery. One of them says she just wants to stay right here, where things grow, and the others don’t tease her for it.",
+                    q("You can do any of it,") + " you tell them. They look at each other.",
+                    q("We know,") + " the eldest says. " + q("Mama says so too. She says our " + c.B.toLowerCase() + " gave us a whole world to grow up on, and " + pr.s + " " + pr.v("doesn’t", "don’t") + " give anything small."),
+                    crewLine(c, 5),
+                    "You walk them back to the farmhouse as the sun goes down."
+                );
+            } }
+        ]
+    ];
+
+    function famMenu(where) {
+        var list = clutches(), L = laid(list), t = now();
+        var fields = where === "fields";
+        famStart(fields ? "Brood\nFields" : "Royal\nNursery");
+        var mine = L.filter(function (x) { return fields ? stageOf(x) === FIELDS : stageOf(x) < FIELDS; });
+        if (!mine.length) {
+            out(fields ? "None of your kids are old enough for the fields yet. They come down here when they’re ten." : "None of your clutches are in the nursery right now.");
+            P(function () { addButton(14, "Back", mainGameMenu); });
+            return;
+        }
+        out((fields ? "Your kids in the fields:" : "Your clutches in the nursery:") + "\n" + mine.map(function (x) { return "\n" + clutchLine(x, list); }).join(""));
+        mine.slice(0, 13).forEach(function (x, i) {
+            P(function () { addButton(i, clutchLabel(x, list), function () { clutchMenu(x, where); }, clutchLabel(x, list), cap(ageText(x)) + ". " + STAGES[stageOf(x)].name + "."); });
+        });
+        P(function () { addButton(14, "Back", mainGameMenu); });
+    }
+    function clutchMenu(x, where, stageOverride) {
+        var list = clutches();
+        var s = stageOverride === undefined ? stageOf(x) : stageOverride;
+        famStart(where === "fields" ? "Brood\nFields" : "Royal\nNursery");
+        out(clutchLine(x, list) + " " + STAGES[s].name + "." + (stageOverride !== undefined ? " (All Ages: reading the " + STAGES[s].name + " scenes.)" : ""));
+        FAM[s].forEach(function (sc, i) {
+            P(function () { addButton(i, sc.label, function () { runFam(x, where, s, i, stageOverride !== undefined); }, sc.label, sc.tip); });
+        });
+        if (settings.preview) P(function () { addButton(5, "All Ages", function () { previewMenu(x, where); }, "All Ages", "Testing: read the scenes for any age."); });
+        P(function () { addButton(14, "Back", function () { famMenu(where); }); });
+    }
+    function previewMenu(x, where) {
+        famStart("All\nAges");
+        out("Pick a stage to read its scenes. Time doesn’t pass.");
+        STAGES.forEach(function (st, i) { P(function () { addButton(i, st.name, function () { clutchMenu(x, where, i); }); }); });
+        P(function () { addButton(14, "Back", function () { clutchMenu(x, where); }); });
+    }
+    function runFam(x, where, s, i, preview) {
+        var c = ctx(x);
+        famStart(where === "fields" ? "Brood\nFields" : "Royal\nNursery");
+        out(FAM[s][i].run(c));
+        if (!preview) P(function () { processTime(40 + rnd(30)); });
+        P(function () { addButton(0, "Next", function () { clutchMenu(x, where, preview ? s : undefined); }); });
+    }
+
+    /* ---------- The four rooms ---------- */
+    function doorsOpen() { return on() && colonyHere(); }
+    function nurseryKids() { return laid().filter(function (x) { return stageOf(x) < FIELDS; }); }
+    function fieldKids() { return laid().filter(function (x) { return stageOf(x) === FIELDS; }); }
+    function broodButton() {
+        if (nurseryKids().length) P(function () { addButton(0, "Your Brood", function () { famMenu("nursery"); }, "Your Brood", "Spend some time with your daughters."); });
+    }
+    function kidsButton() {
+        if (fieldKids().length) P(function () { addButton(0, "Your Kids", function () { famMenu("fields"); }, "Your Kids", "Spend some time with your daughters in the fields."); });
+    }
+    function nurseryRoom() {
+        var inN = nurseryKids();
+        out("The royal nursery fills the floor above the throne room, up a short ramp behind Estallia’s throne. It’s warm and calm and smells of honey and clean linen. Amber lamps glow over rows of wax-lined egg racks, and through a round doorway you can see a cushioned room where the hatchlings sleep in a big golden pile.");
+        out("\n\nNursemaids move quietly between the racks, turning eggs and checking on the little ones. Most of the brood here is Estallia’s zil hybrids, tiny winged things buzzing in their sleep" + (inN.length ? ", but your own " + (inN.length === 1 ? "clutch has its" : "clutches have their") + " own corner, marked with a little painted star." : ". There’s an empty rack in the corner with a little painted star on it, waiting."));
+        if (carrying() && !inN.length) out(" A nursemaid tells you the queen is still carrying your eggs.");
+        out("\n\nThe nursery stores are through an archway to the east.");
+        broodButton();
+        return false;
+    }
+    function storesRoom() {
+        out("This end of the nursery sits above the embassy hall. Along one wall stand the honey stores: big waxed vats sealed with wooden lids, and next to them a row of food bins full of mashed fruit and soft, sweet grain from the fields, all of it for the babies. A nursemaid is ladling the day’s portions into little wooden bowls.");
+        out("\n\nPast the stores are the bright play room, with its padded floor and low furniture, and a schoolroom full of slates and small desks for the older kids. Stairs lead down to the embassy, and the egg racks of the royal nursery are through the archway to the west.");
+        broodButton();
+        return false;
+    }
+    function fieldsRoom() {
+        var inF = fieldKids();
+        out("South of the throne room, the colony has cleared a broad stretch of jungle and turned it into farmland. Neat rows of sweet tubers, berry vines and tall, honey-scented ferns run all the way to the treeline, watered by little channels dug from a stream.");
+        out("\n\nYoung myr work the rows in groups, learning the trade from older farm hands: the kids who have grown out of the nursery and come down here to help feed the hive.");
+        out(inF.length ? " A few of them wave to you from the rows: yours." : " None of yours are old enough to work out here yet.");
+        out(" The farmhouse is to the east.");
+        kidsButton();
+        return false;
+    }
+    function farmhouseRoom() {
+        var inF = fieldKids();
+        out("A long farmhouse with a thatched roof stands at the east end of the Brood Fields. Out front are drying racks hung with tubers and herbs, and stacks of storage bins waiting to go up to the hive. Young farm hands carry baskets in from the rows, sort them, and haul the best of it off toward the nursery stores.");
+        out("\n\nThe fields stretch away to the west. To the east, a new gate in Esbeth’s palisade lets the farm hands bring their harvest straight into town.");
+        if (inF.length) out(" Some of your daughters are sorting the day’s harvest on the porch.");
+        kidsButton();
+        return false;
+    }
+    var ROOMS = { nursery: nurseryRoom, stores: storesRoom, fields: fieldsRoom, farmhouse: farmhouseRoom };
+
+    // Lines for the game's own rooms next to the new doors.
+    var EXTRA = {
+        "GOLD MYR EMBASSY": "A wide set of stairs at the back of the hall leads up to the nursery stores.",
+        "WEST ESBETH 2": "A new gate in the palisade to the west opens onto the gold myr’s farm."
+    };
+    function findRoom(idx) { return P(function () { return findRoomByName("ARA ARA.MHEN’GA." + idx); }, null); }
+    function hookRooms() {
+        Object.keys(EXTRA).forEach(function (idx) {
+            var r = findRoom(idx);
+            if (!r || typeof r.runOnEnter !== "function" || r.runOnEnter[MARK]) return;
+            var orig = r.runOnEnter;
+            var w = function () {
+                var res = orig.apply(this, arguments);
+                if (!res && doorsOpen() && P(function () { return getCurrentLocation() === idx; }, false)) out("\n\n" + EXTRA[idx]);
+                return res;
+            };
+            w[MARK] = true; w.__tnOriginal = orig;
+            r.runOnEnter = w;
+        });
+    }
+
+    /* ---------- Settings page ---------- */
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    var SPEED_TEXT = { 1: "Normal (game time)", 12: "Fast (a year passes in a month)", 52: "Fastest (a year passes in a week)" };
+    function pageHtml() {
+        if (!window.flags || !window.pc) return "Load a save to see Estallia’s court.";
+        var L = [];
+        L.push("Once Queen Estallia’s colony is on Mhen’ga, her Audience Chamber (west of West Esbeth) has Sex and Myr Orgy buttons. The Royal Nursery is north of the chamber and the Brood Fields are south of it.");
+        L.push("<b>Colony on Mhen’ga:</b> " + (colonyHere() ? "yes" : "not yet") + (colonyHere() && !met() ? " (talk to Estallia once to unlock the scenes)" : ""));
+        L.push("<b>Myr Orgy:</b> " + (daneCrew() ? "Dane is on your crew" : "needs Dane on your crew") + (syriCanJoin() ? "; Syri can come" : syriCrew() ? "; Syri can come once she and Dane are together" : ""));
+        var list = clutches(), t = now();
+        L.push("<b>Your clutches:</b>" + (list.length ? "" : " none yet"));
+        list.forEach(function (x) {
+            L.push("&nbsp;&nbsp;" + (x.L > t ? esc(clutchLabel(x, list) + ": " + total(x) + " eggs (" + whose(x) + "), still inside Estallia, laid in " + Math.max(1, Math.ceil((x.L - t) / DAY)) + " days.") : esc(clutchLine(x, list) + " " + STAGES[stageOf(x)].name + ".")));
+        });
+        L.push("<b>Growth speed:</b> " + SPEED_TEXT[settings.speed] + " (applies to every clutch, past and future; this device)" + SPEEDS.map(function (s) { return "<button data-mod-act=\"speed:" + s + "\">" + SPEED_TEXT[s].split(" (")[0] + "</button>"; }).join(""));
+        L.push("<b>Show all ages:</b> " + (settings.preview ? "On" : "Off") + " (adds an All Ages button to each clutch, to read the scenes for any age; for testing)<button data-mod-act=\"preview\">" + (settings.preview ? "Turn Off" : "Turn On") + "</button>");
+        return L.join("\n");
+    }
+    function act(a) {
+        if (a === "preview") { settings.preview = !settings.preview; saveSettings(); return true; }
+        var m = /^speed:(\d+)$/.exec(a);
+        if (m && SPEEDS.indexOf(Number(m[1])) >= 0) { settings.speed = Number(m[1]); saveSettings(); }
+        return true;
+    }
+    function register() {
+        if (window.tnModMenuActive !== true || typeof window.registerModMenu !== "function") return false;
+        window.registerModMenu({
+            id: MOD_ID,
+            name: NAME,
+            author: "Claude for Neston",
+            description: "Sex scenes with Queen Estallia on Mhen’ga, a ten-hour myr orgy with Dane (and Syri), and a royal nursery and farm to visit the kids you have with her. Off = no new buttons, nursery and fields shut.",
+            supportsToggle: true,
+            defaultEnabled: true,
+            getHtml: pageHtml,
+            onAct: act
+        });
+        return true;
+    }
+
+    window.tnEstalliaDoorsOpen = doorsOpen;
+    window.tnEstalliaRoom = function (which) { var f = ROOMS[which]; return f ? f() : false; };
+    window.tnEstalliaCourt = {
+        version: "3.3",
+        clutches: clutches,
+        settings: settings,
+        _test: {
+            addEggs: addEggs, stageOf: stageOf, ageText: ageText, STAGES: STAGES, FAM: FAM, ctx: ctx, pro: pro,
+            sexMenu: sexMenu, breedHer: breedHer, honeyTits: honeyTits, herTongue: herTongue,
+            orgyStart: orgyStart, orgyIntro: orgyIntro, orgyHandmaidens: orgyHandmaidens, orgyLater: orgyLater, orgyQueen: orgyQueen, orgyEnd: orgyEnd,
+            inChamber: inChamber, hookChamber: hookChamber, famMenu: famMenu, clutchMenu: clutchMenu, runFam: runFam,
+            nurseryRoom: nurseryRoom, storesRoom: storesRoom, fieldsRoom: fieldsRoom, farmhouseRoom: farmhouseRoom, hookRooms: hookRooms, pageHtml: pageHtml, act: act, syriCanJoin: syriCanJoin
+        }
+    };
+
+    var tries = 0;
+    function boot() {
+        hookChamber(); hookRooms();
+        if (!register() && tries++ < 120) setTimeout(boot, 500);
+    }
+    boot();
+    setInterval(function () { try { hookChamber(); hookRooms(); } catch (err) { dbg("tick failed: " + err); } }, 1000);
+    dbg("loaded");
+})();
