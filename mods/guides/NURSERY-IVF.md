@@ -47,7 +47,7 @@ branches. **Dead Roots** digs out the **Cordless Freezer** (key item). Once only
   - **Mix and match:** any lover’s eggs can go with any lover’s sample, so two of your lovers (Dane
     and Anno, say) can have their own kids. Steele carries them or Briget does, and stays their
     guardian. The babies carry both parents’ names, and the birth scene and log say whose they are.
-  - **Carriers:** you, **Briget** (once you’ve met her, whenever she isn’t already with child; she
+  - **Carriers:** (paged with More/Prev when the list is long) you, **Briget** (once you’ve met her, whenever she isn’t already with child; she
     comes up from the nursery for it), or a crew lover with a free womb.
 - **Gene Tailor** (+25,000): Dr. Rewell, who designed you with Victor, does the same for your
   children. Sex (nature, all girls, all boys, intersex, half and half), race (mother’s side,
@@ -90,8 +90,10 @@ Each crew lover’s own menu gets a **Harvest?** button, in the first free spot:
 Who counts as a lover: crew Steele has had sex with or is dating, going by the game’s own flags
 (Anno, Ardia, Azra, Deziere, Kase, Kiro, Mitzi, Paige, Penny, Pexiga, Pippa, Reaha, Sam, Sera,
 Shekka, Syri, Yammi, Amber, Eitan, Feruze, Paulette, Ramis, Shelly, Zero Plus, Ysolte, and anyone
-else the game counts as sexed). Robots and AIs (Bess, Gianna, Olympia, Tika), Wulfe, pets, Celise
-and the Slyveren slave are left out. The same lover list is used for IUI, Samples and carriers.
+else the game counts as sexed). Both collared slyverens count too: the **Slyveren Slave** (the
+slavebreaker the game has you collar) and the **Blue Viper** (from Cherry's Tap-Hall, through Snake
+Collars) while she's aboard. Neither gives eggs while she's carrying one of her own. Robots and AIs
+(Bess, Gianna, Olympia, Tika), Wulfe, pets and Celise are left out. The same lover list is used for IUI, Samples and carriers.
 The button shows up from the crew roster; a lover you reach another way gets it once you’ve opened
 them from the roster that session.
 

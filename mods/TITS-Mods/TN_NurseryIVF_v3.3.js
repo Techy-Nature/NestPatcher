@@ -127,17 +127,36 @@
     function pm() { var m = gameModule(5262); return m && m.k && m.f ? m : null; }
 
     /* ---------- People ---------- */
-    function ch(key) { return key === "PC" ? window.pc : P(function () { return chars[key]; }, null); }
+    function ch(key) { return key === "PC" ? window.pc : key === BV ? bvChar() : P(function () { return chars[key]; }, null); }
+    // The Blue Viper (Snake Collars mod) has no character record of her own, so she gets a small
+    // stand-in. Nest's ask: she counts as a crew lover while she's aboard.
+    var BV = "BLUEVIPER";
+    function bvAboard() { return P(function () { return Number(flags.TN_VIPER_BOUGHT) === 1 && Number(flags.TN_VIPER_CREW) === 1; }, false); }
+    function bvChar() {
+        return {
+            short: "Blue Viper", originalRace: "slyveren", skinTone: "sapphire", eyeColor: "gold", hairColor: "NOT SET", furColor: "NOT SET",
+            race: function () { return "slyveren"; }, hasVagina: function () { return true; }, hasCock: function () { return false; },
+            isPregnant: function () { return P(function () { return flags.TN_BV_PREG_TS !== undefined; }, false); },
+            isCrew: function () { return bvAboard(); }
+        };
+    }
     function nameOf(key) {
         if (key === "PC") return "you";
+        if (key === "SLYV") return "Slyveren Slave"; // as the crew roster writes her
         var c = ch(key);
         return c ? P(function () { return cap(c.short); }, key) : cap(String(key).toLowerCase());
     }
-    function crew() { return P(function () { return crewOnboard(); }, []) || []; }
+    function crew() {
+        var a = (P(function () { return crewOnboard(); }, []) || []).slice();
+        if (bvAboard() && a.indexOf(BV) < 0) a.push(BV);
+        return a;
+    }
     function hasWomb(c) { return P(function () { return c.hasVagina(); }, false); }
     function hasCock(c) { return P(function () { return c.hasCock(); }, false); }
     function npcPregnant(key) {
         if (lovers()[key]) return true;
+        // Snake Collars keeps the slyverens' own eggs in its flags.
+        if (key === "SLYV" && P(function () { return flags.TN_SB_PREG_TS !== undefined; }, false)) return true;
         var c = ch(key);
         return P(function () { return c.isPregnant(); }, false);
     }
@@ -241,6 +260,20 @@
         }
         if (page > 0) addButton(12, "Prev", function () { listMenu(items, label, pick, back, page - 1, tip); });
         if (start + per < items.length) addButton(13, "More", function () { listMenu(items, label, pick, back, page + 1, tip); });
+        addButton(14, "Back", back);
+    }
+
+    // A paged menu of choices that may be greyed out: entries are { l, fn (or null), tip }.
+    function choiceMenu(entries, back, page) {
+        page = page || 0;
+        clearMenu();
+        var per = 12, start = page * per;
+        for (var i = start; i < Math.min(entries.length, start + per); i++) {
+            var e = entries[i], slot = i - start;
+            if (e.fn) addButton(slot, e.l, e.fn, e.l, e.tip || e.l); else addDisabledButton(slot, e.l, e.l, e.tip || "");
+        }
+        if (page > 0) addButton(12, "Prev", function () { choiceMenu(entries, back, page - 1); });
+        if (start + per < entries.length) addButton(13, "More", function () { choiceMenu(entries, back, page + 1); });
         addButton(14, "Back", back);
     }
 
@@ -713,16 +746,14 @@
         if (dad !== "PC") opts.push("PC");
         freeLoverWombs().forEach(function (k) { if (k !== dad) opts.push(k); });
         if (!opts.length) { output("\n\nNobody has a free womb for this one right now."); next(iuiStart); return; }
-        clearMenu();
-        opts.forEach(function (k, i) {
-            if (i > 12) return;
+        choiceMenu(opts.map(function (k) {
             if (k === "PC") {
                 var reason = !P(function () { return pc.hasVagina(); }, false) ? "You need a pussy for this." : pcSlotFree() < 0 ? "You’re already pregnant." : iuiChance("PC", srcCls(iui.src)) <= 0 ? "You’re infertile right now: birth control, Sterilex or the like." : "";
-                if (reason) addDisabledButton(i, "You", "You", reason);
-                else addButton(i, "You", function () { iui.carrier = "PC"; iuiConfirm(); }, "You", Math.round(iuiChance("PC", srcCls(iui.src)) * 100) + "% chance.");
-            } else addButton(i, nameOf(k), function () { iui.carrier = k; iuiConfirm(); }, nameOf(k), Math.round(iuiChance(k, srcCls(iui.src)) * 100) + "% chance.");
-        });
-        addButton(14, "Back", iuiStart);
+                if (reason) return { l: "You", tip: reason };
+                return { l: "You", fn: function () { iui.carrier = "PC"; iuiConfirm(); }, tip: Math.round(iuiChance("PC", srcCls(iui.src)) * 100) + "% chance." };
+            }
+            return { l: nameOf(k), fn: function () { iui.carrier = k; iuiConfirm(); }, tip: Math.round(iuiChance(k, srcCls(iui.src)) * 100) + "% chance." };
+        }), iuiStart);
     }
     function iuiConfirm() {
         clearOutput(); clearMenu();
@@ -1028,14 +1059,12 @@
         if (brigetMet()) opts.push("BRIGET");
         freeLoverWombs().forEach(function (k) { opts.push(k); });
         if (!opts.length) { output("\n\nNobody has a free womb right now."); next(home); return; }
-        opts.forEach(function (k, i) {
-            if (i > 12) return;
-            if (k === "PC" && pcSlotFree() < 0) addDisabledButton(i, "You", "You", "You’re already pregnant.");
-            else if (k === "BRIGET" && npcPregnant(k)) addDisabledButton(i, "Briget", "Briget", "She’s already with child.");
-            else if (k === "BRIGET") addButton(i, "Briget", function () { sess.carrier = k; embryoCount(); }, "Briget", "The nursery’s matron has offered to carry for you.");
-            else addButton(i, k === "PC" ? "You" : nameOf(k), function () { sess.carrier = k; embryoCount(); });
-        });
-        addButton(14, "Back", embryoSeed);
+        var go = function (k) { return function () { sess.carrier = k; embryoCount(); }; };
+        choiceMenu(opts.map(function (k) {
+            if (k === "PC") return pcSlotFree() < 0 ? { l: "You", tip: "You’re already pregnant." } : { l: "You", fn: go(k) };
+            if (k === "BRIGET") return npcPregnant(k) ? { l: "Briget", tip: "She’s already with child." } : { l: "Briget", fn: go(k), tip: "The nursery’s matron has offered to carry for you." };
+            return { l: nameOf(k), fn: go(k) };
+        }), embryoSeed);
     }
     function embryoCount() {
         bStart();
@@ -1180,6 +1209,7 @@
     function isHarvestLover(k) {
         if (!k || NO_HARVEST.indexOf(k) >= 0 || crew().indexOf(k) < 0) return false;
         var c = ch(k); if (!c) return false;
+        if (k === BV || k === "SLYV") return true; // the collared slyverens: Nest asked for both
         if ((LOVER_FLAGS[k] || []).some(function (fl) { return Number(P(function () { return flags[fl]; }, 0)) > 0; })) return true;
         return P(function () { return typeof c.sexed === "function" && Number(c.sexed(0)) > 0; }, false);
     }
@@ -1220,7 +1250,8 @@
     }
     function rosterKey(label) {
         var hit = null;
-        crew().forEach(function (k) { if (!hit && P(function () { return cap(ch(k).short) === label || ch(k).short === label; }, false)) hit = k; });
+        var want = String(label).toLowerCase();
+        crew().forEach(function (k) { if (!hit && P(function () { return String(ch(k).short).toLowerCase() === want; }, false)) hit = k; });
         return hit;
     }
     function hookHarvestMenus() {
