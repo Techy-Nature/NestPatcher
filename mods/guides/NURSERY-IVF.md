@@ -50,6 +50,21 @@ branches. **Dead Roots** digs out the **Cordless Freezer** (key item). Once only
   father’s side, a mix), eye colour, hair colour, skin tone (either parent’s or a list).
 - **Pregnancies**: who is carrying what, and how far along.
 
+## Lab staff: Tika and Zero Plus (no Bianca romance needed)
+
+Once the freezer is in, the Bio-Sciences room shows **Hire Tika** and **Hire Zero P.** for whichever
+of them is on your crew. A hired one leaves the ship and works in the lab; her button there opens
+her menu. **To the Ship** (in her menu) puts her back on your crew.
+
+- **Tika:** Egg Harvest (PreVF, two hours, then ExtraVF, same 8,000), Embryos (your frozen eggs and
+  samples into Steele or a crew lover, 5,000), Heal, and a Shop with Healing Poultice, First Aid
+  Fuchsia and Immuno Booster. Gene tailoring stays with Dr. Rewell at Bianca’s clinic.
+- **Zero Plus:** Samples (yours or a lover’s, straight into the freezer), Heal, and a Shop with
+  Sterilex, Bubble Buddy, Fertite+ and Virine.
+- Both use the same freezer, and both show **Pregnancies**.
+- While hired, Tika isn’t on the ship or Tarkus and Zero Plus isn’t at Sabrae. Nothing in the
+  save changes; send them back (or remove the mod) and they’re crew again as before.
+
 ## Pregnancies and births
 
 - **Steele** gets a real game pregnancy (`TNIVFPregnancy`): belly, log lines at each stage, a birth
@@ -63,6 +78,7 @@ branches. **Dead Roots** digs out the **Cordless Freezer** (key item). Once only
 
 - **End Steele’s IVF Pregnancy** on the settings page if you’re carrying one.
 - Take your bubbles out of the freezer first; they’re lost with the mod.
+- Tika and Zero Plus go back to your crew by themselves once the mod is gone.
 
 Prices other than the freezer and the IUI suite (8,000 / 5,000 / 25,000) are defaults; say if you’d
 like them changed.

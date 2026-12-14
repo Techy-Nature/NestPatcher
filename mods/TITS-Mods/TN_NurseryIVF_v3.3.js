@@ -612,8 +612,11 @@
         if (!on() || !hasFreezer()) { output("The Bio-Sciences floor sits dark and unused."); return false; }
         output(parse((num("TN_NIVF_BIO_MET") ? "" : "The Bio-Sciences floor is finally in use. ") + "A tall cryogenic freezer hums against the far wall, frost feathering its window and a status screen glowing beside it: " + stored().length + " of " + spaces() + " spaces in use." + (hasIUI() ? " Through an open door beside it is the insemination suite, its padded chair waiting under soft lights, and a nurse at the desk ready to help." : "")));
         setF("TN_NIVF_BIO_MET", 1);
+        if (hired("TIKA")) output(parse(" Tika hovers between the benches, humming."));
+        if (hired("ZEROPLUS")) output(parse(" Zero Plus is perched on a pink stool by a shelf of pills, swinging her feet."));
         addButton(0, "Freezer", freezerMenu, "Freezer", "Store or take out cum bubbles, and see the eggs on ice.");
         if (hasIUI()) addButton(1, "IUI", iuiStart, "IUI", "Have the nurse inseminate you or one of your lovers.");
+        staffButtons(2);
         return false;
     }
     function bioBack() { P(function () { mainGameMenu(); }); }
@@ -748,10 +751,73 @@
         next();
     }
 
-    /* ---------- Bianca's clinic ---------- */
+    /* ---------- Who does the work: Bianca at her clinic, or Tika / Zero Plus at the nursery lab ---------- */
     var clinicBack = null;
     var sess = {};
-    function bStart() { clearOutput(); clearMenu(); P(function () { showBianca("CLOTHED"); }); P(function () { author("TN"); }); }
+    var doc = "BIANCA"; // "BIANCA", "TIKA" or "ZEROPLUS"
+    function D() { return doc === "TIKA" ? "Tika" : doc === "ZEROPLUS" ? "Zero Plus" : "Bianca"; }
+    function atLab() { return doc !== "BIANCA"; }
+    function bStart() {
+        clearOutput(); clearMenu();
+        if (doc === "BIANCA") P(function () { showBianca("CLOTHED"); });
+        else {
+            var c = ch(doc);
+            P(function () { showBust(c.bustDisplay || c.bustString()); });
+            P(function () { showName(doc === "TIKA" ? "\nTIKA" : "ZERO\nPLUS"); });
+        }
+        P(function () { author("TN"); });
+    }
+    function home() { if (atLab()) staffMenu(doc); else fertilityMenu(); }
+    // Tika and Zero Plus each have their own way of saying things.
+    function line(k, a) {
+        var you = a === "PC", nm = a && a !== "PC" ? nameOf(a) : "";
+        var T = {
+            BIANCA: {
+                pickEggs: "Bianca taps her tablet. " + say("Whose eggs are we harvesting?"),
+                preVF: you ? "Bianca hands you a small paper cup with a single blue pill in it and a glass of water. " + say("PreVF. It tells your ovaries to ripen a whole batch at once instead of one a month. You’ll feel a little warm and full, maybe crampy. That’s normal.")
+                    : "You fetch " + nm + " from the ship. Bianca explains everything twice, kindly, and hands over a paper cup with a single blue pill in it. " + say("PreVF. A little warmth and fullness, maybe some cramps. That’s normal."),
+                wait: say("Two hours,") + " Bianca says. " + say("Stay in the waiting room if you like, or come back later today. Don’t leave it more than a day, though, or the eggs will settle back."),
+                extraVF: " Bianca calls " + (you ? "you" : "you both") + " back. She hands over a second pill, pale gold this time. " + say("ExtraVF. It lets the eggs go, and it numbs everything from the waist down. Give it five minutes."),
+                extract: "Bianca dims the lights, warms her hands and talks the whole way through",
+                eggsDone: " she says at last, peeling off her gloves with a pleased flick of her ears. ",
+                freeze: "Bianca seals the dishes into a cryo carrier. " + say("I’ll send them over to the nursery freezer this afternoon."),
+                sampleAsk: "Bianca holds up an empty bubble, the kind Bubble Buddies make. " + say("Whose sample? I’ll take care of it privately."),
+                samplePC: "Bianca shows you to a private room with a reclining chair and a dimmer switch, and leaves you to it. A little while later you hand her a warm, sealed bubble. She labels it neatly with your name.",
+                sampleNPC: "You bring " + nm + " from the ship. Bianca shows " + nm + " to a private room, and you go along to help. A little while later you come back out with a warm, sealed bubble, and Bianca labels it with " + nm + "’s name.",
+                sampleFreeze: "Bianca drops it into a cryo carrier for the nursery. " + say("It’ll be in the freezer this afternoon."),
+                eggsFirst: "Bianca pulls up the lab’s inventory. " + say("First, the eggs."),
+                noEggs: say("We don’t have any eggs on hand. We’ll need to do a harvest first."),
+                lab: "Bianca disappears into the lab for an hour, then comes back with a warm little carrier and a satisfied flick of her ears.",
+                transfer: "Bianca’s voice the whole way through",
+                done: say("That’s it. The clinic’s implantation rate is very good; I’d be surprised if it doesn’t take.") + " She squeezes " + (you ? "your" : nm + "’s") + " hand. " + say("Congratulations, [pc.name]."),
+                pregs: say("Here’s everyone,") + " Bianca says, turning the tablet so you can see."
+            },
+            TIKA: {
+                pickEggs: "Tika hovers over with a clipboard. " + say("Oh, an egg harvest! I’ve been reading up on these. Whose eggs are we collecting today?"),
+                preVF: (you ? "" : "You call " + nm + " down from the ship. ") + "Tika produces a single blue pill from between her pert breasts, then a cup of water from somewhere less alarming. " + say("PreVF! It ripens a whole batch of eggs at once. A little warmth and fullness is perfectly normal, and I’ll be monitoring you the whole time."),
+                wait: say("Two hours!") + " Tika chirps, setting a timer on her wrist. " + say("You can sit right here and keep me company, or pop out and come back. Not more than a day, though, or the eggs settle back."),
+                extraVF: " Tika hovers back with a second pill, pale gold. " + say("ExtraVF! It lets the eggs go and numbs everything below the waist. Five minutes, and you won’t feel a thing."),
+                extract: "Tika hums a little tune and narrates every step in her bright, bubbly voice",
+                eggsDone: " Tika announces, bobbing happily. ",
+                freeze: "Tika whisks the dishes over to the freezer herself and seals them in. " + say("All tucked in, nice and cold!"),
+                lab: "Tika works at the bench for an hour, chattering to the incubator the whole while, then floats back with a warm little carrier.",
+                transfer: "Tika’s cheerful voice the whole way through",
+                done: say("All done! I’ll be keeping a close eye on everything.") + " Tika gives " + (you ? "you" : nm) + " a gentle pat. " + say("Congratulations!"),
+                eggsFirst: "Tika pulls up the lab’s inventory on a floating screen. " + say("Eggs first!"),
+                noEggs: say("Oh no, we don’t have any eggs yet! We’ll need a harvest first."),
+                pregs: say("Here’s everybody!") + " Tika says, turning her screen around."
+            },
+            ZEROPLUS: {
+                sampleAsk: "Zero Plus bounces over, holding up an empty bubble. " + say("Ooh, a sample! I’m like, super good at these. Whose is it gonna be?"),
+                samplePC: "Zero Plus takes you by the hand into the little private room, giggling, and absolutely does not leave you to it. A happy while later she holds up a warm, sealed bubble and writes your name on it with a heart over the i.",
+                sampleNPC: "You bring " + nm + " down from the ship. Zero Plus takes " + nm + " into the private room with a bubbly " + say("I’ll be super gentle!") + " A while later they come out, " + nm + " a little dazed and Zero Plus beaming, with a warm, sealed bubble labelled " + nm + ".",
+                sampleFreeze: "Zero Plus slots it into the freezer rack. " + say("Brrr! Nighty night, little swimmers!"),
+                pregs: say("Here’s everybody!") + " Zero Plus says, turning the tablet so you can see."
+            }
+        };
+        var v = (T[doc] && T[doc][k]) || T.BIANCA[k];
+        return v;
+    }
     function backToBianca() {
         clearOutput(); clearMenu(); P(function () { showBianca("CLOTHED"); });
         output(parse("Bianca tucks her stylus behind one ear. " + say("Anything else, [pc.name]?")));
@@ -760,10 +826,11 @@
         clearMenu();
         if (typeof clinicBack === "function") clinicBack(); else addButton(0, "Next", function () { P(mainGameMenu); });
     }
+    function away() { if (atLab()) bioBack(); else backToBianca(); }
     function fertilityButton(slot, back) {
         if (!on()) return;
         clinicBack = back;
-        P(function () { addButton(slot, "Fertility", fertilityMenu, "Fertility", "Bianca is a reproductive doctor too: egg harvests, embryos, samples, and gene tailoring with Dr. Rewell."); });
+        P(function () { addButton(slot, "Fertility", function () { doc = "BIANCA"; fertilityMenu(); }, "Fertility", "Bianca is a reproductive doctor too: egg harvests, embryos, samples, and gene tailoring with Dr. Rewell."); });
     }
     function hookBianca() {
         var cur = window.tnBiancaDinnerButton;
@@ -790,6 +857,7 @@
     function prevf() { return jget("TN_NIVF_PREVF", null); }
     function fresh() { return jget("TN_NIVF_FRESH", null); }
     function fertilityMenu() {
+        doc = "BIANCA";
         bStart();
         if (!num("TN_NIVF_RX_MET")) {
             setF("TN_NIVF_RX_MET", 1);
@@ -799,29 +867,32 @@
                 say("And if you want,") + " she adds, a little softer, " + say("Charles can do for your children what he did for you, with your father. Choose a few things. Make sure they start out healthy. So it was done to you, so you can do unto others.")
             )));
         } else output(parse("Bianca pulls up the clinic’s fertility schedule on her tablet. " + say("What can I do for you?")));
-        var pv = prevf(), fr = fresh();
         output(parse(statusLines()));
         clearMenu();
-        if (pv) {
-            var ready = now() - pv.ts >= 120;
-            if (ready) addButton(0, "ExtraVF", extraVF, "ExtraVF", "The eggs are ripe. Take ExtraVF and have them extracted.");
-            else addDisabledButton(0, "ExtraVF", "ExtraVF", "PreVF needs about " + Math.max(1, 120 - (now() - pv.ts)) + " more minutes.");
-            if (!ready) addButton(1, "Wait", function () { P(function () { processTime(Math.max(1, 120 - (now() - pv.ts))); }); extraVF(); }, "Wait", "Wait in the clinic until the eggs are ripe.");
-        } else {
-            var who = harvestable();
-            if (!who.length) addDisabledButton(0, "Egg Harvest", "Egg Harvest", "Neither you nor any lover aboard your ship has a womb.");
-            else if (credits() < IVF_COST) addDisabledButton(0, "Egg Harvest", "Egg Harvest", "You can’t afford " + money(IVF_COST) + ".");
-            else addButton(0, "Egg Harvest", harvestPick, "Egg Harvest", money(IVF_COST) + ": PreVF, two hours, then ExtraVF and extraction.");
-        }
+        harvestButtons(0);
         addButton(2, "Embryos", embryoStart, "Embryos", "Fertilize eggs and transfer the embryos. " + money(TRANSFER_COST) + ", plus " + money(TAILOR_COST) + " for gene tailoring.");
         addButton(3, "Samples", sampleMenu, "Samples", "Have Bianca collect a cum bubble from you or a lover.");
         addButton(4, "Pregnancies", pregList, "Pregnancies", "Who is carrying what.");
         addButton(14, "Back", backToBianca);
     }
+    function harvestButtons(slot) {
+        var pv = prevf();
+        if (pv) {
+            var ready = now() - pv.ts >= 120;
+            if (ready) addButton(slot, "ExtraVF", extraVF, "ExtraVF", "The eggs are ripe. Take ExtraVF and have them extracted.");
+            else addDisabledButton(slot, "ExtraVF", "ExtraVF", "PreVF needs about " + Math.max(1, 120 - (now() - pv.ts)) + " more minutes.");
+            if (!ready) addButton(slot + 1, "Wait", function () { P(function () { processTime(Math.max(1, 120 - (now() - pv.ts))); }); extraVF(); }, "Wait", "Wait until the eggs are ripe.");
+        } else {
+            var who = harvestable();
+            if (!who.length) addDisabledButton(slot, "Egg Harvest", "Egg Harvest", "Neither you nor any lover aboard your ship has a womb.");
+            else if (credits() < IVF_COST) addDisabledButton(slot, "Egg Harvest", "Egg Harvest", "You can’t afford " + money(IVF_COST) + ".");
+            else addButton(slot, "Egg Harvest", harvestPick, "Egg Harvest", money(IVF_COST) + ": PreVF, two hours, then ExtraVF and extraction.");
+        }
+    }
     function statusLines() {
         var L = [], pv = prevf(), fr = fresh();
         if (pv) L.push("<b>PreVF:</b> " + nameOf(pv.who) + " took it " + (now() - pv.ts) + " minutes ago" + (now() - pv.ts >= 120 ? "; the eggs are ready." : "."));
-        if (fr) L.push("<b>Fresh eggs:</b> " + fr.n + " of " + (fr.who === "PC" ? "yours" : nameOf(fr.who) + "’s") + ", waiting in the lab (until the clinic closes today).");
+        if (fr) L.push("<b>Fresh eggs:</b> " + fr.n + " of " + (fr.who === "PC" ? "yours" : nameOf(fr.who) + "’s") + ", waiting in the lab (until the end of today).");
         return L.length ? "\n\n" + L.join("\n") : "";
     }
     function harvestable() {
@@ -831,76 +902,72 @@
     }
     function harvestPick() {
         bStart();
-        output(parse("Bianca taps her tablet. " + say("Whose eggs are we harvesting?")));
-        listMenu(harvestable(), function (k) { return k === "PC" ? "You" : nameOf(k); }, harvestGo, fertilityMenu);
+        output(parse(line("pickEggs")));
+        listMenu(harvestable(), function (k) { return k === "PC" ? "You" : nameOf(k); }, harvestGo, home);
     }
     function harvestGo(k) {
         bStart();
         pay(IVF_COST);
         jset("TN_NIVF_PREVF", { who: k, ts: now() });
         output(parse(para(
-            k === "PC"
-                ? "Bianca hands you a small paper cup with a single blue pill in it and a glass of water. " + say("PreVF. It tells your ovaries to ripen a whole batch at once instead of one a month. You’ll feel a little warm and full, maybe crampy. That’s normal.")
-                : "You fetch " + nameOf(k) + " from the ship. Bianca explains everything twice, kindly, and hands over a paper cup with a single blue pill in it. " + say("PreVF. A little warmth and fullness, maybe some cramps. That’s normal."),
+            line("preVF", k),
             "The pill goes down easily. Within a few minutes a slow heat blooms low in " + (k === "PC" ? "your" : "the") + " belly, like the start of a heat.",
-            say("Two hours,") + " Bianca says. " + say("Stay in the waiting room if you like, or come back later today. Don’t leave it more than a day, though, or the eggs will settle back.")
+            line("wait", k)
         )));
         P(function () { processTime(5); });
         clearMenu();
-        addButton(0, "Wait", function () { P(function () { processTime(115); }); extraVF(); }, "Wait", "Wait in the clinic for two hours.");
-        addButton(1, "Come Back", backToBianca, "Come Back", "Do something else and come back in two hours.");
+        addButton(0, "Wait", function () { P(function () { processTime(115); }); extraVF(); }, "Wait", "Wait for two hours.");
+        addButton(1, "Come Back", away, "Come Back", "Do something else and come back in two hours.");
     }
     function extraVF() {
         bStart();
         var pv = prevf();
-        if (!pv) { fertilityMenu(); return; }
+        if (!pv) { home(); return; }
         var n = 6 + rnd(7);
         jset("TN_NIVF_PREVF", undefined);
         jset("TN_NIVF_FRESH", { who: pv.who, n: n, day: P(function () { return days; }, 0) });
         var you = pv.who === "PC";
         output(parse(para(
-            (you ? "The warmth in your belly has become a heavy, swollen ache by the time" : nameOf(pv.who) + " is fidgeting and flushed by the time") + " Bianca calls " + (you ? "you" : "you both") + " back. She hands over a second pill, pale gold this time. " + say("ExtraVF. It lets the eggs go, and it numbs everything from the waist down. Give it five minutes."),
-            "It works fast. The ache melts into a comfortable, tingling nothing. " + (you ? "You" : nameOf(pv.who)) + " settle" + (you ? "" : "s") + " onto the exam table; Bianca dims the lights, warms her hands and talks the whole way through: a thin, guided needle, an ultrasound screen, and a little tray of glass dishes filling up one by one.",
-            say(n + " eggs,") + " she says at last, peeling off her gloves with a pleased flick of her ears. " + say("Beautiful ones. Now, what would you like to do with them?")
+            (you ? "The warmth in your belly has become a heavy, swollen ache by the time" : nameOf(pv.who) + " is fidgeting and flushed by the time") + line("extraVF", pv.who),
+            "It works fast. The ache melts into a comfortable, tingling nothing. " + (you ? "You" : nameOf(pv.who)) + " settle" + (you ? "" : "s") + " onto the exam table; " + line("extract", pv.who) + ": a thin, guided needle, an ultrasound screen, and a little tray of glass dishes filling up one by one.",
+            say(n + " eggs,") + line("eggsDone", pv.who) + say("Beautiful ones. Now, what would you like to do with them?")
         )));
         P(function () { processTime(30); });
         clearMenu();
         if (hasFreezer() && freeSpaces() > 0) addButton(0, "Freeze Them", function () {
             var fr = fresh(); storeEggs(fr.who, fr.n); jset("TN_NIVF_FRESH", undefined);
-            bStart(); output(parse("Bianca seals the dishes into a cryo carrier. " + say("I’ll send them over to the nursery freezer this afternoon.")));
-            next(fertilityMenu);
-        }, "Freeze Them", "Send them to the Tavros nursery freezer.");
+            bStart(); output(parse(line("freeze")));
+            next(home);
+        }, "Freeze Them", "Put them in the Tavros nursery freezer.");
         else addDisabledButton(0, "Freeze Them", "Freeze Them", hasFreezer() ? "The nursery freezer is full." : "The Tavros nursery has no freezer yet. Briget can install one.");
         addButton(1, "Embryos", embryoStart, "Embryos", "Fertilize them now.");
-        addButton(14, "Back", fertilityMenu);
+        addButton(14, "Back", home);
     }
     function freshOK() { var fr = fresh(); return fr && fr.day === P(function () { return days; }, 0) ? fr : null; }
 
     // Samples
     function sampleMenu() {
         bStart();
-        output(parse("Bianca holds up an empty bubble, the kind Bubble Buddies make. " + say("Whose sample? I’ll take care of it privately.")));
+        output(parse(line("sampleAsk")));
         var a = [];
         if (P(function () { return pc.hasCock(); }, false)) a.push("PC");
         a = a.concat(cockLovers());
-        if (!a.length) { output("\n\nNobody here has a cock to give a sample with."); next(fertilityMenu); return; }
-        listMenu(a, function (k) { return k === "PC" ? "You" : nameOf(k); }, sampleGo, fertilityMenu);
+        if (!a.length) { output("\n\nNobody here has a cock to give a sample with."); next(home); return; }
+        listMenu(a, function (k) { return k === "PC" ? "You" : nameOf(k); }, sampleGo, home);
     }
     function sampleGo(k) {
         bStart();
         var it = makeBubble("LargeCumBubble", k);
-        if (!it) { output("Something goes wrong with the bubble; Bianca frowns at it and apologises."); next(fertilityMenu); return; }
-        output(parse(k === "PC"
-            ? "Bianca shows you to a private room with a reclining chair and a dimmer switch, and leaves you to it. A little while later you hand her a warm, sealed bubble. She labels it neatly with your name."
-            : "You bring " + nameOf(k) + " from the ship. Bianca shows " + nameOf(k) + " to a private room, and you go along to help. A little while later you come back out with a warm, sealed bubble, and Bianca labels it with " + nameOf(k) + "’s name."));
+        if (!it) { output("Something goes wrong with the bubble; it won’t seal. Maybe another time."); next(home); return; }
+        output(parse(k === "PC" ? line("samplePC", k) : line("sampleNPC", k)));
         P(function () { processTime(20); });
         clearMenu();
         if (hasFreezer() && freeSpaces() > 0) addButton(0, "To Freezer", function () {
             P(function () { pc.inventory.insertItem(it); });
             storeBubble(it);
-            bStart(); output(parse("Bianca drops it into a cryo carrier for the nursery. " + say("It’ll be in the freezer this afternoon.")));
-            next(fertilityMenu);
-        }, "To Freezer", "Send it to the nursery freezer.");
+            bStart(); output(parse(line("sampleFreeze")));
+            next(home);
+        }, "To Freezer", "Put it in the nursery freezer.");
         addButton(1, "Keep It", function () { clearOutput(); P(function () { quickLoot(it); }); }, "Keep It", "Take the bubble with you.");
     }
 
@@ -908,13 +975,13 @@
     function embryoStart() {
         sess = { tailor: null };
         bStart();
-        output(parse("Bianca pulls up the lab’s inventory. " + say("First, the eggs.")));
+        output(parse(line("eggsFirst")));
         var opts = [];
         var fr = freshOK();
         if (fr) opts.push({ fresh: true, who: fr.who, n: fr.n });
         stored().forEach(function (e, i) { if (e.t === "e") opts.push({ frz: i, who: e.who, n: e.n }); });
-        if (!opts.length) { output("\n\n" + say("We don’t have any eggs on hand. We’ll need to do a harvest first.")); next(fertilityMenu); return; }
-        listMenu(opts, function (o) { return (o.who === "PC" ? "Your eggs" : nameOf(o.who) + "’s eggs") + (o.fresh ? " (fresh)" : " (frozen)"); }, function (o) { sess.eggs = o; embryoSeed(); }, fertilityMenu);
+        if (!opts.length) { output("\n\n" + line("noEggs")); next(home); return; }
+        listMenu(opts, function (o) { return (o.who === "PC" ? "Your eggs" : nameOf(o.who) + "’s eggs") + (o.fresh ? " (fresh)" : " (frozen)"); }, function (o) { sess.eggs = o; embryoSeed(); }, home);
     }
     function embryoSeed() {
         bStart();
@@ -923,7 +990,7 @@
         invBubbles().forEach(function (it) { srcs.push({ inv: it }); });
         stored().forEach(function (e, i) { if (e.t === "b") srcs.push({ frz: i, e: e }); });
         srcs = srcs.filter(function (s) { return sess.eggs.who === "PC" || ownerKey(srcOwner(s)) === "PC"; });
-        if (!srcs.length) { output("\n\n" + say("You’ll need a sample first. I can collect one, or bring a bubble.")); next(fertilityMenu); return; }
+        if (!srcs.length) { output("\n\n" + say("You’ll need a sample first. Bring a bubble, or we can collect one.")); next(home); return; }
         listMenu(srcs, function (s) { return s.inv ? bubbleLabel(s.inv) : entryLabel(s.e) + " (frozen)"; }, function (s) { sess.seed = s; sess.dad = ownerKey(srcOwner(s)); embryoCarrier(); }, embryoStart);
     }
     function embryoCarrier() {
@@ -933,7 +1000,7 @@
         var opts = [];
         if (P(function () { return pc.hasVagina(); }, false)) opts.push("PC");
         freeLoverWombs().forEach(function (k) { opts.push(k); });
-        if (!opts.length) { output("\n\nNobody has a free womb right now."); next(fertilityMenu); return; }
+        if (!opts.length) { output("\n\nNobody has a free womb right now."); next(home); return; }
         opts.forEach(function (k, i) {
             if (i > 12) return;
             if (k === "PC" && pcSlotFree() < 0) addDisabledButton(i, "You", "You", "You’re already pregnant.");
@@ -959,7 +1026,7 @@
         bStart();
         var mom = sess.eggs.who, dad = sess.dad;
         output(parse(para(
-            "Bianca reads it back to you:",
+            D() + " reads it back to you:",
             "<b>Eggs:</b> " + (mom === "PC" ? "yours" : nameOf(mom) + "’s") + ". <b>Seed:</b> " + (dad === "PC" ? "yours" : ownerLabel(srcOwner(sess.seed)) + "’s") + ". <b>Carrier:</b> " + (sess.carrier === "PC" ? "you" : nameOf(sess.carrier)) + ". <b>Embryos:</b> " + sess.n + ".",
             "<b>Gene tailoring:</b> " + tailorText(sess.tailor),
             "<b>Cost:</b> " + money(cost()) + "."
@@ -967,9 +1034,10 @@
         clearMenu();
         if (credits() < cost()) addDisabledButton(0, "Transfer", "Transfer", "You can’t afford " + money(cost()) + ".");
         else addButton(0, "Transfer", embryoDo, "Transfer", "Fertilize the eggs and transfer the embryos.");
-        addButton(1, sess.tailor ? "Tailoring" : "Gene Tailor", tailorMenu, "Gene Tailoring", "Have Dr. Rewell tailor the embryos, the way he did for you. " + money(TAILOR_COST) + ".");
+        if (atLab()) addDisabledButton(1, "Gene Tailor", "Gene Tailor", "Dr. Rewell does gene tailoring at Bianca’s clinic.");
+        else addButton(1, sess.tailor ? "Tailoring" : "Gene Tailor", tailorMenu, "Gene Tailoring", "Have Dr. Rewell tailor the embryos, the way he did for you. " + money(TAILOR_COST) + ".");
         if (sess.tailor) addButton(2, "No Tailoring", function () { sess.tailor = null; embryoReview(); });
-        addButton(14, "Cancel", fertilityMenu);
+        addButton(14, "Cancel", home);
     }
     function rewellHeader() { clearOutput(); clearMenu(); P(function () { clearBust(); }); P(function () { showName("DR.\nREWELL"); }); P(function () { author("TN"); }); }
     function tailorMenu() {
@@ -1030,13 +1098,13 @@
         else { loverConceive(sess.carrier, sess.n, info); ok = true; }
         var you = sess.carrier === "PC";
         output(parse(para(
-            sess.tailor ? "Dr. Rewell works at the lab bench for the better part of an hour, humming to himself over the gene sequencer, before he hands a warm little carrier across to Bianca. " + say("There. Every one of them exactly as you asked.") : "Bianca disappears into the lab for an hour, then comes back with a warm little carrier and a satisfied flick of her ears.",
-            (you ? "You" : nameOf(sess.carrier)) + " lie" + (you ? "" : "s") + " back on the exam table. The transfer itself takes less than five minutes: a thin, soft catheter, a little pressure, and Bianca’s voice the whole way through.",
-            ok ? say("That’s it. " + (sess.n > 1 ? "They’re" : "It’s") + " in. The clinic’s implantation rate is very good; I’d be surprised if " + (sess.n > 1 ? "they don’t" : "it doesn’t") + " take.") + " She squeezes " + (you ? "your" : nameOf(sess.carrier) + "’s") + " hand. " + say("Congratulations, [pc.name].") : "Something goes wrong; Bianca frowns at the monitor and apologises. " + say("It didn’t take. Let’s try again another day.")
+            sess.tailor ? "Dr. Rewell works at the lab bench for the better part of an hour, humming to himself over the gene sequencer, before he hands a warm little carrier across to Bianca. " + say("There. Every one of them exactly as you asked.") : line("lab"),
+            (you ? "You" : nameOf(sess.carrier)) + " lie" + (you ? "" : "s") + " back on the exam table. The transfer itself takes less than five minutes: a thin, soft catheter, a little pressure, and " + line("transfer") + ".",
+            ok ? line("done", sess.carrier) : "Something goes wrong; " + D() + " frowns at the monitor and apologises. " + say("It didn’t take. Let’s try again another day.")
         )));
         if (!ok) P(function () { pc.credits += cost(); });
         P(function () { processTime(90); });
-        next(fertilityMenu);
+        next(home);
     }
     function pregList() {
         bStart();
@@ -1048,8 +1116,125 @@
             L.push("<b>" + nameOf(k) + ":</b> " + (p.n > 1 ? p.n + " babies" : "one baby") + ", day " + d + " of " + Math.round(p.t / DAY) + ".");
         });
         L.push("<b>Born through the clinic and nursery so far:</b> " + num("TN_NIVF_KIDS"));
-        output(parse(say("Here’s everyone,") + " Bianca says, turning the tablet so you can see.\n\n" + L.join("\n")));
-        next(fertilityMenu);
+        output(parse(line("pregs") + "\n\n" + L.join("\n")));
+        next(home);
+    }
+
+    /* ---------- Lab staff: Tika and Zero Plus ---------- */
+    // Hire them off your crew to work in the Bio-Sciences lab. Nothing in the game's own state
+    // changes: while they work here the game just sees them as off the ship (and not at Tika's
+    // Tarkus clinic or Sabrae's). Send them back, or turn the mod off, and they're crew again.
+    var STAFF = ["TIKA", "ZEROPLUS"];
+    var SHOPS = { TIKA: ["HealingPoultice", "FirstAidFuschsia", "ImmunoBooster"], ZEROPLUS: ["Sterilex", "BubbleBuddy", "FertitePlus", "Virine"] };
+    var shopping = null;
+    function staffFlags() { return jget("TN_NIVF_STAFF", {}); }
+    function hired(k) { return modOn() && !!staffFlags()[k]; }
+    function setHired(k, v) { var o = staffFlags(); if (v) o[k] = 1; else delete o[k]; jset("TN_NIVF_STAFF", Object.keys(o).length ? o : undefined); }
+    function realCrew(k) { var c = ch(k); if (!c) return false; var f = c.isCrew && c.isCrew.__tnOrig; return P(function () { return f ? f.call(c) : c.isCrew(); }, false); }
+    function wrapProto(proto, name, k, fn, inst) {
+        if (!proto || typeof proto[name] !== "function" || proto[name].__tnNIVF) return;
+        var orig = proto[name];
+        var w = function () {
+            var self = inst || this;
+            if (self === ch(k) && hired(k)) { var r = fn.call(self, orig, arguments); if (r !== undefined) return r; }
+            return orig.apply(inst ? undefined : this, arguments);
+        };
+        w.__tnNIVF = true; w.__tnOrig = orig;
+        proto[name] = w;
+    }
+    /* The game binds some methods onto each character, so wrap the character itself as well as its class. */
+    function wrapBoth(c, name, k, fn) {
+        if (Object.prototype.hasOwnProperty.call(c, name)) wrapProto(c, name, k, fn, c);
+        wrapProto(Object.getPrototypeOf(c), name, k, fn);
+    }
+    function hookStaff() {
+        STAFF.forEach(function (k) {
+            var c = ch(k); if (!c) return;
+            var proto = Object.getPrototypeOf(c);
+            wrapBoth(c, "isCrew", k, function () { return false; });
+            if (k === "TIKA") wrapBoth(c, "location", k, function () { return "NURSERY LAB"; });
+            if (k === "ZEROPLUS") wrapBoth(c, "atSabrae", k, function () { return false; });
+            [c, proto].forEach(function (o) {
+                if (o === c && !Object.prototype.hasOwnProperty.call(c, "onLeaveBuyMenu")) return;
+                if (o.onLeaveBuyMenu && o.onLeaveBuyMenu.__tnNIVFShop) return;
+                var ol = o.onLeaveBuyMenu, self = o === c ? c : null;
+                var w = function () {
+                    if (shopping) { var s = shopping; shopping = null; staffMenu(s); return; }
+                    if (typeof ol === "function") return ol.apply(self || this, arguments);
+                };
+                w.__tnNIVFShop = true;
+                o.onLeaveBuyMenu = w;
+            });
+        });
+    }
+    function staffButtons(slot) {
+        STAFF.forEach(function (k, i) {
+            var nm = k === "TIKA" ? "Tika" : "Zero Plus";
+            if (hired(k)) addButton(slot + i, nm, function () { staffMenu(k); }, nm, k === "TIKA" ? "Tika runs the lab: egg harvests, embryos, healing and medicine." : "Zero Plus takes samples, heals you and sells fertility supplies.");
+            else if (realCrew(k)) addButton(slot + i, "Hire " + (k === "TIKA" ? "Tika" : "Zero P."), function () { hireScene(k); }, "Hire " + nm, "Ask " + nm + " to leave the ship and work here in the lab.");
+            else addDisabledButton(slot + i, "Hire " + (k === "TIKA" ? "Tika" : "Zero P."), "Hire " + nm, nm + " has to be on your crew first.");
+        });
+    }
+    function hireScene(k) {
+        P(hookStaff);
+        doc = k; bStart();
+        setHired(k, 1);
+        if (k === "TIKA") output(parse(para(
+            "You ask Tika whether she’d like to run the nursery’s new lab. Her eyes light up, quite literally. " + say("A real lab? With an ultrasound and a cryo freezer and everything? Oh, [pc.name], yes!"),
+            "She’s moved in by the afternoon, hovering from cabinet to cabinet, labelling drawers and humming. " + say("I’ll take care of egg harvests and embryo transfers, and of course anyone who comes in hurt. I’ll have my usual medicine for sale, too."),
+            "<b>Tika now works in the Bio-Sciences lab instead of on your ship.</b>"
+        )));
+        else output(parse(para(
+            "You ask Zero Plus if she’d like a job at the nursery lab. She squeals and hugs you so hard your spine pops. " + say("A nurse job? For realsies? I’m gonna be the bestest nurse!"),
+            "She has her station set up within the hour: a pink stool, a tray of empty bubbles and a little shelf of pills. " + say("I can take samples, patch people up, and I’ll sell Sterilex, Bubble Buddies, Fertite+ and Virine. Everything a cutie needs!"),
+            "<b>Zero Plus now works in the Bio-Sciences lab instead of on your ship.</b>"
+        )));
+        P(function () { processTime(30); });
+        next(function () { staffMenu(k); });
+    }
+    function staffMenu(k) {
+        doc = k; bStart();
+        var t = k === "TIKA";
+        output(parse(t
+            ? "Tika hovers up from her desk with a bright smile, a stylus tucked behind one ear. " + say("Hello, [pc.name]! What can I do for you today?")
+            : "Zero Plus spins around on her pink stool and waves with both hands. " + say("Steelie! Hiii! Whatcha need?")));
+        if (t) output(parse(statusLines()));
+        clearMenu();
+        var hurt = P(function () { return pc.HP() < pc.HPMax(); }, false);
+        if (hurt) addButton(0, "Heal", function () { healScene(k); }, "Heal", "Get patched up.");
+        else addDisabledButton(0, "Heal", "Heal", "You aren’t hurt.");
+        addButton(1, "Shop", function () { openShop(k); }, "Shop", t ? "Healing poultices, First Aid Fuchsia and Immuno-Boosters." : "Sterilex, Bubble Buddies, Fertite+ and Virine.");
+        if (t) {
+            harvestButtons(2);
+            addButton(4, "Embryos", embryoStart, "Embryos", "Fertilize eggs and transfer the embryos. " + money(TRANSFER_COST) + ". Gene tailoring is at Bianca’s clinic.");
+        } else addButton(2, "Samples", sampleMenu, "Samples", "Have Zero Plus collect a cum bubble from you or a lover.");
+        addButton(5, "Pregnancies", pregList, "Pregnancies", "Who is carrying what.");
+        addButton(13, "To the Ship", function () { sendBack(k); }, "To the Ship", "Send " + D() + " back to your ship’s crew.");
+        addButton(14, "Back", bioBack);
+    }
+    function healScene(k) {
+        bStart();
+        output(parse(k === "TIKA"
+            ? "Tika sits you down and goes over every cut and bruise with her spray bottle, then a neat Steele Tech bandage or two. " + say("There we are, right as rain! Please be careful out there.")
+            : "Zero Plus has you lie back on the exam table and fusses over you, humming, her glasses flashing as she scans you. Something cool and tingly goes on every scrape, and her hands are warm and very thorough. " + say("All better! You’re like, totally shiny now.")));
+        P(function () { pc.HP(pc.HPMax()); });
+        P(function () { processTime(10); });
+        next(function () { staffMenu(k); });
+    }
+    function openShop(k) {
+        var items = SHOPS[k].map(function (n) { return P(function () { return Serialization.getClassByName(n); }, null); }).filter(function (c) { return typeof c === "function"; });
+        shopping = k;
+        var ok = P(function () { window.showShop({ items: items, shopkeeper: ch(k), shopReturn: function () { window.closeShop(); } }); return true; }, false);
+        if (!ok) { shopping = null; bStart(); output("The shop isn’t open right now."); next(function () { staffMenu(k); }); }
+    }
+    function sendBack(k) {
+        bStart();
+        setHired(k, 0);
+        output(parse(k === "TIKA"
+            ? "You tell Tika the ship could use her again. She tidies her desk, leaves a neat note for the nursery staff, and hovers out after you. " + say("I’ll miss the lab, but I’ll miss you more!")
+            : "You tell Zero Plus it’s time to come back to the ship. " + say("Yay! Roomies again!") + " She grabs her pink stool, thinks better of it, and skips out after you."));
+        output("\n\n<b>" + D() + " is back on your crew.</b>");
+        next(bioBack);
     }
 
     /* ---------- Rooms ---------- */
@@ -1084,7 +1269,8 @@
     function pageHtml() {
         if (!window.flags || !window.pc) return "Load a save to see the nursery lab.";
         var L = [];
-        L.push("Buy a storage freezer (" + money(FREEZER_COST) + ") and an insemination suite (" + money(IUI_COST) + ") from Briget at the Tavros nursery, or find a cordless freezer under the dead roots in Tarkus’ Scything Glade. Bianca does egg harvests (PreVF, then ExtraVF), samples, embryo transfers and, with Dr. Rewell, gene tailoring at her clinic.");
+        L.push("Buy a storage freezer (" + money(FREEZER_COST) + ") and an insemination suite (" + money(IUI_COST) + ") from Briget at the Tavros nursery, or find a cordless freezer under the dead roots in Tarkus’ Scything Glade. Bianca does egg harvests (PreVF, then ExtraVF), samples, embryo transfers and, with Dr. Rewell, gene tailoring at her clinic. Or hire Tika (egg harvests, embryos, healing, medicine) and Zero Plus (samples, healing, fertility supplies) off your crew to work in the lab.");
+        L.push("<b>Lab staff:</b> " + (STAFF.filter(hired).map(function (k) { return k === "TIKA" ? "Tika" : "Zero Plus"; }).join(", ") || "None"));
         L.push("<b>Freezers:</b> " + freezers() + " (" + stored().length + " of " + spaces() + " spaces used)" + (num("TN_NIVF_FOUND") ? "; Tarkus freezer found" + (num("TN_NIVF_FITTED") ? " and fitted" : "") : ""));
         L.push("<b>Insemination suite:</b> " + (hasIUI() ? "Installed" : "Not yet"));
         L.push("<b>You pregnant (IVF):</b> " + (pcPregnant() ? who(pcInfo()) + ", " + Math.round(pcProgress() * 100) + "% of the way<button data-mod-act=\"pcend\">End Steele’s IVF Pregnancy</button>" : "No"));
@@ -1130,18 +1316,18 @@
             embryoDo: embryoDo, tailorMenu: tailorMenu, sess: function () { return sess; }, setSess: function (s) { sess = s; },
             pcImplant: pcImplant, pcPregnant: pcPregnant, pcProgress: pcProgress, pcAdvance: pcAdvance, pcEnd: pcEnd, pcInfo: pcInfo,
             lovers: lovers, loverConceive: loverConceive, loverTick: loverTick, addKids: addKids, hookRooms: hookRooms, hookBianca: hookBianca,
-            ensureHandler: ensureHandler, pageHtml: pageHtml, birthScene: birthScene, freeLoverWombs: freeLoverWombs, cockLovers: cockLovers, room: room
+            ensureHandler: ensureHandler, pageHtml: pageHtml, staffMenu: staffMenu, hireScene: hireScene, sendBack: sendBack, hired: hired, realCrew: realCrew, openShop: openShop, healScene: healScene, hookStaff: hookStaff, doc: function () { return doc; }, birthScene: birthScene, freeLoverWombs: freeLoverWombs, cockLovers: cockLovers, room: room
         }
     };
 
     var tries = 0;
     function boot() {
-        P(hookRooms); P(hookBianca); P(ensureHandler);
+        P(hookRooms); P(hookBianca); P(hookStaff); P(ensureHandler);
         if (!register() && tries++ < 120) setTimeout(boot, 500);
     }
     boot();
     setInterval(function () {
-        P(hookRooms); P(hookBianca);
+        P(hookRooms); P(hookBianca); P(hookStaff);
         if (!handler) P(ensureHandler);
         if (on()) P(loverTick);
     }, 1000);
