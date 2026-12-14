@@ -12,9 +12,16 @@
        2. Once you have the fur: the badger muzzle (the game draws the white nose and the
           white stripe up the brow), clawed badger arms, two plantigrade badger legs (taur
           and naga bodies become two legs), and one short, fluffy badger tail.
+          It also turns cocks into badger cocks and pussies into badger pussies (below).
        3. Once you have the badger muzzle: the Badger's Grit perk, and it sheds horns,
           antennae, gills and (unless you switch it off in the settings) wings.
-     It never touches cocks, pussies, breasts or size. The game has no badger genitals.
+     It never touches breasts or size.
+   - Badger genitals (new to the game, added by this mod): a badger cock is dusky pink,
+     sheathed, knotted at the base and has the new "Curved Tip" flag, a scoop-like hooked
+     head. A badger pussy works like the game's canine one (dusky pink, wet, one clit).
+     The game describes them as badger or mustelid. Synthetic parts and a Goo Crotch are
+     left alone. Before removing this mod, use TN Mod Settings > Badger > "Make badger parts
+     canine", or the game won't know how to describe them.
    - Race: the game already has a badger race. With the full look (fur, badger face, ears,
      arms, legs and tail) the game calls you a "badger" on its own. This mod adds nothing
      to the race list.
@@ -24,8 +31,8 @@
    - Settings (TN Mod Settings > Badger): "Shed wings" On/Off (default On).
    - Turned off (Android switch): Jade stops selling it and the Badger Fury button hides.
      Jerky and changes stay.
-   - Everything it changes is the game's own body data, so the changes stay if you remove
-     this mod. Remove any Badger Jerky from your inventory before removing the mod.
+   - Everything else it changes is the game's own body data, so those changes stay if you
+     remove this mod. Remove any Badger Jerky from your inventory before removing the mod.
    Written by Claude at TechyNest's behest.
    Console: tnBadger._eat(n), tnBadger._available(), tnBadger._stage(), tnBadger.status() */
 (function () {
@@ -50,6 +57,9 @@
     var SKIN_TONE = "dark gray";
     var HAIR_COLOR = "white-streaked black";
     var EYE_COLOR = "black";
+    var GENITAL_COLOR = "dusky pink";
+    var CURVED_TIP = 161;               // new cock flag "Curved Tip" (the game's own flags stop at 60)
+    var CURVED_TIP_NAME = "Curved Tip";
 
     function P(fn, dflt) { try { var v = fn(); return v === undefined ? dflt : v; } catch (err) { return dflt; } }
     function dbg(msg) {
@@ -97,6 +107,23 @@
     function stage(c) {
         if (!hasBadgerFur(c)) return 1;
         return hasMuzzle(c) ? 3 : 2;
+    }
+    function badgerCock(k) { return !!k && k.cType === G().TYPE_BADGER && (k.flags || []).indexOf(CURVED_TIP) !== -1; }
+    function badgerPussy(v) { return !!v && v.type === G().TYPE_BADGER; }
+    // Cocks and pussies that aren't badger yet (and aren't locked, like synthetic parts or a Goo Crotch).
+    function cocksToChange(c) {
+        var out = [];
+        P(function () { (c.cocks || []).forEach(function (k, i) {
+            if (!badgerCock(k) && unlocked(c, "cockTypeUnlocked", i, G().TYPE_BADGER)) out.push(i);
+        }); });
+        return out;
+    }
+    function vaginasToChange(c) {
+        var out = [];
+        P(function () { (c.vaginas || []).forEach(function (v, i) {
+            if (!badgerPussy(v) && unlocked(c, "vaginaTypeUnlocked", i, G().TYPE_BADGER)) out.push(i);
+        }); });
+        return out;
     }
 
     var CHANGES = [
@@ -216,6 +243,30 @@
                     : "Your tailbone itches, and a short, bristly stub of a tail pushes out above your backside.";
                 c.shiftTail(G().TYPE_BADGER, 1);
                 return t + " It fluffs out into a stubby tuft of grizzled fur that flicks when you’re annoyed. <b>You now have a short, fluffy badger tail!</b>";
+            }
+        },
+        {
+            id: "genitals", stage: 2,
+            ok: function (c) { return installGenitals() && cocksToChange(c).length + vaginasToChange(c).length > 0; },
+            open: function () { return true; },
+            run: function (c) {
+                var ks = cocksToChange(c), vs = vaginasToChange(c), t = "A thick, musky heat pools low in your groin and settles there.";
+                var many = ks.length > 1 || c.cocks.length > 1;
+                if (ks.length) {
+                    ks.forEach(function (i) { c.shiftCock(i, G().TYPE_BADGER); });
+                    t += many
+                        ? " Your cocks draw back into a single furry sheath, then push out again reshaped: dusky pink, with a swollen knot at each base and a head that curves up and over at the end like a little scoop."
+                        : " Your cock draws back into a furry sheath, then pushes out again reshaped: dusky pink, with a swollen knot at the base and a head that curves up and over at the end like a little scoop.";
+                }
+                if (vs.length) {
+                    vs.forEach(function (i) { c.shiftVagina(i, G().TYPE_BADGER); });
+                    t += (ks.length ? " Below, your " : " Your ") + (vs.length > 1 || c.vaginas.length > 1 ? "pussies clench and swell" : "pussy clenches and swells") +
+                        " into a plump, animal shape, the lips puffy and dusky pink, slick with a heavy, musky wetness.";
+                }
+                var what = [];
+                if (ks.length) what.push(ks.length > 1 ? "knotted, curve-tipped badger cocks" : "a knotted, curve-tipped badger cock");
+                if (vs.length) what.push(vs.length > 1 ? "badger pussies" : "a badger pussy");
+                return parse(t + " <b>You now have " + what.join(" and ") + "!</b>");
             }
         },
         // ---- Stage 3: Badger's Grit, and shedding ----
@@ -403,6 +454,163 @@
     })(0);
 
     // ---------------------------------------------------------------------------
+    // Badger genitals: the Curved Tip flag, the badger cock and pussy, and how the game
+    // describes them. The game's own code handles every other type unchanged.
+    // ---------------------------------------------------------------------------
+    var genitalsDone = false;
+    function ownerOf(obj, key) {
+        for (var p = obj, i = 0; p && i < 20; p = Object.getPrototypeOf(p), i++) if (Object.prototype.hasOwnProperty.call(p, key)) return p;
+        return null;
+    }
+    function wrapMethod(proto, key, make) {
+        if (!proto || typeof proto[key] !== "function" || proto[key].__tnBadger) return;
+        var orig = proto[key], w = make(orig);
+        w.__tnBadger = true;
+        w.__tnOriginal = orig;
+        proto[key] = w;
+    }
+    function isBadger(t) { return t === G().TYPE_BADGER; }
+    function installGenitals() {
+        if (genitalsDone) return true;
+        var g = G(), pc = window.pc;
+        if (g.TYPE_BADGER === undefined || !pc || !pc.cocks) return false;
+        return P(function () {
+            // GLOBAL itself is frozen, but its name list and type lists aren't.
+            if (g.FLAG_NAMES && !g.FLAG_NAMES[CURVED_TIP]) g.FLAG_NAMES[CURVED_TIP] = CURVED_TIP_NAME;
+            if (g.VALID_COCK_FLAGS && g.VALID_COCK_FLAGS.indexOf(CURVED_TIP) < 0) g.VALID_COCK_FLAGS.push(CURVED_TIP);
+            if (g.VALID_COCK_TYPES && g.VALID_COCK_TYPES.indexOf(g.TYPE_BADGER) < 0) g.VALID_COCK_TYPES.push(g.TYPE_BADGER);
+            if (g.VALID_VAGINA_TYPES && g.VALID_VAGINA_TYPES.indexOf(g.TYPE_BADGER) < 0) g.VALID_VAGINA_TYPES.push(g.TYPE_BADGER);
+
+            var proto = ownerOf(pc, "shiftAnyCock");
+            if (!proto) return false;
+            wrapMethod(proto, "shiftAnyCock", function (orig) {
+                return function (k, t) {
+                    if (!isBadger(t) || !k) return orig.apply(this, arguments);
+                    k.cType = t;
+                    k.clearFlags();
+                    k.knotMultiplier = 1.25;
+                    k.cockColor = GENITAL_COLOR;
+                    k.addFlag(CURVED_TIP);
+                    k.addFlag(G().FLAG_KNOTTED);
+                    k.addFlag(G().FLAG_SHEATHED);
+                };
+            });
+            wrapMethod(ownerOf(pc, "shiftAnyVagina"), "shiftAnyVagina", function (orig) {
+                return function (v, t) {
+                    if (!isBadger(t) || !v) return orig.apply(this, arguments);
+                    // Like the game's canine pussy.
+                    v.type = t;
+                    v.clearFlags();
+                    v.clits = 1;
+                    v.vaginaColor = GENITAL_COLOR;
+                    if (v.wetnessRaw < 3) v.wetnessRaw = 3;
+                    if (v.minLooseness < 3) v.minLooseness = 3;
+                };
+            });
+            wrapMethod(ownerOf(pc, "cockShape2"), "cockShape2", function (orig) {
+                return function (k, o) {
+                    var t = (o === undefined || o === -1) && k ? k.cType : o;
+                    return isBadger(t) ? pick(["badger", "badger", "mustelid"]) : orig.apply(this, arguments);
+                };
+            });
+            wrapMethod(ownerOf(pc, "cockHeadGetName"), "cockHeadGetName", function (orig) {
+                return function (t) {
+                    return isBadger(t) ? pick(["curved tip", "scooped tip", "hooked crown", "curved glans", "scoop-shaped head", "cock-head"]) : orig.apply(this, arguments);
+                };
+            });
+            wrapMethod(ownerOf(pc, "cockNoun2"), "cockNoun2", function (orig) {
+                return function (k, simple, mode) {
+                    if (!k || !isBadger(k.cType) || mode === "ultraSimple" || mode === "nipple" || P(function () { return k.hasFlag(G().FLAG_TAILCOCK); }, false)) return orig.apply(this, arguments);
+                    if (simple !== false) return pick(["badger-cock", "badger-cock", "badger-dick", "badger-prick", "mustelid cock", "beast-cock", "animal-prick", "cock", "dick"]);
+                    var knot = P(function () { return k.hasFlag(G().FLAG_KNOTTED); }, false);
+                    var list = ["curved badger-cock", "scoop-tipped badger-dick", "hook-tipped mustelid cock", "curve-headed badger prick", "bestial badger-cock", "mustelid member"];
+                    if (knot) list.push("knotty badger-cock", "knotted mustelid shaft");
+                    return pick(list);
+                };
+            });
+            wrapMethod(ownerOf(pc, "vaginaNoun2"), "vaginaNoun2", function (orig) {
+                return function (v) {
+                    if (!v || !isBadger(v.type)) return orig.apply(this, arguments);
+                    // Borrow the game's canine wording, then make it a badger.
+                    var text;
+                    v.type = G().TYPE_CANINE;
+                    try { text = orig.apply(this, arguments); } finally { v.type = G().TYPE_BADGER; }
+                    return String(text)
+                        .replace(/\bcanine\b/g, function () { return pick(["badger", "mustelid"]); })
+                        .replace(/\bdoggie\b/g, "badger")
+                        .replace(/\bdog-/g, "badger-")
+                        .replace(/\bbitch-/g, "sow-");
+                };
+            });
+            genitalsDone = true;
+            dbg("badger genitals ready");
+            return true;
+        }, false);
+    }
+    // Steele only exists once a game is started or loaded, so keep looking until then.
+    (function waitForGenitals() {
+        if (!installGenitals()) setTimeout(waitForGenitals, 1000);
+    })();
+    // The Look screen: the game builds each cock's lines in a private function, so mark
+    // each curve-tipped cock's color for the length of the call and add the curved tip
+    // after its color sentence.
+    // The mark is made of zero-width characters, so it stays invisible even if some other
+    // text picks it up.
+    var MARK = "\u2063";
+    function markFor(i) { return MARK + new Array(i + 2).join("\u200b") + MARK; }
+    var MARK_RE = /\u2063\u200b+\u2063/g;
+    var COLOR_RE = /( is )([^.<]*?)\u2063\u200b+\u2063( in color\.)/g;
+    function curvedText(text) {
+        if (typeof text !== "string" || text.indexOf(MARK) < 0) return text;
+        return text.replace(COLOR_RE, "$1$2$3 It ends in a curved tip that hooks up and over like a little scoop.").replace(MARK_RE, "");
+    }
+    function hookAppearance() {
+        var orig = window.appearance;
+        if (typeof orig !== "function") return false;
+        if (tnWrapped(orig, "__tnBadgerLook")) return true;
+        var wrapped = function (c) {
+            var marked = [], oldOut = window.output, swapped = false;
+            try {
+                P(function () {
+                    (c && c.cocks || []).forEach(function (k, i) {
+                        if ((k.flags || []).indexOf(CURVED_TIP) !== -1 && typeof k.cockColor === "string") { marked.push([k, k.cockColor]); k.cockColor = k.cockColor + markFor(i); }
+                    });
+                });
+                if (marked.length && typeof oldOut === "function") {
+                    window.output = function (t) { var a = [].slice.call(arguments); a[0] = curvedText(t); return oldOut.apply(this, a); };
+                    swapped = true;
+                }
+                return orig.apply(this, arguments);
+            } finally {
+                if (swapped && window.output !== oldOut) window.output = oldOut;
+                marked.forEach(function (m) { m[0].cockColor = m[1]; });
+            }
+        };
+        wrapped.__tnBadgerLook = true;
+        wrapped.__tnOriginal = orig;
+        window.appearance = wrapped;
+        return true;
+    }
+    (function waitForLook() {
+        if (!hookAppearance()) setTimeout(waitForLook, 1000);
+    })();
+    setInterval(function () { if (window.appearance && !tnWrapped(window.appearance, "__tnBadgerLook")) hookAppearance(); }, 5000);
+
+    // Before removing the mod: turn badger cocks and pussies into the game's canine ones.
+    function makeCanine(c) {
+        var n = 0;
+        P(function () {
+            (c.cocks || []).forEach(function (k, i) {
+                if (k.cType === G().TYPE_BADGER || (k.flags || []).indexOf(CURVED_TIP) !== -1) { c.shiftCock(i, G().TYPE_CANINE); n++; }
+            });
+            (c.vaginas || []).forEach(function (v, i) {
+                if (v.type === G().TYPE_BADGER) { c.shiftVagina(i, G().TYPE_CANINE); n++; }
+            });
+        });
+        return n;
+    }
+
+    // ---------------------------------------------------------------------------
     // Jade's shop
     // ---------------------------------------------------------------------------
     function tnWrapped(fn, mark) {
@@ -509,17 +717,22 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
+    var lastCanine = "";
     function pageHtml() {
         var pc = window.pc;
         var race = P(function () { return pc.race(); }, "?");
         var grit = P(function () { return pc.hasPerk(PERK); }, false);
         var html = "Jade sells Badger Jerky (" + PRICE.toLocaleString() + " credits, a food item) on Tavros. Eat it from your inventory to become a badger, a few changes at a time: thick grizzled silver-gray fur with white stripes, white-streaked black hair, small black eyes, round badger ears, then a black-and-white badger muzzle, clawed arms, flat-footed badger legs and a short, fluffy tail. With the full look, the game calls you a <b>badger</b>." +
+            " Along the way it turns cocks into knotted, curve-tipped <b>badger cocks</b> and pussies into <b>badger pussies</b>." +
             "\n\nOnce you have the muzzle, a stick can give you <b>Badger’s Grit</b>, which unlocks <b>Badger Fury</b> in combat (" + ENERGY + " energy): two claw swipes, three when you’re below half health. It needs TN_CombatHooks.mod. Later sticks also shed horns, antennae and gills." +
             "\n\n<b>Shed wings: " + (settings.shedWings ? "On" : "Off") + "</b>\n" +
             (settings.shedWings ? "Later sticks shed your wings, like a real badger." : "The jerky leaves your wings alone.") +
             "\n\nSteele right now: " + race + (grit ? ", has Badger’s Grit." : ".") +
             "\nBadger Fury button: " + (abilityDone ? "ready" : "not loaded (TN_CombatHooks.mod missing?)") + ".";
+        var bits = P(function () { return pc.cocks.filter(function (k) { return k.cType === G().TYPE_BADGER; }).length + pc.vaginas.filter(function (v) { return v.type === G().TYPE_BADGER; }).length; }, 0);
+        html += "\n\n<b>Before removing this mod</b>, turn any badger cocks and pussies into the game’s canine ones, or the game won’t know how to describe them. Steele has " + bits + " badger " + (bits === 1 ? "part" : "parts") + " right now." + (lastCanine ? "\n" + lastCanine : "");
         html += '<button type="button" data-mod-act="wings">Shed wings: ' + (settings.shedWings ? "On" : "Off") + "</button>";
+        html += '<button type="button" data-mod-act="canine">Make badger parts canine</button>';
         return html;
     }
     function register() {
@@ -528,11 +741,16 @@
             id: MOD_ID,
             name: NAME,
             author: "TN",
-            description: "Jade's Badger Jerky: a badger transformation using the game's own badger parts, plus Badger's Grit and Badger Fury.",
+            description: "Jade's Badger Jerky: a badger transformation using the game's own badger parts, new badger cocks and pussies, plus Badger's Grit and Badger Fury.",
             supportsToggle: true,
             getHtml: pageHtml,
             onAct: function (act) {
                 if (act === "wings") { settings.shedWings = !settings.shedWings; save(); return true; }
+                if (act === "canine") {
+                    var n = window.pc ? makeCanine(window.pc) : 0;
+                    lastCanine = n ? "Done: " + n + " badger " + (n === 1 ? "part is" : "parts are") + " canine now." : "Nothing to change.";
+                    return true;
+                }
                 return false;
             }
         });
@@ -548,7 +766,7 @@
         on: modOn,
         settings: function () { return { shedWings: settings.shedWings }; },
         status: function () {
-            return { item: !!itemClass(), fury: abilityDone, lastError: lastError && String(lastError) };
+            return { item: !!itemClass(), fury: abilityDone, genitals: genitalsDone, lastError: lastError && String(lastError) };
         },
         // for testing from the console
         _eat: function (count, c) { return eat(c || window.pc, count); },
@@ -559,6 +777,8 @@
         _fury: furyImpl,
         _canFury: function (c) { return canFury(c || window.pc); },
         _setShedWings: function (v) { settings.shedWings = !!v; save(); },
-        _page: pageHtml
+        _page: pageHtml,
+        _genitals: installGenitals,
+        _makeCanine: function (c) { return makeCanine(c || window.pc); }
     };
 })();
