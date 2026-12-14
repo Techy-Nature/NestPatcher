@@ -4,8 +4,8 @@
    with white stripes, a black-and-white badger muzzle, round badger ears, clawed badger
    arms, plantigrade badger legs and a short, fluffy badger tail.
 
-   - Where: Jade's shop on Tavros sells the "Sett Truffle", 1,500 credits each.
-   - Eat it from your inventory. Like the game's Amber Seed, one Sett Truffle makes 1 to 4
+   - Where: Jade's shop on Tavros sells "Badger Jerky" (a food item), 1,500 credits a stick.
+   - Eat it from your inventory. Like the game's Amber Seed, one stick of Badger Jerky makes 1 to 4
      changes, picked at random from what's left for you, in three stages:
        1. Thick grizzled silver-gray fur, white stripes, coarse white-streaked black hair,
           small glossy black eyes, and round badger ears.
@@ -23,9 +23,9 @@
      health, a third swipe. Each swipe can miss a quick enough foe.
    - Settings (TN Mod Settings > Badger): "Shed wings" On/Off (default On).
    - Turned off (Android switch): Jade stops selling it and the Badger Fury button hides.
-     Truffles and changes stay.
+     Jerky and changes stay.
    - Everything it changes is the game's own body data, so the changes stay if you remove
-     this mod. Remove any Sett Truffles from your inventory before removing the mod.
+     this mod. Remove any Badger Jerky from your inventory before removing the mod.
    Written by Claude at TechyNest's behest.
    Console: tnBadger._eat(n), tnBadger._available(), tnBadger._stage(), tnBadger.status() */
 (function () {
@@ -34,9 +34,9 @@
 
     var MOD_ID = "TN_Badger";
     var NAME = "Badger";
-    var ITEM_CLASS = "TnSettTruffle";
-    var SHORT = "Sett Truffle";
-    var LONG = "Sett Truffle";
+    var ITEM_CLASS = "TnBadgerJerky";
+    var SHORT = "Badger Jerky";
+    var LONG = "Badger Jerky";
     var PRICE = 1500;
     var SELLER = "Jade";
     var STORE = "tnBadgerSettings";
@@ -281,7 +281,7 @@
 
     function eat(c, count) {
         var parts = [];
-        parts.push("You bite into the Sett Truffle. It’s dense and crumbly, and tastes like wet earth, honey and something peppery, like a mouthful of forest floor after rain. A stubborn warmth spreads out from your belly.");
+        parts.push("You tear the wrapper off a stick of Badger Jerky and bite down. It’s tough, smoky and salty, with a sticky glaze of honey and a peppery kick, and you have to really gnaw at it. By the last chewy mouthful, a stubborn warmth is spreading out from your belly.");
         var n = count || changeCount(), done = 0, lockedText = "";
         while (done < n) {
             var av = available(c);
@@ -298,7 +298,7 @@
         }
         if (!done) {
             if (lockedText) parts.push(lockedText);
-            else parts.push("The warmth settles into a grumpy, contented heaviness, and nothing else happens. You’re already as much of a badger as the Sett Truffle can make you.");
+            else parts.push("The warmth settles into a grumpy, contented heaviness, and nothing else happens. You’re already as much of a badger as the jerky can make you.");
         }
         P(function () { c.changeLust(3 + done * 2); });
         if (done) P(function () { c._cachedRace = null; });
@@ -354,22 +354,22 @@
         }
         return window.TnBadgerItem || null;
     }
-    var TOOLTIP = "A knobbly, fist-sized truffle, dark and earthy, with a few roots and a smear of honey still stuck to it. The little paper sleeve it comes in shows a badger’s striped face and reads <i>“SETT TRUFFLE: dug up the hard way.”</i>\n\nThe small print promises fur, claws and a striped muzzle a few truffles at a time, and, further down, <i>“Persistent users may lose wings, horns and other non-badger features. May cause stubbornness, grumpiness and a sudden urge to dig.”</i>";
+    var TOOLTIP = "A long, dark stick of jerky in a crinkly paper wrapper, smoked hard and glazed with honey and cracked pepper. The wrapper shows a snarling, striped badger face and reads <i>“BADGER JERKY: chew on this.”</i>\n\nThe small print promises fur, claws and a striped muzzle a few sticks at a time, and, further down, <i>“Persistent users may lose wings, horns and other non-badger features. May cause stubbornness, grumpiness and a sudden urge to dig.”</i>";
     function defineItem(parts) {
         var Base = parts.Base, reg = parts.reg, names = parts.names, text = parts.text;
         if (!Base) throw new Error("the game's item class wasn't found");
         var g = window.GLOBAL;
         var existing = P(function () { return reg.RegisteredClasses[ITEM_CLASS]; }, null);
         if (typeof existing === "function") { window.TnBadgerItem = existing; return; }
-        class TnSettTruffle extends Base {
+        class TnBadgerJerky extends Base {
             constructor() {
                 super();
                 this.stackSize = 10;
-                this.type = g.PILL;
+                this.type = g.FOOD;
                 this.shortName = SHORT;
                 this.longName = LONG;
                 if (names) P(function () { names.addFullName(SHORT, text ? text.toTitleCase(LONG) : LONG); });
-                this.description = "a Sett Truffle";
+                this.description = "a stick of Badger Jerky";
                 this.tooltip = TOOLTIP;
                 if (names) P(function () { names.addTooltip(SHORT, TOOLTIP); });
                 this.basePrice = PRICE;
@@ -378,24 +378,24 @@
             }
             getClassName() { return ITEM_CLASS; }
             static getClassName() { return ITEM_CLASS; }
-            // Returns false: the game takes one truffle and puts up its own Next button.
+            // Returns false: the game takes one stick and puts up its own Next button.
             useFunction(target) {
                 var c = target || window.pc;
                 window.clearOutput();
                 P(function () { window.clearBust(); });
                 if (!c || P(function () { return c.getClassName(); }, "") !== "PlayerCharacter") {
-                    window.output("The Sett Truffle is meant for you. Better keep it for yourself.");
+                    window.output("The Badger Jerky is meant for you. Better keep it for yourself.");
                     return false;
                 }
                 window.output(eat(c));
                 return false;
             }
         }
-        Object.defineProperty(TnSettTruffle, "name", { value: ITEM_CLASS });
-        new TnSettTruffle();
-        if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnSettTruffle);
-        else if (reg && reg.RegisteredClasses) reg.RegisteredClasses[ITEM_CLASS] = TnSettTruffle;
-        window.TnBadgerItem = TnSettTruffle;
+        Object.defineProperty(TnBadgerJerky, "name", { value: ITEM_CLASS });
+        new TnBadgerJerky();
+        if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnBadgerJerky);
+        else if (reg && reg.RegisteredClasses) reg.RegisteredClasses[ITEM_CLASS] = TnBadgerJerky;
+        window.TnBadgerItem = TnBadgerJerky;
     }
     (function registerItem(tries) {
         if (ensureItem()) { dbg("item ready"); return; }
@@ -513,10 +513,10 @@
         var pc = window.pc;
         var race = P(function () { return pc.race(); }, "?");
         var grit = P(function () { return pc.hasPerk(PERK); }, false);
-        var html = "Jade sells the Sett Truffle (" + PRICE.toLocaleString() + " credits) on Tavros. Eat it from your inventory to become a badger, a few changes at a time: thick grizzled silver-gray fur with white stripes, white-streaked black hair, small black eyes, round badger ears, then a black-and-white badger muzzle, clawed arms, flat-footed badger legs and a short, fluffy tail. With the full look, the game calls you a <b>badger</b>." +
-            "\n\nOnce you have the muzzle, a truffle can give you <b>Badger’s Grit</b>, which unlocks <b>Badger Fury</b> in combat (" + ENERGY + " energy): two claw swipes, three when you’re below half health. It needs TN_CombatHooks.mod. Late truffles also shed horns, antennae and gills." +
+        var html = "Jade sells Badger Jerky (" + PRICE.toLocaleString() + " credits, a food item) on Tavros. Eat it from your inventory to become a badger, a few changes at a time: thick grizzled silver-gray fur with white stripes, white-streaked black hair, small black eyes, round badger ears, then a black-and-white badger muzzle, clawed arms, flat-footed badger legs and a short, fluffy tail. With the full look, the game calls you a <b>badger</b>." +
+            "\n\nOnce you have the muzzle, a stick can give you <b>Badger’s Grit</b>, which unlocks <b>Badger Fury</b> in combat (" + ENERGY + " energy): two claw swipes, three when you’re below half health. It needs TN_CombatHooks.mod. Later sticks also shed horns, antennae and gills." +
             "\n\n<b>Shed wings: " + (settings.shedWings ? "On" : "Off") + "</b>\n" +
-            (settings.shedWings ? "Late truffles shed your wings, like a real badger." : "The truffle leaves your wings alone.") +
+            (settings.shedWings ? "Later sticks shed your wings, like a real badger." : "The jerky leaves your wings alone.") +
             "\n\nSteele right now: " + race + (grit ? ", has Badger’s Grit." : ".") +
             "\nBadger Fury button: " + (abilityDone ? "ready" : "not loaded (TN_CombatHooks.mod missing?)") + ".";
         html += '<button type="button" data-mod-act="wings">Shed wings: ' + (settings.shedWings ? "On" : "Off") + "</button>";
@@ -528,7 +528,7 @@
             id: MOD_ID,
             name: NAME,
             author: "TN",
-            description: "Jade's Sett Truffle: a badger transformation using the game's own badger parts, plus Badger's Grit and Badger Fury.",
+            description: "Jade's Badger Jerky: a badger transformation using the game's own badger parts, plus Badger's Grit and Badger Fury.",
             supportsToggle: true,
             getHtml: pageHtml,
             onAct: function (act) {
