@@ -85,7 +85,8 @@ Each crew lover’s own menu gets a **Harvest?** button, in the first free spot:
 
 - **Sample** (free, needs a cock): a large cum bubble. **To Freezer** or **Keep It**.
 - **Eggs** (4,000 for the kit, needs a womb, not pregnant, and a freezer with space): 6 to 12 eggs
-  straight into the freezer, about two and a half hours. The two slyverens get **Egg** instead (see
+  straight into the freezer, about two and a half hours. Next takes you back to where you were. The
+  two slyverens get **Egg** instead (see
   below).
 
 Who counts as a lover: crew Steele has had sex with or is dating, going by the game’s own flags

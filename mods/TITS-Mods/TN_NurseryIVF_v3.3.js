@@ -1447,7 +1447,7 @@
             P(function () { processTime(130); });
             storeEggs(k, 1);
             P(function () { AddLogEvent(nm + " laid an egg for the Tavros nursery freezer.", "passive"); });
-            addButton(0, "Next", function () { harvestBack(k); });
+            addButton(0, "Next", function () { P(mainGameMenu); }); // Nest: back to where you were, not their menu
             return;
         }
         output(parse(para(
@@ -1458,7 +1458,7 @@
         P(function () { processTime(150); });
         storeEggs(k, n);
         P(function () { AddLogEvent(nm + " gave " + n + " eggs to the Tavros nursery freezer.", "passive"); });
-        addButton(0, "Next", function () { harvestBack(k); });
+        addButton(0, "Next", function () { P(mainGameMenu); }); // Nest: back to where you were, not their menu
     }
 
     /* ---------- Dr. Lessau (Uveto): gene editing babies already on the way ---------- */
