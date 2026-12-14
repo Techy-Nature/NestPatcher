@@ -71,6 +71,10 @@
     var ROOM_CORRIDOR = "KALAS.TAVROS.NURSERYE6";
     var ROOM_BIO = "KALAS.TAVROS.NURSERYE8";
     var ROOM_GLADE = "INGNAM.TARKUS.290";
+    // Nest's ask: slyveren eggs grow in a womb or in an egg incubator on the nursery's Specialist Deck.
+    // Same timeline as the slyverens' own eggs in Snake Collars: 14 days growing, then 14 days to hatch.
+    var EGG_GROW = 14 * DAY, EGG_INCUBATE = 14 * DAY;
+    var ROOM_SPECIAL = "KALAS.TAVROS.NURSERYI18";
     var NO_CARRY = ["BESS", "GIANNA", "GOOARMOR", "VARMINTPET", "ZEROPLUS"]; // robots, AI, armour and pets
 
     /* ---------- Helpers ---------- */
@@ -131,6 +135,8 @@
     // The Blue Viper (Snake Collars mod) has no character record of her own, so she gets a small
     // stand-in. Nest's ask: she counts as a crew lover while she's aboard.
     var BV = "BLUEVIPER";
+    // The two collared slyverens lay one fist-sized egg a month; the pill only brings it on sooner.
+    function isSly(k) { return k === BV || k === "SLYV"; }
     function bvAboard() { return P(function () { return Number(flags.TN_VIPER_BOUGHT) === 1 && Number(flags.TN_VIPER_CREW) === 1; }, false); }
     function bvChar() {
         return {
@@ -235,12 +241,16 @@
     function storeEggs(who, n) {
         if (freeSpaces() <= 0) return false;
         var a = stored();
-        a.push({ t: "e", who: who, name: nameOf(who), race: raceOf(who), n: n, ts: now() });
+        if (isSly(who)) {
+            for (var i = 0; i < a.length; i++) if (a[i].t === "e" && a[i].sly && a[i].who === who) { a[i].n += n; saveStore(a); return true; }
+            a.push({ t: "e", sly: true, who: who, name: nameOf(who), race: raceOf(who), n: n, ts: now() });
+        } else a.push({ t: "e", who: who, name: nameOf(who), race: raceOf(who), n: n, ts: now() });
         saveStore(a);
         return true;
     }
     function removeEntry(i) { var a = stored(); a.splice(i, 1); saveStore(a); }
     function entryLabel(e) {
+        if (e.t === "e" && e.sly) return e.name + "’s " + (e.n > 1 ? "eggs x" + e.n : "egg") + " (fist-sized)";
         if (e.t === "e") return (e.who === "PC" ? "Your eggs" : e.name + "’s eggs") + " x" + e.n;
         var b = BUBBLES[e.cls];
         return cap((b ? b[3] + " " : "") + "bubble") + " (" + (e.owner ? "from " + ownerLabel(e.owner) : "your own") + ")" + (e.n > 1 ? " x" + e.n : "");
@@ -291,6 +301,7 @@
             var c = ch(k), h = P(function () { return pm().f.findHandler(c.impregnationType); }, null);
             if (h && typeof h._pregnancyChildRace === "number") return h._pregnancyChildRace;
             var nm = "TYPE_" + String(raceOf(k)).toUpperCase().replace(/[^A-Z]/g, "");
+            if (nm === "TYPE_SLYVEREN" && typeof G.TYPE_NAGA === "number") return G.TYPE_NAGA; // as Snake Collars files them
             return typeof G[nm] === "number" ? G[nm] : undefined;
         };
         var r = tryKey(key);
@@ -367,9 +378,9 @@
     /* ---------- Lovers' pregnancies (off-screen) ---------- */
     function lovers() { return jget("TN_NIVF_LOVERS", {}); }
     function saveLovers(o) { jset("TN_NIVF_LOVERS", o); }
-    function loverConceive(key, n, info) {
+    function loverConceive(key, n, info, term) {
         var o = lovers();
-        o[key] = { s: now(), t: settings.termDays * DAY, n: n, info: info, told: 0 };
+        o[key] = { s: now(), t: term || settings.termDays * DAY, n: n, info: info, told: 0 };
         saveLovers(o);
         dbg(key + " is carrying " + n + ".");
     }
@@ -377,9 +388,15 @@
         var o = lovers(), changed = false, t = now();
         Object.keys(o).forEach(function (k) {
             var p = o[k];
-            if (!p.told && t - p.s >= 14 * DAY) {
+            if (!p.told && !p.info.egg && t - p.s >= 14 * DAY) {
                 p.told = 1; changed = true;
                 P(function () { AddLogEvent(nameOf(k) + "’s IVF pregnancy has taken. " + (p.n > 1 ? p.n + " heartbeats" : "One heartbeat") + ", strong and steady.", "passive"); });
+            }
+            if (t >= p.s + p.t && p.info.egg) {
+                incubate(p.n, p.info, Math.min(t, p.s + p.t));
+                P(function () { AddLogEvent(nameOf(k) + " has laid " + whose(p.info) + " " + eggWord(p.n) + ". The incubator on the Tavros nursery’s Specialist Deck has " + (p.n > 1 ? "them" : "it") + " now.", "good"); });
+                delete o[k]; changed = true;
+                return;
             }
             if (t >= p.s + p.t) {
                 var added = addKids(p.n, p.info, Math.min(t, p.s + p.t));
@@ -389,6 +406,43 @@
             }
         });
         if (changed) saveLovers(o);
+    }
+
+    /* ---------- Egg incubator (Specialist Deck) ---------- */
+    function eggWord(n) { return n === 1 ? "egg" : n === 2 ? "two eggs" : n + " eggs"; }
+    function incubator() { return jget("TN_NIVF_INCUB", []); }
+    function saveIncubator(a) { jset("TN_NIVF_INCUB", a.length ? a : undefined); }
+    // An egg straight from the lab grows and hatches here (28 days); one laid by a carrier only hatches (14 days).
+    function incubate(n, info, start, len) {
+        var a = incubator();
+        a.push({ s: start || now(), t: len || EGG_INCUBATE, n: n, info: info });
+        saveIncubator(a);
+        dbg("incubator: " + n + " egg(s) in.");
+    }
+    function incubTick() {
+        var a = incubator(), t = now(), keep = [];
+        a.forEach(function (e) {
+            if (t < e.s + e.t) { keep.push(e); return; }
+            var added = addKids(e.n, e.info, Math.min(t, e.s + e.t));
+            P(function () { AddLogEvent(cap(whose(e.info)) + " " + eggWord(e.n) + " hatched in the Tavros nursery’s incubator! " + cap(babyWord(e.n, e.info.lastGirls || 0)) + ", and Briget’s staff have " + (e.n > 1 ? "them" : "the little one") + " in hand.", "good"); });
+            dbg("incubator hatched " + added + ".");
+        });
+        if (keep.length !== a.length) saveIncubator(keep);
+    }
+    function incubatorHere() {
+        output(parse("\n\nOne of the modular chambers has been set up as an egg incubator: a warm, misty glass cabinet with racks of padded cradles, kept at just the right heat and humidity for eggs to grow and hatch." + (incubator().length ? " Its little screen shows " + incubator().reduce(function (s, e) { return s + e.n; }, 0) + " egg" + (incubator().reduce(function (s, e) { return s + e.n; }, 0) > 1 ? "s" : "") + " inside." : " It’s empty for now.")));
+        addButton(1, "Incubator", incubatorMenu, "Egg Incubator", "See the eggs growing in the incubator.");
+    }
+    function incubatorMenu() {
+        clearOutput(); clearMenu();
+        P(function () { showName("EGG\nINCUBATOR"); });
+        P(function () { author("TN"); });
+        var a = incubator(), t = now();
+        output(parse(a.length ? "A specialist nurse-droid turns each egg a quarter turn as you watch, then reads you the screen:\n\n" + a.map(function (e) {
+            var left = Math.max(1, Math.ceil((e.s + e.t - t) / DAY));
+            return "• " + cap(whose(e.info)) + " " + eggWord(e.n) + ": hatching in about " + left + " day" + (left > 1 ? "s" : "") + ".";
+        }).join("\n") : "The incubator is empty. A slyveren egg from the nursery lab, or one laid by its carrier, can grow and hatch here."));
+        addButton(14, "Back", function () { P(mainGameMenu); });
     }
 
     /* ---------- Steele's pregnancy (a real game pregnancy) ---------- */
@@ -441,10 +495,10 @@
         var d = mother.pregnancyData[slot], inf = pcInfo() || { mom: "PC", dad: "PC", carrier: "PC" };
         var n = Number(d.pregnancyQuantity) || inf.n || 1;
         inf.carrier = "PC";
-        addKids(n, inf, now());
+        if (inf.egg) incubate(n, inf); else addKids(n, inf, now());
         P(function () { mother.bellyRatingMod -= d.pregnancyBellyRatingContribution; });
         P(function () { d.reset(); });
-        jset("TN_NIVF_PC_LAST", { n: n, girls: inf.lastGirls || 0, mom: inf.mom, dad: inf.dad });
+        jset("TN_NIVF_PC_LAST", { n: n, girls: inf.lastGirls || 0, mom: inf.mom, dad: inf.dad, egg: !!inf.egg });
         jset("TN_NIVF_PC", undefined);
         var queued = P(function () {
             if (!window.EventFunctorMap || !window.EventFunctorMap.has(BIRTH_EVENT)) return false;
@@ -452,7 +506,8 @@
             if (!q.hasEvent(BIRTH_EVENT)) q.addEvent(BIRTH_EVENT);
             return true;
         }, false);
-        if (!queued) P(function () { AddLogEvent("You gave birth to " + whose(inf) + " " + babyWord(n, inf.lastGirls || 0) + "! The Tavros nursery has them now.", "good"); });
+        if (!queued && inf.egg) P(function () { AddLogEvent("You laid " + whose(inf) + " " + eggWord(n) + "! The incubator on the Tavros nursery’s Specialist Deck has " + (n > 1 ? "them" : "it") + " now.", "good"); });
+        else if (!queued) P(function () { AddLogEvent("You gave birth to " + whose(inf) + " " + babyWord(n, inf.lastGirls || 0) + "! The Tavros nursery has them now.", "good"); });
     }
     function birthScene() {
         clearMenu(); clearOutput();
@@ -461,6 +516,16 @@
         var l = jget("TN_NIVF_PC_LAST", { n: 1, girls: 0 });
         var other = l.mom === "PC" ? l.dad : l.mom;
         var w = babyWord(l.n, l.girls);
+        if (l.egg) {
+            output(parse(para(
+                "A deep, rolling pressure low in your belly stops you in your tracks. The " + (l.n > 1 ? "eggs are" : "egg is") + " ready to come out.",
+                "You get yourself somewhere safe and call the Tavros nursery’s emergency line. It’s slow, stretching work, but their staff talk you through every push, and at last " + (l.n > 1 ? "the eggs lie" : "a smooth, fist-sized egg lies") + " in your hands, warm and leathery and faintly moving inside.",
+                bothOthers(l) ? "You carried " + pairName(l) + "’s " + (l.n > 1 ? "eggs" : "egg") + " this far, and you’ll be the one looking out for what hatches." : "",
+                "A nursery transport takes " + (l.n > 1 ? "them" : "it") + " to the incubator on the Specialist Deck. About two weeks from now, " + (l.n > 1 ? "they’ll" : "it’ll") + " hatch."
+            )));
+            addButton(0, "Next", function () { P(mainGameMenu); });
+            return;
+        }
         output(parse(para(
             "A deep, rolling ache low in your belly stops you in your tracks. Then another, closer than the last. Your water breaks a moment later, and there’s no more wondering.",
             "You get yourself somewhere safe and call the Tavros nursery’s emergency line. Their medical staff stay with you every step of the way, and the next few hours are a blur of breathing and pushing and swearing.",
@@ -520,12 +585,12 @@
         return (handler = h);
     }
     // Put n embryos (or an insemination that took) into Steele with this mod's pregnancy.
-    function pcImplant(n, info) {
+    function pcImplant(n, info, term) {
         var h = ensureHandler();
         if (!h) return false;
         var slot = pcSlotFree();
         if (slot < 0) return false;
-        h._basePregnancyIncubationTime = settings.termDays * DAY;
+        h._basePregnancyIncubationTime = term || settings.termDays * DAY;
         info.n = n; info.carrier = "PC";
         jset("TN_NIVF_PC", info);
         var father = info.dad === "PC" || !ch(info.dad) ? pc : ch(info.dad);
@@ -979,6 +1044,7 @@
         bStart();
         var pv = prevf();
         if (!pv) { home(); return; }
+        if (isSly(pv.who)) { slyLay(pv); return; }
         var n = 6 + rnd(7);
         jset("TN_NIVF_PREVF", undefined);
         jset("TN_NIVF_FRESH", { who: pv.who, n: n, day: P(function () { return days; }, 0) });
@@ -997,6 +1063,29 @@
         }, "Freeze Them", "Put them in the Tavros nursery freezer.");
         else addDisabledButton(0, "Freeze Them", "Freeze Them", hasFreezer() ? "The nursery freezer is full." : "The Tavros nursery has no freezer yet. Briget can install one.");
         addButton(1, "Embryos", embryoStart, "Embryos", "Fertilize them now.");
+        addButton(14, "Back", home);
+    }
+    // Nest's ask: a slyveren passes her unfertilized egg every month anyway. PreVF just brings it
+    // on in two hours, and the lab catches it and flash-freezes it. No ExtraVF, no needle.
+    function slyLay(pv) {
+        var nm = nameOf(pv.who);
+        jset("TN_NIVF_PREVF", undefined);
+        jset("TN_NIVF_FRESH", { who: pv.who, n: 1, sly: true, day: P(function () { return days; }, 0) });
+        output(parse(para(
+            nm + " is coiled restlessly on the exam table by the time the two hours are up, tail curling and uncurling, scales flushed a deeper blue along her belly. " + say("It’s coming,") + " she hisses. " + say("Same as every month, only sooner."),
+            "There’s no second pill and no needle. " + D() + " lays out a warm, padded tray and simply waits with her while she bears down. A few slow, rippling minutes later " + nm + " passes a smooth, leathery egg about the size of a fist, and " + D() + " catches it as gently as a newborn.",
+            say("One perfect egg,") + " " + D() + " says. " + say("Unfertilized, so it’ll keep beautifully on ice. Shall we freeze it?")
+        )));
+        P(function () { processTime(20); });
+        clearMenu();
+        if (hasFreezer() && freeSpaces() > 0) addButton(0, "Freeze It", function () {
+            var fr = fresh(); storeEggs(fr.who, fr.n); jset("TN_NIVF_FRESH", undefined);
+            bStart();
+            output(parse(doc === "TIKA" ? "Tika whisks the egg over to the freezer, flash-freezes it in a puff of frost and tucks it into a padded cradle. " + say("All snug and cold!") : D() + " flash-freezes the egg in a cryo carrier. " + say("It’ll be in the nursery freezer this afternoon.")));
+            next(home);
+        }, "Freeze It", "Flash-freeze the egg in the Tavros nursery freezer.");
+        else addDisabledButton(0, "Freeze It", "Freeze It", hasFreezer() ? "The nursery freezer is full." : "The Tavros nursery has no freezer yet. Briget can install one.");
+        addButton(1, "Embryos", embryoStart, "Embryos", "Baste it with a sample now.");
         addButton(14, "Back", home);
     }
     function freshOK() { var fr = fresh(); return fr && fr.day === P(function () { return days; }, 0) ? fr : null; }
@@ -1034,10 +1123,10 @@
         output(parse(line("eggsFirst")));
         var opts = [];
         var fr = freshOK();
-        if (fr) opts.push({ fresh: true, who: fr.who, n: fr.n });
-        stored().forEach(function (e, i) { if (e.t === "e") opts.push({ frz: i, who: e.who, n: e.n }); });
+        if (fr) opts.push({ fresh: true, who: fr.who, n: fr.n, sly: !!fr.sly });
+        stored().forEach(function (e, i) { if (e.t === "e") opts.push({ frz: i, who: e.who, n: e.n, sly: !!e.sly }); });
         if (!opts.length) { output("\n\n" + line("noEggs")); next(home); return; }
-        listMenu(opts, function (o) { return (o.who === "PC" ? "Your eggs" : nameOf(o.who) + "’s eggs") + (o.fresh ? " (fresh)" : " (frozen)"); }, function (o) { sess.eggs = o; embryoSeed(); }, home);
+        listMenu(opts, function (o) { return (o.who === "PC" ? "Your eggs" : nameOf(o.who) + (o.sly ? (o.n > 1 ? "’s eggs" : "’s egg") : "’s eggs")) + (o.fresh ? " (fresh)" : " (frozen)"); }, function (o) { sess.eggs = o; embryoSeed(); }, home);
     }
     function embryoSeed() {
         bStart();
@@ -1058,9 +1147,12 @@
         // She goes near the top so a long crew list can't push her off the menu.
         if (brigetMet()) opts.push("BRIGET");
         freeLoverWombs().forEach(function (k) { opts.push(k); });
-        if (!opts.length) { output("\n\nNobody has a free womb right now."); next(home); return; }
+        if (!opts.length && !(sess.eggs && sess.eggs.sly)) { output("\n\nNobody has a free womb right now."); next(home); return; }
         var go = function (k) { return function () { sess.carrier = k; embryoCount(); }; };
+        // Nest's ask: a slyveren egg can grow in a womb or in the egg incubator on the Specialist Deck.
+        if (sess.eggs && sess.eggs.sly) opts.unshift("INCUBATOR");
         choiceMenu(opts.map(function (k) {
+            if (k === "INCUBATOR") return { l: "Incubator", fn: go(k), tip: "The egg incubator on the nursery’s Specialist Deck keeps the egg warm and humid until it hatches, about four weeks." };
             if (k === "PC") return pcSlotFree() < 0 ? { l: "You", tip: "You’re already pregnant." } : { l: "You", fn: go(k) };
             if (k === "BRIGET") return npcPregnant(k) ? { l: "Briget", tip: "She’s already with child." } : { l: "Briget", fn: go(k), tip: "The nursery’s matron has offered to carry for you." };
             return { l: nameOf(k), fn: go(k) };
@@ -1068,7 +1160,9 @@
     }
     function embryoCount() {
         bStart();
-        output(parse(say("How many embryos should I transfer? One is the safe choice, but I can do up to three.")));
+        output(parse(sess.eggs && sess.eggs.sly
+            ? say(sess.carrier === "INCUBATOR" ? "How many eggs go in the incubator? Each one is its own baby." : "How many eggs? They’re about the size of a fist, so one is plenty, but I can do up to three.")
+            : say("How many embryos should I transfer? One is the safe choice, but I can do up to three.")));
         clearMenu();
         [1, 2, 3].forEach(function (n, i) { addButton(i, n === 1 ? "One" : n === 2 ? "Two" : "Three", function () { sess.n = Math.min(n, sess.eggs.n); embryoReview(); }); });
         addButton(14, "Back", embryoCarrier);
@@ -1085,13 +1179,13 @@
         var mom = sess.eggs.who, dad = sess.dad;
         output(parse(para(
             D() + " reads it back to you:",
-            "<b>Eggs:</b> " + (mom === "PC" ? "yours" : nameOf(mom) + "’s") + ". <b>Seed:</b> " + (dad === "PC" ? "yours" : ownerLabel(srcOwner(sess.seed)) + "’s") + ". <b>Carrier:</b> " + (sess.carrier === "PC" ? "you" : nameOf(sess.carrier)) + ". <b>Embryos:</b> " + sess.n + ".",
+            "<b>Eggs:</b> " + (mom === "PC" ? "yours" : nameOf(mom) + "’s") + ". <b>Seed:</b> " + (dad === "PC" ? "yours" : ownerLabel(srcOwner(sess.seed)) + "’s") + ". <b>Carrier:</b> " + (sess.carrier === "PC" ? "you" : sess.carrier === "INCUBATOR" ? "the egg incubator" : nameOf(sess.carrier)) + ". <b>" + (sess.eggs.sly ? "Eggs" : "Embryos") + ":</b> " + sess.n + ".",
             "<b>Gene tailoring:</b> " + tailorText(sess.tailor),
             "<b>Cost:</b> " + money(cost()) + "."
         )));
         clearMenu();
         if (credits() < cost()) addDisabledButton(0, "Transfer", "Transfer", "You can’t afford " + money(cost()) + ".");
-        else addButton(0, "Transfer", embryoDo, "Transfer", "Fertilize the eggs and transfer the embryos.");
+        else addButton(0, "Transfer", embryoDo, "Transfer", sess.eggs.sly ? "Baste the eggs with the sample and send them on." : "Fertilize the eggs and transfer the embryos.");
         if (atLab()) addDisabledButton(1, "Gene Tailor", "Gene Tailor", "Dr. Rewell tailors embryos at Bianca’s clinic, or Dr. Lessau on Uveto can edit the babies once they’re on the way.");
         else addButton(1, sess.tailor ? "Tailoring" : "Gene Tailor", function () { tailorMenu(rewellCtx()); }, "Gene Tailoring", "Have Dr. Rewell tailor the embryos, the way he did for you. " + money(TAILOR_COST) + ".");
         if (sess.tailor) addButton(2, "No Tailoring", function () { sess.tailor = null; embryoReview(); });
@@ -1146,6 +1240,7 @@
         bStart();
         var mom = sess.eggs.who, dad = sess.dad;
         var info = { mom: mom, dad: dad, carrier: sess.carrier, tailor: sess.tailor, how: "ivf" };
+        if (sess.eggs.sly) info.egg = true;
         // Use up the eggs and the seed.
         if (sess.eggs.fresh) jset("TN_NIVF_FRESH", undefined);
         else {
@@ -1161,9 +1256,25 @@
         }
         pay(cost());
         var ok;
-        if (sess.carrier === "PC") ok = pcImplant(sess.n, info);
-        else { loverConceive(sess.carrier, sess.n, info); ok = true; }
+        if (sess.carrier === "INCUBATOR") { incubate(sess.n, info, now(), EGG_GROW + EGG_INCUBATE); ok = true; }
+        else if (sess.carrier === "PC") ok = pcImplant(sess.n, info, info.egg ? EGG_GROW : 0);
+        else { loverConceive(sess.carrier, sess.n, info, info.egg ? EGG_GROW : 0); ok = true; }
         var you = sess.carrier === "PC";
+        if (info.egg) {
+            var many = sess.n > 1;
+            output(parse(para(
+                sess.carrier === "BRIGET" && !atLab() ? "Briget came up from the nursery for this, and she settles in with a calm, practiced smile, as if she does this every week." : "",
+                (sess.tailor ? "Dr. Rewell tailors the sample first, humming over the gene sequencer. Then " : "") + D() + " warms the " + (many ? "eggs" : "egg") + " in a shallow bath until the leathery shell" + (many ? "s soften" : " softens") + ", then bastes " + (many ? "each one" : "it") + " slowly with the thawed sample, turning " + (many ? "them" : "it") + " under a warm lamp until the shell" + (many ? "s have" : " has") + " drunk it all in.",
+                sess.carrier === "INCUBATOR"
+                    ? "A nursery courier carries the " + (many ? "eggs" : "egg") + " down to the Specialist Deck in a padded, heated case, where a nurse-droid settles " + (many ? "them" : "it") + " into the incubator. About four weeks from now, " + (many ? "they’ll" : "it’ll") + " hatch."
+                    : (you ? "You" : nameOf(sess.carrier)) + " lie" + (you ? "" : "s") + " back on the exam table for the transfer. It’s slow and stretching for something " + (many ? "that size" : "the size of a fist") + ", but there’s plenty of warm lubricant, a soft guide and " + line("transfer") + ". In about two weeks " + (many ? "the eggs" : "the egg") + " will be ready to lay, and then " + (many ? "they" : "it") + " go" + (many ? "" : "es") + " to the incubator to hatch.",
+                ok ? say("That’s it,") + " " + D() + " says. " + say("Congratulations, [pc.name].") : "Something goes wrong; " + D() + " frowns at the monitor and apologises. " + say("It didn’t take. Let’s try again another day.")
+            )));
+            if (!ok) P(function () { pc.credits += cost(); });
+            P(function () { processTime(90); });
+            next(home);
+            return;
+        }
         output(parse(para(
             sess.carrier === "BRIGET" && !atLab() ? "Briget came up from the nursery for this, and she settles in with a calm, practiced smile, as if she does this every week." : "",
             sess.tailor ? "Dr. Rewell works at the lab bench for the better part of an hour, humming to himself over the gene sequencer, before he hands a warm little carrier across to Bianca. " + say("There. Every one of them exactly as you asked.") : line("lab"),
@@ -1183,6 +1294,7 @@
             var p = o[k], d = Math.floor((now() - p.s) / DAY) + 1;
             L.push("<b>" + nameOf(k) + ":</b> " + (p.n > 1 ? p.n + " babies" : "one baby") + ", day " + d + " of " + Math.round(p.t / DAY) + ".");
         });
+        incubator().forEach(function (e) { L.push("<b>Incubator:</b> " + whose(e.info) + " " + eggWord(e.n) + ", hatching in about " + Math.max(1, Math.ceil((e.s + e.t - now()) / DAY)) + " days."); });
         L.push("<b>Born through the clinic and nursery so far:</b> " + num("TN_NIVF_KIDS"));
         output(parse(line("pregs") + "\n\n" + L.join("\n")));
         next(home);
@@ -1299,7 +1411,8 @@
         if (can.eggs) {
             if (!hasFreezer()) addDisabledButton(1, "Eggs", "Eggs", "The eggs have to go straight into the nursery freezer, and there isn’t one yet. Briget can install one.");
             else if (freeSpaces() <= 0) addDisabledButton(1, "Eggs", "Eggs", "The nursery freezer is full.");
-            else if (credits() < LAB_IVF_COST) addDisabledButton(1, "Eggs", "Eggs", "You can’t afford the " + money(LAB_IVF_COST) + " PreVF and ExtraVF kit.");
+            else if (credits() < LAB_IVF_COST) addDisabledButton(1, "Eggs", "Eggs", "You can’t afford the " + money(LAB_IVF_COST) + " " + (isSly(k) ? "PreVF pill" : "PreVF and ExtraVF kit") + ".");
+            else if (isSly(k)) addButton(1, "Egg", function () { harvestEggs(k); }, "Egg", money(LAB_IVF_COST) + " for a PreVF pill. She lays her monthly egg in two hours instead of weeks, and it goes to the nursery freezer.");
             else addButton(1, "Eggs", function () { harvestEggs(k); }, "Eggs", money(LAB_IVF_COST) + " for a PreVF and ExtraVF kit. Two hours, then the eggs go to the nursery freezer.");
         }
         addButton(14, "Back", function () { harvestBack(k); });
@@ -1325,6 +1438,18 @@
         clearOutput(); clearMenu();
         var nm = nameOf(k), n = 6 + rnd(7);
         pay(LAB_IVF_COST);
+        if (isSly(k)) {
+            output(parse(para(
+                "You order a PreVF pill through the extranet, and a drone drops it off within the hour. " + nm + " swallows it and coils up beside you to wait. " + say("Saves me a month,") + " she murmurs.",
+                "Two hours later her belly is warm and tight under your palm, and her tail won’t keep still. You lay out a padded towel. With a few slow, rippling pushes she passes a smooth, leathery egg about the size of a fist, unfertilized and perfect.",
+                hired("TIKA") ? "You send it down to the Tavros nursery in a warm case, and Tika calls to say she’s flash-frozen it herself and tucked it into the freezer." : "You pack it into a cryo case and send it off to the Tavros nursery freezer with the next courier."
+            )));
+            P(function () { processTime(130); });
+            storeEggs(k, 1);
+            P(function () { AddLogEvent(nm + " laid an egg for the Tavros nursery freezer.", "passive"); });
+            addButton(0, "Next", function () { harvestBack(k); });
+            return;
+        }
         output(parse(para(
             "You order a PreVF and ExtraVF kit through the extranet, and a drone drops it off within the hour. " + nm + " swallows the PreVF with a little grimace, and settles in to wait with you.",
             "Two hours later " + nm + " is flushed and fidgety, belly warm under your palm. The ExtraVF goes down, the ache melts into a pleasant tingling nothing, and your ship’s autodoc does the extraction with a thin, guided needle while you hold " + nm + "’s hand.",
@@ -1559,6 +1684,16 @@
             };
             glade[MARK] = true;
         }
+        var spec = room(ROOM_SPECIAL);
+        if (spec && !spec[MARK]) {
+            var so = spec.runOnEnter;
+            spec.runOnEnter = function () {
+                var r = typeof so === "function" ? so.apply(this, arguments) : false;
+                if (!r && on()) P(incubatorHere);
+                return r;
+            };
+            spec[MARK] = true;
+        }
         return !!(cor && bio && glade);
     }
 
@@ -1573,9 +1708,11 @@
         L.push("<b>You pregnant (IVF):</b> " + (pcPregnant() ? who(pcInfo()) + ", " + Math.round(pcProgress() * 100) + "% of the way<button data-mod-act=\"pcend\">End Steele’s IVF Pregnancy</button>" : "No"));
         var o = lovers();
         L.push("<b>Lovers pregnant:</b> " + (Object.keys(o).length ? Object.keys(o).map(function (k) { return nameOf(k) + " (" + o[k].n + ")"; }).join(", ") : "None"));
+        var inc = incubator();
+        L.push("<b>Egg incubator</b> (Specialist Deck): " + (inc.length ? inc.map(function (e) { return whose(e.info) + " " + eggWord(e.n); }).join(", ") : "Empty"));
         L.push("<b>Children so far:</b> " + num("TN_NIVF_KIDS"));
         L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for the next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
-        L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"freezer\">Install Freezer</button><button data-mod-act=\"iui\">Install IUI Suite</button><button data-mod-act=\"pcskip\">Steele: Skip 30 Days</button><button data-mod-act=\"lskip\">Lovers: Skip 30 Days</button>");
+        L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"freezer\">Install Freezer</button><button data-mod-act=\"iui\">Install IUI Suite</button><button data-mod-act=\"pcskip\">Steele: Skip 30 Days</button><button data-mod-act=\"lskip\">Lovers and Incubator: Skip 30 Days</button>");
         L.push("Removing this mod? End Steele’s IVF pregnancy first, and take your bubbles out of the freezer.");
         return L.join("\n");
     }
@@ -1596,7 +1733,7 @@
                 if (act === "iui") { setF("TN_NIVF_FREEZERS", Math.max(1, freezers())); setF("TN_NIVF_IUI", 1); }
                 if (act === "pcend") pcEnd();
                 if (act === "pcskip") pcAdvance(30 * DAY);
-                if (act === "lskip") { var o = lovers(); Object.keys(o).forEach(function (k) { o[k].s -= 30 * DAY; }); saveLovers(o); loverTick(); }
+                if (act === "lskip") { var o = lovers(); Object.keys(o).forEach(function (k) { o[k].s -= 30 * DAY; }); saveLovers(o); loverTick(); var ia = incubator(); ia.forEach(function (e) { e.s -= 30 * DAY; }); saveIncubator(ia); incubTick(); }
                 return true;
             }
         });
@@ -1613,7 +1750,8 @@
             embryoDo: embryoDo, tailorMenu: tailorMenu, sess: function () { return sess; }, setSess: function (s) { sess = s; },
             pcImplant: pcImplant, pcPregnant: pcPregnant, pcProgress: pcProgress, pcAdvance: pcAdvance, pcEnd: pcEnd, pcInfo: pcInfo,
             lovers: lovers, loverConceive: loverConceive, loverTick: loverTick, addKids: addKids, hookRooms: hookRooms, hookBianca: hookBianca,
-            ensureHandler: ensureHandler, pageHtml: pageHtml, staffMenu: staffMenu, hireScene: hireScene, sendBack: sendBack, hired: hired, realCrew: realCrew, openShop: openShop, healScene: healScene, hookStaff: hookStaff, isHarvestLover: isHarvestLover, harvestAsk: harvestAsk, curCrew: function () { return curCrew; }, doc: function () { return doc; }, birthScene: birthScene, freeLoverWombs: freeLoverWombs, cockLovers: cockLovers, room: room
+            ensureHandler: ensureHandler, pageHtml: pageHtml, staffMenu: staffMenu, hireScene: hireScene, sendBack: sendBack, hired: hired, realCrew: realCrew, openShop: openShop, healScene: healScene, hookStaff: hookStaff, isHarvestLover: isHarvestLover, harvestAsk: harvestAsk, curCrew: function () { return curCrew; }, doc: function () { return doc; }, birthScene: birthScene, freeLoverWombs: freeLoverWombs, cockLovers: cockLovers, room: room,
+            isSly: isSly, incubator: incubator, incubate: incubate, incubTick: incubTick, incubatorMenu: incubatorMenu, harvestEggs: harvestEggs, embryoCarrier: embryoCarrier, fresh: fresh, entryLabel: entryLabel, pcBirth: pcBirth
         }
     };
 
@@ -1626,7 +1764,7 @@
     setInterval(function () {
         P(hookRooms); P(hookBianca); P(hookStaff); P(hookHarvestMenus);
         if (!handler) P(ensureHandler);
-        if (on()) P(loverTick);
+        if (on()) { P(loverTick); P(incubTick); }
     }, 1000);
     dbg("loaded");
 })();

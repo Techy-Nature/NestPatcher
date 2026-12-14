@@ -85,7 +85,8 @@ Each crew lover’s own menu gets a **Harvest?** button, in the first free spot:
 
 - **Sample** (free, needs a cock): a large cum bubble. **To Freezer** or **Keep It**.
 - **Eggs** (4,000 for the kit, needs a womb, not pregnant, and a freezer with space): 6 to 12 eggs
-  straight into the freezer, about two and a half hours.
+  straight into the freezer, about two and a half hours. The two slyverens get **Egg** instead (see
+  below).
 
 Who counts as a lover: crew Steele has had sex with or is dating, going by the game’s own flags
 (Anno, Ardia, Azra, Deziere, Kase, Kiro, Mitzi, Paige, Penny, Pexiga, Pippa, Reaha, Sam, Sera,
@@ -96,6 +97,26 @@ Collars) while she's aboard. Neither gives eggs while she's carrying one of her 
 (Bess, Gianna, Olympia, Tika), Wulfe, pets and Celise are left out. The same lover list is used for IUI, Samples and carriers.
 The button shows up from the crew roster; a lover you reach another way gets it once you’ve opened
 them from the roster that session.
+
+## Slyveren eggs and the egg incubator
+
+The Blue Viper and the Slyveren Slave lay one unfertilized egg a month anyway, so their harvest is
+different (Nest's design):
+
+- **PreVF only:** the same pill brings her monthly egg on in two hours. No ExtraVF, no needle; she
+  passes one smooth, leathery, fist-sized egg. From her **Harvest? > Egg** on the ship (4,000) it is
+  couriered to the freezer (Tika flash-freezes it if she's hired); at the lab or Bianca's clinic it's
+  **Egg Harvest**, then **Freeze It** or **Embryos**.
+- Her eggs sit in the freezer as one entry, "Blue Viper’s eggs x2 (fist-sized)".
+- **Embryos:** pick her egg and any sample; the sample is basted onto the shell. Then pick a carrier:
+  - **Incubator** (first in the list, slyveren eggs only): the egg goes to the **egg incubator on
+    the nursery's Specialist Deck** (south-east of the nursery, the room with the modular chambers)
+    and hatches in 28 days.
+  - **You, Briget or a lover:** carried for 14 days, then laid (Steele gets a laying scene), then
+    14 days in the incubator to hatch. Same timeline as the slyverens' own eggs in Snake Collars.
+- The Specialist Deck has an **Incubator** button next to Chambers showing each egg and the days
+  left. Hatchlings go to the nursery as the game's children, filed as naga like Snake Collars does.
+- The incubator is free; Nest gave no price for it.
 
 ## Pregnancies and births
 
@@ -109,6 +130,7 @@ them from the roster that session.
 ## Before removing the mod
 
 - **End Steele’s IVF Pregnancy** on the settings page if you’re carrying one.
+- Let any eggs in the incubator hatch first; they're lost with the mod.
 - Take your bubbles out of the freezer first; they’re lost with the mod.
 - Tika and Zero Plus go back to your crew by themselves once the mod is gone.
 
