@@ -83,7 +83,7 @@ Dane or Syri) can’t be edited, because the game writes those births itself.
 
 Each crew lover’s own menu gets a **Harvest?** button, in the first free spot:
 
-- **Sample** (free, needs a cock): a large cum bubble. **To Freezer** or **Keep It**.
+- **Sample** (free, needs a cock): a large cum bubble. **To Freezer** or **Keep It**. Either way you end up back where you were.
 - **Eggs** (4,000 for the kit, needs a womb, not pregnant, and a freezer with space): 6 to 12 eggs
   straight into the freezer, about two and a half hours. Next takes you back to where you were. The
   two slyverens get **Egg** instead (see

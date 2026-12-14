@@ -1421,7 +1421,7 @@
     function harvestSeed(k) {
         clearOutput(); clearMenu();
         var it = makeBubble("LargeCumBubble", k), nm = nameOf(k);
-        if (!it) { output("The bubble won’t seal. Maybe another time."); addButton(0, "Next", function () { harvestBack(k); }); return; }
+        if (!it) { output("The bubble won’t seal. Maybe another time."); addButton(0, "Next", function () { P(mainGameMenu); }); return; }
         output(parse(para(
             "You pass " + nm + " an empty collection bubble from the medbay. " + nm + " grins and takes it somewhere private, though not so private that you miss the noises.",
             "A while later " + nm + " comes back and presses a warm, heavy, sealed bubble into your hands, labelled in a hurried scrawl."
@@ -1430,7 +1430,7 @@
         if (hasFreezer() && freeSpaces() > 0) addButton(0, "To Freezer", function () {
             P(function () { pc.inventory.insertItem(it); }); storeBubble(it);
             clearOutput(); output(parse("You seal the bubble into a cold-pack and send it off to the Tavros nursery with the next courier. Briget’s staff will put it in the freezer."));
-            clearMenu(); addButton(0, "Next", function () { harvestBack(k); });
+            clearMenu(); addButton(0, "Next", function () { P(mainGameMenu); });
         }, "To Freezer", "Courier it to the nursery freezer.");
         addButton(1, "Keep It", function () { clearOutput(); P(function () { quickLoot(it); }); }, "Keep It", "Keep the bubble with you.");
     }
