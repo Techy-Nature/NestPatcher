@@ -23,8 +23,8 @@ was done to you, so you will unto others. Checked against TiTS 0.9.169.
 2. **Bio-Sciences room**:
    - **Freezer**: store cum bubbles (yours and your lovers’, whole stacks, owner kept) and take them
      back out. Eggs from Bianca’s clinic are listed here too, and you can discard a batch.
-   - **IUI**: pick a sample (carried or frozen) and who carries it. You can carry a lover’s sample,
-     and a lover with a womb can carry yours. Steele needs a free womb and some fertility (birth
+   - **IUI**: pick a sample (carried or frozen) and who carries it: you, or any crew lover with a
+     free womb except the sample’s own owner. A lover’s sample can go into another lover. Steele needs a free womb and some fertility (birth
      control or Sterilex stops it). Chance: 45% + 10% per point of fertility (lovers 60%), plus
      0/5/10/15% for a small/medium/large/huge bubble, at most 90%. If the father has his own game
      pregnancy (Kase, Sera...), or Anno, Dane or Syri from our mods (Ausar), that’s what you get.
@@ -43,8 +43,12 @@ branches. **Dead Roots** digs out the **Cordless Freezer** (key item). Once only
 - **Samples** (free): Bianca collects a large cum bubble from you or a crew lover with a cock. Keep
   it or send it to the freezer.
 - **Embryos** (5,000): eggs (fresh or frozen) + seed (a bubble you carry or one in the freezer) +
-  carrier (you or a crew lover with a free womb) + 1 to 3 embryos. Steele is always one of the two
-  genetic parents. The transfer always takes.
+  carrier + 1 to 3 embryos. The transfer always takes.
+  - **Mix and match:** any lover’s eggs can go with any lover’s sample, so two of your lovers (Dane
+    and Anno, say) can have their own kids. Steele carries them or Briget does, and stays their
+    guardian. The babies carry both parents’ names, and the birth scene and log say whose they are.
+  - **Carriers:** you, **Briget** (once you’ve met her, whenever she isn’t already with child; she
+    comes up from the nursery for it), or a crew lover with a free womb.
 - **Gene Tailor** (+25,000): Dr. Rewell, who designed you with Victor, does the same for your
   children. Sex (nature, all girls, all boys, intersex, half and half), race (mother’s side,
   father’s side, a mix), eye colour, hair colour, skin tone (either parent’s or a list).
@@ -56,20 +60,46 @@ Once the freezer is in, the Bio-Sciences room shows **Hire Tika** and **Hire Zer
 of them is on your crew. A hired one leaves the ship and works in the lab; her button there opens
 her menu. **To the Ship** (in her menu) puts her back on your crew.
 
-- **Tika:** Egg Harvest (PreVF, two hours, then ExtraVF, same 8,000), Embryos (your frozen eggs and
-  samples into Steele or a crew lover, 5,000), Heal, and a Shop with Healing Poultice, First Aid
-  Fuchsia and Immuno Booster. Gene tailoring stays with Dr. Rewell at Bianca’s clinic.
+- **Tika:** Egg Harvest (PreVF, two hours, then ExtraVF, 4,000), Embryos (your frozen eggs and
+  samples into Steele, Briget or a crew lover, 2,000), Heal, and a Shop with Healing Poultice, First Aid
+  Fuchsia and Immuno Booster. Gene tailoring is with Dr. Rewell at Bianca’s clinic, or Dr. Lessau
+  on Uveto (below).
 - **Zero Plus:** Samples (yours or a lover’s, straight into the freezer), Heal, and a Shop with
   Sterilex, Bubble Buddy, Fertite+ and Virine.
 - Both use the same freezer, and both show **Pregnancies**.
 - While hired, Tika isn’t on the ship or Tarkus and Zero Plus isn’t at Sabrae. Nothing in the
   save changes; send them back (or remove the mod) and they’re crew again as before.
 
+## Dr. Lessau (Uveto): gene editing babies on the way
+
+Dr. Lessau’s menu in his Uveto lab gets a **Gene Edit** button (15,000). It lists the babies you
+have on the way through this mod’s IVF (yours, Briget’s and each crew lover’s), and edits them in utero the
+way Victor once had done for you: sex, which side’s race, eyes, hair and skin. He stays on Uveto;
+for a lover he sends the injector to the Tavros nursery. Babies already edited, by him or by
+Dr. Rewell, show greyed out. A pregnancy from a lover’s own game pregnancy type (an IUI with Anno,
+Dane or Syri) can’t be edited, because the game writes those births itself.
+
+## Harvest? (crew lovers’ menus)
+
+Each crew lover’s own menu gets a **Harvest?** button, in the first free spot:
+
+- **Sample** (free, needs a cock): a large cum bubble. **To Freezer** or **Keep It**.
+- **Eggs** (4,000 for the kit, needs a womb, not pregnant, and a freezer with space): 6 to 12 eggs
+  straight into the freezer, about two and a half hours.
+
+Who counts as a lover: crew Steele has had sex with or is dating, going by the game’s own flags
+(Anno, Ardia, Azra, Deziere, Kase, Kiro, Mitzi, Paige, Penny, Pexiga, Pippa, Reaha, Sam, Sera,
+Shekka, Syri, Yammi, Amber, Eitan, Feruze, Paulette, Ramis, Shelly, Zero Plus, Ysolte, and anyone
+else the game counts as sexed). Robots and AIs (Bess, Gianna, Olympia, Tika), Wulfe, pets, Celise
+and the Slyveren slave are left out. The same lover list is used for IUI, Samples and carriers.
+The button shows up from the crew roster; a lover you reach another way gets it once you’ve opened
+them from the roster that session.
+
 ## Pregnancies and births
 
 - **Steele** gets a real game pregnancy (`TNIVFPregnancy`): belly, log lines at each stage, a birth
   scene, babies to the nursery. An IUI that used a lover’s own game pregnancy runs as that one.
-- **Lovers** carry off-screen: a log line when it takes, another at the birth.
+- **Lovers and Briget** carry off-screen: a log line when it takes, another at the birth.
 - Babies are the game’s own nursery child records (one per baby, the other parent’s name on it),
   with any tailoring applied.
 - Term: 180 days by default (TN Mod Settings > Nursery IVF, 90/120/180/270).
@@ -80,5 +110,6 @@ her menu. **To the Ship** (in her menu) puts her back on your crew.
 - Take your bubbles out of the freezer first; they’re lost with the mod.
 - Tika and Zero Plus go back to your crew by themselves once the mod is gone.
 
-Prices other than the freezer and the IUI suite (8,000 / 5,000 / 25,000) are defaults; say if you’d
-like them changed.
+Nest’s prices: freezer 20,000, IUI suite 50,000, lab harvest 4,000 and transfer 2,000, Dr. Lessau
+15,000. Bianca’s 8,000 / 5,000, Dr. Rewell’s 25,000 and the Harvest? egg kit (4,000) are defaults;
+say if you’d like them changed.
