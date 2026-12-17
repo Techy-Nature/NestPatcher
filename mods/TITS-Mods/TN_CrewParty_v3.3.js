@@ -4,7 +4,7 @@
  *
  * Crew Party: two Party boxes in the inventory's Current Equipment panel. Put combat-ready
  * crew in them (Anno, Dane, Feruze, Penny, Tika, Zero Plus, and Saendra, Syri, Shekka,
- * Paige and Azra), and they fight beside Steele in ground fights.
+ * Paige, Paulette, Ramis and Azra), and they fight beside Steele in ground fights.
  *   - Each follower is on Orders (Steele picks their move with the Party combat button)
  *     or Own Thing (they pick for themselves, like the game's own allies).
  *   - Interact (Party > Interact, out of combat, or Party Talk in a fight) has them comment
@@ -90,9 +90,11 @@
         SYRI:     { name: "Syri",      careers: ["merc"],         logo: "letter" },
         SHEKKA:   { name: "Shekka",    careers: ["tech"],         logo: "letter" },
         PAIGE:    { name: "Paige",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
+        PAULETTE: { name: "Paulette",  careers: ["merc"],         logo: "letter" },
+        RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         AZRA:     { name: "Azra",      careers: ["smug"],         logo: "letter", joinAtSteele: true }
     };
-    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SAENDRA", "SYRI", "SHEKKA", "PAIGE", "AZRA"];
+    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SAENDRA", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "RAMIS", "AZRA"];
     var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer" };
     var CAREER_CLASS = { smug: 0, merc: 1, tech: 2 };
     // Stat points per level (13 a level, like Steele), weighted by career.
@@ -1132,6 +1134,14 @@
         PAIGE: {
             loc: { ship: ["The ship hums nicely. I can tell when the engines are happy."], any: ["Lots of new smells. I’ll let you know if anything comes closer.", "Breathe, {pc}. Stay centered. We’ll be fine.", "I can hear water nearby. And something else. Keep moving."] },
             foe: { robot: ["Metal and ozone. A machine, and not a friendly one."], any: ["I can hear its breathing. It’s nervous. Good.", "Stay calm. Strike clean. I’ve got the flank.", "{foe} smells like trouble. Let’s end this."] }
+        },
+        PAULETTE: {
+            loc: { ship: ["Feels good to be off the ship with you, Captain. My arm's been itching for some field time."], tavros: ["Steele Tech's labs are a short ride from here, if you ever want to check on the project."], any: ["Arm cannon's charged and ready. Just point me at a problem.", "I've got your back, Steele. Always.", "Keep your eyes open. I'll watch the flank."] },
+            foe: { robot: ["A machine? I'll aim for its joints."], big: ["That {foe} is a big target. Easier to hit."], any: ["Cannon's hot. Let's go, {foe}.", "Stay behind me, Captain. {foe} won't get past.", "Lining up the shot!"] }
+        },
+        RAMIS: {
+            loc: { tavros: ["Anon's is right there, Steele. One drink after this? Two? I'm buying. Probably."], ship: ["Your ship's cozy. Needs a bar, though. Just saying."], any: ["Finally, something to do besides drink and arm-wrestle.", "Stick behind me, Steele. I'm the big one, I'll take the hits.", "Hope there's something worth punching out here."] },
+            foe: { big: ["That {foe} is huge! Oh, this is gonna be fun."], robot: ["A robot? Can't get drunk, can't feel pain. Boring. Let's wreck it anyway."], any: ["Come on, {foe}, show me what you got!", "Ha! I've had bar fights tougher than {foe}.", "Let's go, Steele! Last one standing buys the round!"] }
         },
         OVERQUEEN: {
             loc: {
