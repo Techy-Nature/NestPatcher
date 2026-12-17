@@ -4,7 +4,7 @@
  *
  * Crew Party: two Party boxes in the inventory's Current Equipment panel. Put combat-ready
  * crew in them (Anno, Dane, Feruze, Penny, Tika, Zero Plus, and Saendra, Syri, Shekka,
- * Paige, Paulette, Eitan, Ramis and Azra), and they fight beside Steele in ground fights.
+ * Paige, Paulette, Eitan, Kiro, Amber, the Slyveren slave, Olympia, Sam, Wulfe, Gianna, Ramis and Azra), and they fight beside Steele in ground fights.
  *   - Each follower is on Orders (Steele picks their move with the Party combat button)
  *     or Own Thing (they pick for themselves, like the game's own allies).
  *   - Interact (Party > Interact, out of combat, or Party Talk in a fight) has them comment
@@ -92,10 +92,17 @@
         PAIGE:    { name: "Paige",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         PAULETTE: { name: "Paulette",  careers: ["merc"],         logo: "letter" },
         EITAN:    { name: "Eitan",     careers: ["merc"],         logo: "letter" },
+        KIRO:     { name: "Kiro",      careers: ["smug"],         logo: "letter" },
+        AMBER:    { name: "Amber",     careers: ["merc"],         logo: "letter" },
+        SLYV:     { name: "Slyveren Slave", careers: ["smug"],    logo: "letter" },
+        OLYMPIA:  { name: "Olympia",   careers: ["tech"],         logo: "letter" },
+        SAM:      { name: "Sam",       careers: ["smug"],         logo: "letter" },
+        WULFE:    { name: "Wulfe",     careers: ["tech"],         logo: "letter" },
+        GIANNA:   { name: "Gianna",    careers: ["tech"],         logo: "letter" },
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         AZRA:     { name: "Azra",      careers: ["smug"],         logo: "letter", joinAtSteele: true }
     };
-    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SAENDRA", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "RAMIS", "AZRA"];
+    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SAENDRA", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "RAMIS", "AZRA"];
     var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer" };
     var CAREER_CLASS = { smug: 0, merc: 1, tech: 2 };
     // Stat points per level (13 a level, like Steele), weighted by career.
@@ -1143,6 +1150,34 @@
         EITAN: {
             loc: { uveto: ["Home. The cold bites, but it keeps the weak away. Walk tall, my mate."], ship: ["Your ship is warm. Too warm. I'll manage."], any: ["Stay close. If anything wants you, it goes through me first.", "I smell prey on the wind. Or a fight. Either will do.", "A chieftain leads from the front. Today, I'll let you lead, Steele."] },
             foe: { big: ["Big. Good. More to sink my claws into."], robot: ["A machine has no heart to fear me. A pity."], any: ["You chose the wrong pack to challenge, {foe}.", "Stand behind me, Steele. This one is mine.", "I'll rip {foe} apart for you, my mate!"] }
+        },
+        KIRO: {
+            loc: { tavros: ["Tavros! Best bars this side of the frontier. We're stopping for a drink after, right?"], ship: ["Nice ship, Steele. Not as pretty as the Kintsugi, but she'll do."], any: ["Adventure, loot, maybe a drink after. My kind of day.", "Keep your eyes peeled. Places like this always have someone waiting to jump you.", "Lead on, Captain. I've got the shooting covered."] },
+            foe: { pirate: ["Pirates? Amateurs. Let me show {foe} how a real one fights."], robot: ["Tin can! Aim for the shiny bits."], any: ["Hah! {foe} picked the wrong pair to mess with.", "Covering you, Steele!", "Time to make {foe} regret getting up this morning."] }
+        },
+        AMBER: {
+            loc: { ship: ["The ship feels quiet without everyone around. Glad I came along."], any: ["Stay close, okay? I've got your back.", "New place, new trouble. I'm ready for it.", "Let's be careful out here, Steele."] },
+            foe: { big: ["That {foe} is huge. Hit it fast and keep moving."], robot: ["A machine. No feelings to hurt, at least."], any: ["Here it comes! I'm with you!", "Watch out, {foe} looks mean.", "Let's take {foe} down together."] }
+        },
+        SLYV: {
+            loc: { ship: ["This one is grateful to walk beside you, Master."], any: ["This one will strike whoever threatens you.", "Command this one, and it shall be done.", "This one tastes danger on the air. Stay near."] },
+            foe: { any: ["This one will make {foe} kneel.", "{foe} will not touch you while this one draws breath.", "Shall this one bring {foe} down for you?"] }
+        },
+        OLYMPIA: {
+            loc: { ship: ["All ship systems nominal. Ready to deploy alongside you."], any: ["Running a threat assessment of the area. Stay close, {pc}.", "Sensors are clear for now. I'll tell you the moment that changes.", "Security protocols active. You're under my protection."] },
+            foe: { robot: ["Hostile unit detected. Attempting to override... no. We do this the hard way."], big: ["Large hostile. Calculating weak points now."], any: ["Threat identified: {foe}. Engaging.", "Target acquired. Stand clear, {pc}.", "{foe} has been classified as hostile. Neutralizing."] }
+        },
+        SAM: {
+            loc: { uveto: ["Uveto's cold, but at least I know my way around."], ship: ["Good to stretch my legs off the ship."], any: ["Keep your head down and let me do the shooting.", "Smells like trouble around here. Stay sharp.", "Lead the way. I'll watch our six."] },
+            foe: { any: ["{foe}'s in my sights!", "Spray and pray time. Get behind me!", "Let's give {foe} a lead shower."] }
+        },
+        WULFE: {
+            loc: { ship: ["It is a pleasure to accompany you outside the ship, {pc}."], any: ["Shall I scan the area for hazards? Done. Proceed with caution.", "I remain at your service, as always.", "Do mind your step. I'd hate to see you take a tumble."] },
+            foe: { robot: ["A fellow machine. How regrettable that it has chosen violence."], any: ["Hostile detected. Engaging with all due courtesy.", "Do allow me, {pc}. {foe} won't trouble you long.", "Wrist blade deployed. Shall we?"] }
+        },
+        GIANNA: {
+            loc: { ship: ["Oh, it's lovely to get out with you! I'll keep you safe."], any: ["I'll keep an eye on you, sweetie. Just say the word.", "Everything here is so new! Let's be careful, okay?", "Don't worry, I'm right behind you."] },
+            foe: { any: ["Leave {pc} alone, {foe}!", "I don't like hurting anyone, but I will for you!", "Stay back, {foe}! I mean it!"] }
         },
         RAMIS: {
             loc: { tavros: ["Anon's is right there, Steele. One drink after this? Two? I'm buying. Probably."], ship: ["Your ship's cozy. Needs a bar, though. Just saying."], any: ["Finally, something to do besides drink and arm-wrestle.", "Stick behind me, Steele. I'm the big one, I'll take the hits.", "Hope there's something worth punching out here."] },

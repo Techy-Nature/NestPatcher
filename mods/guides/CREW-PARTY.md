@@ -34,6 +34,13 @@ It shows who's with you, and for each slot: **Gear**, **Perks**, **Orders / Own 
 | Paige | Mercenary | Steele's level when she first comes along |
 | Paulette | Mercenary | 4 |
 | Eitan | Mercenary | 9 |
+| Kiro | Smuggler | 5 |
+| Amber | Mercenary | 4 |
+| Slyveren slave | Smuggler | 10 |
+| Olympia | Tech Specialist | 10 |
+| Sam | Smuggler | 5 |
+| Wulfe | Tech Specialist | 5 |
+| Gianna | Tech Specialist | 4 |
 | Ramis | Mercenary | Steele's level when she first comes along |
 | Azra | Smuggler | Steele's level when she first comes along |
 
