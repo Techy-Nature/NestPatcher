@@ -114,3 +114,7 @@ home (empties both slots and gives back all gear).
 
 Use **Send everyone home** first so the gear comes back to your inventory. Turn **Level cap 15**
 off before removing the mod if Steele is above 13.
+
+## What Eitan calls Steele
+
+TN Mod Settings > Crew Party has a drop-down for this. Automatic has him say "my mate" only once you two have slept together (the game's EITAN_SEXED flag), and "buddy" before that. You can also pick: my mate, buddy, my friend, partner, friendo, bud, pal, chum, comrade, ally, packmate, captain, boss, chief, champ, sport, or Steele's own name.

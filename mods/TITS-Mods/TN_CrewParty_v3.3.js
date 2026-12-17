@@ -1148,8 +1148,8 @@
             foe: { robot: ["A machine? I'll aim for its joints."], big: ["That {foe} is a big target. Easier to hit."], any: ["Cannon's hot. Let's go, {foe}.", "Stay behind me, Captain. {foe} won't get past.", "Lining up the shot!"] }
         },
         EITAN: {
-            loc: { uveto: ["Home. The cold bites, but it keeps the weak away. Walk tall, my mate."], ship: ["Your ship is warm. Too warm. I'll manage."], any: ["Stay close. If anything wants you, it goes through me first.", "I smell prey on the wind. Or a fight. Either will do.", "A chieftain leads from the front. Today, I'll let you lead, Steele."] },
-            foe: { big: ["Big. Good. More to sink my claws into."], robot: ["A machine has no heart to fear me. A pity."], any: ["You chose the wrong pack to challenge, {foe}.", "Stand behind me, Steele. This one is mine.", "I'll rip {foe} apart for you, my mate!"] }
+            loc: { uveto: ["Home. The cold bites, but it keeps the weak away. Walk tall, {eitan}."], ship: ["Your ship is warm. Too warm. I'll manage."], any: ["Stay close. If anything wants you, it goes through me first.", "I smell prey on the wind. Or a fight. Either will do.", "A chieftain leads from the front. Today, I'll let you lead, Steele."] },
+            foe: { big: ["Big. Good. More to sink my claws into."], robot: ["A machine has no heart to fear me. A pity."], any: ["You chose the wrong pack to challenge, {foe}.", "Stand behind me, Steele. This one is mine.", "I'll rip {foe} apart for you, {eitan}!"] }
         },
         KIRO: {
             loc: { tavros: ["Tavros! Best bars this side of the frontier. We're stopping for a drink after, right?"], ship: ["Nice ship, Steele. Not as pretty as the Kintsugi, but she'll do."], any: ["Adventure, loot, maybe a drink after. My kind of day.", "Keep your eyes peeled. Places like this always have someone waiting to jump you.", "Lead on, Captain. I've got the shooting covered."] },
@@ -1224,7 +1224,7 @@
         return "any";
     }
     function fill(line, foe) {
-        return String(line).replace(/\{pc\}/g, P(function () { return window.pc.short; }, "Steele")).replace(/\{foe\}/g, foe ? nameOf(foe) : "them");
+        return String(line).replace(/\{pc\}/g, P(function () { return window.pc.short; }, "Steele")).replace(/\{foe\}/g, foe ? nameOf(foe) : "them").replace(/\{eitan\}/g, eitanName());
     }
     function lineFor(id, mode, foe) {
         var T = TALK[id]; if (!T) return "";
@@ -1704,10 +1704,19 @@
     // TN Mod Settings page
     // ---------------------------------------------------------------------------
     var lastMsg = "";
+    // What Eitan calls Steele. "auto" says "my mate" only once Steele and Eitan have been together.
+    var EITAN_NAMES = [["auto", "Automatic (mate if you're together, buddy if not)"], ["mate", "my mate"], ["buddy", "buddy"], ["friend", "my friend"], ["partner", "partner"], ["friendo", "friendo"], ["bud", "bud"], ["pal", "pal"], ["chum", "chum"], ["comrade", "comrade"], ["ally", "ally"], ["packmate", "packmate"], ["captain", "captain"], ["boss", "boss"], ["chief", "chief"], ["champ", "champ"], ["sport", "sport"], ["steele", "Steele"]];
+    function eitanName() {
+        var pick = (data().opts.eitanName || "auto");
+        if (pick === "auto") pick = P(function () { return window.flags.EITAN_SEXED; }, 0) ? "mate" : "buddy";
+        if (pick === "steele") return P(function () { return window.pc.short; }, "Steele");
+        for (var i = 1; i < EITAN_NAMES.length; i++) if (EITAN_NAMES[i][0] === pick) return EITAN_NAMES[i][1];
+        return "buddy";
+    }
     function pageHtml() {
         var d = data();
         var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel, or with the Party button on the room menu, where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
-            "\n\nCareers: Dane, Feruze, Syri and Paige are Mercenaries; Penny mixes Smuggler and Mercenary; Anno and Shekka are Tech Specialists; Saendra, Azra and the Overqueen are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
+            "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Saendra, Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
             "\n\nParty now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + "." +
             "\n\n<b>Join fights: " + (d.opts.join ? "On" : "Off") + "</b>\n" + (d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.") +
             "\n\n<b>Level cap 15: " + (d.opts.cap15 ? "On" : "Off") + "</b>\n" + (d.opts.cap15 ? "Steele can reach level 15 and pick the new level 14 and 15 perks." : "Steele stops at the game's level 13.") +
@@ -1715,6 +1724,10 @@
         html += '<button type="button" data-mod-act="join">Join fights: ' + (d.opts.join ? "On" : "Off") + "</button>";
         html += '<button type="button" data-mod-act="cap">Level cap 15: ' + (d.opts.cap15 ? "On" : "Off") + "</button>";
         html += '<button type="button" data-mod-act="home">Send everyone home</button>';
+        var pick = d.opts.eitanName || "auto";
+        html += '<div style="margin-top:10px"><b>What Eitan calls Steele:</b> <select data-tn-cp-eitan="1">';
+        EITAN_NAMES.forEach(function (o) { html += '<option value="' + o[0] + '"' + (o[0] === pick ? " selected" : "") + ">" + o[1] + "</option>"; });
+        html += "</select></div><div>Automatic has him say \"my mate\" only once you two have slept together, and \"buddy\" before that.</div>";
         return html;
     }
     function registerMenu() {
@@ -1726,6 +1739,16 @@
             description: "Two party slots for combat-ready crew: they fight beside you, level up, use gear you give them, take career perks you pick, and comment on places and foes. Tika and Zero Plus get a 15-level healer track. Raises Steele's level cap to 15 with new perks.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: function (root) {
+                if (!root || !root.querySelector) return;
+                var sel = root.querySelector("[data-tn-cp-eitan]");
+                if (!sel) return;
+                sel.addEventListener("change", function () {
+                    var d = data();
+                    if (sel.value === "auto") delete d.opts.eitanName; else d.opts.eitanName = sel.value;
+                    save();
+                });
+            },
             onAct: function (act) {
                 var d = data();
                 if (act === "join") { d.opts.join = !d.opts.join; save(); lastMsg = ""; return true; }
@@ -1761,6 +1784,6 @@
         HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, tikaWorn: tikaWorn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
+        awardXP: awardXP, tikaWorn: tikaWorn, fill: fill, eitanName: eitanName, pageHtml: pageHtml, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
     };
 })();
