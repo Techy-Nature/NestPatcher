@@ -1,12 +1,17 @@
 Name: Holo-Lock Chastity
 Author: Kitty
-# TN_HoloChastity - NestPatcher mod (TiTS 0.9.167), v2.6
+# TN_HoloChastity - NestPatcher mod (TiTS 0.9.167), v2.6 (Modv3.3: belt blocks scenes)
 # Needs NestPatcher 1.4 / Android 1.3 or newer: @@name@@ stands for a minified function name,
 # which is different in the PC and Android builds.
 # Two locking lower undergarments sold by Aliss at Mi Amour on Tavros:
 #   - Holo-Lock Chastity Belt (female). Locked, it gives the game's own Vaginal Chastity
 #     effect, the same flag the engine checks for chastity underwear (pc.isChastityBlocked).
-#     An optional rear shield adds Anal Chastity too.
+#     An optional rear shield adds Anal Chastity too. Most scenes never check that flag, so
+#     (Modv3.3) a locked belt also hides your pussy from scenes: they take their anal or
+#     no-pussy version, and pussy-only options close (needs Anus as Vagina, which keeps
+#     gender, Appearance, saves and TFs on the real pussy). Any scene that still goes for the
+#     pussy stretches and fills your ass instead. With the rear shield on, neither hole can
+#     be stretched or filled.
 #   - Holo-Lock Chastity Cage (male). The engine has no penis-chastity flag, so this mod
 #     mirrors the vaginal one for cocks. While it's locked:
 #       * penisRouter (the game's "which cock do you use?" picker) marks every caged cock
@@ -268,6 +273,127 @@ Add Javascript:
   window.tnChastityCaged=function(){ var it=wornLocked(); return !!(it && it.tnKind==="cage"); };
   window.tnChastityBelted=function(){ var it=wornLocked(); return !!(it && it.tnKind==="belt"); };
 
+  // ---- Belt vs. scenes (Modv3.3). Most of the game's sex scenes never check the chastity
+  // flag (Liamme's, for one, took a belted Steele's virginity). While the belt is locked:
+  //   * pc.hasVagina() and pc.vaginaTotal() answer "none" to scenes, so a scene that has an
+  //     anal (or no-pussy) version takes it, and vagina-only options close. Gender, pronouns,
+  //     the Appearance screen, saves, status ticks and transformatives still see the real
+  //     pussy: that part needs Anus as Vagina (TN_AnusAsVagina), which runs them on the real
+  //     genitals. Without it only the next point applies.
+  //   * Safety net for scenes that skip those checks: a stretch of a real pussy goes to the
+  //     ass instead (no hymen torn, no vaginal virginity lost), and a load in the pussy goes in
+  //     the ass. With the rear shield on, both are blocked: no stretch and no load either way.
+  function beltOn(){
+    if(!modOn()) return null;
+    var it=wornLocked();
+    return it && it.tnKind==="belt" ? it : null;
+  }
+  function rawVags(c){
+    try{ var v=c._tnVag!==undefined ? c._tnVag : c.vaginas; return v || []; }
+    catch(err){ return []; }
+  }
+  function realNow(){
+    try{ return !!window.tnAV && typeof window.tnAV.held==="function" && window.tnAV.held()>0; }
+    catch(err){ return false; }
+  }
+  // For other mods (and Anus as Vagina): the belt is locked over at least one real pussy.
+  window.tnChastityVagLocked=function(){
+    return !!beltOn() && !!window.pc && rawVags(window.pc).length>0;
+  };
+  // The belt is locked with its rear shield on.
+  window.tnChastityAnalLocked=function(){ var it=beltOn(); return !!(it && it.tnShield); };
+  function hideVag(c){
+    return c===window.pc && !!window.tnAV && !realNow() && window.tnChastityVagLocked();
+  }
+  function beltLog(msg){
+    try{ console.info("[TN] [Holo-Lock] "+msg); }catch(err){}
+    try{ if(window.tnModMenuActive===true && typeof window.tnDebugLog==="function") window.tnDebugLog("[Holo-Lock] "+msg); }catch(err){}
+  }
+  function protoWith(o,name){
+    var p=o?Object.getPrototypeOf(o):null;
+    while(p && !Object.prototype.hasOwnProperty.call(p,name)) p=Object.getPrototypeOf(p);
+    return p;
+  }
+  function wrapOnce(owner,key,make){
+    if(!owner || typeof owner[key]!=="function") return false;
+    if(typeof window.tnWrap==="function") return window.tnWrap(owner,key,"__tnHoloBelt",make);
+    for(var f=owner[key],i=0;f && i<500;f=f.__tnOriginal,i++) if(f.__tnHoloBelt) return true;
+    var orig=owner[key], w=make(orig);
+    w.__tnHoloBelt=true; w.__tnOriginal=orig;
+    owner[key]=w;
+    return true;
+  }
+  var BELT_HOOKS={
+    hasVagina:function(orig){
+      return function(){ if(hideVag(this)) return false; return orig.apply(this,arguments); };
+    },
+    vaginaTotal:function(orig){
+      return function(){ if(hideVag(this)) return 0; return orig.apply(this,arguments); };
+    },
+    // cuntChange and buttChange both end up here (-1 = the ass).
+    holeChange:function(orig){
+      return function(hole){
+        try{
+          var it=this===window.pc ? beltOn() : null;
+          if(it){
+            var idx=Number(hole);
+            var standIn=idx>=0 && !!window.tnAV && typeof window.tnAV.isStandIn==="function" && window.tnAV.isStandIn(this,idx);
+            var realVag=idx>=0 && !standIn && idx<rawVags(this).length;
+            if(realVag){
+              if(it.tnShield){ beltLog("pussy stretch blocked (belt and rear shield)"); return ""; }
+              var a=Array.prototype.slice.call(arguments);
+              a[0]=-1;
+              beltLog("pussy stretch moved to the ass (belt locked)");
+              return orig.apply(this,a);
+            }
+            if((idx<0 || standIn) && it.tnShield){ beltLog("anal stretch blocked (rear shield)"); return ""; }
+          }
+        }catch(err){ console.warn("[TN] chastity holeChange",err); }
+        return orig.apply(this,arguments);
+      };
+    },
+    loadInCunt:function(orig){
+      return function(partner,slot,big){
+        try{
+          if(this===window.pc && window.tnChastityVagLocked()){
+            if(typeof partner==="number" && slot && typeof slot==="object"){ var t=partner; partner=slot; slot=t; }
+            var idx=Number(slot)||0;
+            var standIn=!!window.tnAV && typeof window.tnAV.isStandIn==="function" && window.tnAV.isStandIn(this,idx);
+            if(!standIn){
+              if(window.tnChastityAnalLocked()){ beltLog("load blocked (belt and rear shield)"); return false; }
+              beltLog("load moved to the ass (belt locked)");
+              return this.loadInAss(partner,!!big);
+            }
+          }
+        }catch(err){ console.warn("[TN] chastity loadInCunt",err); }
+        return orig.apply(this,arguments);
+      };
+    },
+    loadInAss:function(orig){
+      return function(){
+        try{
+          if(this===window.pc && window.tnChastityAnalLocked()){ beltLog("anal load blocked (rear shield)"); return false; }
+        }catch(err){ console.warn("[TN] chastity loadInAss",err); }
+        return orig.apply(this,arguments);
+      };
+    }
+  };
+  function hookBelt(){
+    var pc=window.pc;
+    if(!pc || typeof pc.hasVagina!=="function") return false;
+    var ok=true;
+    Object.keys(BELT_HOOKS).forEach(function(k){
+      // The game binds its methods onto each character, so the player's own copy is the one
+      // scenes call; wrap that (and the class's, for anything that calls it directly).
+      if(Object.prototype.hasOwnProperty.call(pc,k) && !wrapOnce(pc,k,BELT_HOOKS[k])) ok=false;
+      if(!wrapOnce(protoWith(pc,k),k,BELT_HOOKS[k])) ok=false;
+    });
+    return ok;
+  }
+  // Re-checked twice a second: wraps once, and again after a load or new game makes a new player.
+  setInterval(function(){ try{ hookBelt(); }catch(err){} },500);
+  window.tnChastityHookBelt=hookBelt;   // for testing
+
   // ---- Interact menu
   function header(t){ return typeof blockHeader==="function"?blockHeader(t):"<b>"+t+"</b>\n\n"; }
   function methodsText(it){
@@ -480,7 +606,7 @@ Add Javascript:
       get description(){ var c=this.coloration(); return text.indefiniteArticle((c?c+" ":"")+"Holo-Lock chastity belt"); }
       set description(v){}
       get tooltip(){
-        return "A sleek, body-contoured chastity belt from a boutique lock-maker, sold at Mi Amour. A smooth shield curves over the wearer’s sex, with a discreet slit for urinating, and an optional rear shield slides out to guard the back door too. The whole thing is coated in holopaint, so it can change color as often as you like.\n\nThe Holo-Lock housing takes a digital key stored in your Codex (opened with a PIN), a physical key, or both. Interact with it while wearing it to set it up.\n\n<b>Locked:</b> blocks vaginal penetration"+(this.tnShield?" and anal penetration":"")+", and it can’t be removed."
+        return "A sleek, body-contoured chastity belt from a boutique lock-maker, sold at Mi Amour. A smooth shield curves over the wearer’s sex, with a discreet slit for urinating, and an optional rear shield slides out to guard the back door too. The whole thing is coated in holopaint, so it can change color as often as you like.\n\nThe Holo-Lock housing takes a digital key stored in your Codex (opened with a PIN), a physical key, or both. Interact with it while wearing it to set it up.\n\n<b>Locked:</b> "+(this.tnShield?"blocks vaginal and anal penetration":"blocks vaginal penetration (scenes use your ass instead)")+", and it can’t be removed."
           +"\n\n<b>Status:</b> "+(this.tnLocked?"Locked":"Unlocked")+"\n<b>Color Setting:</b> "+text.toDisplayCase(colorName(this));
       }
       set tooltip(v){}
