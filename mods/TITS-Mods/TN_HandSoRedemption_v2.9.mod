@@ -23,7 +23,7 @@ Author: Neston
 #     Codex > Extra > Sonata Comm. Her quest button is in that comm menu.
 #   - You kept her data bead but she isn't flying the Sonata: the pilot's chair and
 #     Codex > Extra get a "Hand So" button that plugs the bead into your ship's computer.
-#     (Uses the pilot's chair hook from TN_DaneCrew_v2.8.mod, so keep that mod in the pack.)
+#     (Uses the pilot's chair hook from TN_DaneCrew_v3.3.mod, so keep that mod in the pack.)
 # Toggle: Options -> Android Mods -> "Hand So's Redemption". Flags (TN_HSR_*) stay in your save.
 # Flashback Visor (TN_FlashbackVisor_v3.3.mod): with the visor's Codex Link on, she can ask about
 #   your flashback logs ("Flashbacks" in her comm), and "Victory or Loss" becomes a fourth answer:

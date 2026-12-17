@@ -7,7 +7,7 @@ Author: Neston
 #   - Sold by Zenn at the Mindstream VR den on Dhaal (Paragon Playground) and by Luca at her
 #     VR booths on Canadia Station. 5,000 credits. It's a key item.
 #   - Use it from Codex -> Extra -> "Flashback Visor" (uses the Codex hook from
-#     TN_DaneCrew_v2.8.mod, so keep that mod in the pack).
+#     TN_DaneCrew_v3.3.mod, so keep that mod in the pack).
 #   - It senses what you've been through: from the moment this mod is installed, every sex
 #     scene (anything with an orgasm in it) and every ground fight you win or lose is
 #     remembered in your save. Each time you put it on, the new memories sync.

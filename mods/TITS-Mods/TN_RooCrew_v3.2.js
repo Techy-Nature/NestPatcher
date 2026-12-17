@@ -7,7 +7,7 @@
 
    Needs TN_RooCrew_v2.9.mod (casino floor, crew list, Roo's crew button, travel, sleep,
    ship-return events, Fly menu and Anno hooks). Codex > Extra > Roo uses the hook from
-   TN_DaneCrew_v2.8.mod.
+   TN_DaneCrew_v3.3.mod.
    Unlock: 250,000 credits won overall at her table (flags.ROO_CREDIT_OVERALL) plus her panties.
    Price: 50,000. Both are constants at the top (UNLOCK_CREDITS, PRICE).
    Flags all start with TN_ROO_. TN_ROO_STATE: 1 at Plutus' office, 2 aboard, 3 Tavros apartment,

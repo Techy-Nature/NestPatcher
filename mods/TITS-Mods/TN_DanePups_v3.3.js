@@ -1,5 +1,5 @@
 /* TN Dane's Pups for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
-   Written by Claude for Neston. Needs TN_DaneCrew_v2.8.mod (Dane on your crew).
+   Written by Claude for Neston. Needs TN_DaneCrew_v3.3.mod (Dane on your crew).
 
    In the game Dane's loads land in Steele but can never take (he has no pregnancy type). This
    mod gives him a reason (he's been on Sterilex since his harem days) and a way off it.
