@@ -11,7 +11,7 @@
      roll (same length, balls and everything else); only the horse roll is gone.
    - If she already had a horse cock when you zap her, it turns into a fox cock (bright red,
      tapered, knotted, sheathed, the game's own fox shape), same length.
-   - Saves where bimbo Penny already has a horse cock: it turns into a fox cock as soon as the
+   - Saves where bimbo Penny already has a horse cock: it turns into a fox cock 3 seconds after the
      save is loaded. Same length, so her pictures pick the matching fox-cock art size.
    - Her later scenes need nothing else: every line in the game that talks about her horse
      cock checks for one first and has its fox (pointed tip, knot) version, and her pictures
@@ -86,7 +86,8 @@
     // Two places to hook, like the other TN character mods: the Penny class (every Penny the
     // game makes from now on), and the Penny already loaded (window.autobind gave her her own
     // bound copy, which never looks at the class again). A loaded save makes a new Penny, so
-    // this runs every second; it also fixes a bimbo Penny who already has a horse cock.
+    // this runs 3 seconds after each load and once more at 5 seconds in case the first try was
+    // too early (Nest's timing). Each run also fixes a bimbo Penny who already has a horse cock.
     var hookedPenny = null;
     function hook() {
         var p = PN();
@@ -106,8 +107,51 @@
         fixPenny(false);
         return true;
     }
-    P(hook, false);
-    setInterval(function () { P(hook, false); }, 1000);
+
+    // After a load: hook at 3 seconds, and again at 5 seconds. A second load before then starts
+    // the count again, so there are never more than these two runs waiting.
+    var DELAYS = [3000, 5000];
+    var timers = [];
+    function afterLoad() {
+        timers.forEach(clearTimeout);
+        timers = DELAYS.map(function (ms) { return setTimeout(function () { P(hook, false); }, ms); });
+    }
+
+    // Every way a save comes in ends in the game's own GameState.postLoad: a slot or a file
+    // (through game.loadGame), a new game (game.newGame) and Undo. loadGame and newGame are
+    // hooked on the game, so the first load is caught too; postLoad is hooked on the game state
+    // as soon as there is one, which catches Undo.
+    var LOAD_MARK = "__tnBimboPennyFoxLoad";
+    function wrapLoad(obj, key) {
+        var orig = obj && obj[key];
+        if (typeof orig !== "function" || orig[LOAD_MARK]) return;
+        var w = function () {
+            var r = orig.apply(this, arguments);
+            P(hookGameState, false);
+            afterLoad();
+            return r;
+        };
+        w[LOAD_MARK] = true;
+        w.__tnOriginal = orig;
+        obj[key] = w;
+    }
+    function hookGameState() {
+        var gs = P(function () { return window.game.gamestate; }, null);
+        if (gs) wrapLoad(Object.getPrototypeOf(gs), "postLoad");
+        return !!gs;
+    }
+    (function waitForGame(tries) {
+        var g = window.game;
+        if (g && typeof g === "object") {
+            var gp = Object.getPrototypeOf(g);
+            wrapLoad(gp, "loadGame");
+            wrapLoad(gp, "newGame");
+            hookGameState();
+            afterLoad();   // the game is up; hook Penny if one is already there
+            return;
+        }
+        if (tries < 240) setTimeout(function () { waitForGame(tries + 1); }, 500);
+    })(0);
 
     // ---------------------------------------------------------------------------
     // Mod menu page
@@ -144,6 +188,7 @@
         loaded: true,
         fix: function () { return fixPenny(false); },
         _hook: hook,
+        _afterLoad: afterLoad,
         _toFox: toFox
     };
 })();
