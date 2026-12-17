@@ -33,6 +33,7 @@ It shows who's with you, and for each slot: **Gear**, **Perks**, **Orders / Own 
 | Shekka | Tech Specialist | 4 |
 | Paige | Mercenary | Steele's level when she first comes along |
 | Paulette | Mercenary | 4 |
+| Eitan | Mercenary | 9 |
 | Ramis | Mercenary | Steele's level when she first comes along |
 | Azra | Smuggler | Steele's level when she first comes along |
 

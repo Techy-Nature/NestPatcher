@@ -4,7 +4,7 @@
  *
  * Crew Party: two Party boxes in the inventory's Current Equipment panel. Put combat-ready
  * crew in them (Anno, Dane, Feruze, Penny, Tika, Zero Plus, and Saendra, Syri, Shekka,
- * Paige, Paulette, Ramis and Azra), and they fight beside Steele in ground fights.
+ * Paige, Paulette, Eitan, Ramis and Azra), and they fight beside Steele in ground fights.
  *   - Each follower is on Orders (Steele picks their move with the Party combat button)
  *     or Own Thing (they pick for themselves, like the game's own allies).
  *   - Interact (Party > Interact, out of combat, or Party Talk in a fight) has them comment
@@ -91,10 +91,11 @@
         SHEKKA:   { name: "Shekka",    careers: ["tech"],         logo: "letter" },
         PAIGE:    { name: "Paige",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         PAULETTE: { name: "Paulette",  careers: ["merc"],         logo: "letter" },
+        EITAN:    { name: "Eitan",     careers: ["merc"],         logo: "letter" },
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         AZRA:     { name: "Azra",      careers: ["smug"],         logo: "letter", joinAtSteele: true }
     };
-    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SAENDRA", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "RAMIS", "AZRA"];
+    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SAENDRA", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "RAMIS", "AZRA"];
     var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer" };
     var CAREER_CLASS = { smug: 0, merc: 1, tech: 2 };
     // Stat points per level (13 a level, like Steele), weighted by career.
@@ -1138,6 +1139,10 @@
         PAULETTE: {
             loc: { ship: ["Feels good to be off the ship with you, Captain. My arm's been itching for some field time."], tavros: ["Steele Tech's labs are a short ride from here, if you ever want to check on the project."], any: ["Arm cannon's charged and ready. Just point me at a problem.", "I've got your back, Steele. Always.", "Keep your eyes open. I'll watch the flank."] },
             foe: { robot: ["A machine? I'll aim for its joints."], big: ["That {foe} is a big target. Easier to hit."], any: ["Cannon's hot. Let's go, {foe}.", "Stay behind me, Captain. {foe} won't get past.", "Lining up the shot!"] }
+        },
+        EITAN: {
+            loc: { uveto: ["Home. The cold bites, but it keeps the weak away. Walk tall, my mate."], ship: ["Your ship is warm. Too warm. I'll manage."], any: ["Stay close. If anything wants you, it goes through me first.", "I smell prey on the wind. Or a fight. Either will do.", "A chieftain leads from the front. Today, I'll let you lead, Steele."] },
+            foe: { big: ["Big. Good. More to sink my claws into."], robot: ["A machine has no heart to fear me. A pity."], any: ["You chose the wrong pack to challenge, {foe}.", "Stand behind me, Steele. This one is mine.", "I'll rip {foe} apart for you, my mate!"] }
         },
         RAMIS: {
             loc: { tavros: ["Anon's is right there, Steele. One drink after this? Two? I'm buying. Probably."], ship: ["Your ship's cozy. Needs a bar, though. Just saying."], any: ["Finally, something to do besides drink and arm-wrestle.", "Stick behind me, Steele. I'm the big one, I'll take the hits.", "Hope there's something worth punching out here."] },
