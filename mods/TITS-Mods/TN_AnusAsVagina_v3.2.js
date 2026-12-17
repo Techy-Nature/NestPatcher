@@ -88,6 +88,15 @@
         return flagOn("TN_AV_EXTRA") ? n : -1;
     }
     function standIn(c) { return standInIndex(c) >= 0; }
+    // Holo-Lock Chastity belt locked over a real pussy (TN_HoloChastity): it hides the pussy
+    // from scenes, so the code that must see the real genitals runs on them as it does for the
+    // stand-in (gender, Appearance, saves, status ticks, TFs, heat).
+    function belted(c) {
+        if (held) return false;
+        try {
+            return !!c && c === window.pc && typeof window.tnChastityVagLocked === "function" && window.tnChastityVagLocked() === true;
+        } catch (err) { return false; }
+    }
 
     // After code that runs on the real genitals (TFs, removal...) changed how many real vaginas
     // there are, move a pregnancy carried in the stand-in to its new slot, so it stays with the ass.
@@ -178,7 +187,7 @@
             var raw = c._tnDVI;
             return (raw === undefined || raw < 0) && standInIndex(c) === 0 ? 0 : raw;
         },
-        need: standIn,
+        need: function (c) { return standIn(c) || belted(c); },
         index: standInIndex,
         // Is this vagina index the stand-in? (stretching/virginity go to the ass)
         isStandIn: function (c, idx) { var k = standInIndex(c); return k >= 0 && idx === k; },
@@ -212,7 +221,7 @@
         },
         held: function () { return held; },
         // "Heat" switch: heat and the Heat Cycle perk may use the stand-in.
-        heatOn: function () { return modOn() && flagOn("TN_AV_HEAT"); },
+        heatOn: function () { return modOn() && flagOn("TN_AV_HEAT") && !belted(window.pc); },
         // Status tick (runs on the real genitals): would the stand-in be there? Then heat may stay.
         // Run fn with the stand-in visible again (inside code that runs on the real genitals).
         unheld: function (fn, self, args) {
