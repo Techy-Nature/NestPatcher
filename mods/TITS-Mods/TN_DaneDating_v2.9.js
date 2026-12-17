@@ -2,7 +2,7 @@
  * TN_DaneDating_v2.9.js - "Dane's Wingman" (NestPatcher runtime mod, TiTS 0.9.168), Modv2.9
  * Author: Neston
  *
- * Needs TN_DaneCrew_v2.8.mod (Dane on your crew). Adds a talk topic to Dane's crew Talk menu:
+ * Needs TN_DaneCrew_v3.3.mod (Dane on your crew). Adds a talk topic to Dane's crew Talk menu:
  *   "Asking Out" - ask Dane what's holding him back from asking Syri and Anno out.
  *   He admits it's nerves and fear of rejection (his old harem walked out on him).
  *   Go with him as his wingman to ask Syri and/or Anno. Each one has to be aboard your ship.

@@ -4,7 +4,7 @@ Dane can get Steele pregnant. Steele carries; Dane doesn't (his crew sex stays t
 In the game Dane's loads land in your pussy but can never take, because the game gives him no
 pregnancy type. This mod gives him a reason (he's been on Sterilex since his harem days) and a
 way off it. File: `TN_DanePups_v3.3.js` (goes in `enabled.txt` right after
-`TN_DaneDating_v2.9.js`). Needs the Dane Crew mod (`TN_DaneCrew_v2.8.mod`).
+`TN_DaneDating_v2.9.js`). Needs the Dane Crew mod (`TN_DaneCrew_v3.3.mod`).
 
 ## Where the button is
 
