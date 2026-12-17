@@ -158,6 +158,7 @@ Add Javascript:
         return o.hard;
     }
     function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    function isMerc() { try { return typeof GLOBAL !== "undefined" && pc.characterClass === GLOBAL.CLASS_MERCENARY; } catch (err) { return false; } }
     function show(nude) {
         clearOutput();
         try { dane.showAll(!!nude); } catch (err) { showBust("DANE"); showName("DANE"); }
@@ -388,7 +389,7 @@ Add Javascript:
             q("I know someone who needs a ship more than you need two,") + " you tell him. " + q("Saendra, on Tavros. The pirates broke her ship’s back and she’s been patching it by hand for months."),
             "Dane folds his upper arms. " + q("So I just give her my ship."),
             q("You <b>sell</b> it to her. A loan. She flies the Sonata while she rebuilds the Phoenix, and pays you back a bit at a time."),
-            "He chews on that for a while, lower hands drumming on the bar, then barks a laugh. " + q("Getting paid while somebody else does the flying. Shit, Steele, you should’ve been a merc.") + " He jabs a finger at you. " + q("Fifty grand, a grand a month. And if she scratches the paint, I’m adding interest."),
+            "He chews on that for a while, lower hands drumming on the bar, then barks a laugh. " + q("Getting paid while somebody else does the flying. Shit, Steele, " + (isMerc() ? "glad you’re a merc, for sure. You think like one." : "you should’ve been a merc.")) + " He jabs a finger at you. " + q("Fifty grand, a grand a month. And if she scratches the paint, I’m adding interest."),
             "You send Saendra a message on the way out. Her reply comes back before you’ve even reached the docks: a string of exclamation points, a lot of very creative swearing, and <i>“TELL THE BIG GUY I OWE HIM ONE.”</i>",
             "<b>(The Starlight Sonata is on loan to Saendra on Tavros. Dane has joined your crew.)</b>"
         ]);
