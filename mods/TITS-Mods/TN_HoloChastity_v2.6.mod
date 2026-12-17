@@ -283,6 +283,10 @@ Add Javascript:
   //   * Safety net for scenes that skip those checks: a stretch of a real pussy goes to the
   //     ass instead (no hymen torn, no vaginal virginity lost), and a load in the pussy goes in
   //     the ass. With the rear shield on, both are blocked: no stretch and no load either way.
+  //   * Scenes that skip even that: a pregnancy started straight in a pussy slot goes to the
+  //     ass (blocked with the rear shield), a direct write that takes the hymen or vaginal
+  //     virginity or loosens the pussy is ignored, and a scene that would give you a new pussy
+  //     because it can't see yours doesn't grow a second one.
   function beltOn(){
     if(!modOn()) return null;
     var it=wornLocked();
@@ -376,8 +380,108 @@ Add Javascript:
         }catch(err){ console.warn("[TN] chastity loadInAss",err); }
         return orig.apply(this,arguments);
       };
+    },
+    // A few scenes start a pregnancy in a pussy slot (0-2) directly, without a load.
+    tryKnockUp:function(orig){
+      return function(father,slot){
+        try{
+          if(this===window.pc && !realNow() && beltedSlot(this,slot)){
+            if(window.tnChastityAnalLocked()){ beltLog("pussy pregnancy blocked (belt and rear shield)"); return false; }
+            var a=Array.prototype.slice.call(arguments);
+            a[1]=3;
+            beltLog("pussy pregnancy moved to the ass (belt locked)");
+            return orig.apply(this,a);
+          }
+        }catch(err){ console.warn("[TN] chastity tryKnockUp",err); }
+        return orig.apply(this,arguments);
+      };
+    },
+    // With the real pussy hidden, a scene that gives you a pussy "if you have none" (dreams,
+    // bad ends, a few TF scenes) would grow a second one. Blocked; it uses the real one instead.
+    createVagina:function(orig){
+      return function(){
+        try{
+          if(hideVag(this)){
+            var v=rawVags(this), G=window.GLOBAL||{};
+            // The behemoth crystal's "second pussy" change knows about the first: let it grow.
+            var behemothDouble=v.length===1 && G.TYPE_BEHEMOTH!==undefined && v[0] && v[0].type===G.TYPE_BEHEMOTH;
+            if(!behemothDouble){ beltLog("new pussy blocked (belt hides the real one)"); return false; }
+          }
+        }catch(err){ console.warn("[TN] chastity createVagina",err); }
+        return orig.apply(this,arguments);
+      };
     }
   };
+  // A real pussy slot (0-2) under the locked belt (not Anus as Vagina's stand-in).
+  function beltedSlot(c,slot){
+    var idx=Number(slot);
+    if(!(idx>=0 && idx<=2) || idx>=rawVags(c).length || !window.tnChastityVagLocked()) return false;
+    try{ if(window.tnAV && typeof window.tnAV.isStandIn==="function" && window.tnAV.isStandIn(c,idx)) return false; }catch(err){}
+    return true;
+  }
+  // The game's pregnancy manager (webpack module 5262, export f): some scenes call its
+  // tryKnockUp(father, mother, slot) straight, which skips the player's own methods.
+  var pregManager=null;
+  function PM(){
+    if(pregManager) return pregManager;
+    try{
+      var chunks=self.webpackChunktits_html, req=null;
+      if(!chunks || typeof chunks.push!=="function") return null;
+      chunks.push([["tn-holobelt-"+Date.now()],{},function(r){ req=r; }]);
+      var mod=req && req(5262);
+      if(mod && mod.f && typeof mod.f.tryKnockUp==="function" && typeof mod.f.findHandler==="function") pregManager=mod.f;
+    }catch(err){}
+    return pregManager;
+  }
+  function hookPregManager(){
+    var pm=PM();
+    if(!pm) return false;
+    return wrapOnce(pm,"tryKnockUp",function(orig){
+      return function(father,mother,slot){
+        try{
+          if(mother===window.pc && !realNow() && beltedSlot(mother,slot)){
+            if(window.tnChastityAnalLocked()){ beltLog("pussy pregnancy blocked (belt and rear shield)"); return false; }
+            var a=Array.prototype.slice.call(arguments);
+            a[2]=3;
+            beltLog("pussy pregnancy moved to the ass (belt locked)");
+            return orig.apply(this,a);
+          }
+        }catch(err){ console.warn("[TN] chastity pregnancy manager",err); }
+        return orig.apply(this,arguments);
+      };
+    });
+  }
+  // Some scenes take the virginity or stretch the pussy by writing to it directly. While the
+  // belt is locked (and no transformative or status tick is running), those writes are ignored:
+  // the hymen stays, vaginal virginity stays, and looseness can't go up. Tightening still works.
+  function guardOn(){
+    try{ return !!window.pc && !realNow() && window.tnChastityVagLocked(); }catch(err){ return false; }
+  }
+  function guardProp(obj,key,blocked,what){
+    if(!obj || typeof obj!=="object") return;
+    var d=Object.getOwnPropertyDescriptor(obj,key);
+    if(!d) return;
+    if(d.get && d.get.__tnHoloGuard) return;
+    if(!d.configurable || d.get || d.set) return;
+    var val=d.value;
+    var get=function(){ return val; };
+    get.__tnHoloGuard=true;
+    Object.defineProperty(obj,key,{configurable:true,enumerable:d.enumerable,get:get,set:function(v){
+      try{ if(guardOn() && blocked(val,v)){ beltLog(what+" kept (belt locked)"); return; } }catch(err){}
+      val=v;
+    }});
+  }
+  function lostTrue(o,n){ return o===true && n!==true; }
+  function grows(o,n){ return Number(n)>Number(o); }
+  function guardBody(pc){
+    guardProp(pc,"vaginalVirgin",lostTrue,"vaginal virginity");
+    var v=rawVags(pc);
+    for(var i=0;i<v.length;i++){
+      guardProp(v[i],"hymen",lostTrue,"hymen");
+      guardProp(v[i],"loosenessRaw",grows,"pussy tightness");
+      guardProp(v[i],"minLooseness",grows,"pussy tightness");
+    }
+  }
   function hookBelt(){
     var pc=window.pc;
     if(!pc || typeof pc.hasVagina!=="function") return false;
@@ -388,6 +492,8 @@ Add Javascript:
       if(Object.prototype.hasOwnProperty.call(pc,k) && !wrapOnce(pc,k,BELT_HOOKS[k])) ok=false;
       if(!wrapOnce(protoWith(pc,k),k,BELT_HOOKS[k])) ok=false;
     });
+    if(!hookPregManager()) ok=false;
+    if(beltOn()) guardBody(pc);
     return ok;
   }
   // Re-checked twice a second: wraps once, and again after a load or new game makes a new player.
