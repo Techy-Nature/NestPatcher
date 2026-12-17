@@ -1,6 +1,6 @@
 Name: Holo-Lock Chastity
 Author: Kitty
-# TN_HoloChastity - NestPatcher mod (TiTS 0.9.167), v2.6 (Modv3.3: belt blocks scenes)
+# TN_HoloChastity - NestPatcher mod (TiTS 0.9.167+), v3.3 (Modv3.3: belt blocks scenes)
 # Needs NestPatcher 1.4 / Android 1.3 or newer: @@name@@ stands for a minified function name,
 # which is different in the PC and Android builds.
 # Two locking lower undergarments sold by Aliss at Mi Amour on Tavros:
