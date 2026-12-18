@@ -1758,6 +1758,38 @@
         w.__tnCpThey = true;
         o.getCombatPronoun = w;
     }
+    // The game only knows plural "they", so verbs after a singular they come out as "they dodges".
+    // While the varmint is "they" and in the party, fight text is fixed to "they dodge", "they are", "they have".
+    var THEY_FIX = { is: "are", "isn't": "aren't", "isn’t": "aren’t", was: "were", "wasn't": "weren't", "wasn’t": "weren’t", has: "have", "hasn't": "haven't", "hasn’t": "haven’t", does: "do", "doesn't": "don't", "doesn’t": "don’t", goes: "go", dies: "die", lies: "lie", ties: "tie", focuses: "focus" };
+    var NOT_VERB = { always: 1, sometimes: 1, perhaps: 1, afterwards: 1, towards: 1, nevertheless: 1, nonetheless: 1, besides: 1, unless: 1, as: 1, us: 1, thus: 1, plus: 1, less: 1, its: 1, this: 1 };
+    function singularVerb(w) {
+        var l = w.toLowerCase();
+        if (THEY_FIX[l]) return THEY_FIX[l];
+        if (NOT_VERB[l] || l.length < 3 || !/s$/.test(l) || /(ss|us|is)$/.test(l)) return null;
+        if (/[^aeiou]ies$/.test(l)) return w.slice(0, -3) + "y";
+        if (/(ch|sh|x|z|o)es$/.test(l)) return w.slice(0, -2);
+        return w.slice(0, -1);
+    }
+    function fixThey(t) {
+        if (typeof t !== "string" || !/\bthey\b/i.test(t)) return t;
+        return t.replace(/\b(they)((?:\s+\w+ly)?)\s+([A-Za-z’']+)/gi, function (m, they, adv, verb) {
+            var v = singularVerb(verb);
+            return v === null ? m : they + adv + " " + v;
+        });
+    }
+    function theyInFight() { return theyOn() && P(function () { return partyIds().indexOf("VARMINTPET") >= 0; }, false); }
+    function hookTheyText() {
+        if (typeof window.combatAppend !== "function") return false;
+        if (window.combatAppend.__tnCpThey) return true;
+        var orig = window.combatAppend;
+        var w = function (t) {
+            if (theyInFight()) { var a = Array.prototype.slice.call(arguments); a[0] = fixThey(t); return orig.apply(this, a); }
+            return orig.apply(this, arguments);
+        };
+        w.__tnCpThey = true;
+        window.combatAppend = w;
+        return true;
+    }
     function hookThey() {
         var v = P(function () { return window.chars.VARMINTPET; }, null);
         if (!v) return false;
@@ -1838,7 +1870,7 @@
     // ---------------------------------------------------------------------------
     // Start-up
     // ---------------------------------------------------------------------------
-    var done = { perks: false, attacks: false, combat: false, menu: false, mod: false, they: false };
+    var done = { perks: false, attacks: false, combat: false, menu: false, mod: false, they: false, theyText: false };
     function installStep() {
         if (!done.perks) done.perks = !!P(addPerkRecords, false);
         if (!done.attacks) done.attacks = !!P(addAttacks, false);
@@ -1846,8 +1878,9 @@
         if (!done.menu) done.menu = !!P(hookMainMenu, false);
         if (!done.mod) done.mod = !!P(registerMenu, false);
         if (!done.they) done.they = !!P(hookThey, false);
+        if (!done.theyText) done.theyText = !!P(hookTheyText, false);
         P(addCss);
-        return done.perks && done.attacks && done.combat && done.menu && (done.mod || window.tnModMenuActive === false);
+        return done.perks && done.attacks && done.combat && done.menu && done.they && done.theyText && (done.mod || window.tnModMenuActive === false);
     }
     (function loop(tries) {
         if (installStep()) { dbg("Crew Party ready"); return; }
@@ -1860,6 +1893,6 @@
         HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, pageHtml: pageHtml, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
+        awardXP: awardXP, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
     };
 })();
