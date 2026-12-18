@@ -1741,12 +1741,35 @@
     }
     // The varmint's gender, picked once it's aboard (VARMINT_IS_CREW set: 1 caught, 2 tamed by Natalie).
     // Uses the game's own Force Male / Force Fem / Force It Gender effects, which its pronoun code reads.
-    var VARMINT_GENDERS = [["game", "Not chosen (the game's default)"], ["male", "Male (he/him)"], ["female", "Female (she/her)"], ["neutral", "Neutral (it)"]];
+    var VARMINT_GENDERS = [["game", "Not chosen (the game's default)"], ["male", "Male (he/him)"], ["female", "Female (she/her)"], ["they", "They/them"], ["neutral", "Neutral (it)"]];
     var FORCE = { male: "Force Male Gender", female: "Force Fem Gender", neutral: "Force It Gender" };
     function varmintAboard() { return P(function () { return window.flags.VARMINT_IS_CREW !== undefined; }, false); }
+    var THEY = { s: "they", heshe: "they", o: "them", himher: "them", pa: "their", hisher: "their", pp: "theirs", hishers: "theirs", sl: "themselves", himselfherself: "themselves", "he is": "they are" };
+    // The game has no singular they, so the varmint's class answers they/them itself while "They/them" is picked.
+    function theyOn() { return P(function () { return data().opts.varmintGender === "they"; }, false); }
+    // Wrap one getCombatPronoun, on the class or on a creature that carries its own bound copy.
+    function wrapThey(o) {
+        var f = o && o.getCombatPronoun;
+        if (typeof f !== "function" || f.__tnCpThey) return;
+        var w = function (e) {
+            if (!this.isPlural && THEY[e] && theyOn()) return THEY[e];
+            return f.apply(this, arguments);
+        };
+        w.__tnCpThey = true;
+        o.getCombatPronoun = w;
+    }
+    function hookThey() {
+        var v = P(function () { return window.chars.VARMINTPET; }, null);
+        if (!v) return false;
+        wrapThey(v.constructor.prototype);
+        if (Object.prototype.hasOwnProperty.call(v, "getCombatPronoun")) wrapThey(v);
+        return true;
+    }
     function applyVarmintGender(c) {
+        P(hookThey);
         c = c || real("VARMINTPET");
         if (!c) return;
+        if (Object.prototype.hasOwnProperty.call(c, "getCombatPronoun")) P(function () { wrapThey(c); });
         var pick = data().opts.varmintGender || "game";
         P(function () {
             Object.keys(FORCE).forEach(function (k) { if (c.hasStatusEffect(FORCE[k])) c.removeStatusEffect(FORCE[k]); });
@@ -1815,13 +1838,14 @@
     // ---------------------------------------------------------------------------
     // Start-up
     // ---------------------------------------------------------------------------
-    var done = { perks: false, attacks: false, combat: false, menu: false, mod: false };
+    var done = { perks: false, attacks: false, combat: false, menu: false, mod: false, they: false };
     function installStep() {
         if (!done.perks) done.perks = !!P(addPerkRecords, false);
         if (!done.attacks) done.attacks = !!P(addAttacks, false);
         if (!done.combat) done.combat = !!P(hookCombat, false);
         if (!done.menu) done.menu = !!P(hookMainMenu, false);
         if (!done.mod) done.mod = !!P(registerMenu, false);
+        if (!done.they) done.they = !!P(hookThey, false);
         P(addCss);
         return done.perks && done.attacks && done.combat && done.menu && (done.mod || window.tnModMenuActive === false);
     }
