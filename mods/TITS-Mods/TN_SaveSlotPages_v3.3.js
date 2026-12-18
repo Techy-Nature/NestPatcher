@@ -1,9 +1,8 @@
 /* TN Save Slot Pages for Trials in Tainted Space (Modv3.3, checked against 0.9.169 and 0.9.170).
    A second page of save slots: Slots 15-28, next to the game's own Slots 1-14.
 
-   How it looks: the Save Game and Load Game menus get two entries in their left column,
-   "Slots 1-14" and "Slots 15-28" (under Autosaves and Save Slot Notice). Pick one to see
-   that page. Each slot works like the game's own: Save To Slot, Load From Slot, the bin to
+   How it looks: the Save Game and Load Game menus get Prev Page and Next Page buttons in the
+   game's button bar under the slots. Next Page shows Slots 15-28, Prev Page goes back. Each slot works like the game's own: Save To Slot, Load From Slot, the bin to
    delete, notes, overwrite and load prompts, keyboard and controller browsing.
 
    Where the saves go: slot 15 is the game's TITS_Slot_14, up to slot 28 as TITS_Slot_27,
@@ -11,7 +10,7 @@
    the app's own storage on Android and in a browser). Slots 1-14 aren't touched or moved.
    The game's slot list (TITS_Summary) gets 14 more entries.
 
-   Autosaves and cloud saves keep the game's 14 slots and show no page entries.
+   Autosaves and cloud saves keep the game's 14 slots and show no page buttons.
 
    Turned off (Android switch, or the mod menu), or the mod removed: the menus show all 28
    slots in one long list, and every one of them still saves and loads. Nothing is lost.
@@ -88,33 +87,68 @@
         dbg("page " + (page + 1));
     }
 
-    // Left-column entries, styled like the game's own (Autosaves, Save Slot Notice).
-    function sidebar(list, React) {
-        if (!paged() || !Array.isArray(list) || !React) return;
-        for (var p = 0; p < PAGES; p++) {
-            (function (pp) {
-                var active = pp === clampPage();
-                list.push(React.createElement("div", {
-                    key: "tnSlotPage" + pp,
-                    id: "tnSaveSlotPage_" + (pp + 1),
-                    onClick: active ? null : function () { setPage(pp); },
-                    className: "optionCategory" + (active ? " active" : "")
-                }, React.createElement("span", null, rangeText(pp))));
-            })(p);
-        }
+    // Prev Page / Next Page in the game's own button bar, under the slots, next to the game's
+    // Save To Slot, Load From Slot, Save To File, Load From File and Back.
+    var PREV_BTN = 13, NEXT_BTN = 14;
+    function isSaveMenuButtons(ui) {
+        // The game's generateSaveMenuButtons quits early (scene running, other screen); only add
+        // ours when it really drew the save menu's buttons.
+        return P(function () {
+            var b = ui.state.buttons && ui.state.buttons[0];
+            return !!b && /^Save To Slot/.test(String(b.title || b.text || ""));
+        }, false);
     }
+    function clearNav(ui) {
+        P(function () {
+            [PREV_BTN, NEXT_BTN].forEach(function (i) {
+                var b = ui.state.buttons && ui.state.buttons[i];
+                if (b && /Page$/.test(String(b.title || ""))) ui.removeButton(i);
+            });
+        });
+    }
+    function addNav(ui) {
+        clearNav(ui);   // the game logs a warning when a button is overwritten
+        if (!paged() || !isSaveMenuButtons(ui)) return;
+        var p = clampPage();
+        if (p > 0) ui.addButton(PREV_BTN, "Prev Page", function () { setPage(p - 1); }, "Prev Page", "Show " + rangeText(p - 1) + ".");
+        else ui.addDisabledButton(PREV_BTN, "Prev Page", "Prev Page", "You're on the first page of save slots.");
+        if (p < PAGES - 1) ui.addButton(NEXT_BTN, "Next Page", function () { setPage(p + 1); }, "Next Page", "Show " + rangeText(p + 1) + ".");
+        else ui.addDisabledButton(NEXT_BTN, "Next Page", "Next Page", "You're on the last page of save slots.");
+    }
+    function hookButtons() {
+        var ui = window.ui;
+        if (!ui || typeof ui.generateSaveMenuButtons !== "function") return false;
+        if (ui.__tnSlotPagesHooked) return true;
+        var gen = ui.generateSaveMenuButtons, genAuto = ui.generateAutosaveMenuButtons;
+        ui.generateSaveMenuButtons = function () {
+            var r = gen.apply(this, arguments);
+            try { addNav(this); } catch (e) { dbg("nav error " + e); }
+            return r;
+        };
+        if (typeof genAuto === "function") ui.generateAutosaveMenuButtons = function () {
+            var r = genAuto.apply(this, arguments);
+            try { clearNav(this); } catch (e) {}
+            return r;
+        };
+        ui.__tnSlotPagesHooked = true;
+        dbg("page buttons hooked");
+        return true;
+    }
+    (function waitForUi(tries) {
+        if (hookButtons()) return;
+        if (tries < 240) setTimeout(function () { waitForUi(tries + 1); }, 500);
+    })(0);
 
     window.tnSlotPagesPad = pad;
     window.tnSlotPagesTotal = total;
     window.tnSlotPagesView = view;
     window.tnSlotPagesOffset = offset;
-    window.tnSlotPagesSidebar = sidebar;
 
     function pageHtml() {
         var state = cloudOn() ? "Cloud saves are on, so the game's own 14 slots show (pages are for local saves)." :
             "Showing " + rangeText(clampPage()) + " in the Save/Load menu.";
-        return "Adds a second page of save slots: <b>Slots 15-28</b>. Switch pages in the Save Game or Load Game menu's left column " +
-            "(<b>Slots 1-14</b> / <b>Slots 15-28</b>). Slots 1-14 stay where they are.\n\n" +
+        return "Adds a second page of save slots: <b>Slots 15-28</b>. In the Save Game or Load Game menu, press <b>Next Page</b> " +
+            "(and <b>Prev Page</b> to go back) in the buttons under the slots. Slots 1-14 stay where they are.\n\n" +
             "Switched off, the menu lists all 28 slots in one long list, and they all still work.\n\n<b>Now</b>\n" + state;
     }
     function register() {
@@ -144,7 +178,8 @@
         setPage: setPage,
         _pad: pad,
         _view: view,
-        _offset: offset
+        _offset: offset,
+        _addNav: addNav
     };
     dbg("loaded (" + total() + " slots)");
 })();
