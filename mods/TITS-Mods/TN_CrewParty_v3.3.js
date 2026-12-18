@@ -1641,8 +1641,8 @@
                 if (id && (!ROSTER[id] || !available(id))) id = null;
                 return React.createElement("div", {
                         key: "tnParty" + i,
-                        onClick: function () { openPicker(i); },
-                        className: "equipmentSlot selectable tnPartySlot" + (id ? " tnPartyFull" : ""),
+                        onClick: function () { slotClick(panel, i, id); },
+                        className: "equipmentSlot selectable tnPartySlot" + (id ? " tnPartyFull" : "") + (id && isPartySel(i, id) ? " active" : ""),
                         title: id ? "Party " + (i + 1) + ": " + ROSTER[id].name + ", level " + level(id) + " " + careersText(id) : "Party " + (i + 1) + ": empty (choose a crewmate)"
                     },
                     React.createElement("div", { className: "box" },
@@ -1656,6 +1656,60 @@
             return null;
         }
     };
+    // A filled party box acts like an equipment slot: the first tap selects it, so the
+    // inventory's own Interact button (bottom row) works for that crewmate (Nest's ask).
+    // Tapping the selected box again opens the picker to swap or empty the slot.
+    function partySel() { return P(function () { var it = window.ui.state.selectedItem; return it && it.tnPartySlot !== undefined ? it : null; }, null); }
+    function isPartySel(i, id) { var it = partySel(); return !!it && it.tnPartySlot === i && it.tnPartyId === id; }
+    function clearPartySel() {
+        P(function () { if (partySel() && activePanel && activePanel.props.onEquipmentSelected) activePanel.props.onEquipmentSelected(null); });
+    }
+    function slotClick(panel, i, id) {
+        var cb = P(function () { return panel.props.onEquipmentSelected; }, null);
+        if (!id || !cb || isPartySel(i, id)) { openPicker(i); return; }
+        var it = partyItem(i, id);
+        if (!it) { openPicker(i); return; }
+        P(function () { window.selectCategory("All"); });
+        cb(it);
+        refreshPanel();
+    }
+    function partyItem(i, id) {
+        var it = null;
+        try {
+            var p = Object.getPrototypeOf(window.pc.inventory.accessory);
+            while (p && !(p.constructor && p.constructor.getClassName && p.constructor.getClassName() === "ItemSlotClass")) p = Object.getPrototypeOf(p);
+            if (p) it = new p.constructor();
+        } catch (e) { it = null; }
+        if (!it) return null;
+        var name = ROSTER[id].name;
+        function def(k, v) { try { Object.defineProperty(it, k, { value: v, writable: true, configurable: true }); } catch (e) { } }
+        def("tnPartySlot", i);
+        def("tnPartyId", id);
+        def("neverSerialize", true);
+        def("emptySlot", true);
+        def("shortName", name);
+        def("longName", name);
+        def("description", name);
+        def("tooltip", "Party slot " + (i + 1) + ": " + name + ", level " + level(id) + " " + careersText(id) + ".\n\nPress Interact to hear what " + name + " thinks of where you are. Tap the box again to swap or empty the slot.");
+        def("is", function (o) { return o === it; });
+        def("_isInteractable", true);
+        def("interactAvailable", function () {
+            if (P(function () { return window.inCombat(); }, false)) return { enabled: false, title: "Interact", tooltip: name + " is busy fighting." };
+            return { enabled: true, title: "Interact", tooltip: "Hear what " + name + " thinks of where you are." };
+        });
+        def("interactFunction", function () {
+            P(function () { window.popUIStateToMainText(); });
+            partyTalk(id);
+        });
+        return it;
+    }
+    function partyTalk(id) {
+        sceneStart(ROSTER[id].name);
+        say(P(function () { return talkText([id]); }, "") || ROSTER[id].name + " has nothing to say about this place.");
+        window.addButton(0, "Again", function () { partyTalk(id); }, null, "Again", "Hear more from " + ROSTER[id].name + ".");
+        window.addButton(13, "Inventory", function () { window.showInventory({ force: true }); }, null, "Inventory", "Back to your inventory.");
+        window.addButton(14, "Back", function () { window.mainGameMenu(); });
+    }
     function refreshPanel() { P(function () { if (activePanel) activePanel.forceUpdate(); }); }
     function closePicker() { var el = document.getElementById("tn-party-picker"); if (el) el.remove(); }
     function openPicker(i) {
@@ -1671,7 +1725,7 @@
         });
         if (onCrew("KASE") && kaseHurt("KASE")) html += '<div class="tnpp-none">Kase can’t come along until his broken arm heals.</div>';
         if (cur) html += '<button type="button" class="tnpp-row tnpp-empty" data-tnpp="empty"><span class="tnpp-logo">' + LOGOS.empty() + '</span><span class="tnpp-text">Leave the slot empty</span></button>';
-        html += '<div class="tnpp-foot">Gear, perks and orders: Party on Codex > Log > Companions.</div></div>';
+        html += '<div class="tnpp-foot">Gear, perks and orders: Party in the Codex.</div></div>';
         wrapEl.innerHTML = html;
         wrapEl.addEventListener("click", function (ev) {
             var b = ev.target.closest ? ev.target.closest("[data-tnpp]") : null;
@@ -1680,7 +1734,7 @@
             if (v2 === "close") { closePicker(); return; }
             if (v2 === "empty") d.slots[i] = null;
             else if (ROSTER[v2]) { d.slots[i] = v2; fol(v2); }
-            save(); closePicker(); refreshPanel();
+            save(); closePicker(); clearPartySel(); refreshPanel();
         });
         document.body.appendChild(wrapEl);
     }
@@ -1690,6 +1744,7 @@
         st.id = "tn-crew-party-css";
         st.textContent =
             ".equipmentCard .equipmentContent .equipmentRow.tnPartyRow{order:2;margin-top:0;margin-bottom:4%;justify-content:space-between}" +
+            "#tnCodexPartySection{clear:both;padding-top:0.5em}#tnCodexPartySection .optionCategory{cursor:pointer;user-select:none}#tnCodexPartySection .optionCategory:active{background:var(--highlightColor,#8D31B0)}" +
             ".tnPartySlot .svgContainer.tnPartyLogo{display:flex;align-items:center;justify-content:center;opacity:.55}" +
             ".tnPartySlot.tnPartyFull .svgContainer.tnPartyLogo{opacity:1}" +
             ".tnPartySlot .svgContainer.tnPartyLogo svg{width:70%;height:70%}" +
@@ -1711,11 +1766,87 @@
     // a crewmate could come along; once Steele leaves the ship it shows only with someone in the party.
     // ---------------------------------------------------------------------------
     function onShip() { return P(function () { return !!window.InPCShipInterior(); }, false); }
+    var PARTY_TIP = "Choose up to two crewmates to come along on adventures, hand them gear, pick their perks and hear what they think.";
+    // On the ship: whenever a crewmate can come along. Off the ship: only while someone is in the party.
+    function partyShowable() {
+        if (!modOn()) return false;
+        return onShip() ? !!(eligible().length || tikaWorn() || partyIds().length) : !!partyIds().length;
+    }
     function codexPartyButton() {
-        if (!modOn()) return;
-        if (onShip() ? !(eligible().length || tikaWorn() || partyIds().length) : !partyIds().length) return;
+        if (!partyShowable()) return;
         var back = P(function () { return window.tnQuestHelper.showCompanions; }, null);
-        window.addButton(0, "Party", function () { partyBack = back; partyScene(); }, null, "Party", "Choose up to two crewmates to come along on adventures, hand them gear, pick their perks and hear what they think.");
+        window.addButton(0, "Party", function () { partyBack = back; partyScene(); }, null, "Party", PARTY_TIP);
+    }
+    // Quest Helper on and switched on in TN Mod Settings.
+    function qhOn() {
+        return !!window.tnQuestHelper && P(function () {
+            return window.tnModMenuActive !== true || typeof window.isTnModEnabled !== "function" || window.isTnModEnabled("TN_QuestHelper") !== false;
+        }, true);
+    }
+    function codexBack() { P(function () { window.mainGameMenu(); }); P(function () { window.showCodex(); }); }
+    function partyFromCodex() { partyBack = codexBack; partyScene(); }
+    // Codex main page: Party in the empty bottom-left spot, only while Quest Helper is off
+    // (with it on, Party is on Codex > Log > Companions). Nest's ask.
+    function addMainCodexParty() {
+        if (qhOn() || !partyShowable()) return;
+        var b = P(function () { return window.ui.state.buttons[10]; }, null);
+        if (b && b.title) return;
+        window.addButton(10, "Party", partyFromCodex, null, "Party", PARTY_TIP);
+    }
+    function hookCodexMain() {
+        var ui = window.ui;
+        if (!ui || typeof ui.generateCodexButtons !== "function") return false;
+        var ok = wrap(ui, "generateCodexButtons", "__tnCpCodex", function (orig) {
+            return function () { var res = orig.apply(this, arguments); P(addMainCodexParty); return res; };
+        });
+        if (ok) window.generateCodexButtons = function () { return window.ui.generateCodexButtons(); };
+        return ok;
+    }
+    // Other Codex pages: Party in the left bar, under Wiki, whether Quest Helper is on or not. Nest's ask.
+    var SIDE_ID = "tnCodexPartySection";
+    function codexHead() {
+        var heads = document.querySelectorAll(".sidebarDetailsContainer > .headerText");
+        for (var i = 0; i < heads.length; i++) if (/^Codex(?!: Mail)/.test((heads[i].textContent || "").trim())) return heads[i];
+        return null;
+    }
+    function syncSide() {
+        var old = document.getElementById(SIDE_ID);
+        var head = P(function () { return window.ui.state.mainElement === 7; }, false) ? codexHead() : null;
+        var want = !!head && (head.textContent || "").trim() !== "Codex" && partyShowable();
+        if (!want) { if (old) old.remove(); return; }
+        var host = head.parentElement, after = document.getElementById("tnCodexWikiSection");
+        if (!after || after.parentElement !== host) {
+            after = head;
+            for (var c = head.nextElementSibling; c; c = c.nextElementSibling) if (c.classList && c.classList.contains("headerLine")) { after = c; break; }
+        }
+        if (old && old.parentElement === host && old.previousElementSibling === after) return;
+        if (old) old.remove();
+        var sec = document.createElement("div");
+        sec.id = SIDE_ID;
+        var btn = document.createElement("div");
+        btn.className = "optionCategory";
+        btn.setAttribute("role", "button");
+        btn.setAttribute("tabindex", "0");
+        btn.title = PARTY_TIP;
+        var label = document.createElement("span");
+        label.textContent = "Party";
+        btn.appendChild(label);
+        function run(ev) { ev.preventDefault(); ev.stopPropagation(); P(partyFromCodex); }
+        btn.addEventListener("click", run);
+        btn.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") run(ev); });
+        sec.appendChild(btn);
+        host.insertBefore(sec, after.nextSibling);
+    }
+    // Runs when the page changes, not on a timer.
+    function watchSide() {
+        if (!document.body || typeof MutationObserver !== "function") return false;
+        var queued = false;
+        new MutationObserver(function () {
+            if (queued) return;
+            queued = true;
+            setTimeout(function () { queued = false; P(syncSide); }, 60);
+        }).observe(document.body, { childList: true, subtree: true });
+        return true;
     }
     function hookCodex() {
         var qh = window.tnQuestHelper;
@@ -1808,7 +1939,7 @@
     }
     function pageHtml() {
         var d = data();
-        var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel, or with the Party button on Codex > Log > Companions, where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
+        var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel (tap a filled box, then Interact to hear them), or with the Party button in the Codex (Log > Companions, the main page's bottom-left spot without Quest Helper, or the left bar under Wiki), where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
             "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
             "\n\nParty now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + "." +
             "\n\n<b>Join fights: " + (d.opts.join ? "On" : "Off") + "</b>\n" + (d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.") +
@@ -1868,17 +1999,19 @@
     // ---------------------------------------------------------------------------
     // Start-up
     // ---------------------------------------------------------------------------
-    var done = { perks: false, attacks: false, combat: false, codex: false, mod: false, they: false, theyText: false };
+    var done = { perks: false, attacks: false, combat: false, codex: false, codexMain: false, side: false, mod: false, they: false, theyText: false };
     function installStep() {
         if (!done.perks) done.perks = !!P(addPerkRecords, false);
         if (!done.attacks) done.attacks = !!P(addAttacks, false);
         if (!done.combat) done.combat = !!P(hookCombat, false);
         if (!done.codex) done.codex = !!P(hookCodex, false);
+        if (!done.codexMain) done.codexMain = !!P(hookCodexMain, false);
+        if (!done.side) done.side = !!P(watchSide, false);
         if (!done.mod) done.mod = !!P(registerMenu, false);
         if (!done.they) done.they = !!P(hookThey, false);
         if (!done.theyText) done.theyText = !!P(hookTheyText, false);
         P(addCss);
-        return done.perks && done.attacks && done.combat && (done.codex || !window.tnQuestHelper) && done.they && done.theyText && (done.mod || window.tnModMenuActive === false);
+        return done.perks && done.attacks && done.combat && (done.codex || !window.tnQuestHelper) && done.codexMain && done.side && done.they && done.theyText && (done.mod || window.tnModMenuActive === false);
     }
     (function loop(tries) {
         if (installStep()) { dbg("Crew Party ready"); return; }
@@ -1888,9 +2021,9 @@
 
     window.tnCrewParty = {
         data: data, level: level, partyIds: partyIds, buildCopy: buildCopy, fol: fol, openLevel: openLevel, respec: respec, choicesAt: choicesAt,
-        HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene,
+        HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene, openPicker: openPicker,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
+        awardXP: awardXP, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
     };
 })();

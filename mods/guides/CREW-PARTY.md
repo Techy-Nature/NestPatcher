@@ -13,7 +13,15 @@ Open your **Inventory**. Two new boxes sit in a row under your accessory and clo
 Tap a box to pick who goes in it, or **Leave the slot empty**. Only crewmates who are on your ship
 right now show up in the list.
 
-For everything else, open **Codex > Log > Companions** and press **Party** (needs Quest Helper).
+Tap a filled box once to select it, like any equipment slot. Then press **Interact** in the
+inventory's bottom row of buttons to hear what that crewmate thinks of where you are. Tap the
+selected box again to swap them or leave the slot empty.
+
+For everything else, press **Party** in the Codex:
+- **Codex > Log > Companions:** bottom row, when Quest Helper is on.
+- **Codex main page:** the empty bottom-left spot, when Quest Helper is off.
+- **Any other Codex page:** in the left bar under **Wiki**, whether Quest Helper is on or off.
+
 Rooms don't get a Party button. On your ship, Party shows whenever a crewmate can come along. Once you
 leave the ship, it only shows while someone is in your party. It shows who's with you, and for each slot: **Gear**, **Perks**, **Orders / Own Thing**, **Swap** and
 **Leave Aboard**. **Interact** has them comment on where you are.
