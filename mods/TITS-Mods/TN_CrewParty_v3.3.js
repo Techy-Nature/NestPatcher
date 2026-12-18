@@ -95,14 +95,16 @@
         KIRO:     { name: "Kiro",      careers: ["smug"],         logo: "letter" },
         AMBER:    { name: "Amber",     careers: ["merc"],         logo: "letter" },
         SLYV:     { name: "Slyveren Slave", careers: ["smug"],    logo: "letter" },
-        OLYMPIA:  { name: "Olympia",   careers: ["tech"],         logo: "letter" },
+        OLYMPIA:  { name: "Olympia",   careers: ["tech"],         logo: "letter", natural: ["fists", "punch", 3] },
         SAM:      { name: "Sam",       careers: ["smug"],         logo: "letter" },
         WULFE:    { name: "Wulfe",     careers: ["tech"],         logo: "letter" },
         GIANNA:   { name: "Gianna",    careers: ["tech"],         logo: "letter" },
+        KASE:     { name: "Kase",      careers: ["merc"],         logo: "letter" },
+        VARMINTPET: { get name() { return P(function () { return window.chars.VARMINTPET.short; }, "") || "Varmint"; }, careers: ["merc"], logo: "letter", natural: ["claws", "claw", 4] },
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         AZRA:     { name: "Azra",      careers: ["smug"],         logo: "letter", joinAtSteele: true }
     };
-    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SAENDRA", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "RAMIS", "AZRA"];
+    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SAENDRA", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA"];
     var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer" };
     var CAREER_CLASS = { smug: 0, merc: 1, tech: 2 };
     // Stat points per level (13 a level, like Steele), weighted by career.
@@ -134,7 +136,9 @@
         return !!c && P(function () { return typeof c.isCrew === "function" && c.isCrew(); }, false);
     }
     // Tika worn as Steele's accessory (the game's Tika nurse droid) can't also fill a party slot.
-    function available(id) { return onCrew(id) && !(id === "TIKA" && tikaWorn()); }
+    // Kase can't fight until his broken arm has healed (the game's KASE_HEALED, the same check as his Sex button).
+    function kaseHurt(id) { return id === "KASE" && !P(function () { return window.flags.KASE_HEALED; }, 0); }
+    function available(id) { return onCrew(id) && !(id === "TIKA" && tikaWorn()) && !kaseHurt(id); }
     function eligible() { return ORDER.filter(available); }
 
     // ---------------------------------------------------------------------------
@@ -600,6 +604,18 @@
             if (s.key === "offhand" || !r.gear[s.key]) return;
             var it = itemFrom(r.gear[s.key]);
             if (it) P(function () { c.inventory.equippedItems[s.key] = it; });
+        });
+        // Followers with no weapon of their own fight with what nature gave them, not the game's "rock".
+        if (ROSTER[id].natural) P(function () {
+            var eq = c.inventory.equippedItems;
+            if (eq.meleeWeapon) return;
+            var base = null;
+            ["ANNO", "EITAN", "PAULETTE", "KASE"].some(function (k) { base = P(function () { return window.chars[k].inventory.equippedItems.meleeWeapon; }, null); return !!base; });
+            if (!base) return;
+            var W = new base.constructor();
+            var n = ROSTER[id].natural;
+            W.longName = n[0]; W.attackVerb = n[1]; W.attackNoun = n[1]; W.attack = n[2]; W.hasDynamicProperties = true;
+            eq.meleeWeapon = W;
         });
         P(function () { c.HPRaw = c.HPMax(); });
         P(function () { c.shieldsRaw = c.shieldsMax(); });
@@ -1151,6 +1167,14 @@
             loc: { uveto: ["Home. The cold bites, but it keeps the weak away. Walk tall, {eitan}."], ship: ["Your ship is warm. Too warm. I'll manage."], any: ["Stay close. If anything wants you, it goes through me first.", "I smell prey on the wind. Or a fight. Either will do.", "A chieftain leads from the front. Today, I'll let you lead, Steele."] },
             foe: { big: ["Big. Good. More to sink my claws into."], robot: ["A machine has no heart to fear me. A pity."], any: ["You chose the wrong pack to challenge, {foe}.", "Stand behind me, Steele. This one is mine.", "I'll rip {foe} apart for you, {eitan}!"] }
         },
+        KASE: {
+            loc: { tarkus: ["Tarkus again. I know every rusty corner of this place. Mostly the ones I hid in."], ship: ["Okay. Ship's fine. I'm fine. We're fine."], any: ["I'm right behind you, {pc}. Really close behind you.", "I brought extra shells. And snacks. Mostly shells.", "Anno said to keep you out of trouble. I'm doing my best."] },
+            foe: { big: ["That's... a lot bigger than I hoped. Okay. Okay!"], robot: ["Robots I can handle. Probably. Aim for the joints!"], any: ["Stay back, {foe}! I mean it!", "I've got your back, {pc}. Shotgun's loaded.", "Deep breath. Here we go."] }
+        },
+        VARMINTPET: {
+            loc: { ship: ["*Chirrup!* A happy flop onto the deck, belly up, waiting for rubs."], any: ["*Chk-chk!* Sniffing the air, tail swishing.", "*Mrrrk?* A head bump against your leg.", "*Chirr.* Trotting ahead, then circling back to check on you."] },
+            foe: { big: ["*HSSSS!* A low, angry hiss at {foe}."], robot: ["*Krrk?* A curious swat at the shiny {foe}."], any: ["*Chk-chk-CHK!* Teeth bared at {foe}.", "*Grrrrr!* Planted firmly between you and {foe}.", "*Yip!* Ready to pounce."] }
+        },
         KIRO: {
             loc: { tavros: ["Tavros! Best bars this side of the frontier. We're stopping for a drink after, right?"], ship: ["Nice ship, Steele. Not as pretty as the Kintsugi, but she'll do."], any: ["Adventure, loot, maybe a drink after. My kind of day.", "Keep your eyes peeled. Places like this always have someone waiting to jump you.", "Lead on, Captain. I've got the shooting covered."] },
             foe: { pirate: ["Pirates? Amateurs. Let me show {foe} how a real one fights."], robot: ["Tin can! Aim for the shiny bits."], any: ["Hah! {foe} picked the wrong pair to mess with.", "Covering you, Steele!", "Time to make {foe} regret getting up this morning."] }
@@ -1484,7 +1508,7 @@
         sceneStart("Party");
         var list = eligible().filter(function (id) { return id !== other; });
         if (!list.length) { say("Nobody else from your crew can come along right now."); window.addButton(14, "Back", partyScene); return; }
-        say("Who should take slot " + (i + 1) + "?\n\n" + list.map(function (id) { return ROSTER[id].name + ": level " + level(id) + " " + careersText(id) + "."; }).join("\n"));
+        say("Who should take slot " + (i + 1) + "?\n\n" + list.map(function (id) { return ROSTER[id].name + ": level " + level(id) + " " + careersText(id) + "."; }).join("\n") + (onCrew("KASE") && kaseHurt("KASE") ? "\n\nKase can’t come along until his broken arm heals." : ""));
         list.slice(0, 13).forEach(function (id, n) {
             window.addButton(n, ROSTER[id].name, function () { d.slots[i] = id; fol(id); save(); slotScene(i); }, null, ROSTER[id].name, "Level " + level(id) + " " + careersText(id) + ".");
         });
@@ -1647,6 +1671,7 @@
         list.forEach(function (id) {
             html += '<button type="button" class="tnpp-row' + (id === cur ? " tnpp-on" : "") + '" data-tnpp="' + id + '"><span class="tnpp-logo">' + logoFor(id) + '</span><span class="tnpp-text"><b>' + esc(ROSTER[id].name) + "</b><br>Level " + level(id) + " " + esc(careersText(id)) + "</span></button>";
         });
+        if (onCrew("KASE") && kaseHurt("KASE")) html += '<div class="tnpp-none">Kase can’t come along until his broken arm heals.</div>';
         if (cur) html += '<button type="button" class="tnpp-row tnpp-empty" data-tnpp="empty"><span class="tnpp-logo">' + LOGOS.empty() + '</span><span class="tnpp-text">Leave the slot empty</span></button>';
         html += '<div class="tnpp-foot">Gear, perks and orders: the Party button on the room menu.</div></div>';
         wrapEl.innerHTML = html;
@@ -1716,7 +1741,7 @@
     function pageHtml() {
         var d = data();
         var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel, or with the Party button on the room menu, where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
-            "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Saendra, Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
+            "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, Kase, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Saendra, Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
             "\n\nParty now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + "." +
             "\n\n<b>Join fights: " + (d.opts.join ? "On" : "Off") + "</b>\n" + (d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.") +
             "\n\n<b>Level cap 15: " + (d.opts.cap15 ? "On" : "Off") + "</b>\n" + (d.opts.cap15 ? "Steele can reach level 15 and pick the new level 14 and 15 perks." : "Steele stops at the game's level 13.") +
@@ -1784,6 +1809,6 @@
         HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, tikaWorn: tikaWorn, fill: fill, eitanName: eitanName, pageHtml: pageHtml, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
+        awardXP: awardXP, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, pageHtml: pageHtml, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
     };
 })();

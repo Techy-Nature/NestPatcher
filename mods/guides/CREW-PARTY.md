@@ -41,6 +41,8 @@ It shows who's with you, and for each slot: **Gear**, **Perks**, **Orders / Own 
 | Sam | Smuggler | 5 |
 | Wulfe | Tech Specialist | 5 |
 | Gianna | Tech Specialist | 4 |
+| Kase | Mercenary | 3, once his broken arm has healed |
+| Your varmint | Mercenary | 6, fights with claws |
 | Ramis | Mercenary | Steele's level when she first comes along |
 | Azra | Smuggler | Steele's level when she first comes along |
 
