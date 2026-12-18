@@ -3,7 +3,7 @@
  * Goes with TN_CrewParty_v3.3.mod. Needs TN_CombatHooks.mod for the special moves.
  *
  * Crew Party: two Party boxes in the inventory's Current Equipment panel. Put combat-ready
- * crew in them (Anno, Dane, Feruze, Penny, Tika, Zero Plus, and Saendra, Syri, Shekka,
+ * crew in them (Anno, Dane, Feruze, Penny, Tika, Zero Plus, and Syri, Shekka,
  * Paige, Paulette, Eitan, Kiro, Amber, the Slyveren slave, Olympia, Sam, Wulfe, Gianna, Ramis and Azra), and they fight beside Steele in ground fights.
  *   - Each follower is on Orders (Steele picks their move with the Party combat button)
  *     or Own Thing (they pick for themselves, like the game's own allies).
@@ -12,7 +12,7 @@
  *   - Followers earn XP from fights the same way Steele does and level up to 15. Steele
  *     picks their perks from their career tree: Dane, Feruze, Syri and Paige are
  *     Mercenaries, Penny mixes Smuggler and Mercenary, Anno and Shekka are Tech Specialists,
- *     Saendra and Azra are Smugglers, and the bots (Tika, Zero Plus) are Tech Specialists
+ *     Azra is a Smuggler, and the bots (Tika, Zero Plus) are Tech Specialists
  *     with a Healer track (levels 1 to 15).
  *   - Steele can hand them weapons, armor, shields and accessories (Accessory 2 too, with
  *     the Second Accessory mod). Dane gets a second-sword slot for his old shock blade.
@@ -86,7 +86,6 @@
         PENNY:    { name: "Penny",     careers: ["smug", "merc"], logo: "penny", start: 3 },
         TIKA:     { name: "Tika",      careers: ["tech", "heal"], logo: "tika", bot: true, start: 3 },
         ZEROPLUS: { name: "Zero Plus", careers: ["tech", "heal"], logo: "zeroplus", bot: true, start: 9, startXp: 0.5 },
-        SAENDRA:  { name: "Saendra",   careers: ["smug"],         logo: "letter" },
         SYRI:     { name: "Syri",      careers: ["merc"],         logo: "letter" },
         SHEKKA:   { name: "Shekka",    careers: ["tech"],         logo: "letter" },
         PAIGE:    { name: "Paige",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
@@ -104,7 +103,7 @@
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         AZRA:     { name: "Azra",      careers: ["smug"],         logo: "letter", joinAtSteele: true }
     };
-    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SAENDRA", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA"];
+    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA"];
     var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer" };
     var CAREER_CLASS = { smug: 0, merc: 1, tech: 2 };
     // Stat points per level (13 a level, like Steele), weighted by career.
@@ -1144,10 +1143,6 @@
                 any: ["Let’s get ’em, {pc}! I’ll keep everybody patched up!", "Fight now, cuddle later! That’s the deal!", "I’m, like, totally ready. Mostly ready. Let’s go!"]
             }
         },
-        SAENDRA: {
-            loc: { ship: ["Nice ship, hero. Reminds me of the Phoenix. Don’t tell her I said that."], any: ["Lead on, hero. I’ve got your back.", "This place looks like trouble. My favorite kind.", "Keep your eyes open. I’ve been ambushed in nicer spots than this."] },
-            foe: { robot: ["Robot, eh? My fist’s got a few things to say to it."], pirate: ["Pirates. Been there, ran from that. Let’s make this one count."], any: ["Time to work, hero!", "That {foe} won’t know what hit it. Mostly ’cause it’ll be my fist.", "Let’s rock!"] }
-        },
         SYRI: {
             loc: { ship: ["Your ship’s got a decent setup. Not as good as my rig, but decent."], any: ["This is like a real-life dungeon crawl. I’m loving it.", "Stick close, Steele. I call dibs on any loot.", "If this were a game, I’d say we’re about to hit a boss fight."] },
             foe: { robot: ["A robot! Easy XP."], big: ["That {foe} is definitely a boss. Let’s farm it."], any: ["Game on, {foe}!", "I’m way better at this than you, Steele. Watch.", "Let’s see what you’ve got, {foe}!"] }
@@ -1811,7 +1806,7 @@
     function pageHtml() {
         var d = data();
         var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel, or with the Party button on the room menu, where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
-            "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Saendra, Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
+            "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
             "\n\nParty now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + "." +
             "\n\n<b>Join fights: " + (d.opts.join ? "On" : "Off") + "</b>\n" + (d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.") +
             "\n\n<b>Level cap 15: " + (d.opts.cap15 ? "On" : "Off") + "</b>\n" + (d.opts.cap15 ? "Steele can reach level 15 and pick the new level 14 and 15 perks." : "Steele stops at the game's level 13.") +

@@ -28,7 +28,6 @@ It shows who's with you, and for each slot: **Gear**, **Perks**, **Orders / Own 
 | Penny | Smuggler + Mercenary | 3 |
 | Tika | Tech Specialist + Healer | 3 |
 | Zero Plus | Tech Specialist + Healer | halfway through 9 |
-| Saendra | Smuggler | 4 |
 | Syri | Mercenary | 3 |
 | Shekka | Tech Specialist | 4 |
 | Paige | Mercenary | Steele's level when she first comes along |
