@@ -2,7 +2,7 @@
 
 If you have no vagina, your anus stands in for one: every scene, sex option and check that needs
 a vagina accepts your ass instead. With one or two real vaginas, your ass can join them as one more.
-Files: `TN_AnusAsVagina_v3.2.mod` + `TN_AnusAsVagina_v3.2.js`.
+Files: `TN_AnusAsVagina_v3.3.mod` + `TN_AnusAsVagina_v3.3.js`.
 
 ## Settings
 
@@ -20,6 +20,22 @@ wetness and capacity). Switch flags: missing = on, `0` = off.
 | **Word for it** (`TN_AV_WORD`) | Asshole (the game's own words: pucker, backdoor...), Boipussy, Tailhole, Back-pussy, Ass-pussy, or your own word. |
 | **Natural lube** (`TN_AV_WET`, off) | Your ass is at least this wet (1-5) while it stands in, for scenes that check how wet you are. |
 | **Heat** (`TN_AV_HEAT`, on) | Your ass can go into heat like a pussy: heat from scenes, items and the **Heat Cycle** perk works with it and lasts its full time, with heat's fertility, lust and tease bonuses. Items: **Breeder's Bliss** (with a cock too, it picks heat or rut like for a herm), **Soak** overdoses and the heat effects of **Laquine Ears**. Heat ends early once every "vagina" (your ass included) is pregnant, as usual. Off: heat only with a real vagina, so a male Steele loses any heat and the Heat Cycle perk. |
+
+## Sex menus
+
+**Which hole?** Some scenes ask which hole to use ("Which of your holes will you use?"). There,
+your ass as a pussy is listed and buttoned under its own name: **Asshole**, or the word you picked
+(Boipussy, Tailhole...). Its line shows the game's own description of your asshole (with your
+word) instead of a vagina type like "Human", and **Virgin** means anal virginity. The game's own
+**Anus** choice, when a scene offers it, is still the anal version of the scene; the stand-in plays
+the pussy version with your ass. A real pussy next to it keeps its "Vagina" name.
+
+**Sex buttons.** While your ass is your only pussy, a partner's sex buttons about Steele's own
+pussy use your ass's name too: **Use Vagina** reads **Use Asshole**, and a tooltip's "your pussy"
+or `[pc.vagina]` reads as the game's description of your asshole ("your slick pucker"). Only
+buttons whose tooltip plainly means yours change. Buttons about the partner's pussy, a tail cunt,
+and item, perk and transformation menus keep their words. These names don't depend on
+**Describe it as your asshole**, which is about scene text.
 
 ## Pregnancy
 

@@ -1,4 +1,4 @@
-/* TN Anus as Vagina for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
+/* TN Anus as Vagina for Trials in Tainted Space (Modv3.3, checked against 0.9.169 and 0.9.170).
    If you have no vagina, your anus stands in for one: every scene, sex option and check that
    needs a vagina accepts your ass instead. Saved per save (flags), both on to start:
    - Anus as vagina (TN_AV): the stand-in itself. pc.hasVagina() is true and pc.vaginas[0] is
@@ -20,7 +20,7 @@
      gives heat to anyone. Every other item still sees the real genitals.
    Gender, pronouns, femininity, the Appearance screen, saves, status ticks and
    transformatives keep seeing your real genitals, so a vagina TF still grows a real one.
-   Needs TN_AnusAsVagina_v3.2.mod (the hooks in the game). Settings: TN Mod Settings /
+   Needs TN_AnusAsVagina_v3.3.mod (the hooks in the game). Settings: TN Mod Settings /
    Android Mods > "Anus as Vagina". */
 (function () {
     "use strict";
@@ -169,6 +169,60 @@
         return Math.max(0, Math.min(5, n));
     }
 
+    // Sex selection menu ("Which of your vaginas/holes will you use?"): the stand-in's own name.
+    function cap(t) { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); }
+    function menuWord() { var w = word(); return w ? cap(w) : "Asshole"; }
+
+    // Sex menu buttons (labels and tooltips) that name Steele's pussy while the ass is the only one.
+    // Only buttons whose tooltip plainly means Steele's own ("your pussy", "[pc.vagina]",
+    // "Vaginally ride...") change; the partner's pussy and item, perk and TF menus keep their words.
+    var PUSSY = "(?:vaginas?|pussy|pussies|cunts?|snatch|twat|cooch|slit|womanhood|muff|vag)";
+    var BTN_YOURS = new RegExp("\\byour\\s+(?:[a-z-]+\\s+)?" + PUSSY + "\\b|\\[pc\\.(?:vaginas?|pussy|pussies|cunts?|oneVagina|eachVagina|vaginaNoun\\w*|pussyNoun\\w*|pussiesLight)\\]|^vaginally\\b", "i");
+    var BTN_THEIRS = new RegExp("\\b(?:her|his|their|its)\\s+(?:[a-z-]+\\s+)?" + PUSSY + "\\b|[\u2019']s\\s+(?:[a-z-]+\\s+){0,2}" + PUSSY + "\\b|\\bfuck\\s+(?:her|him|it|them)\\b", "i");
+    var BTN_SKIP = /cunt ?snake|tail[- ]?(?:mounted|cunt|pussy|vagina)|(?:cunt|pussy|vagina)[- ]?tail|biomass|paste|colou?r|shape|browse|duplicate|grow |remove|install|inflate|deflate|clean vagina|modify|parameters|puffiness|ovalasting|requires a vagina|tattoo|pierc|use this on|less slick|perk|\[pc\.vaginas? \d/i;
+    var BTN_WORD = /\b(vaginally|vaginal|vaginas?|vag|pussy|pussies|cunts?)\b/gi;
+    function sameCase(src, w) {
+        if (src === src.toLowerCase()) return w.toLowerCase();
+        if (src === src.toUpperCase() && src.length > 1) return w.toUpperCase();
+        return cap(w);
+    }
+    function btnLabel(t) {
+        if (typeof t !== "string") return t;
+        return t.replace(BTN_WORD, function (m) { return sameCase(m, menuWord()); });
+    }
+    function btnBody(c, t) {
+        if (typeof t !== "string") return t;
+        var full = assText(c, false) || "asshole", simple = assText(c, true) || "asshole";
+        // "Vaginally ride her cock." reads "Ride her cock with your anus."
+        var lead = /^vaginally\s+(.+?)([.!?]*)$/i.exec(t);
+        if (lead) t = cap(lead[1]) + " with your " + simple + lead[2];
+        // text tags for Steele's pussy name the ass outright (the tag would describe a vagina
+        // while "Describe it as your asshole" is off)
+        t = t.replace(/\[pc\.(?:vaginas?|pussy|pussies|cunts?|oneVagina|eachVagina|pussiesLight)\]/gi, function (m) {
+            return /^\[pc\.(?:oneVagina|eachVagina)\]$/i.test(m) ? "your " + full : full;
+        }).replace(/\[pc\.(?:vaginaNoun|pussyNoun)\w*\]/gi, simple);
+        // one pass, so a word put in (back-pussy, ass-pussy) is never changed again
+        return t.replace(new RegExp("\\byour\\s+((?:[a-z-]+\\s+)?)" + PUSSY + "\\b", "gi"), function (m, adj) {
+            // "your wet pussy" keeps the scene's own adjective, else the game's description
+            return sameCase(m.charAt(0), "y") + "our " + (adj ? adj + simple : full);
+        });
+    }
+    var routerTips = {};
+    function fixButton(b) {
+        var c = window.pc;
+        if (b && routerTips[b.ttB]) return b;
+        if (!b || !c || !c._tnVag || c._tnVag.length !== 0 || !modOn() || !standIn(c)) return b;
+        var tip = typeof b.ttB === "string" ? b.ttB : "";
+        var all = [b.title, b.ttH, tip].filter(function (x) { return typeof x === "string"; }).join(" | ");
+        if (!BTN_YOURS.test(tip) || BTN_SKIP.test(all)) return b;
+        if (!BTN_THEIRS.test(all)) {
+            b.title = btnLabel(b.title);
+            b.ttH = btnLabel(b.ttH);
+        }
+        b.ttB = btnBody(c, tip);
+        return b;
+    }
+
     window.tnAV = {
         // vaginas getter: the real array, or the real ones + the ass.
         vags: function (c) {
@@ -189,6 +243,32 @@
         },
         need: function (c) { return standIn(c) || belted(c); },
         index: standInIndex,
+        // Sex selection menu: name of the hole at index idx, or null for the game's own label.
+        // The stand-in gets its own name; a single real pussy next to it keeps "Vagina".
+        menuWord: menuWord,
+        // Every menu button the game adds goes through here (it changes the button's words only).
+        btn: function (b) { try { return fixButton(b); } catch (err) { return b; } },
+        menuDetail: function (c) {
+            var d = assText(c, false);
+            return d ? String(d) : menuWord().toLowerCase();
+        },
+        routerLabel: function (c, idx) {
+            var k = standInIndex(c);
+            if (k < 0 || !modOn()) return null;
+            if (idx === k) return menuWord();
+            if (k === 1 && idx === 0) return "Vagina";
+            return null;
+        },
+        routerTip: function (c, idx) {
+            var k = standInIndex(c);
+            if (idx === k) {
+                var d = assText(c, false) || "asshole";
+                var tip = "Use your " + d + " as your pussy.";
+                routerTips[tip] = true; // its own words; the button rewrite leaves it alone
+                return tip;
+            }
+            try { return window.ParseText("Use your [pc.vagina " + idx + "]."); } catch (err) { return "Use your vagina."; }
+        },
         // Is this vagina index the stand-in? (stretching/virginity go to the ass)
         isStandIn: function (c, idx) { var k = standInIndex(c); return k >= 0 && idx === k; },
         // "Womb pregnancy" off: cum in the stand-in's slot goes to the ass.
