@@ -316,7 +316,8 @@
         var t = info.tailor || {};
         var mom = ch(info.mom), dad = ch(info.dad);
         var other = info.mom === "PC" ? info.dad : info.mom;
-        var parentName = bothOthers(info) ? pairName(info) : other === "PC" ? "Steele" : nameOf(other);
+        var parentName = isClone(info) ? "Steele (Clone)" : bothOthers(info) ? pairName(info) : other === "PC" ? "Steele" : nameOf(other);
+        if (isClone(info)) lastClones = [];
         var momRace = raceOf(info.mom), dadRace = info.dad && ch(info.dad) ? raceOf(info.dad) : momRace;
         var rt = raceType(t.race === "mother" ? info.mom : t.race === "father" ? info.dad : other, other);
         var added = 0, girls = 0;
@@ -326,6 +327,7 @@
             else if (t.sex === "boys") sex = "m";
             else if (t.sex === "herms") sex = "h";
             else if (t.sex === "mixed") sex = i % 2 === 0 ? "f" : "m";
+            else if (isClone(info) && info.sex) sex = info.sex;
             else sex = rnd(2) === 0 ? "f" : "m";
             if (sex === "f") girls++;
             try {
@@ -349,6 +351,7 @@
                 c.MaturationRate = 1;
                 c.BornTimestamp = born;
                 cm.kd.addChild(c);
+                if (isClone(info)) lastClones.push(c);
                 added++;
             } catch (err) { dbg("could not add a child: " + err); }
         }
@@ -365,6 +368,16 @@
     }
     // Nest's ask: two lovers can have their own kids, with Steele as the carrier or guardian.
     function bothOthers(inf) { return !!inf && inf.mom && inf.dad && inf.mom !== "PC" && inf.dad !== "PC"; }
+    // Steele as both parents (Self-Clone mod, or Steele's own sample in the IUI suite): a baby clone of Steele.
+    function isClone(inf) { return !!inf && inf.mom === "PC" && inf.dad === "PC"; }
+    // The clone's sex at conception: like Steele (default), or nature decides (Self-Clone setting).
+    function cloneSex() {
+        var mode = P(function () { return window.tnSelfClone.sexMode(); }, "like");
+        if (mode !== "like") return "";
+        var c = P(function () { return pc.hasCock(); }, false), v = P(function () { return pc.hasVagina(); }, false);
+        return c && v ? "h" : v ? "f" : c ? "m" : "";
+    }
+    var lastClones = [];
     function pairName(inf) { return inf.mom === inf.dad ? nameOf(inf.mom) : nameOf(inf.mom) + " and " + nameOf(inf.dad); }
     // "your twins", or "Dane and Anno's twins" when neither parent is Steele.
     function whose(inf) { return bothOthers(inf) ? pairName(inf) + "’s" : "your"; }
@@ -465,6 +478,7 @@
     }
     function who(inf) {
         if (!inf) return "the baby";
+        if (isClone(inf)) return inf.n > 1 ? "twin clones of yourself" : "a baby clone of yourself";
         var other = inf.mom === "PC" ? inf.dad : inf.mom;
         var nm = bothOthers(inf) ? pairName(inf) + "’s" : other === "PC" ? "your own" : nameOf(other) + "’s";
         return nm + " " + (inf.n > 1 ? (inf.n === 2 ? "twins" : "triplets") : "child");
@@ -473,7 +487,7 @@
         var inf = pcInfo();
         var lines = [
             "",
-            "Bianca’s clinic pings your Codex: your IVF pregnancy has taken. You’re carrying " + who(inf) + ".",
+            inf && inf.how === "self" ? "Your Codex flags a change in your hormones: you’re pregnant. You’re carrying " + who(inf) + ", made from nothing but you." : isClone(inf) ? "The Tavros nursery pings your Codex: your insemination took. You’re carrying " + who(inf) + "." : "Bianca’s clinic pings your Codex: your IVF pregnancy has taken. You’re carrying " + who(inf) + ".",
             "Your [pc.belly] has started to round out with " + who(inf) + ".",
             "You’re very obviously pregnant now, your belly round and heavy with " + who(inf) + ".",
             "Your belly is huge and taut. " + cap(who(inf)) + (inf && inf.n > 1 ? " are" : " is") + " due any day now."
@@ -498,7 +512,7 @@
         if (inf.egg) incubate(n, inf); else addKids(n, inf, now());
         P(function () { mother.bellyRatingMod -= d.pregnancyBellyRatingContribution; });
         P(function () { d.reset(); });
-        jset("TN_NIVF_PC_LAST", { n: n, girls: inf.lastGirls || 0, mom: inf.mom, dad: inf.dad, egg: !!inf.egg });
+        jset("TN_NIVF_PC_LAST", { n: n, girls: inf.lastGirls || 0, mom: inf.mom, dad: inf.dad, egg: !!inf.egg, sex: inf.sex || "" });
         jset("TN_NIVF_PC", undefined);
         var queued = P(function () {
             if (!window.EventFunctorMap || !window.EventFunctorMap.has(BIRTH_EVENT)) return false;
@@ -507,6 +521,7 @@
             return true;
         }, false);
         if (!queued && inf.egg) P(function () { AddLogEvent("You laid " + whose(inf) + " " + eggWord(n) + "! The incubator on the Tavros nursery’s Specialist Deck has " + (n > 1 ? "them" : "it") + " now.", "good"); });
+        else if (!queued && isClone(inf)) P(function () { AddLogEvent("You gave birth to " + (n > 1 ? "twin clones" : "a baby clone") + " of yourself! The Tavros nursery has " + (n > 1 ? "them" : "the little one") + " now.", "good"); });
         else if (!queued) P(function () { AddLogEvent("You gave birth to " + whose(inf) + " " + babyWord(n, inf.lastGirls || 0) + "! The Tavros nursery has them now.", "good"); });
     }
     function birthScene() {
@@ -526,6 +541,7 @@
             addButton(0, "Next", function () { P(mainGameMenu); });
             return;
         }
+        if (isClone(l)) { cloneBirthScene(l); return; }
         output(parse(para(
             "A deep, rolling ache low in your belly stops you in your tracks. Then another, closer than the last. Your water breaks a moment later, and there’s no more wondering.",
             "You get yourself somewhere safe and call the Tavros nursery’s emergency line. Their medical staff stay with you every step of the way, and the next few hours are a blur of breathing and pushing and swearing.",
@@ -534,6 +550,42 @@
                 : "And then you’re holding your " + w + ", pink and wrinkly and furious about the whole business. Everything is right where it should be; Dr. Rewell would be pleased with his work." + (other && other !== "PC" ? " " + nameOf(other) + " is going to be over the moon." : ""),
             "A nursery transport comes for the little" + (l.n > 1 ? " ones" : " one") + " once you’ve had a while together. They’ll be safe and looked after in the Tavros nursery until you can visit."
         )));
+        addButton(0, "Next", function () { P(mainGameMenu); });
+    }
+    // Nest's ask (Self-Clone): Steele's own egg and seed make a baby clone of Steele.
+    function cloneWord(l) {
+        var one = l.sex === "h" ? "little herm" : l.sex === "f" ? "little girl" : l.sex === "m" ? "little boy" : "little one";
+        if (l.n > 1) return l.sex === "h" ? "twin little herms" : l.sex === "f" ? "twin girls" : l.sex === "m" ? "twin boys" : "twins";
+        return one;
+    }
+    function cloneBirthScene(l) {
+        output(parse(para(
+            "A deep, rolling ache low in your belly stops you in your tracks. Then another, closer than the last. Your water breaks a moment later, and there’s no more wondering.",
+            "You get yourself somewhere safe and call the Tavros nursery’s emergency line. Their medical staff stay with you every step of the way, and the next few hours are a blur of breathing and pushing and swearing.",
+            "And then you’re holding " + (l.n > 1 ? "them: " + cloneWord(l) + ", identical down to the last crease" : "your " + cloneWord(l)) + ". " + (l.n > 1 ? "They have" : "The baby has") + " your [pc.eyeColor] eyes, your [pc.skinFurScales] and the start of your [pc.hairColor] hair; " + (l.n > 1 ? "they’re" : "it’s") + " you, all over again, just very small and very loud about it. Nobody else’s genes went into " + (l.n > 1 ? "them" : "this one") + ", and the nurse runs her scanner over " + (l.n > 1 ? "them" : "the baby") + " twice just to be sure. " + say("Healthy as anything. And the spitting image of you, literally."),
+            "A nursery transport will come for " + (l.n > 1 ? "them" : "the little one") + " once you’ve had a while together, and " + (l.n > 1 ? "they’ll" : "they’ll") + " be safe and looked after in the Tavros nursery until you can visit.",
+            "The nurse lifts her datapad. " + say("Do you have a name picked out" + (l.n > 1 ? " for them?" : "?"))
+        )));
+        var kids = lastClones.slice();
+        addButton(0, "Name", function () { cloneNameStep(kids, 0); }, "Name", "Give " + (kids.length > 1 ? "each of them" : "the baby") + " a name.");
+        addButton(1, "No Name", function () { cloneNamed(kids); }, "No Name", "Leave " + (kids.length > 1 ? "them" : "the baby") + " unnamed for now.");
+    }
+    function cloneNameStep(kids, i) {
+        if (i >= kids.length) { cloneNamed(kids); return; }
+        clearOutput(); clearMenu();
+        output(kids.length > 1 ? "What do you name the " + (i === 0 ? "first" : "second") + " one?" : "What do you name the baby?");
+        P(function () { displayInput(); });
+        addButton(0, "Next", function () {
+            var nm = String(P(function () { return getInputText(); }, "") || "").replace(/[<>\[\]]/g, "").trim().slice(0, 24);
+            P(function () { removeInput(); });
+            if (nm && kids[i]) kids[i].Name = nm;
+            cloneNameStep(kids, i + 1);
+        });
+    }
+    function cloneNamed(kids) {
+        clearOutput(); clearMenu();
+        var names = kids.map(function (k) { return k && k.Name; }).filter(function (x) { return !!x; });
+        output(names.length ? "The nurse types " + names.join(" and ") + " into the nursery’s records, and smiles at you over the top of her datapad." : "The nurse leaves the name field empty. Plenty of time for that.");
         addButton(0, "Next", function () { P(mainGameMenu); });
     }
     function ensureHandler() {
@@ -641,6 +693,10 @@
         dbg("IUI " + carrier + " with " + dadKey + ": " + Math.round(chance * 100) + "% -> " + (hit ? "took" : "no"));
         if (!hit) return "no";
         var info = { mom: carrier, dad: dadKey, carrier: carrier, how: "iui" };
+        if (carrier === "PC" && dadKey === "PC") {
+            info.sex = cloneSex();
+            return pcImplant(rnd(10) === 0 ? 2 : 1, info) ? "pregnant" : ""; // about 1 in 10: identical twins
+        }
         if (carrier === "PC") {
             var h = gameHandlerFor(dadKey), slot = pcSlotFree();
             if (slot < 0) return "";
@@ -808,14 +864,14 @@
         clearOutput(); output("Who is it for?");
         var opts = [];
         var dad = ownerKey(srcOwner(iui.src));
-        if (dad !== "PC") opts.push("PC");
+        opts.push("PC"); // Self-Clone: Steele can carry their own sample too.
         freeLoverWombs().forEach(function (k) { if (k !== dad) opts.push(k); });
         if (!opts.length) { output("\n\nNobody has a free womb for this one right now."); next(iuiStart); return; }
         choiceMenu(opts.map(function (k) {
             if (k === "PC") {
                 var reason = !P(function () { return pc.hasVagina(); }, false) ? "You need a pussy for this." : pcSlotFree() < 0 ? "You’re already pregnant." : iuiChance("PC", srcCls(iui.src)) <= 0 ? "You’re infertile right now: birth control, Sterilex or the like." : "";
                 if (reason) return { l: "You", tip: reason };
-                return { l: "You", fn: function () { iui.carrier = "PC"; iuiConfirm(); }, tip: Math.round(iuiChance("PC", srcCls(iui.src)) * 100) + "% chance." };
+                return { l: "You", fn: function () { iui.carrier = "PC"; iuiConfirm(); }, tip: Math.round(iuiChance("PC", srcCls(iui.src)) * 100) + "% chance." + (dad === "PC" ? " Your own egg and your own seed: a baby clone of you." : "") };
             }
             return { l: nameOf(k), fn: function () { iui.carrier = k; iuiConfirm(); }, tip: Math.round(iuiChance(k, srcCls(iui.src)) * 100) + "% chance." };
         }), iuiStart);
@@ -823,7 +879,7 @@
     function iuiConfirm() {
         clearOutput(); clearMenu();
         var dad = ownerKey(srcOwner(iui.src));
-        output(parse("The nurse checks the sample’s label. " + (iui.carrier === "PC" ? "You" : nameOf(iui.carrier)) + ", with " + (dad === "PC" ? "your own seed" : ownerLabel(srcOwner(iui.src)) + "’s seed") + ". " + say("About a " + Math.round(iuiChance(iui.carrier, srcCls(iui.src)) * 100) + " percent chance it takes. Shall we?")));
+        output(parse("The nurse checks the sample’s label. " + (iui.carrier === "PC" ? "You" : nameOf(iui.carrier)) + ", with " + (dad === "PC" ? "your own seed" : ownerLabel(srcOwner(iui.src)) + "’s seed") + ". " + (iui.carrier === "PC" && dad === "PC" ? "She raises an eyebrow. " + say("Your egg and your own sample. If it takes, the baby will be a clone of you: every gene yours.") + " " : "") + say("About a " + Math.round(iuiChance(iui.carrier, srcCls(iui.src)) * 100) + " percent chance it takes. Shall we?")));
         addButton(0, "Go Ahead", iuiDo);
         addButton(14, "Back", iuiStart);
     }
@@ -1751,8 +1807,15 @@
             pcImplant: pcImplant, pcPregnant: pcPregnant, pcProgress: pcProgress, pcAdvance: pcAdvance, pcEnd: pcEnd, pcInfo: pcInfo,
             lovers: lovers, loverConceive: loverConceive, loverTick: loverTick, addKids: addKids, hookRooms: hookRooms, hookBianca: hookBianca,
             ensureHandler: ensureHandler, pageHtml: pageHtml, staffMenu: staffMenu, hireScene: hireScene, sendBack: sendBack, hired: hired, realCrew: realCrew, openShop: openShop, healScene: healScene, hookStaff: hookStaff, isHarvestLover: isHarvestLover, harvestAsk: harvestAsk, curCrew: function () { return curCrew; }, doc: function () { return doc; }, birthScene: birthScene, freeLoverWombs: freeLoverWombs, cockLovers: cockLovers, room: room,
-            isSly: isSly, incubator: incubator, incubate: incubate, incubTick: incubTick, incubatorMenu: incubatorMenu, harvestEggs: harvestEggs, embryoCarrier: embryoCarrier, fresh: fresh, entryLabel: entryLabel, pcBirth: pcBirth
-        }
+            isSly: isSly, incubator: incubator, incubate: incubate, incubTick: incubTick, incubatorMenu: incubatorMenu, harvestEggs: harvestEggs, embryoCarrier: embryoCarrier, fresh: fresh, entryLabel: entryLabel, pcBirth: pcBirth,
+            isClone: isClone, cloneSex: cloneSex, cloneBirthScene: cloneBirthScene, lastClones: function () { return lastClones; }, pcSlotFree: pcSlotFree
+        },
+        // For TN_SelfClone: Steele's own egg and seed, conceived during self-sex.
+        selfConceive: function (n) {
+            if (!on() || pcPregnant()) return false;
+            return pcImplant(n || 1, { mom: "PC", dad: "PC", carrier: "PC", how: "self", sex: cloneSex() });
+        },
+        pcCanCarry: function () { return pcSlotFree() >= 0; }
     };
 
     var tries = 0;

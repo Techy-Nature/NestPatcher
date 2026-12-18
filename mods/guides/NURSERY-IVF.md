@@ -24,7 +24,8 @@ was done to you, so you will unto others. Checked against TiTS 0.9.169.
    - **Freezer**: store cum bubbles (yours and your lovers’, whole stacks, owner kept) and take them
      back out. Eggs from Bianca’s clinic are listed here too, and you can discard a batch.
    - **IUI**: pick a sample (carried or frozen) and who carries it: you, or any crew lover with a
-     free womb except the sample’s own owner. A lover’s sample can go into another lover. Steele needs a free womb and some fertility (birth
+     free womb except the sample’s own owner. A lover’s sample can go into another lover. You can carry your own
+     sample too: the baby is a clone of you (see `SELF-CLONE.md`). Steele needs a free womb and some fertility (birth
      control or Sterilex stops it). Chance: 45% + 10% per point of fertility (lovers 60%), plus
      0/5/10/15% for a small/medium/large/huge bubble, at most 90%. If the father has his own game
      pregnancy (Kase, Sera...), or Anno, Dane or Syri from our mods (Ausar), that’s what you get.
