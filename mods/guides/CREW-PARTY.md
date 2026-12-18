@@ -41,7 +41,7 @@ It shows who's with you, and for each slot: **Gear**, **Perks**, **Orders / Own 
 | Sam | Smuggler | 5 |
 | Wulfe | Tech Specialist | 5 |
 | Gianna | Tech Specialist | 4 |
-| Kase | Mercenary | 3, once his broken arm has healed |
+| Kase | Tech Specialist + Mercenary | 3, once his broken arm has healed |
 | Your varmint | Mercenary | 6, fights with claws |
 | Ramis | Mercenary | Steele's level when she first comes along |
 | Azra | Smuggler | Steele's level when she first comes along |
@@ -120,3 +120,7 @@ off before removing the mod if Steele is above 13.
 ## What Eitan calls Steele
 
 TN Mod Settings > Crew Party has a drop-down for this. Automatic has him say "my mate" only once you two have slept together (the game's EITAN_SEXED flag), and "buddy" before that. You can also pick: my mate, buddy, my friend, partner, friendo, bud, pal, chum, comrade, ally, packmate, captain, boss, chief, champ, sport, or Steele's own name.
+
+## Your varmint's gender
+
+Once a varmint is aboard your ship, TN Mod Settings > Crew Party has a drop-down for it: Not chosen (the game's default, which reads as "he" in fight text), Male (he/him), Female (she/her) or Neutral (it/its). It changes the pronouns the game uses for your varmint in fights and anywhere else the game asks for them. Pick Not chosen before removing the mod.

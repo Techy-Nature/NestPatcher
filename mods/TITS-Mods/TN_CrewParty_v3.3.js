@@ -99,7 +99,7 @@
         SAM:      { name: "Sam",       careers: ["smug"],         logo: "letter" },
         WULFE:    { name: "Wulfe",     careers: ["tech"],         logo: "letter" },
         GIANNA:   { name: "Gianna",    careers: ["tech"],         logo: "letter" },
-        KASE:     { name: "Kase",      careers: ["merc"],         logo: "letter" },
+        KASE:     { name: "Kase",      careers: ["tech", "merc"], logo: "letter" },
         VARMINTPET: { get name() { return P(function () { return window.chars.VARMINTPET.short; }, "") || "Varmint"; }, careers: ["merc"], logo: "letter", natural: ["claws", "claw", 4] },
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         AZRA:     { name: "Azra",      careers: ["smug"],         logo: "letter", joinAtSteele: true }
@@ -606,6 +606,7 @@
             if (it) P(function () { c.inventory.equippedItems[s.key] = it; });
         });
         // Followers with no weapon of their own fight with what nature gave them, not the game's "rock".
+        if (id === "VARMINTPET") applyVarmintGender(c);
         if (ROSTER[id].natural) P(function () {
             var eq = c.inventory.equippedItems;
             if (eq.meleeWeapon) return;
@@ -1738,10 +1739,24 @@
         for (var i = 1; i < EITAN_NAMES.length; i++) if (EITAN_NAMES[i][0] === pick) return EITAN_NAMES[i][1];
         return "buddy";
     }
+    // The varmint's gender, picked once it's aboard (VARMINT_IS_CREW set: 1 caught, 2 tamed by Natalie).
+    // Uses the game's own Force Male / Force Fem / Force It Gender effects, which its pronoun code reads.
+    var VARMINT_GENDERS = [["game", "Not chosen (the game's default)"], ["male", "Male (he/him)"], ["female", "Female (she/her)"], ["neutral", "Neutral (it)"]];
+    var FORCE = { male: "Force Male Gender", female: "Force Fem Gender", neutral: "Force It Gender" };
+    function varmintAboard() { return P(function () { return window.flags.VARMINT_IS_CREW !== undefined; }, false); }
+    function applyVarmintGender(c) {
+        c = c || real("VARMINTPET");
+        if (!c) return;
+        var pick = data().opts.varmintGender || "game";
+        P(function () {
+            Object.keys(FORCE).forEach(function (k) { if (c.hasStatusEffect(FORCE[k])) c.removeStatusEffect(FORCE[k]); });
+            if (FORCE[pick]) c.createStatusEffect(FORCE[pick]);
+        });
+    }
     function pageHtml() {
         var d = data();
         var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel, or with the Party button on the room menu, where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
-            "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, Kase, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Saendra, Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
+            "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Saendra, Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
             "\n\nParty now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + "." +
             "\n\n<b>Join fights: " + (d.opts.join ? "On" : "Off") + "</b>\n" + (d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.") +
             "\n\n<b>Level cap 15: " + (d.opts.cap15 ? "On" : "Off") + "</b>\n" + (d.opts.cap15 ? "Steele can reach level 15 and pick the new level 14 and 15 perks." : "Steele stops at the game's level 13.") +
@@ -1753,6 +1768,12 @@
         html += '<div style="margin-top:10px"><b>What Eitan calls Steele:</b> <select data-tn-cp-eitan="1">';
         EITAN_NAMES.forEach(function (o) { html += '<option value="' + o[0] + '"' + (o[0] === pick ? " selected" : "") + ">" + o[1] + "</option>"; });
         html += "</select></div><div>Automatic has him say \"my mate\" only once you two have slept together, and \"buddy\" before that.</div>";
+        if (varmintAboard()) {
+            var vg = d.opts.varmintGender || "game";
+            html += '<div style="margin-top:10px"><b>Your varmint is:</b> <select data-tn-cp-varmint="1">';
+            VARMINT_GENDERS.forEach(function (o) { html += '<option value="' + o[0] + '"' + (o[0] === vg ? " selected" : "") + ">" + o[1] + "</option>"; });
+            html += "</select></div><div>Sets the words the game and your party use for your varmint.</div>";
+        } else html += "<div style=\"margin-top:10px\"><b>Your varmint:</b> once you bring a varmint aboard, you can pick its gender here.</div>";
         return html;
     }
     function registerMenu() {
@@ -1772,6 +1793,12 @@
                     var d = data();
                     if (sel.value === "auto") delete d.opts.eitanName; else d.opts.eitanName = sel.value;
                     save();
+                });
+                var vsel = root.querySelector("[data-tn-cp-varmint]");
+                if (vsel) vsel.addEventListener("change", function () {
+                    var d = data();
+                    if (vsel.value === "game") delete d.opts.varmintGender; else d.opts.varmintGender = vsel.value;
+                    save(); applyVarmintGender();
                 });
             },
             onAct: function (act) {
@@ -1809,6 +1836,6 @@
         HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, pageHtml: pageHtml, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
+        awardXP: awardXP, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, pageHtml: pageHtml, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
     };
 })();
