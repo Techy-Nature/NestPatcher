@@ -10,12 +10,13 @@ Author: TN
 # Removing the mod: the game then lists all 28 slots in one long list, and they all still work.
 # @@x@@ is a NestPatcher wildcard, so the blocks match the PC and Android builds.
 # Written by Claude at TechyNest's behest. Checked against the 0.9.169 and 0.9.170 desktop files.
+# Part 1 uses a wildcard for the game's save helper name too, since that name can differ between builds.
 
 # SaveSlotPages part 1 of 8: the slot list the menu reads has room for slots 15-28
 Replace [main.js]:
-M(@@B@@,JSON.stringify(@@o@@),!1);case 9:@@t@@(@@o@@);case 10:
+@@M@@(@@B@@,JSON.stringify(@@o@@),!1);case 9:@@t@@(@@o@@);case 10:
 With:
-M(@@B@@,JSON.stringify(@@o@@),!1);case 9:"function"==typeof window.tnSlotPagesPad&&(@@o@@=window.tnSlotPagesPad(@@o@@));@@t@@(@@o@@);case 10:
+@@M@@(@@B@@,JSON.stringify(@@o@@),!1);case 9:"function"==typeof window.tnSlotPagesPad&&(@@o@@=window.tnSlotPagesPad(@@o@@));@@t@@(@@o@@);case 10:
 
 # SaveSlotPages part 2 of 8: saving to slot 15-28 keeps the slot list in order
 Replace [main.js]:
