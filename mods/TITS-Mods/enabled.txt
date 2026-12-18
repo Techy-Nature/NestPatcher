@@ -167,3 +167,5 @@ TN_PregnantPlayerBust_v3.3.mod
 TN_PregnantPlayerBust_v3.3.js
 TN_SaveSlotPages_v3.3.mod
 TN_SaveSlotPages_v3.3.js
+TN_SleepPlaces_v3.3.mod
+TN_SleepPlaces_v3.3.js
