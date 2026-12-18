@@ -13,8 +13,9 @@ Open your **Inventory**. Two new boxes sit in a row under your accessory and clo
 Tap a box to pick who goes in it, or **Leave the slot empty**. Only crewmates who are on your ship
 right now show up in the list.
 
-You can also use the **Party** button on any room's menu (first free slot of 13, 9, 8, 4, 3, 2, 1).
-It shows who's with you, and for each slot: **Gear**, **Perks**, **Orders / Own Thing**, **Swap** and
+For everything else, open **Codex > Log > Companions** and press **Party** (needs Quest Helper).
+Rooms don't get a Party button. On your ship, Party shows whenever a crewmate can come along. Once you
+leave the ship, it only shows while someone is in your party. It shows who's with you, and for each slot: **Gear**, **Perks**, **Orders / Own Thing**, **Swap** and
 **Leave Aboard**. **Interact** has them comment on where you are.
 
 ## Who can come along

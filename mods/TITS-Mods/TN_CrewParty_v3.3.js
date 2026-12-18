@@ -1439,7 +1439,7 @@
     }
 
     // ---------------------------------------------------------------------------
-    // Party menu outside fights (button on the room menu)
+    // Party menu outside fights (Party button on Codex > Log > Companions)
     // ---------------------------------------------------------------------------
     function sceneStart(title) {
         window.clearOutput();
@@ -1473,8 +1473,10 @@
             var label = id && ROSTER[id] && available(id) ? ROSTER[id].name : "Slot " + (i + 1);
             window.addButton(1 + i, label, slotScene, i, label, id ? "Gear, perks and orders for " + label + ", or swap them out." : "Choose who fills this slot.");
         });
-        window.addButton(14, "Back", function () { window.mainGameMenu(); });
+        window.addButton(14, "Back", function () { if (partyBack) partyBack(); else window.mainGameMenu(); });
     }
+    // Where the party screen's Back goes: the Codex Companions page when it was opened from there.
+    var partyBack = null;
     function slotScene(i) {
         var d = data(), id = d.slots[i];
         if (!id || !ROSTER[id] || !available(id)) { chooseScene(i); return; }
@@ -1669,7 +1671,7 @@
         });
         if (onCrew("KASE") && kaseHurt("KASE")) html += '<div class="tnpp-none">Kase can’t come along until his broken arm heals.</div>';
         if (cur) html += '<button type="button" class="tnpp-row tnpp-empty" data-tnpp="empty"><span class="tnpp-logo">' + LOGOS.empty() + '</span><span class="tnpp-text">Leave the slot empty</span></button>';
-        html += '<div class="tnpp-foot">Gear, perks and orders: the Party button on the room menu.</div></div>';
+        html += '<div class="tnpp-foot">Gear, perks and orders: Party on Codex > Log > Companions.</div></div>';
         wrapEl.innerHTML = html;
         wrapEl.addEventListener("click", function (ev) {
             var b = ev.target.closest ? ev.target.closest("[data-tnpp]") : null;
@@ -1704,21 +1706,22 @@
     }
 
     // ---------------------------------------------------------------------------
-    // Party button on the room menu
+    // Party button on Codex > Log > Companions (Quest Helper's page). Nest asked for it there
+    // and nowhere else, so rooms don't get a Party button. Aboard Steele's ship it shows whenever
+    // a crewmate could come along; once Steele leaves the ship it shows only with someone in the party.
     // ---------------------------------------------------------------------------
-    function hookMainMenu() {
-        return wrap(window, "mainGameMenu", "__tnCrewParty", function (orig) {
-            return function () {
-                var res = orig.apply(this, arguments);
-                try {
-                    if (modOn() && (eligible().length || tikaWorn()) && !P(function () { return !!CM().combatContainer; }, false)) {
-                        var slot = freeSlot([13, 9, 8, 4, 3, 2, 1]);
-                        if (slot >= 0) window.addButton(slot, "Party", partyScene, null, "Party", "Choose up to two crewmates to come along on adventures, hand them gear, pick their perks and hear what they think.");
-                    }
-                } catch (err) { dbg("main menu: " + err); }
-                return res;
-            };
-        });
+    function onShip() { return P(function () { return !!window.InPCShipInterior(); }, false); }
+    function codexPartyButton() {
+        if (!modOn()) return;
+        if (onShip() ? !(eligible().length || tikaWorn() || partyIds().length) : !partyIds().length) return;
+        var back = P(function () { return window.tnQuestHelper.showCompanions; }, null);
+        window.addButton(0, "Party", function () { partyBack = back; partyScene(); }, null, "Party", "Choose up to two crewmates to come along on adventures, hand them gear, pick their perks and hear what they think.");
+    }
+    function hookCodex() {
+        var qh = window.tnQuestHelper;
+        if (!qh || !Array.isArray(qh.companionButtons)) return false;
+        if (qh.companionButtons.indexOf(codexPartyButton) < 0) qh.companionButtons.push(codexPartyButton);
+        return true;
     }
 
     // ---------------------------------------------------------------------------
@@ -1805,7 +1808,7 @@
     }
     function pageHtml() {
         var d = data();
-        var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel, or with the Party button on the room menu, where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
+        var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel, or with the Party button on Codex > Log > Companions, where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
             "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
             "\n\nParty now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + "." +
             "\n\n<b>Join fights: " + (d.opts.join ? "On" : "Off") + "</b>\n" + (d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.") +
@@ -1865,17 +1868,17 @@
     // ---------------------------------------------------------------------------
     // Start-up
     // ---------------------------------------------------------------------------
-    var done = { perks: false, attacks: false, combat: false, menu: false, mod: false, they: false, theyText: false };
+    var done = { perks: false, attacks: false, combat: false, codex: false, mod: false, they: false, theyText: false };
     function installStep() {
         if (!done.perks) done.perks = !!P(addPerkRecords, false);
         if (!done.attacks) done.attacks = !!P(addAttacks, false);
         if (!done.combat) done.combat = !!P(hookCombat, false);
-        if (!done.menu) done.menu = !!P(hookMainMenu, false);
+        if (!done.codex) done.codex = !!P(hookCodex, false);
         if (!done.mod) done.mod = !!P(registerMenu, false);
         if (!done.they) done.they = !!P(hookThey, false);
         if (!done.theyText) done.theyText = !!P(hookTheyText, false);
         P(addCss);
-        return done.perks && done.attacks && done.combat && done.menu && done.they && done.theyText && (done.mod || window.tnModMenuActive === false);
+        return done.perks && done.attacks && done.combat && (done.codex || !window.tnQuestHelper) && done.they && done.theyText && (done.mod || window.tnModMenuActive === false);
     }
     (function loop(tries) {
         if (installStep()) { dbg("Crew Party ready"); return; }

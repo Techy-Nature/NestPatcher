@@ -920,6 +920,8 @@
 
     function showCompanions() {
         pageStart("Companions");
+        // Other mods can add their own buttons (slots 0-9) here: window.tnQuestHelper.companionButtons.push(fn).
+        (P(function () { return window.tnQuestHelper.companionButtons; }, null) || []).forEach(function (fn) { P(fn); });
         var list = companions().filter(function (r) { return visible(r, "All", true); });
         if (!list.length) { out("\n\nNo companions logged yet."); return; }
         list.sort(function (a, b) { return (b.crew - a.crew) || (b.met - a.met) || a.c.name.localeCompare(b.c.name); });
@@ -1126,6 +1128,7 @@
     }
 
     window.tnQuestHelper = {
+        companionButtons: [],
         logButtons: logButtons, logSection: logSection,
         showCompanions: showCompanions, showNextSteps: showNextSteps, showSearch: showSearch,
         addCompanion: addCompanion, companions: companions, search: search, nextSteps: nextStepItems,
