@@ -1,6 +1,7 @@
 # Pregnant Player Bust
 
-Your own pregnant pictures of Steele, one clothed and one nude, shown once Steele's belly shows.
+Your own pregnant pictures of Steele, one clothed and one nude, shown once Steele's belly shows,
+from a pregnancy or from cumflation.
 Files: `TN_PregnantPlayerBust_v3.3.mod` and `TN_PregnantPlayerBust_v3.3.js` (both at the end of
 `enabled.txt`). Works on 0.9.169 and 0.9.170, desktop and Android.
 
@@ -22,8 +23,25 @@ A page with no picture keeps your normal picture for that page, so you can add j
 
 - Steele is pregnant and the belly has started to show: the clothed picture replaces your clothed
   picture, and the nude one replaces your nude picture (when Steele is naked).
+- Steele's belly is swollen with cum (cumflation, patch 3.3.2), pregnant or not. See below.
 - With **TN Nude Player Image** on, sex scenes use the pregnant nude picture too.
-- After the birth, Steele goes back to your normal pictures.
+- After the birth, or once the cum has leaked back out, Steele goes back to your normal pictures.
+
+### Cumflation
+
+The game keeps the cum inside Steele (mouth, pussy and ass) and adds 1 to the belly rating for
+every 1,000 mL; it leaks back out over the next hours. The pregnant pictures follow the game's own
+belly words:
+
+- **When the game calls the belly cum-bloated** (default): at least 500 mL inside and a belly of
+  10 or more. This is the point where the game starts describing the belly as cum-filled,
+  cum-bloated or cum-inflated. The game counts the belly with a little extra for soft, untoned
+  weight, so a fit Steele needs about 10 litres and a soft one needs less.
+- **When the belly looks pregnant**: the same, but a belly over 20, where the game starts calling a
+  belly that isn't pregnant "pregnant-looking" (about 21 litres for a fit Steele).
+- **Off**: only pregnancies count.
+
+The settings page shows how much is inside Steele right now and the belly the game counts.
 
 ## Settings
 
@@ -34,6 +52,8 @@ set and whether Steele is showing right now, plus when the pictures show:
 - **As soon as Steele is pregnant**
 - **Always** (handy for checking how your pictures look)
 - **Off**
+
+and, under it, whether cumflation counts (see above).
 
 Switching the mod off in TN Mod Settings also hides the two pregnant Gallery pages.
 
