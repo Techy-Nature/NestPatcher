@@ -8,7 +8,8 @@ The Save Game and Load Game menus have 14 slots, and that number is fixed in the
 
 ## What this mod changes
 
-- The Save Game and Load Game menus get **Prev Page** and **Next Page** buttons in the button bar under the slots. **Next Page** shows Slots 15-28, **Prev Page** goes back to Slots 1-14.
+- The Save Game and Load Game menus get **Previous Page** and **Next Page** in the left column, under **Save Slot Notice** and above **Export Global Data**. **Next Page** shows Slots 15-28, **Previous Page** goes back to Slots 1-14. The one you can't use right now is greyed out, and a line under them says which page and slots are shown (for example *Page 2 of 2: Slots 15-28*).
+- Earlier copies put these buttons in the button bar under the slots, where the game only shows 5 buttons, so they never appeared.
 - Slots 15-28 work like the game's own: Save To Slot, Load From Slot, the bin to delete, save notes, the overwrite and load prompts, and keyboard or controller browsing.
 - The menu remembers the page you picked until you close the game.
 - Autosaves and cloud saves keep the game's 14 slots, and the page buttons hide there.
