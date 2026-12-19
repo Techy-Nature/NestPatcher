@@ -53,7 +53,7 @@ leave the ship, it only shows while someone is in your party. It shows who's wit
 | Anno | Tech Specialist | 4 |
 | Dane | Mercenary | 8 |
 | Feruze | Mercenary | 10 |
-| Overqueen | Smuggler | Steele's level, and keeps matching it |
+| Overqueen | Smuggler | Steele's level when she first joins |
 | Penny | Smuggler + Mercenary | 3 |
 | Tika | Tech Specialist + Healer | 3 |
 | Zero Plus | Tech Specialist + Healer | halfway through 9 |

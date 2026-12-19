@@ -82,7 +82,7 @@
         ANNO:     { name: "Anno",      careers: ["tech"],         logo: "anno" },
         DANE:     { name: "Dane",      careers: ["merc"],         logo: "dane", start: 8 },
         FERUZE:   { name: "Feruze",    careers: ["merc"],         logo: "feruze" },
-        OVERQUEEN: { name: "Overqueen", careers: ["smug"],        logo: "overqueen", start: 1, grow: true },
+        OVERQUEEN: { name: "Overqueen", careers: ["smug"],        logo: "overqueen", joinAtSteele: true },
         PENNY:    { name: "Penny",     careers: ["smug", "merc"], logo: "penny", start: 3 },
         TIKA:     { name: "Tika",      careers: ["tech", "heal"], logo: "tika", bot: true, start: 3 },
         ZEROPLUS: { name: "Zero Plus", careers: ["tech", "heal"], logo: "zeroplus", bot: true, start: 9, startXp: 0.5 },
@@ -194,14 +194,6 @@
         if (!r.lvl || r.lvl < base) {
             r.lvl = base;
             if (ROSTER[id] && ROSTER[id].startXp && !r.xp) r.xp = Math.round(xpMax(base) * ROSTER[id].startXp);
-        }
-        if (ROSTER[id] && ROSTER[id].grow) {
-            var pcLvl = P(function () { return Number(window.pc.level) || 1; }, 1);
-            if (r.lvl < Math.min(pcLvl, MAX_LEVEL)) {
-                r.lvl = Math.min(pcLvl, MAX_LEVEL);
-                r.xp = 0;
-                grantUpTo(id, r.lvl);
-            }
         }
         return Math.min(r.lvl, MAX_LEVEL);
     }
@@ -1199,7 +1191,6 @@
         }, false);
     }
     function giveXP(id, amount) {
-        if (ROSTER[id] && ROSTER[id].grow) { level(id); return { name: ROSTER[id].name, grow: true }; }
         var r = fol(id), before = level(id);
         if (before >= MAX_LEVEL) return { name: ROSTER[id].name, max: true };
         r.xp = (Number(r.xp) || 0) + amount;
@@ -1230,7 +1221,6 @@
         if (worn) { var g = giveXP("TIKA", Math.max(1, Math.round(xp / 2))); g.worn = true; got.push(g); }
         save();
         return got.map(function (g) {
-            if (g.grow) return g.name + " grows with you and earns no XP of her own.";
             if (g.max) return g.name + " is at max level and earns no more XP.";
             return g.name + (g.worn ? " (riding along as your accessory)" : "") + ": <b>" + g.xp.toLocaleString() + " XP</b> gained!" + (g.up ? " <b>" + g.name + " reached level " + g.up + "!</b>" : "");
         });
@@ -1601,7 +1591,7 @@
     }
     function memberSummary(id) {
         var r = fol(id), lv = level(id);
-        var xpTxt = ROSTER[id].grow ? "grows with Steele" : (lv >= MAX_LEVEL ? "max level" : (Math.floor(r.xp || 0) + " / " + xpMax(lv) + " XP"));
+        var xpTxt = (lv >= MAX_LEVEL ? "max level" : (Math.floor(r.xp || 0) + " / " + xpMax(lv) + " XP"));
         var open = openLevel(id);
         var s = "<b>" + ROSTER[id].name + "</b>, level " + lv + " " + careerLine(id) + " (" + xpTxt + "). " +
             (r.mode === "orders" ? "Takes your orders." : "Does their own thing in fights.");
