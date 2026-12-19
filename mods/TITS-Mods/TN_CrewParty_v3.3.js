@@ -101,7 +101,7 @@
         KASE:     { name: "Kase",      careers: ["tech", "merc"], logo: "letter" },
         VARMINTPET: { get name() { return P(function () { return window.chars.VARMINTPET.short; }, "") || "Varmint"; }, careers: ["merc"], logo: "letter", natural: ["claws", "claw", 4] },
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
-        AZRA:     { name: "Azra",      careers: ["smug"],         logo: "letter", joinAtSteele: true }
+        AZRA:     { name: "Azra",      careers: ["smug"],         logo: "azra", joinAtSteele: true }
     };
     var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA"];
     var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer" };
@@ -1299,8 +1299,11 @@
             '<path opacity="0.6" d="M15 30c-2 6-2 14 1 22M19 27c-2 8-1 18 2 27" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
             '<path d="M23 24L22 3l11 15z M31 18L38 1l4 21z"/>' +
             '<path d="M30 18c10-2 16 4 17 10l7 5c1 2-1 4-4 4l-4 1c0 5-4 9-9 9v9H26l1-10c-6-4-8-12-6-19 2-6 5-8 9-9z"/>'); },
-        feruze: function () { return svg('<path d="M10 32C10 14 54 14 54 32c-4 0-5 3-8 3s-4-3-7-3-4 3-7 3-4-3-7-3-4 3-7 3-5-3-8-3z"/>' +
-            '<path d="M16 36c-2 8 2 14-1 24M25 36c-1 8 3 15 0 24M39 36c1 8-3 15 0 24M48 36c2 8-2 14 1 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'); },
+        // Nest's ask: a serrated shark tooth with its root.
+        azra: function () { return svg('<path d="M32 4L30.2 5.2L30.3 6.2L28.4 7.4L28.5 8.4L26.7 9.6L26.8 10.7L25.0 11.9L25.1 12.9L23.3 14.2L23.4 15.2L21.7 16.4L21.8 17.5L20.1 18.8L20.3 19.8L18.6 21.1L18.7 22.2L17.1 23.5L17.3 24.6L15.7 25.9L15.8 27.0L14.3 28.3L14.4 29.5L12.9 30.8L13.1 31.9L11.6 33.3L11.8 34.4L10.3 35.8L10.5 36.9L9.0 38.3L9.3 39.5L7.8 40.9L8.0 42.0C18 44.5 46 44.5 56 42L55.7 39.9L54.7 39.5L54.5 37.3L53.5 36.9L53.2 34.8L52.2 34.4L51.9 32.3L50.9 31.9L50.6 29.8L49.6 29.5L49.2 27.4L48.2 27.0L47.8 24.9L46.7 24.6L46.3 22.5L45.3 22.2L44.8 20.2L43.7 19.8L43.2 17.8L42.2 17.5L41.6 15.5L40.6 15.2L40.0 13.2L38.9 12.9L38.3 11.0L37.2 10.7L36.6 8.7L35.5 8.4L34.9 6.5L33.7 6.2L33.1 4.3Z M8 44.5C18 47 46 47 56 44.5C56 50 51 55 44 55C38 55 35 52.5 32 52.5C29 52.5 26 55 20 55C13 55 8 50 8 44.5Z"/>'); },
+        // Nest's ask: a shark silhouette (side view, gill slits and eye cut out).
+        feruze: function () { return svg('<path fill-rule="evenodd" d="M63 31C58 27 49 25.5 41 25.5L34 10C34 16 32 21 29 25.5C22 26.5 16 28 12 29.5L1 15C4 21 7 26 9 31C7 35 5 39 3 44L13 33.5C20 35.5 27 36.5 33 36.5C30 41 26 46 21 51C29 48 35 43 39 37C47 37 55 35.5 63 33Z' +
+            'M54 29a1.4 1.4 0 1 0 0.01 0z M47 29.5l1.2 0-1 5-1.2 0z M44.5 29.5l1.2 0-1 5-1.2 0z M42 29.5l1.2 0-1 5-1.2 0z"/>'); },
         // My pick for the Overqueen (Nest didn't name one): a raised naga hood with a small crown.
         overqueen: function () { return svg('<path d="M24 6l4 6 4-7 4 7 4-6 1 10H23z"/>' +
             '<path fill-rule="evenodd" d="M32 18c9 0 15 6 15 14 0 6-4 10-8 12l-2 6c4 2 9 3 13 7-6 2-14 3-22 3-6 0-11-1-14-3 5-3 10-5 15-6l-2-7c-5-2-9-6-9-12 0-8 6-14 14-14z M26 29a2.5 2 0 1 0 5 0a2.5 2 0 1 0-5 0z M33 29a2.5 2 0 1 0 5 0a2.5 2 0 1 0-5 0z"/>'); },
