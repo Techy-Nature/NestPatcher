@@ -2099,6 +2099,7 @@
         try {
             if (!forPlayer(panel)) return null;
             activePanel = panel;
+            hookInspect(panel);
             hookRows();
             var note = clothNote; clothNote = null;
             if (note && note.acc2) return partyPair(React, panel, [0], "tnPartyAcc1", "half");
@@ -2128,6 +2129,7 @@
         var it = partyItem(i, id);
         if (!it) { openPicker(i); return; }
         P(function () { window.selectCategory("All"); });
+        hookInspect(panel);
         cb(it);
         refreshPanel();
     }
@@ -2149,7 +2151,7 @@
         def("longName", name);
         def("description", name);
         // The marker span lets the item card hide the stat rows (level, rarity, price), which mean nothing for a crewmate.
-        def("tooltip", '<span class="tnPartyTip"></span>' + name + ", level " + level(id) + " " + careersText(id) + ". Interact to hear their thoughts; tap the box again to swap or empty the slot.");
+        def("tooltip", '<span class="tnPartyTip"></span>' + name + ", level " + level(id) + " " + careersText(id) + ". Inspect to look them over, Interact to hear their thoughts; tap the box again to swap or empty the slot.");
         def("stackSize", 1);
         def("quantity", 1);
         def("is", function (o) { return o === it; });
@@ -2172,6 +2174,126 @@
         window.addButton(14, "Back", function () { window.mainGameMenu(); });
     }
     function refreshPanel() { P(function () { if (activePanel) activePanel.forceUpdate(); }); }
+    // ---------------------------------------------------------------------------
+    // Inspect on a party box shows that crewmate's own Appearance (Nest's ask).
+    // The game keeps most crew Appearance scenes inside their crew menus, so we build
+    // the menu with drawing, time and flag writes switched off, take the function its
+    // Appearance button would run, then run that for real. Mods that rewrite a crewmate's
+    // Appearance text (Anno's Dick, Azra No Cock, Syri's Pussy) still apply.
+    // ---------------------------------------------------------------------------
+    var LOOK_SRC = {
+        ANNO: { menu: "annoFollowerMenu" },
+        DANE: { direct: function () { return window.tnDane && window.tnDane.appearance; } },
+        TIKA: { menu: "tikaCrewMenu" },
+        ZEROPLUS: { direct: function () { return window.zeroPAppearance; } },
+        SYRI: { menu: "SyriCrewMenu" },
+        SHEKKA: { menu: "shekkaMainMenu" },
+        PAIGE: { menu: "paigeCrewApproach" },
+        PAULETTE: { direct: function () { return window.pauletteAppearance; } },
+        EITAN: { menu: "eitanMenu" },
+        KIRO: { menu: "approachKiro", args: [true] },
+        AMBER: { menu: "amberMainMenu", args: [0] },
+        SLYV: { menu: "slavebreakerApproach" },
+        OLYMPIA: { menu: "approachOlympia" },
+        SAM: { menu: "samMenu" },
+        WULFE: { menu: "approachSiegwulfe" },
+        GIANNA: { direct: function () { return window.giannaAppearance; } },
+        KASE: { direct: function () { return window.kase && window.kase.kaseAppearance; } },
+        RAMIS: { menu: "ramisCrewApproach" },
+        AZRA: { menu: "azraMenu" }
+    };
+    // Written for the crewmates the game and their mods give no Appearance scene.
+    function ownLook(id) {
+        var c = real(id), nm = ROSTER[id].name;
+        if (id === "STEPH") {
+            var has = function (part) { return P(function () { return !!window.tnStephHas(part); }, false); };
+            var t = "Steph Irson, the Galactic Huntress, looks every bit the star of her own nature show, from her sturdy boots to the bow slung across her back.";
+            if (has("ears")) t += " A pair of furry cat ears pokes up from her hair now, twitching at every little sound.";
+            if (has("gray")) t += " Her lips and eyes have taken on a glossy gray sheen since the goo got to her.";
+            if (has("chest")) t += " Her chest has swollen far past what her old khakis were made to hold.";
+            if (has("tail")) t += " A tail sways behind her, wagging whenever she gets excited.";
+            if (stephStage() >= 5) t += " She’s changed a lot since her first episode, and she wears every change with a showman’s pride.";
+            return t;
+        }
+        if (id === "PENNY") {
+            var p = "Penny is a busty fennec fox-girl, short and curvy, with tawny orange-yellow fur, a short punky mohawk and a pair of oversized ears that swivel toward every sound.";
+            p += " Her long, fluffy tail wags behind her whenever you come close, and she keeps her Peacekeeper badge pinned on even aboard your ship.";
+            if (P(function () { return c.hasCock(); }, false)) p += " A sheath tucked between her thighs hides the cock you talked her into growing.";
+            return p;
+        }
+        if (id === "OVERQUEEN") return "Mel’Ysolte, the Overqueen, rises tall on her coils with her hood lifted and her scales gleaming. She carries herself like the queen she is, even aboard your ship.";
+        if (id === "VARMINTPET") return nm + " is a big, blue varmint about the size of a burly terran doberman, squat and rippling with muscle. Spikes crown " + P(function () { return c.mf("his", "her"); }, "its") + " flat head, a pair of them curling like ram horns, and those big green eyes follow you everywhere, hoping for a treat.";
+        var l = P(function () { return c.long; }, "") || "";
+        if (id === "FERUZE" && l.length > 40) return l;
+        return nm + " lets you look " + P(function () { return c.mf("him", "her"); }, "them") + " over.";
+    }
+    function harvestLook(src) {
+        var fn = src.direct ? P(src.direct, null) : P(function () { return window[src.menu]; }, null);
+        if (typeof fn !== "function") return null;
+        if (src.direct) return fn;
+        var NAMES = ["clearOutput", "output", "processTime", "showBust", "showName", "author", "clearMenu", "clearAll", "clearBust",
+            "setButtonDisabled", "addDisabledButton", "addGatedButton", "addButton", "addOverrideItemButton", "mainGameMenu", "userInterface"];
+        var saved = {}, found = null, realFlags = window.flags, shadow = Object.create(null), gone = Object.create(null);
+        NAMES.forEach(function (n) { saved[n] = window[n]; });
+        function grab(slot, label, func) { if (!found && label === "Appearance" && typeof func === "function") found = func; }
+        try {
+            window.flags = new Proxy(realFlags, {
+                get: function (t, k) { if (k in shadow) return shadow[k]; if (gone[k]) return undefined; return t[k]; },
+                set: function (t, k, v) { shadow[k] = v; delete gone[k]; return true; },
+                deleteProperty: function (t, k) { delete shadow[k]; gone[k] = 1; return true; },
+                has: function (t, k) { return (k in shadow) || (!gone[k] && (k in t)); }
+            });
+            NAMES.forEach(function (n) { if (n !== "userInterface") window[n] = function () { }; });
+            window.addButton = grab;
+            window.addGatedButton = grab;
+            fn.apply(null, src.args || []);
+        } catch (err) {
+            dbg("look harvest " + (src.menu || "") + ": " + err);
+        } finally {
+            NAMES.forEach(function (n) { window[n] = saved[n]; });
+            window.flags = realFlags;
+        }
+        return found;
+    }
+    function lookButtons(id) {
+        window.clearMenu();
+        window.addButton(0, "Gear", function () { gearScene(id); }, "Gear", "See and change " + ROSTER[id].name + "’s gear.");
+        window.addButton(1, "Interact", function () { partyTalk(id); }, "Interact", "Hear what " + ROSTER[id].name + " thinks of where you are.");
+        window.addButton(13, "Inventory", function () { window.showInventory({ force: true }); }, "Inventory", "Back to your inventory.");
+        window.addButton(14, "Back", function () { window.mainGameMenu(); });
+    }
+    function crewLook(id) {
+        if (!ROSTER[id]) return;
+        var src = LOOK_SRC[id], fn = src ? harvestLook(src) : null, ok = false;
+        if (fn) {
+            try {
+                window.clearOutput();
+                fn.call(id === "KASE" ? window.kase : null);
+                ok = true;
+            } catch (err) { dbg("look " + id + ": " + err); }
+        }
+        if (!ok) {
+            sceneStart(ROSTER[id].name);
+            P(function () { var b = crewBust(id); if (b) window.showBust(b); });
+            say(ownLook(id));
+        }
+        lookButtons(id);
+    }
+    function hookInspect(panel) {
+        if (!panel || panel.__tnInspect || typeof panel.inspectElement !== "function") return;
+        var orig = panel.inspectElement;
+        panel.inspectElement = function () {
+            var it = partySel();
+            if (it && ROSTER[it.tnPartyId]) {
+                var id = it.tnPartyId;
+                P(function () { window.popUIStateToMainText(); });
+                crewLook(id);
+                return;
+            }
+            return orig.apply(this, arguments);
+        };
+        panel.__tnInspect = true;
+    }
     function closePicker() { var el = document.getElementById("tn-party-picker"); if (el) el.remove(); }
     function openPicker(i) {
         closePicker();
@@ -2525,6 +2647,6 @@
         HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene, openPicker: openPicker,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
+        awardXP: awardXP, crewLook: crewLook, harvestLook: harvestLook, LOOK_SRC: LOOK_SRC, partyItem: partyItem, hookInspect: hookInspect, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
     };
 })();

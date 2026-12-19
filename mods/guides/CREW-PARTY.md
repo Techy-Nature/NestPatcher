@@ -21,9 +21,11 @@ Tap a box to pick who goes in it, or **Leave the slot empty**. Only crewmates wh
 right now show up in the list, and only while you're aboard: once you leave the ship, nobody new
 can join, and anyone you left behind stays behind until you're back.
 
-Tap a filled box once to select it, like any equipment slot. Then press **Interact** in the
-inventory's bottom row of buttons to hear what that crewmate thinks of where you are. Tap the
-selected box again to swap them or leave the slot empty.
+Tap a filled box once to select it, like any equipment slot. Then press **Inspect** to open that
+crewmate's Appearance page (the game's own description; Penny, the Overqueen, Steph and your
+varmint get one written for them), or **Interact** in the inventory's bottom row of buttons to
+hear what that crewmate thinks of where you are. Tap the selected box again to swap them or
+leave the slot empty.
 
 For everything else, press **Party** in the Codex:
 - **Codex > Log > Companions:** bottom row, when Quest Helper is on.
