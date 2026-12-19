@@ -1,4 +1,4 @@
-/* TN Fly for Trials in Tainted Space (Modv3.0, checked against 0.9.168).
+/* TN Fly for Trials in Tainted Space (Modv3.3, checked against 0.9.169 and 0.9.170).
    Fast travel by air for a Steele with wings and/or any hoverboard (the pink one, Anno's Holoboard or a modded board).
 
    - Whenever Steele has wings (any kind) or carries any hoverboard, a tiny wings button
@@ -13,6 +13,11 @@
      Use Wings jumps off the hoverboard like a springboard (5 energy); Use Hoverboard
      rides it the whole way (no energy). Saved in the TN_FLY_WITH flag ("wings" or
      "hoverboard", default "wings").
+   - Keyboard: F presses whichever wings button is showing. On the game screen it opens
+     the map in Fly mode, on the normal map it switches to Fly mode, and in Fly mode it
+     takes off for the spot you picked. The game's own F is the 14th bottom button
+     (and Cheat Teleport on the map), so when that button is there F leaves it to the
+     game, except in Fly mode. F does nothing while you type in a text box.
    - Greyed out (with the reason as a tooltip, or a note when tapped on Android):
      indoors, caves, in a scene or fight, on a screen other than the main one, too
      tired, and on no-fly planets (Dhaal's air traffic, Phaedra's anti-air guns).
@@ -400,6 +405,68 @@
     }, 400);
 
     // ---------------------------------------------------------------------------
+    // F key: presses whichever wings button is showing
+    // ---------------------------------------------------------------------------
+    // The game binds F to its 14th bottom button (button 13, the bottom row's 4th) and,
+    // on the big map, to Cheat Teleport. So F only flies when that game button isn't
+    // there to press, except in Fly mode, where Take off is the button you want.
+    var F_KEY = 70;
+    function typing(el) {
+        if (!el || !el.tagName) return false;
+        var t = String(el.tagName).toUpperCase();
+        return t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || !!el.isContentEditable;
+    }
+    function gameButtonFree() {
+        var b = P(function () { return window.ui.state.buttons[13]; }, null);
+        return !(b && !b.disabled && b.func);
+    }
+    function teleportShown() {
+        // Only drawn with cheats on; greyed out or not, F belongs to it on the normal map.
+        return !!P(function () { return document.getElementById("promptButton_Teleport"); }, null);
+    }
+    // What F does right now, or null to leave the key to the game.
+    function keyAction() {
+        if (!active() || !canUse()) return null;
+        var ui = P(function () { return window.ui; }, null);
+        if (!ui || !ui.state) return null;
+        if (P(function () { return ui.isHelperOpen(); }, false) ||
+            P(function () { return ui.inPanicMode(); }, false) ||
+            P(function () { return ui.state.editControlOverlay; }, false)) return null;
+        if (mapIsOpen()) {
+            if (window.tnFlyMapOpen) {
+                // Take off, same as the floating button.
+                return function () {
+                    var r = picked();
+                    var w = canLandReason(r);
+                    if (w) { note(w); return; }
+                    flyTo(r);
+                };
+            }
+            if (teleportShown()) return null;     // cheats on: F is the game's Teleport here
+            return openMap;                       // the floating "Fly" button
+        }
+        if (P(function () { return window.isModalVisible(); }, false)) return null;
+        if (P(function () { return ui.state.mainElement; }, MAIN_TEXT) !== MAIN_TEXT) return null;
+        if (!gameButtonFree()) return null;
+        return openMap;                           // the tiny minimap button
+    }
+    function onKey(e) {
+        if (!e || e.defaultPrevented) return;
+        if ((e.keyCode || e.which) !== F_KEY) return;
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
+        if (typing(e.target) || typing(document.activeElement)) return;
+        var act = keyAction();
+        if (!act) return;
+        // Ours: keep the game's own keydown handler from also pressing its F button.
+        e.preventDefault();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        e.stopPropagation();
+        try { act(); } catch (err) { console.warn("[TN Fly] F key failed", err); }
+    }
+    // Capture on window runs before the game's keydown listener on document.
+    window.addEventListener("keydown", onKey, true);
+
+    // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
     function register() {
@@ -408,7 +475,7 @@
             id: MOD_ID,
             name: "Fly",
             author: "TN",
-            description: "A tiny wings button on the minimap opens the map in Fly mode: fly to any outdoor spot you've found on this planet with wings (5 energy) or a hoverboard (free).",
+            description: "A tiny wings button on the minimap (or F on a keyboard) opens the map in Fly mode: fly to any outdoor spot you've found on this planet with wings (5 energy) or a hoverboard (free). In Fly mode, F takes off.",
             supportsToggle: true,
             onEnabledChange: function () { try { window.ui.render(); } catch (err) {} return true; }
         });
@@ -430,6 +497,7 @@
         open: openMap,
         // for testing from the console
         why: blockReason,
+        _keyAction: keyAction,
         landWhy: canLandReason,
         mode: mode,
         setMode: setMode,

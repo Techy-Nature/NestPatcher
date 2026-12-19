@@ -1,6 +1,6 @@
-# Fly (Modv3.0)
+# Fly (Modv3.3)
 
-`TN_Fly_v3.0.mod` + `TN_Fly_v3.0.js` let Steele fly to any outdoor spot they've already found
+`TN_Fly_v3.0.mod` + `TN_Fly_v3.3.js` let Steele fly to any outdoor spot they've already found
 on the planet they're on, with wings or any hoverboard. Both files have to be in
 `enabled.txt`. It works on desktop and Android.
 
@@ -23,6 +23,22 @@ Without wings or a hoverboard, the Fly buttons don't show.
 4. Press the round **Take off** button floating over the bottom of the map. It's greyed out until
    you've picked a spot you can land on (hover over it, or tap it, to see why).
 5. Read the take-off scene and press **Next** to land there.
+
+## Keyboard shortcut: F
+
+On a keyboard, **F** does what the wings buttons do:
+
+1. On the normal game screen, **F** opens the big map in Fly mode (like the tiny wings button).
+2. On a big map you opened the usual way, **F** switches it into Fly mode (like the floating **Fly** button).
+3. In Fly mode, **F** takes off for the spot you picked (like the **Take off** button). If you
+   haven't picked a spot you can land on, a note says why and the map stays open.
+
+The game uses **F** too: it presses the 14th button on the bottom bar (the one in the F spot)
+and, with cheats on, **Teleport** on the big map. When that button is there, **F** goes to the
+game instead. In Fly mode, **F** always takes off.
+
+**F** does nothing while you type in a text box (a name, a note, the save editor), with Ctrl,
+Shift, Alt or Cmd held down, or while you hold the key down.
 
 ## Wings or hoverboard
 
