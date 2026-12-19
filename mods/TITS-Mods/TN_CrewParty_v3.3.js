@@ -1633,32 +1633,108 @@
     // Party row in the inventory's Current Equipment panel (under Accessory / Clothing)
     // ---------------------------------------------------------------------------
     var activePanel = null;
-    window.tnPartyRow = function (React, panel) {
+    // One half-size party box (Nest's ask: half-size, on the inside of the accessory slots).
+    function partyBox(React, panel, i) {
+        var d = data();
+        var id = d.slots[i];
+        if (id && (!ROSTER[id] || !available(id))) id = null;
+        return React.createElement("div", {
+                key: "tnParty" + i,
+                onClick: function () { slotClick(panel, i, id); },
+                className: "equipmentSlot selectable tnPartySlot" + (id ? " tnPartyFull" : "") + (id && isPartySel(i, id) ? " active" : ""),
+                title: id ? "Party " + (i + 1) + ": " + ROSTER[id].name + ", level " + level(id) + " " + careersText(id) : "Party " + (i + 1) + ": empty (choose a crewmate)"
+            },
+            React.createElement("div", { className: "box" },
+                React.createElement("div", { className: "content" },
+                    React.createElement("span", { className: "svgContainer tnPartyLogo", dangerouslySetInnerHTML: { __html: logoFor(id) } }))),
+            React.createElement("span", { className: "focusBorder", tabIndex: "-1" }));
+    }
+    // Layout (Nest's asks):
+    //  - Clothing Slot and Second Accessory both showing: one half-size box beside each accessory.
+    //  - Only the Clothing row: both boxes on the far side of that row, party 1 full size in the
+    //    corner and party 2 at three-quarter size beside it ("cornerR").
+    //  - Only the Accessory 2 row: the same, mirrored on the far side of that row ("cornerL").
+    //  - Neither: two three-quarter boxes side by side just inside Accessory ("wide").
+    function partyPair(React, panel, which, key, size) {
+        return React.createElement("div", { key: key, className: "tnPartyPair tnParty_" + size },
+            which.map(function (i) { return partyBox(React, panel, i); }));
+    }
+    function forPlayer(panel) { return !!(modOn() && panel && window.pc && panel.character === window.pc); }
+    // Second Accessory draws "Accessory 2" in its own row, and Clothing Slot can take that box into
+    // the Clothing row. The Clothing row is drawn before the Tent / Accessory row, so it leaves a
+    // note for tnPartyBoxes below.
+    var clothNote = null;   // { shown: Clothing row drawn, acc2: it holds Accessory 2 }
+    var inCloth = false;    // true while Clothing Slot is drawing its row
+    function hasFragment(React) { return !!(React && React.Fragment); }
+    function wrapAcc2() {
+        var f = window.tnAcc2Row;
+        if (typeof f !== "function" || f.__tnParty || f.__tnCloth) return;
+        var w = function (React, panel) {
+            var el = f(React, panel);
+            if (!el || !forPlayer(panel) || !hasFragment(React)) return el;
+            try {
+                var kid = el.props.children;
+                // Inside the Clothing row: half-size party box 2 beside Accessory 2. One Fragment
+                // child, so Clothing Slot lifts it into its row whole.
+                if (inCloth)
+                    return React.cloneElement(el, null, React.createElement(React.Fragment, null,
+                        partyPair(React, panel, [1], "tnPartyAcc2", "half"), kid));
+                // Its own row: both boxes on the far (left) side, party 1 in the corner.
+                return React.cloneElement(el, null, React.createElement(React.Fragment, null,
+                    partyPair(React, panel, [0, 1], "tnPartyAcc2", "cornerL"), kid));
+            } catch (err) { dbg("acc2: " + err); return el; }
+        };
+        w.__tnParty = true;
+        window.tnAcc2Row = w;
+    }
+    function wrapCloth() {
+        var f = window.tnClothRow;
+        if (typeof f !== "function" || f.__tnParty) return;
+        var w = function (React, panel) {
+            var el;
+            inCloth = true;
+            try { el = f(React, panel); } finally { inCloth = false; }
+            if (!forPlayer(panel)) return el;
+            clothNote = { shown: !!el, acc2: false };
+            if (!el) return el;
+            try {
+                var kids = React.Children.toArray(el.props.children);
+                if (kids.length < 2) {
+                    // Clothing box alone: both boxes on the far (right) side, party 1 in the corner.
+                    kids.push(partyPair(React, panel, [1, 0], "tnPartyCloth", "cornerR"));
+                    return React.cloneElement(el, null, kids);
+                }
+                clothNote.acc2 = true;
+                var last = kids[kids.length - 1];
+                if (last && last.type === React.Fragment) return el;   // already has party box 2
+                kids.splice(kids.length - 1, 0, partyPair(React, panel, [1], "tnPartyCloth", "half"));
+                return React.cloneElement(el, null, kids);
+            } catch (err) { dbg("cloth: " + err); return el; }
+        };
+        w.__tnParty = true;
+        window.tnClothRow = w;
+    }
+    function hookRows() { wrapAcc2(); wrapCloth(); }
+    // Called from the game's Tent / Accessory row, just before the Accessory box.
+    window.tnPartyBoxes = function (React, panel) {
         try {
-            var pc = window.pc;
-            if (!modOn() || !panel || !pc || panel.character !== pc) return null;
+            if (!forPlayer(panel)) return null;
             activePanel = panel;
-            var d = data();
-            var boxes = [0, 1].map(function (i) {
-                var id = d.slots[i];
-                if (id && (!ROSTER[id] || !available(id))) id = null;
-                return React.createElement("div", {
-                        key: "tnParty" + i,
-                        onClick: function () { slotClick(panel, i, id); },
-                        className: "equipmentSlot selectable tnPartySlot" + (id ? " tnPartyFull" : "") + (id && isPartySel(i, id) ? " active" : ""),
-                        title: id ? "Party " + (i + 1) + ": " + ROSTER[id].name + ", level " + level(id) + " " + careersText(id) : "Party " + (i + 1) + ": empty (choose a crewmate)"
-                    },
-                    React.createElement("div", { className: "box" },
-                        React.createElement("div", { className: "content" },
-                            React.createElement("span", { className: "svgContainer tnPartyLogo", dangerouslySetInnerHTML: { __html: logoFor(id) } }))),
-                    React.createElement("span", { className: "focusBorder", tabIndex: "-1" }));
-            });
-            return React.createElement("div", { className: "equipmentRow tnPartyRow" }, boxes);
+            hookRows();
+            var note = clothNote; clothNote = null;
+            if (note && note.acc2) return partyPair(React, panel, [0], "tnPartyAcc1", "half");
+            if (note && note.shown) return null;             // both boxes are in the Clothing row
+            var f = window.tnAcc2Row;
+            // The Accessory 2 row is drawn after this one and holds both boxes.
+            if (f && f.__tnParty && hasFragment(React) && P(function () { return window.pc.inventory.accessory2; }, null)) return null;
+            return partyPair(React, panel, [0, 1], "tnPartyAcc1", "wide");
         } catch (err) {
-            dbg("row: " + err);
+            dbg("boxes: " + err);
             return null;
         }
     };
+    // The old full-size row is gone; kept so an older .mod with the new .js draws nothing twice.
+    window.tnPartyRow = function () { return null; };
     // A filled party box acts like an equipment slot: the first tap selects it, so the
     // inventory's own Interact button (bottom row) works for that crewmate (Nest's ask).
     // Tapping the selected box again opens the picker to swap or empty the slot.
@@ -1749,7 +1825,20 @@
         var st = document.createElement("style");
         st.id = "tn-crew-party-css";
         st.textContent =
-            ".equipmentCard .equipmentContent .equipmentRow.tnPartyRow{order:2;margin-top:0;margin-bottom:4%;justify-content:space-between}" +
+            // Party boxes on the inside of the accessory boxes (half or three-quarter size).
+            ".equipmentCard .equipmentContent .equipmentRow .tnPartyPair{display:flex;align-self:center;margin-left:auto;margin-right:2%;pointer-events:none}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnPartyPair .equipmentSlot.tnPartySlot{margin:0}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnParty_half{width:6.5%}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnParty_half .equipmentSlot.tnPartySlot{width:100%}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnParty_wide{width:21%;flex-direction:row}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnParty_wide .equipmentSlot.tnPartySlot{width:46.4%}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnParty_wide .equipmentSlot.tnPartySlot + .equipmentSlot.tnPartySlot{margin-left:7.2%}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnPartyPair.tnParty_cornerL,.equipmentCard .equipmentContent .equipmentRow .tnPartyPair.tnParty_cornerR{width:24.75%;align-items:center}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnPartyPair.tnParty_cornerL{margin-left:2%;margin-right:auto}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnParty_cornerL .equipmentSlot.tnPartySlot:first-child,.equipmentCard .equipmentContent .equipmentRow .tnParty_cornerR .equipmentSlot.tnPartySlot:last-child{width:52.53%}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnParty_cornerL .equipmentSlot.tnPartySlot:last-child{width:39.39%;margin-left:8.08%}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnParty_cornerR .equipmentSlot.tnPartySlot:first-child{width:39.39%;margin-right:8.08%}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnPartySlot .box .content .svgContainer{padding:6%}" +
             // The party row makes the paper doll taller, so let the item card shrink and scroll inside
             // instead of spilling over the button row (Nest saw it cover Unequip and Interact).
             ".inventory > .flex-column > .itemCard{min-height:0;overflow:hidden}" +
@@ -2025,6 +2114,7 @@
         if (!done.they) done.they = !!P(hookThey, false);
         if (!done.theyText) done.theyText = !!P(hookTheyText, false);
         P(addCss);
+        P(hookRows);
         return done.perks && done.attacks && done.combat && (done.codex || !window.tnQuestHelper) && done.codexMain && done.side && done.they && done.theyText && (done.mod || window.tnModMenuActive === false);
     }
     (function loop(tries) {
