@@ -82,7 +82,7 @@
         ANNO:     { name: "Anno",      careers: ["tech"],         logo: "anno" },
         DANE:     { name: "Dane",      careers: ["merc"],         logo: "dane", start: 8 },
         FERUZE:   { name: "Feruze",    careers: ["merc"],         logo: "feruze" },
-        OVERQUEEN: { name: "Overqueen", careers: ["smug"],        logo: "overqueen", start: 1, grow: true },
+        OVERQUEEN: { name: "Overqueen", careers: ["smug"],        logo: "overqueen", joinAtSteele: true },
         PENNY:    { name: "Penny",     careers: ["smug", "merc"], logo: "penny", start: 3 },
         TIKA:     { name: "Tika",      careers: ["tech", "heal"], logo: "tika", bot: true, start: 3 },
         ZEROPLUS: { name: "Zero Plus", careers: ["tech", "heal"], logo: "zeroplus", bot: true, start: 9, startXp: 0.5 },
@@ -195,14 +195,6 @@
             r.lvl = base;
             if (ROSTER[id] && ROSTER[id].startXp && !r.xp) r.xp = Math.round(xpMax(base) * ROSTER[id].startXp);
         }
-        if (ROSTER[id] && ROSTER[id].grow) {
-            var pcLvl = P(function () { return Number(window.pc.level) || 1; }, 1);
-            if (r.lvl < Math.min(pcLvl, MAX_LEVEL)) {
-                r.lvl = Math.min(pcLvl, MAX_LEVEL);
-                r.xp = 0;
-                grantUpTo(id, r.lvl);
-            }
-        }
         return Math.min(r.lvl, MAX_LEVEL);
     }
     function grantUpTo(id, lv) {
@@ -264,13 +256,17 @@
     function openLevel(id) {
         var r = fol(id);
         grantPoints(id);
-        var open = (r.levelsOpen || []).slice().sort(function (a, b) { return a - b; });
+        var open = (r.levelsOpen || []).slice();
+        // With Unlocked Perks' "Both abilities" on, any earlier level that still has only one pick
+        // opens again, so followers picked before the setting was on get their second perk too.
+        if (picksPerLevel() > 1) for (var n = 2; n <= level(id); n++) if (open.indexOf(n) < 0) open.push(n);
+        open.sort(function (a, b) { return a - b; });
         for (var i = 0; i < open.length; i++) {
             var lv = open[i];
             var opts = choicesAt(id, lv).filter(function (x) { return r.perks.indexOf(x.perkName) < 0; });
             var taken = choicesAt(id, lv).filter(function (x) { return r.perks.indexOf(x.perkName) >= 0; }).length;
             if (opts.length && taken < picksPerLevel()) return lv;
-            r.levelsOpen = r.levelsOpen.filter(function (x) { return x !== lv; });
+            r.levelsOpen = (r.levelsOpen || []).filter(function (x) { return x !== lv; });
         }
         return 0;
     }
@@ -1195,7 +1191,6 @@
         }, false);
     }
     function giveXP(id, amount) {
-        if (ROSTER[id] && ROSTER[id].grow) { level(id); return { name: ROSTER[id].name, grow: true }; }
         var r = fol(id), before = level(id);
         if (before >= MAX_LEVEL) return { name: ROSTER[id].name, max: true };
         r.xp = (Number(r.xp) || 0) + amount;
@@ -1226,7 +1221,6 @@
         if (worn) { var g = giveXP("TIKA", Math.max(1, Math.round(xp / 2))); g.worn = true; got.push(g); }
         save();
         return got.map(function (g) {
-            if (g.grow) return g.name + " grows with you and earns no XP of her own.";
             if (g.max) return g.name + " is at max level and earns no more XP.";
             return g.name + (g.worn ? " (riding along as your accessory)" : "") + ": <b>" + g.xp.toLocaleString() + " XP</b> gained!" + (g.up ? " <b>" + g.name + " reached level " + g.up + "!</b>" : "");
         });
@@ -1597,7 +1591,7 @@
     }
     function memberSummary(id) {
         var r = fol(id), lv = level(id);
-        var xpTxt = ROSTER[id].grow ? "grows with Steele" : (lv >= MAX_LEVEL ? "max level" : (Math.floor(r.xp || 0) + " / " + xpMax(lv) + " XP"));
+        var xpTxt = (lv >= MAX_LEVEL ? "max level" : (Math.floor(r.xp || 0) + " / " + xpMax(lv) + " XP"));
         var open = openLevel(id);
         var s = "<b>" + ROSTER[id].name + "</b>, level " + lv + " " + careerLine(id) + " (" + xpTxt + "). " +
             (r.mode === "orders" ? "Takes your orders." : "Does their own thing in fights.");
@@ -1845,7 +1839,11 @@
             return;
         }
         var opts = choicesAt(id, lv).filter(function (x) { return r.perks.indexOf(x.perkName) < 0; });
-        say("Pick a level " + lv + " perk for " + ROSTER[id].name + " (" + careersText(id) + "):\n\n" +
+        var left = picksPerLevel() - choicesAt(id, lv).filter(function (x) { return r.perks.indexOf(x.perkName) >= 0; }).length;
+        var ask = left > 1 ? "Pick " + left + " level " + lv + " perks for " + ROSTER[id].name + " (Unlocked Perks: both abilities)"
+            : picksPerLevel() > 1 ? "Pick " + ROSTER[id].name + "’s second level " + lv + " perk"
+            : "Pick a level " + lv + " perk for " + ROSTER[id].name;
+        say(ask + " (" + careersText(id) + "):\n\n" +
             opts.map(function (x) { return "<b>" + x.perkName + ":</b> " + P(function () { return x.perkDescription; }, ""); }).join("\n\n"));
         opts.slice(0, 13).forEach(function (x, n) {
             window.addButton(n, x.perkName, function () {
@@ -1853,6 +1851,10 @@
                 if (openLevel(id)) perkScene(id); else slotScene(data().slots.indexOf(id));
             }, x.perkName, P(function () { return x.perkDescription; }, ""));
         });
+        if (left > 1 && opts.length === left && opts.length <= 12) window.addButton(12, "Take Both", function () {
+            opts.forEach(function (x) { if (r.perks.indexOf(x.perkName) < 0) r.perks.push(x.perkName); }); save();
+            if (openLevel(id)) perkScene(id); else slotScene(data().slots.indexOf(id));
+        }, "Take Both", "Give " + ROSTER[id].name + " " + opts.map(function (x) { return x.perkName; }).join(" and ") + ".");
         if (r.perks.length) window.addButton(13, "Change Perks", function () { return (respecScene)(id); }, "Change Perks", "Clear " + ROSTER[id].name + "’s perk picks and choose them again, level by level.");
         window.addButton(14, "Back", function () { slotScene(data().slots.indexOf(id)); });
     }
@@ -2099,7 +2101,6 @@
         try {
             if (!forPlayer(panel)) return null;
             activePanel = panel;
-            hookInspect(panel);
             hookRows();
             var note = clothNote; clothNote = null;
             if (note && note.acc2) return partyPair(React, panel, [0], "tnPartyAcc1", "half");
@@ -2129,9 +2130,9 @@
         var it = partyItem(i, id);
         if (!it) { openPicker(i); return; }
         P(function () { window.selectCategory("All"); });
-        hookInspect(panel);
         cb(it);
         refreshPanel();
+        setTimeout(syncLook, 0);
     }
     function partyItem(i, id) {
         var it = null;
@@ -2151,7 +2152,7 @@
         def("longName", name);
         def("description", name);
         // The marker span lets the item card hide the stat rows (level, rarity, price), which mean nothing for a crewmate.
-        def("tooltip", '<span class="tnPartyTip"></span>' + name + ", level " + level(id) + " " + careersText(id) + ". Inspect to look them over, Interact to hear their thoughts; tap the box again to swap or empty the slot.");
+        def("tooltip", '<span class="tnPartyTip"></span>' + name + ", level " + level(id) + " " + careersText(id) + ". Look to see their Appearance, Interact to hear their thoughts; tap the box again to swap or empty the slot.");
         def("stackSize", 1);
         def("quantity", 1);
         def("is", function (o) { return o === it; });
@@ -2279,21 +2280,70 @@
         }
         lookButtons(id);
     }
+    // The inventory's Inspect button belongs to the inventory panel, not the equipment panel, and
+    // only shows an item card. While a party box is selected it becomes a Look button (Nest's ask)
+    // that opens that crewmate's Appearance page; it goes back to Inspect for anything else.
     function hookInspect(panel) {
         if (!panel || panel.__tnInspect || typeof panel.inspectElement !== "function") return;
         var orig = panel.inspectElement;
         panel.inspectElement = function () {
             var it = partySel();
-            if (it && ROSTER[it.tnPartyId]) {
-                var id = it.tnPartyId;
-                P(function () { window.popUIStateToMainText(); });
-                crewLook(id);
-                return;
-            }
+            if (it && ROSTER[it.tnPartyId]) { openLook(it.tnPartyId); return; }
             return orig.apply(this, arguments);
         };
         panel.__tnInspect = true;
+        P(function () { panel.forceUpdate(); });
     }
+    function openLook(id) {
+        P(function () { window.popUIStateToMainText(); });
+        crewLook(id);
+    }
+    function inspectOwner(btn) {
+        var key = Object.keys(btn).filter(function (k) { return k.indexOf("__reactFiber") === 0; })[0];
+        var f = key ? btn[key] : null, n = 0;
+        while (f && n < 40) { if (f.stateNode && typeof f.stateNode.inspectElement === "function") return f.stateNode; f = f.return; n++; }
+        return null;
+    }
+    function syncLook() {
+        P(function () {
+            var btn = document.getElementById("buttoninspect");
+            if (!btn) return;
+            var it = partySel(), on = !!(it && ROSTER[it.tnPartyId]);
+            if (on) hookInspect(inspectOwner(btn));
+            var txt = btn.querySelector(".btnTxt"), want = on ? "Look" : "Inspect";
+            if (txt && txt.textContent !== want) txt.textContent = want;
+            if (on) {
+                btn.setAttribute("title", "Look");
+                btn.setAttribute("data-header", "Look");
+                btn.setAttribute("data-body", "See " + ROSTER[it.tnPartyId].name + "’s Appearance.");
+                btn.classList.remove("disabled");
+                btn.__tnLook = 1;
+            } else if (btn.__tnLook) {
+                btn.setAttribute("title", "Inspect");
+                btn.setAttribute("data-header", "Inspect");
+                btn.__tnLook = 0;
+            }
+        });
+    }
+    // A tap on Look opens the Appearance even before the panel has picked up the new click handler.
+    document.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("#buttoninspect") : null;
+        if (!btn) return;
+        var it = partySel();
+        if (!it || !ROSTER[it.tnPartyId]) return;
+        e.stopPropagation();
+        e.preventDefault();
+        openLook(it.tnPartyId);
+    }, true);
+    (function watchLook() {
+        if (!document.body || typeof MutationObserver !== "function") { setTimeout(watchLook, 500); return; }
+        var pending = false;
+        new MutationObserver(function () {
+            if (pending) return;
+            pending = true;
+            setTimeout(function () { pending = false; syncLook(); }, 0);
+        }).observe(document.body, { childList: true, subtree: true });
+    })();
     function closePicker() { var el = document.getElementById("tn-party-picker"); if (el) el.remove(); }
     function openPicker(i) {
         closePicker();
@@ -2643,10 +2693,10 @@
     })(0);
 
     window.tnCrewParty = {
-        data: data, level: level, partyIds: partyIds, buildCopy: buildCopy, fol: fol, openLevel: openLevel, respec: respec, choicesAt: choicesAt,
+        data: data, level: level, partyIds: partyIds, buildCopy: buildCopy, fol: fol, openLevel: openLevel, perkScene: perkScene, respec: respec, choicesAt: choicesAt,
         HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene, openPicker: openPicker,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, crewLook: crewLook, harvestLook: harvestLook, LOOK_SRC: LOOK_SRC, partyItem: partyItem, hookInspect: hookInspect, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
+        awardXP: awardXP, crewLook: crewLook, harvestLook: harvestLook, LOOK_SRC: LOOK_SRC, partyItem: partyItem, hookInspect: hookInspect, syncLook: syncLook, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
     };
 })();

@@ -21,8 +21,8 @@ Tap a box to pick who goes in it, or **Leave the slot empty**. Only crewmates wh
 right now show up in the list, and only while you're aboard: once you leave the ship, nobody new
 can join, and anyone you left behind stays behind until you're back.
 
-Tap a filled box once to select it, like any equipment slot. Then press **Inspect** to open that
-crewmate's Appearance page (the game's own description; Penny, the Overqueen, Steph and your
+Tap a filled box once to select it, like any equipment slot. The inventory's **Inspect** button turns into **Look**
+while a party box is selected; press it to open that crewmate's Appearance page (the game's own description; Penny, the Overqueen, Steph and your
 varmint get one written for them), or **Interact** in the inventory's bottom row of buttons to
 hear what that crewmate thinks of where you are. Tap the selected box again to swap them or
 leave the slot empty.
@@ -53,7 +53,7 @@ leave the ship, it only shows while someone is in your party. It shows who's wit
 | Anno | Tech Specialist | 4 |
 | Dane | Mercenary | 8 |
 | Feruze | Mercenary | 10 |
-| Overqueen | Smuggler | Steele's level, and keeps matching it |
+| Overqueen | Smuggler | Steele's level when she first joins |
 | Penny | Smuggler + Mercenary | 3 |
 | Tika | Tech Specialist + Healer | 3 |
 | Zero Plus | Tech Specialist + Healer | halfway through 9 |
@@ -132,8 +132,9 @@ inventory. **Take Back** returns it. Dane gets an **Offhand** slot for a second 
 
 Party crewmates earn the same XP Steele does from fights you win. The fight's report shows a line
 for each of them under yours, with the XP they got and any level they reached. Each level opens a perk pick
-from their career tree (two picks if Unlocked Perks has Both abilities on). Pick them in
-**Party > Perks**. **Change Perks** clears their picks so you can choose every level again.
+from their career tree. With Unlocked Perks' Both abilities on, they get both perks at each level,
+like Steele: levels where they only got one pick before open again, and **Take Both** takes both
+at once. Pick them in **Party > Perks**. **Change Perks** clears their picks so you can choose every level again.
 
 ## Healer perks (Tika and Zero Plus)
 
