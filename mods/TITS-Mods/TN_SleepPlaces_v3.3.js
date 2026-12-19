@@ -16,6 +16,8 @@
    - With Crew Party followers in your party slots (TN_CrewParty), the tent lines bring them along
      (and usually add a line about one of them), and the nursery lines put them in your apartment's
      living room. On the ship they're just crew, so the ship lines stay as they are.
+   - With Crew Party, a Sleep With partner in your party brings their bed and morning scenes to any
+     bed or hardlight tent, and lovers in your party kiss you goodnight before bed.
    - Pregnant Steele sometimes gets an extra line about settling the belly.
    - The same line doesn't show twice in a row in one place.
    Every sleep scene the game or other mods have (bed partners, dreams, wake-ups, Penny, Anno...)
@@ -303,21 +305,95 @@
         return join(pick("tent", openers), extra);
     }
 
+    /* ---------- Sleep With partners and lovers in the party ---------- */
+    // Nest's ask: a Sleep With partner who's in your party brings their bed scenes along wherever
+    // you sleep, and any lover in your party kisses you goodnight.
+    // getCrewSleepWith() key -> the party ids that have to be with you.
+    var SLEEP_WITH_PARTY = {
+        KIRO_BIMBO: ["KIRO"], PENNY: ["PENNY"], "SHEKKA AND ANNO": ["SHEKKA", "ANNO"], ANNO: ["ANNO"],
+        SYRI: ["SYRI"], GIANNA: ["GIANNA"], SHEKKA: ["SHEKKA"], KASE: ["KASE"], PAIGE: ["PAIGE"],
+        RAMIS: ["RAMIS"], AMBER: ["AMBER"], SAM: ["SAM"], EITAN: ["EITAN"], PAULETTE: ["PAULETTE"],
+        YSOLTE: ["OVERQUEEN"]
+    };
+    function sleepWithKey() { return P(function () { return String(getCrewSleepWith() || ""); }, ""); }
+    // True off the ship when your Sleep With partner is in your party, so the game plays the
+    // same bed scenes (and morning scenes) it plays on the ship.
+    function sleepWithAway() {
+        if (!modOn() || onShip()) return false;
+        var need = SLEEP_WITH_PARTY[sleepWithKey()];
+        if (!need) return false;
+        var party = followers();
+        return need.every(function (id) { return party.indexOf(id) >= 0; });
+    }
+    // Tent Sleep with your Sleep With partner along: run the whole bed sleep so their scenes can
+    // play. When no scene plays, the bed line becomes the tent text.
+    var tentNow = null;
+    function sleepTentRun(tent) {
+        if (!sleepWithAway()) return false;
+        tentNow = tent || {};
+        try { sleep(true); } finally { tentNow = null; }
+        return true;
+    }
+
+    // Who counts as a lover: the game's own sex and romance flags (same list Nursery IVF uses),
+    // the Slyveren slave (Nest's ask), or anyone the game says Steele has had sex with.
+    var LOVER_FLAGS = {
+        ANNO: ["ANNO_SEXED"], AZRA: ["AZRA_BOYFRIEND", "AZRA_SEXED"], KASE: ["KASE_SEXED"],
+        KIRO: ["KIRO_FUCKED_PC", "KIRO_VAG_FUCKED", "KIRO_SEXED_NOVA"], PAIGE: ["PAIGE_SEXED", "SEXED_PAIGE"],
+        PENNY: ["SEXED_PENNY"], SAM: ["SAM_SHOWER_SEX", "SAM_TOTAL_KIDS"], SHEKKA: ["TIMES_SEXED_SHEKKA"],
+        SYRI: ["SYRI_STEELE", "SYRI_SLEEPWITH_COUNT", "SYRIQUEST_POST_GAME_TALK_LOVE"],
+        AMBER: ["AMBER_RECRUIT_FUCK", "AMBER_CREW_SEX", "AMBER_TOTAL_KIDS"], EITAN: ["EITAN_SEXED"],
+        FERUZE: ["FERUZE_SEXED"], PAULETTE: ["PAULETTE_PRINCESS_ANAL", "PAULETTE_ONAHOLE", "PAULETTE_UVETO_DATE"],
+        RAMIS: ["RAMIS_SEXED"], ZEROPLUS: ["ZERO_PLUS_TAILFUCK", "ZERO_PLUS_TENTACLE_FEEDINGS"], OVERQUEEN: ["YSOLTE_SEXED"]
+    };
+    function isLover(id) {
+        if (id === "VARMINTPET") return false;
+        if (id === "SLYV") return true;
+        if ((LOVER_FLAGS[id] || []).some(function (fl) { return Number(F()[fl]) > 0; })) return true;
+        var key = id === "OVERQUEEN" ? "YSOLTE" : id;
+        return P(function () { var c = window.chars[key]; return typeof c.sexed === "function" && Number(c.sexed(0)) > 0; }, false);
+    }
+    function loversInParty() { return followers().filter(isLover); }
+    var KISS_ONE = [
+        "Before you settle in, {N} leans over and presses a soft goodnight kiss to your lips.",
+        "{N} catches your chin, kisses you goodnight, and lingers there a moment longer than strictly necessary.",
+        "You don’t get to close your eyes until {N} has kissed you goodnight, slow and warm.",
+        "{N} steals one last kiss before bed and murmurs a sleepy “sweet dreams” against your lips."
+    ];
+    var KISS_MANY = [
+        "{W} each take a turn kissing you goodnight before you settle in.",
+        "You don’t get to close your eyes until {W} have all kissed you goodnight.",
+        "Goodnight kisses come from {W} in turn, and you drift off with a smile still on your lips."
+    ];
+    function kissLine() {
+        var lovers = loversInParty();
+        if (!lovers.length) return "";
+        if (lovers.length === 1) return pick("kiss", KISS_ONE).replace("{N}", cap(followerName(lovers[0])));
+        return pick("kissMany", KISS_MANY).replace("{W}", cap(nameList(lovers)));
+    }
+
     /* ---------- What the patches call ---------- */
     // Returns true when it printed the text, false to let the game print its own line.
     function sleepText(kind, minutes, tent) {
         if (!modOn()) return false;
-        var text = "";
+        var text = "", kiss = "";
         try {
             var H = hoursWord(minutes);
+            // A bed sleep that Tent Sleep started (Sleep With partner along) still gets the tent text.
+            if (kind === "bed" && tentNow) { kind = "tent"; tent = tentNow; tentNow = null; }
             if (kind === "tent") text = tentText(H, tent);
             else if (kind === "bed") {
                 if (onShip()) text = shipText(H);
                 else if (inNurseryBedroom()) text = nurseryText(H);
             }
-        } catch (err) { dbg("text failed: " + err); text = ""; }
-        if (!text) return false;
-        try { output(text); } catch (err) { dbg("output failed: " + err); return false; }
+            kiss = kissLine();
+        } catch (err) { dbg("text failed: " + err); text = ""; kiss = ""; }
+        // Any other bed: the goodnight kiss, then the game's own line.
+        if (!text) {
+            if (kiss) P(function () { output(kiss + " "); });
+            return false;
+        }
+        try { output(join(kiss, text)); } catch (err) { dbg("output failed: " + err); return false; }
         return true;
     }
 
@@ -353,5 +429,9 @@
     sleepText._partner = partnerName;
     sleepText._followers = followers;
     sleepText._tentFollower = tentFollowerLine;
+    sleepText._lovers = loversInParty;
+    sleepText._kiss = kissLine;
+    window.tnSleepWithAway = sleepWithAway;
+    window.tnSleepTentRun = sleepTentRun;
     window.tnSleepPlaces = sleepText;
 })();

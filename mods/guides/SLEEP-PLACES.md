@@ -25,10 +25,22 @@ Every bed prints the same line after any sleep scene: "You lie down and sleep fo
 - In the nursery Bedroom, your party bunks down in the apartment's living room while you take your old bed.
 - On the ship they're crew, so the ship lines stay the same.
 
+**Sleep With partner in your party** (needs Crew Party)
+- The game only plays Sleep With scenes on your ship. While your Sleep With crewmate is in your party, their bed scenes and their morning scenes also play wherever you sleep: the nursery Bedroom, any other bed, and your hardlight tent.
+- Works for every Sleep With crewmate who can join the party: Anno, Shekka and Anno together (both have to be along), Shekka, Penny, Syri, Gianna, Kase, Paige, Ramis, Amber, Sam, Eitan, Paulette, bimbo Kiro and the Overqueen.
+- Ship-only events (Randy Claws, the Chupacabro, crew toys, Sera's and Reaha's wake-ups) stay on the ship.
+- The scenes are the game's own, so a few may still mention your ship's bed.
+- When no scene plays that night, you get the usual line for where you are (the tent text in a tent).
+
+**Goodnight kisses** (needs Crew Party)
+- A lover in your party kisses you goodnight before the sleeping line: four lines for one lover, three for two or more.
+- Lovers: crew the game says you've had sex or a romance with (the same list Nursery IVF uses), plus the Slyveren slave. Your varmint never counts.
+- Works in every bed and tent, the ship too. In other beds the kiss comes first, then the game's own line. When a Sleep With scene plays, the scene takes the place of the kiss.
+
 **Everywhere above**
 - A pregnant Steele whose belly shows sometimes gets a line about settling it.
 - The same line never shows twice in a row.
-- Sleep scenes (bed partners, dreams, wake-ups) still play first. Other beds keep the game's own line.
+- Sleep scenes (bed partners, dreams, wake-ups) still play first. Other beds keep the game's own line (after any goodnight kiss).
 
 Setting: Options > **Android Mods** (Android) or **TN Mod Settings** (desktop) > **Sleep Places**. Switch it off to get the game's lines back.
 
