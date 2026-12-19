@@ -1,5 +1,6 @@
-/* TN Pregnant Player Bust for Trials in Tainted Space (Modv3.3, checked against 0.9.169 and 0.9.170).
-   Pregnant pictures of Steele, clothed and nude, that show once Steele's belly shows.
+/* TN Pregnant Player Bust for Trials in Tainted Space (Modv3.3, patch 3.3.2, checked against 0.9.169 and 0.9.170).
+   Pregnant pictures of Steele, clothed and nude, that show once Steele's belly shows
+   (from a pregnancy, or from cumflation).
 
    How the game already works:
    - Steele has two portrait slots, "PC" (clothed) and "PC_NUDE" (nude). Tap your portrait to
@@ -23,8 +24,20 @@
    belly (the game's own belly growth for that pregnancy). Settings can switch that to
    "as soon as Steele is pregnant" or "always" (to look at your pictures).
 
+   Cumflation (3.3.2): a belly swollen with cum shows the pregnant pictures too, pregnant or not.
+   The game keeps cum inside Steele as the "Orally-Filled", "Vaginally-Filled" and "Anally-Filled"
+   effects; every 1,000 mL adds 1 to the belly rating, and it leaks back out over time.
+   - "When the game calls the belly cum-bloated" (default): the game's own line for its belly words
+     (cum-filled, cum-bloated, cum-inflated...): at least 500 mL inside and a belly of 10 or more,
+     counted the game's way (belly rating plus a little for soft, untoned weight).
+   - "When the belly looks pregnant": the same, but a belly over 20, where the game starts calling a
+     belly that isn't pregnant "pregnant-looking".
+   - "Off": only pregnancies count.
+   Once enough leaks out, Steele goes back to the normal pictures.
+
    Settings: Options > Android Mods / TN Mod Settings > "Pregnant Player Bust".
-   Console: tnPregnantPlayerBust.status(), tnPregnantPlayerBust.setMode("belly"|"pregnant"|"always"|"off"). */
+   Console: tnPregnantPlayerBust.status(), tnPregnantPlayerBust.setMode("belly"|"pregnant"|"always"|"off"),
+   tnPregnantPlayerBust.setCum("bloated"|"pregnantLooking"|"off"). */
 (function () {
     "use strict";
     if (window.tnPregnantPlayerBust) return;
@@ -40,10 +53,20 @@
         off: "Off"
     };
 
-    var settings = { mode: "belly" };
+    var CUMS = ["bloated", "pregnantLooking", "off"];
+    var CUM_TEXT = {
+        bloated: "When the game calls the belly cum-bloated",
+        pregnantLooking: "When the belly looks pregnant",
+        off: "Off (pregnancies only)"
+    };
+    var CUM_MIN_ML = 500;                                   // game's bellyDescript: cumFlationAmount() >= 500
+    var CUM_BELLY = { bloated: 10, pregnantLooking: 20.0001 };   // game: n >= 10 cum words; n > 20 "pregnant-looking"
+
+    var settings = { mode: "belly", cum: "bloated" };
     try {
         var saved = JSON.parse(window.localStorage.getItem(STORE) || "{}");
         if (MODES.indexOf(saved.mode) !== -1) settings.mode = saved.mode;
+        if (CUMS.indexOf(saved.cum) !== -1) settings.cum = saved.cum;
     } catch (err) {}
     function save() { try { window.localStorage.setItem(STORE, JSON.stringify(settings)); } catch (err) {} }
 
@@ -74,10 +97,34 @@
         }
         return { pregnant: any, belly: total };
     }
+    // Cum inside Steele, in mL, and the belly the way the game's belly words count it.
+    function sev1(c, name) {
+        try {
+            if (typeof c.statusEffectv1 === "function") return Number(c.statusEffectv1(name)) || 0;
+            var e = typeof c.getStatusEffect === "function" ? c.getStatusEffect(name) : null;
+            return e ? Number(e.value1) || 0 : 0;
+        } catch (err) { return 0; }
+    }
+    function cumBelly(c) {
+        var ml = sev1(c, "Orally-Filled") + sev1(c, "Vaginally-Filled") + sev1(c, "Anally-Filled");
+        var belly = 0;
+        try { belly = Number(c.bellyRating()) || 0; } catch (err) {}
+        var soft = (Number(c.thickness) || 0) - (Number(c.tone) || 0);
+        if (soft < 0) soft = 0;
+        return { ml: ml, belly: belly + soft / 5 };
+    }
+    function cumShowing(c) {
+        if (settings.cum === "off") return false;
+        var cb;
+        try { cb = cumBelly(c); } catch (err) { return false; }
+        return cb.ml >= CUM_MIN_ML && cb.belly >= CUM_BELLY[settings.cum];
+    }
     function showing(c) {
         c = c || window.pc;
         if (!c || typeof c !== "object") return false;
         if (settings.mode === "always") return true;
+        if (settings.mode === "off") return false;
+        if (cumShowing(c)) return true;
         var pb;
         try { pb = pregBelly(c); } catch (err) { return false; }
         if (!pb.pregnant) return false;
@@ -187,6 +234,7 @@
         var c = hasCustom("pc_preg"), n = hasCustom("pc_preg_nude");
         var html = "Your own pregnant pictures of Steele, clothed and nude, shown once Steele's belly shows.";
         html += "\n\n<b>Pregnant pictures: " + MODE_TEXT[settings.mode] + "</b>";
+        html += "\n<b>Cumflation counts: " + CUM_TEXT[settings.cum] + "</b>";
         html += "\nPregnant clothed picture: " + (c ? "set" : "<b>not set</b>") + ". Pregnant nude picture: " + (n ? "set" : "<b>not set</b>") + ".";
         html += "\nSteele right now: " + (showing() ? "showing" : "not showing") + ".";
         html += "\n\n<b>To add them:</b> tap Steele's portrait to open your Gallery, use the arrows to go to " +
@@ -194,6 +242,15 @@
             "A page with no picture keeps your normal picture.\n\n";
         MODES.forEach(function (m) {
             html += '<button type="button" data-mod-act="mode:' + m + '">' + (settings.mode === m ? "&#10003; " : "") + MODE_TEXT[m] + "</button> ";
+        });
+        var cb = { ml: 0, belly: 0 };
+        try { if (window.pc) cb = cumBelly(window.pc); } catch (err) {}
+        html += "\n\n<b>Cumflation:</b> a belly swollen with cum shows the pregnant pictures too, pregnant or not. " +
+            "The game counts 1,000 mL of cum as 1 belly point and starts calling the belly cum-bloated at 500 mL and a belly of 10 " +
+            "(\"pregnant-looking\" over 20). Right now: " + Math.round(cb.ml).toLocaleString() + " mL inside, belly " +
+            (Math.round(cb.belly * 10) / 10) + ".\n\n";
+        CUMS.forEach(function (m) {
+            html += '<button type="button" data-mod-act="cum:' + m + '">' + (settings.cum === m ? "&#10003; " : "") + CUM_TEXT[m] + "</button> ";
         });
         return html;
     }
@@ -203,13 +260,20 @@
             id: MOD_ID,
             name: "Pregnant Player Bust",
             author: "TN",
-            description: "Pregnant clothed and nude pictures of Steele, shown once Steele's belly shows.",
+            description: "Pregnant clothed and nude pictures of Steele, shown once Steele's belly shows (pregnancy or cumflation).",
             supportsToggle: true,
             getHtml: pageHtml,
             onAct: function (act) {
-                var m = String(act || "").replace(/^mode:/, "");
-                if (MODES.indexOf(m) === -1) return false;
-                settings.mode = m;
+                act = String(act || "");
+                if (/^cum:/.test(act)) {
+                    var cm = act.replace(/^cum:/, "");
+                    if (CUMS.indexOf(cm) === -1) return false;
+                    settings.cum = cm;
+                } else {
+                    var m = act.replace(/^mode:/, "");
+                    if (MODES.indexOf(m) === -1) return false;
+                    settings.mode = m;
+                }
                 save();
                 try { if (window.ui && typeof window.ui.render === "function") window.ui.render(); } catch (err) {}
                 return true;
@@ -225,14 +289,17 @@
 
     window.tnPregnantPlayerBust = {
         status: function () {
-            var pb = { pregnant: false, belly: 0 };
+            var pb = { pregnant: false, belly: 0 }, cb = { ml: 0, belly: 0 };
             try { pb = pregBelly(window.pc); } catch (err) {}
-            return { mode: settings.mode, on: modOn(), pregnant: pb.pregnant, belly: pb.belly, showing: showing(),
+            try { if (window.pc) cb = cumBelly(window.pc); } catch (err) {}
+            return { mode: settings.mode, cum: settings.cum, on: modOn(), pregnant: pb.pregnant, belly: pb.belly,
+                cumMl: cb.ml, cumBelly: cb.belly, cumShowing: !!window.pc && settings.mode !== "off" && cumShowing(window.pc), showing: showing(),
                 clothedPicture: hasCustom("pc_preg"), nudePicture: hasCustom("pc_preg_nude"),
                 bust: (function () { try { return window.pc ? window.pc.bustDisplay : null; } catch (err) { return null; } })(),
                 hooks: JSON.parse(JSON.stringify(wraps)) };
         },
         setMode: function (m) { if (MODES.indexOf(m) !== -1) { settings.mode = m; save(); } return settings.mode; },
+        setCum: function (m) { if (CUMS.indexOf(m) !== -1) { settings.cum = m; save(); } return settings.cum; },
         _bust: pregBust,
         _showing: showing
     };
