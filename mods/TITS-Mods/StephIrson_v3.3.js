@@ -9,7 +9,11 @@
    (prehensile cock finds her g-spot and clit; suula venom doubles her pleasure).
    v3.2 (2026-12-04): "Double Dick" (Sex menu, slot 3) for Steeles with two or more cocks:
    her pussy and her ass at once on your bunk. Needs TN_MultiDick_v3.2.js; without it the
-   button doesn't show. */
+   button doesn't show.
+   v3.3 (2026-12-19): on your ship (where crew Steph lives) her Sex menu no longer points
+   at the Merchant Deck lift and the foot traffic. She has her own lines for the ship, the
+   buttons say "your bunk" instead of "back to the ship", and Double Dick starts in your
+   quarters instead of "Back aboard". Anywhere else keeps the old lines. */
 
 window.tnStephBust = function () {
     if (flags.STEPH_DARGONED) return 5;
@@ -39,6 +43,22 @@ window.tnStephBodySay = function (paragraphs, overrides) {
     window.tnStephSay(out);
 };
 
+/* v3.3: true while Steele is inside their own ship. Crew Steph only shows up there, so
+   without the game's check we fall back to "on the ship" once she's crew. */
+window.tnStephOnShip = function () {
+    try {
+        if (typeof InShipInterior === "function") return InShipInterior() === true;
+    } catch (e) {}
+    return 1 === flags.TN_STEPH_CREW;
+};
+
+/* v3.3: what Steph says when you open her Sex menu aboard your ship. */
+window.tnStephShipLines = [
+    "Steph sets her camera down, ears perking up, and hooks a finger through your belt. <i>“Reckon your bunk’s been lonely, Steele. Let’s fix that.”</i>",
+    "Steph’s tail gives a slow, interested swish. She shoves a lens case off the bench and nods toward your quarters. <i>“No film crew, no network, no one watchin’. Best hide on the ship, that.”</i>",
+    "Steph’s grin goes wicked before you’ve even finished asking. <i>“Been waitin’ all arvo for ya to say that.”</i> She’s already backing toward your quarters, tugging at her shirt buttons. <i>“Your bunk, then. C’mon.”</i>"
+];
+
 window.tnStephMenu = function () {
     clearMenu();
     if (pc.hasKeyItem("Signed Steph Irson Photo")) addDisabledButton(0, "Autograph", "Autograph", "She already signed one for you.");
@@ -46,9 +66,9 @@ window.tnStephMenu = function () {
     if (void 0 === flags.STEPH_WORK_CHOICE) addButton(1, "Her Work", window.tnStephWork, "Her Work", "Ask why the Huntress is loitering on a space station.");
     else addDisabledButton(1, "Her Work", "Her Work", "You already had that talk.");
     addButton(2, "Mutations", window.tnStephMutations, "Mutations", "Ask about the ears, the tail, and the rest of it.");
-    if (1 === flags.TN_STEPH_CREW) addButton(3, "Sex", window.tnStephSexMenu, "Sex", "Take her back to the ship.");
+    if (1 === flags.TN_STEPH_CREW) addButton(3, "Sex", window.tnStephSexMenu, "Sex", window.tnStephOnShip() ? "Take her to your bunk." : "Take her back to the ship.");
     else addButton(3, "Recruit", window.tnStephRecruit, "Recruit", "Ask her to come aboard your ship.");
-    addButton(14, "Back", mainGameMenu, "Back", "Leave her by the lift.");
+    addButton(14, "Back", mainGameMenu, "Back", window.tnStephOnShip() ? "Leave her to her kit." : "Leave her by the lift.");
 };
 
 window.tnStephAuto = function () {
@@ -193,11 +213,17 @@ window.tnStephSexMenu = function () {
     clearOutput();
     author("Savin");
     stephHeader(window.tnStephBust());
-    output("\n\nSteph jerks her thumb toward the lift. <i>“Ship’s got a bunk, yeah? Better than doin’ this in the foot traffic.”</i>");
+    var ship = window.tnStephOnShip();
+    if (ship) {
+        var lines = window.tnStephShipLines;
+        output("\n\n" + lines[Math.floor(Math.random() * lines.length)]);
+    } else {
+        output("\n\nSteph jerks her thumb toward the lift. <i>“Ship’s got a bunk, yeah? Better than doin’ this in the foot traffic.”</i>");
+    }
     clearMenu();
     if (pc.hasCock()) {
-        addButton(0, "Blowjob", window.tnStephBlowjob, "Blowjob", "She takes you back to the ship and uses her mouth.");
-        addButton(1, "Doggystyle", window.tnStephDoggy, "Doggystyle", "She takes you back to the ship and gets on the bunk.");
+        addButton(0, "Blowjob", window.tnStephBlowjob, "Blowjob", ship ? "She takes you to your bunk and uses her mouth." : "She takes you back to the ship and uses her mouth.");
+        addButton(1, "Doggystyle", window.tnStephDoggy, "Doggystyle", ship ? "She drags you to your bunk and gets on it." : "She takes you back to the ship and gets on the bunk.");
     } else {
         addDisabledButton(0, "Blowjob", "Blowjob", "You need a penis for this.");
         addDisabledButton(1, "Doggystyle", "Doggystyle", "You need a penis for this.");
@@ -205,7 +231,7 @@ window.tnStephSexMenu = function () {
     if (pc.hasTailCunt && pc.hasTailCunt()) addButton(2, "Snake & Vine", window.tnStephTails, "Snake & Vine", "Let your cunt tail and her cockvine tail get acquainted.");
     else addDisabledButton(2, "Snake & Vine", "Snake & Vine", "You need a cunt tail for this.");
     try {
-        if (window.tnMultiDick) window.tnMultiDick.offer(3, "Double Dick", window.tnStephDoubleDick, "She takes you back to the ship, and she wants a hands-on look at the whole set.");
+        if (window.tnMultiDick) window.tnMultiDick.offer(3, "Double Dick", window.tnStephDoubleDick, ship ? "She drags you to your bunk, and she wants a hands-on look at the whole set." : "She takes you back to the ship, and she wants a hands-on look at the whole set.");
     } catch (e) {}
     addButton(14, "Back", window.tnStephMenu, "Back", "Not now.");
 };
@@ -219,12 +245,12 @@ window.tnStephDoubleDick = function () {
     clearOutput();
     author("Savin");
     stephHeader(window.tnStephBust(), true);
-    var t = [];
+    var t = [], start = window.tnStephOnShip() ? "In your quarters" : "Back aboard";
     if (first) {
-        t.push("Back aboard, Steph Irson gets your gear open, takes one look and sits back on her heels with a long, low whistle. <i>“Well, would ya look at that. " + (MD.n() > 2 ? "A whole litter of ‘em" : "A matched pair") + ".”</i> She leans in for a closer inspection, eyes bright, like she’s found a rare species on one of her shows. <i>“Ya don’t see that every day. Not even on Mhen’ga.”</i>");
+        t.push(start + ", Steph Irson gets your gear open, takes one look and sits back on her heels with a long, low whistle. <i>“Well, would ya look at that. " + (MD.n() > 2 ? "A whole litter of ‘em" : "A matched pair") + ".”</i> She leans in for a closer inspection, eyes bright, like she’s found a rare species on one of her shows. <i>“Ya don’t see that every day. Not even on Mhen’ga.”</i>");
         t.push("Then she glances up at you, and the grin goes wicked. <i>“Reckon I know what you want. Both holes at once, yeah?”</i> She doesn’t wait for an answer. <i>“Good. ‘Cause so do I.”</i>");
     } else {
-        t.push("Back aboard, Steph has your gear open before the door’s even shut, and she greets your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " like old mates. <i>“G’day, boys. Missed ya heaps.”</i> She’s already wriggling out of her shorts. <i>“Both again, yeah? Course both again.”</i>");
+        t.push(start + ", Steph has your gear open before the door’s even shut, and she greets your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " like old mates. <i>“G’day, boys. Missed ya heaps.”</i> She’s already wriggling out of her shorts. <i>“Both again, yeah? Course both again.”</i>");
     }
     if (body === "taur") {
         t.push("She bends over the end of your bunk with her feet planted on the deck, ranger shirt shoved up, rear in the air and her cockvine tail swaying out of the way. You rear up and bring your forelegs down on either side of her, and it takes some shifting before you’ve got both lined up: your " + MD.ck(a) + " to her dripping pussy, your " + MD.ck(b) + " to the tight pucker above it.");
