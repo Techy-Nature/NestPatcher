@@ -18,11 +18,14 @@ Open your **Inventory**. Two new boxes sit beside your accessory slots:
 - **Both:** one half-size box just inside each accessory.
 
 Tap a box to pick who goes in it, or **Leave the slot empty**. Only crewmates who are on your ship
-right now show up in the list.
+right now show up in the list, and only while you're aboard: once you leave the ship, nobody new
+can join, and anyone you left behind stays behind until you're back.
 
-Tap a filled box once to select it, like any equipment slot. Then press **Interact** in the
-inventory's bottom row of buttons to hear what that crewmate thinks of where you are. Tap the
-selected box again to swap them or leave the slot empty.
+Tap a filled box once to select it, like any equipment slot. Then press **Inspect** to open that
+crewmate's Appearance page (the game's own description; Penny, the Overqueen, Steph and your
+varmint get one written for them), or **Interact** in the inventory's bottom row of buttons to
+hear what that crewmate thinks of where you are. Tap the selected box again to swap them or
+leave the slot empty.
 
 For everything else, press **Party** in the Codex:
 - **Codex > Log > Companions:** bottom row, when Quest Helper is on.
@@ -32,6 +35,16 @@ For everything else, press **Party** in the Codex:
 Rooms don't get a Party button. On your ship, Party shows whenever a crewmate can come along. Once you
 leave the ship, it only shows while someone is in your party. It shows who's with you, and for each slot: **Gear**, **Perks**, **Orders / Own Thing**, **Swap** and
 **Leave Aboard**. **Interact** has them comment on where you are.
+
+## A crewmate's menu
+
+**Party** on the Codex, then a crewmate's name, opens their menu:
+
+- **Gear:** their equipment screen, with their own picture in the middle, the way yours shows in
+  the Inventory. Tap a box beside it, or the buttons below, to give or take back an item.
+- **Perks:** their level-up picks.
+- **Behavior:** **Orders** (they wait for yours each round) or **Own Thing** (they fight on their own).
+- **Switch Out:** swap them for another crewmate, or leave them aboard. Aboard your ship only.
 
 ## Who can come along
 
@@ -60,8 +73,38 @@ leave the ship, it only shows while someone is in your party. It shows who's wit
 | Your varmint | Mercenary | 6, fights with claws |
 | Ramis | Mercenary | Steele's level when she first comes along |
 | Azra | Smuggler | Steele's level when she first comes along |
+| Steph | Huntress + Mercenary | Steele's level when she first comes along |
 
-The Overqueen needs Kitty's `OverqueenRecruit` mod and must be on your crew.
+The Overqueen needs Kitty's `OverqueenRecruit` mod and must be on your crew. Steph needs the
+`StephIrson` mod and must be on your crew.
+
+## Steph, the Huntress
+
+Steph gets her Huntress moves by level, with no picks; her level-up picks come from the
+Mercenary tree. Every Huntress move needs a bow in her Ranged slot. If you don't give her one, she
+brings a primitive bow and a knife.
+
+| Level | Move | What it does |
+|---|---|---|
+| 1 | Bow Proficiency | +3 Aim, bow shots 10% harder |
+| 2 | Poisoned Arrows | Bow shot plus poison for 3 turns (not robots) |
+| 3 | Bow Proficiency II | +3 Aim, another 10% |
+| 4 | Aphrodisiac Arrows | Bow shot plus lust now and for 3 turns |
+| 5 | Hunter's Hide | Her next shot comes from hiding, 50% harder |
+| 6 | Opening Shot | A free arrow at the start of every fight |
+| 7 | Ambush | Double damage from hiding, at blinded foes, and on the Opening Shot |
+| 8 | Pinning Shot | Staggers and trips the target |
+| 9 | Bow Proficiency III | +3 Aim, another 10% |
+| 10 | Flash Arrow | Blinds the target for 2 turns or more |
+| 11 | Volley | A shot at every foe for 70% damage |
+| 12 | Bow Proficiency IV | +3 Aim, another 10% |
+| 13 | Hunter's Mark | Her shots at one foe hit 30% harder for the fight |
+| 14 | Barbed Heads | Poison and aphrodisiac last 2 turns longer and hit 50% harder |
+| 15 | Explosive Arrows | 150% damage to the target, half to every other foe, and a burn |
+
+Aim from Bow Proficiency stays within the game's usual cap of 5 per level. What she says on
+adventures follows her show: no talk of mutations before her first episode's ending, then her
+ears, lips and eyes, chest and tail as each episode adds them.
 
 ## Tika in your Accessory slot
 
@@ -87,7 +130,8 @@ inventory. **Take Back** returns it. Dane gets an **Offhand** slot for a second 
 
 ## Levels and perks
 
-Party crewmates earn the same XP Steele does from fights you win. Each level opens a perk pick
+Party crewmates earn the same XP Steele does from fights you win. The fight's report shows a line
+for each of them under yours, with the XP they got and any level they reached. Each level opens a perk pick
 from their career tree (two picks if Unlocked Perks has Both abilities on). Pick them in
 **Party > Perks**. **Change Perks** clears their picks so you can choose every level again.
 
