@@ -2,7 +2,7 @@ Name: Crew Party
 Author: TN
 # TN_CrewParty_v3.3 - NestPatcher mod (TiTS 0.9.169 / 0.9.170), Modv3.3. Desktop and Android.
 # Goes with TN_CrewParty_v3.3.js (the .js does all the work; this file only opens three doors).
-#   1. Two "Party" boxes in the inventory's Current Equipment panel, under Clothing/Accessory.
+#   1. Two half-size "Party" boxes in the inventory's Current Equipment panel, beside Accessory.
 #   2. Steele's level cap goes from 13 to 15, so the new level 14 and 15 perks can be picked.
 #   3. The game's perk table is shared as window.TnPerkData, so the .js can add the new perks.
 # Needs NestPatcher 1.4+ / Android patcher 1.3+ (@@x@@ wildcards) and TN_CombatHooks.mod.
@@ -11,12 +11,14 @@ Author: TN
 # level, the game just won't let them level further, and the new perks stop doing anything.
 
 # ---------------------------------------------------------------------------
-# 1. Party row in the Current Equipment panel (before the Melee row, like the Clothing Slot).
+# 1. Half-size party boxes in the Current Equipment panel, on the inside of the Accessory box
+#    (Nest's ask). With Second Accessory on, the .js puts the second box beside Accessory 2.
+#    The needle ends where Second Accessory's needle starts, so either can be patched first.
 # ---------------------------------------------------------------------------
 Rep [main.js]:
-@@l@@.createElement("div",{className:"equipmentRow"},@@l@@.createElement("div",{onClick:function(){return @@t@@.onEquipmentSelected(@@t@@.meleeWeapon,"meleeWeapon")}
+@@l@@.createElement("span",{className:"focusBorder",tabIndex:"-1"})),@@l@@.createElement("div",{onClick:function(){return @@t@@.onEquipmentSelected(@@t@@.accessory,"accessory")}
 W:
-window.tnPartyRow?window.tnPartyRow(@@l@@,this):null,@@l@@.createElement("div",{className:"equipmentRow"},@@l@@.createElement("div",{onClick:function(){return @@t@@.onEquipmentSelected(@@t@@.meleeWeapon,"meleeWeapon")}
+@@l@@.createElement("span",{className:"focusBorder",tabIndex:"-1"})),window.tnPartyBoxes?window.tnPartyBoxes(@@l@@,this):null,@@l@@.createElement("div",{onClick:function(){return @@t@@.onEquipmentSelected(@@t@@.accessory,"accessory")}
 
 # ---------------------------------------------------------------------------
 # 2. Level cap 13 -> 15 (the .js can put it back to 13 from its settings page).

@@ -9,7 +9,14 @@ Files: `TN_CrewParty_v3.3.mod` and `TN_CrewParty_v3.3.js` (both go at the end of
 
 ## The two slots
 
-Open your **Inventory**. Two new boxes sit in a row under your accessory and clothing slots.
+Open your **Inventory**. Two new boxes sit beside your accessory slots:
+
+- **No Clothing Slot or Second Accessory:** two three-quarter-size boxes just inside **Accessory**.
+- **Clothing Slot only:** on the far side of the Clothing row, party 1 full size in the corner and
+  party 2 at three-quarter size beside it.
+- **Second Accessory only:** the same, mirrored, on the far side of the Accessory 2 row.
+- **Both:** one half-size box just inside each accessory.
+
 Tap a box to pick who goes in it, or **Leave the slot empty**. Only crewmates who are on your ship
 right now show up in the list.
 
