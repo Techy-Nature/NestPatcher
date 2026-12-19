@@ -101,17 +101,21 @@
         KASE:     { name: "Kase",      careers: ["tech", "merc"], logo: "letter" },
         VARMINTPET: { get name() { return P(function () { return window.chars.VARMINTPET.short; }, "") || "Varmint"; }, careers: ["merc"], logo: "letter", natural: ["claws", "claw", 4] },
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
-        AZRA:     { name: "Azra",      careers: ["smug"],         logo: "azra", joinAtSteele: true }
+        AZRA:     { name: "Azra",      careers: ["smug"],         logo: "azra", joinAtSteele: true },
+        // Steph Irson (StephIrson mod). Nest's ask: Huntress (her own bow track, given by level) plus Mercenary picks.
+        STEPH:    { name: "Steph",     careers: ["hunt", "merc"], logo: "steph", joinAtSteele: true, built: true }
     };
-    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA"];
-    var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer" };
+    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA", "STEPH"];
+    var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer", hunt: "Huntress" };
     var CAREER_CLASS = { smug: 0, merc: 1, tech: 2 };
     // Stat points per level (13 a level, like Steele), weighted by career.
     var STAT_WEIGHTS = {
         merc: { physiqueRaw: 4, reflexesRaw: 3, aimRaw: 3, willpowerRaw: 2, intelligenceRaw: 1 },
         smug: { reflexesRaw: 4, aimRaw: 4, intelligenceRaw: 2, physiqueRaw: 2, willpowerRaw: 1 },
-        tech: { intelligenceRaw: 5, aimRaw: 3, reflexesRaw: 2, willpowerRaw: 2, physiqueRaw: 1 }
+        tech: { intelligenceRaw: 5, aimRaw: 3, reflexesRaw: 2, willpowerRaw: 2, physiqueRaw: 1 },
+        hunt: { aimRaw: 5, reflexesRaw: 4, physiqueRaw: 2, willpowerRaw: 1, intelligenceRaw: 1 }
     };
+    function statCareers(id) { return ROSTER[id].careers.filter(function (c) { return !!STAT_WEIGHTS[c]; }); }
     function careersText(id) {
         var r = ROSTER[id]; if (!r) return "";
         return r.careers.map(function (c) { return CAREER_NAME[c]; }).join(" + ");
@@ -235,7 +239,7 @@
             return P(function () { return r.classLimit === cls && r.levelLimit === lvl && !!r.autoGained === !!auto; }, false);
         });
     }
-    function autoCareer(id) { return id === "PENNY" ? "merc" : ROSTER[id].careers[0]; }
+    function autoCareer(id) { return (id === "PENNY" || id === "STEPH") ? "merc" : ROSTER[id].careers[0]; }
     function combatCareers(id) { return ROSTER[id].careers.filter(function (c) { return CAREER_CLASS[c] !== undefined; }); }
     // Steele picks one perk a level for a follower, or two when Unlocked Perks' "Both abilities" is on.
     function picksPerLevel() { return P(function () { return !!(window.tnUP && window.tnUP.both()); }, false) ? 2 : 1; }
@@ -298,6 +302,36 @@
     }
 
     // ---------------------------------------------------------------------------
+    // Huntress track (Steph). Nest's design: bow proficiency that grows, Poisoned and Aphrodisiac
+    // Arrows, Opening Shot at level 6 (bows only), stealth with double damage from hiding or at a
+    // blinded foe, ending with Explosive Arrows at 15. The rest fills out the track.
+    // Every move here needs a bow in her Ranged slot. Passive ones have no energy cost.
+    // ---------------------------------------------------------------------------
+    var HUNT = [
+        { lvl: 1,  key: "prof1",   name: "Bow Proficiency",     passive: true, desc: "+3 Aim, and her bow shots hit 10% harder." },
+        { lvl: 2,  key: "poison",  name: "Poisoned Arrows",     energy: 15, desc: "A bow shot with a venom-dipped head: 5 poison a turn for 3 turns (+1 damage a level). Doesn't work on robots." },
+        { lvl: 3,  key: "prof2",   name: "Bow Proficiency II",  passive: true, desc: "+3 more Aim, and her bow shots hit another 10% harder." },
+        { lvl: 4,  key: "aphro",   name: "Aphrodisiac Arrows",  energy: 15, desc: "A bow shot laced with a naleen-grade aphrodisiac: 15 lust now (+5 a level), then 5 lust a turn for 3 turns." },
+        { lvl: 5,  key: "hide",    name: "Hunter’s Hide",       energy: 10, desc: "She slips into cover. Her next bow shot comes from hiding and hits 50% harder (double once she has Ambush)." },
+        { lvl: 6,  key: "opening", name: "Opening Shot",        passive: true, desc: "With a bow, she looses a free arrow at the start of every fight, before anyone else moves." },
+        { lvl: 7,  key: "ambush",  name: "Ambush",              passive: true, desc: "Her shots from hiding, her Opening Shot, and any shot at a blinded foe do double damage." },
+        { lvl: 8,  key: "pin",     name: "Pinning Shot",        energy: 20, desc: "An arrow through a foot or a wing: staggers the target for 2 turns and trips it." },
+        { lvl: 9,  key: "prof3",   name: "Bow Proficiency III", passive: true, desc: "+3 more Aim, and her bow shots hit another 10% harder." },
+        { lvl: 10, key: "blind",   name: "Flash Arrow",         energy: 20, desc: "A bow shot with a flash charge in the head: blinds the target for 2 turns (+1 every 3 levels). Sets up Ambush." },
+        { lvl: 11, key: "volley",  name: "Volley",              energy: 25, desc: "Three arrows nocked at once: a shot at every foe for 70% damage each." },
+        { lvl: 12, key: "prof4",   name: "Bow Proficiency IV",  passive: true, desc: "+3 more Aim, and her bow shots hit another 10% harder." },
+        { lvl: 13, key: "mark",    name: "Hunter’s Mark",       energy: 10, desc: "She marks one foe for the rest of the fight. Her shots at it hit 30% harder, and Steele’s side learns where to aim." },
+        { lvl: 14, key: "barbs",   name: "Barbed Heads",        passive: true, desc: "Her Poisoned and Aphrodisiac Arrows last 2 turns longer and tick 50% harder." },
+        { lvl: 15, key: "boom",    name: "Explosive Arrows",    energy: 30, desc: "The big one: an arrow that blows up on impact. 150% damage to the target, half that to every other foe, and the target burns for 3 turns." }
+    ];
+    function huntKit(id, lvl) {
+        if (!ROSTER[id] || ROSTER[id].careers.indexOf("hunt") < 0) return [];
+        return HUNT.filter(function (h) { return h.lvl <= lvl; });
+    }
+    function huntDef(key) { return HUNT.filter(function (h) { return h.key === key; })[0]; }
+    function huntHas(me, key) { var h = huntDef(key); return !!h && !!me && ROSTER[me.__tnParty] && ROSTER[me.__tnParty].careers.indexOf("hunt") >= 0 && (Number(me.level) || 1) >= h.lvl; }
+
+    // ---------------------------------------------------------------------------
     // Combat bits shared by Steele's new perks, the followers and the healer track
     // ---------------------------------------------------------------------------
     function CA() { return window.TnCombatAttacks; }
@@ -333,6 +367,12 @@
         return P(function () {
             var w = c.inventory.equippedItems.rangedWeapon;
             return !!w && !isEmptyItem(w);
+        }, false);
+    }
+    function hasBow(c) {
+        return P(function () {
+            var w = c.inventory.equippedItems.rangedWeapon;
+            return !!w && !isEmptyItem(w) && w.hasFlag(GLOBAL.ITEM_FLAG_BOW_WEAPON);
         }, false);
     }
     function isEmptyItem(it) {
@@ -571,10 +611,45 @@
         });
     }
     function itemFrom(saveObj) { return P(function () { return window.Serialization.loadSaveObject(JSON.parse(JSON.stringify(saveObj))); }, null); }
+    // The game has no fighting Steph, so she's built from the game's plain Creature.
+    var CreatureCtor = null;
+    function creatureCtor() {
+        if (CreatureCtor) return CreatureCtor;
+        P(function () {
+            var p = Object.getPrototypeOf(window.chars.PENNY);
+            while (p) {
+                var ok = P(function () { return new p.constructor().getClassName() === "Creature"; }, false);
+                if (ok) { CreatureCtor = p.constructor; return; }
+                p = Object.getPrototypeOf(p);
+            }
+        });
+        return CreatureCtor;
+    }
+    function stephStage() { return P(function () { return window.tnStephBust(); }, 0) || 0; }
+    function stephBust() { return P(function () { return window.stephBustDisplay(stephStage()); }, "") || "STEPH"; }
+    function makeSteph() {
+        var C = creatureCtor();
+        if (!C) return null;
+        return P(function () {
+            var x = new C();
+            x.short = "Steph"; x.a = ""; x.capitalA = ""; x.originalRace = "human";
+            x.long = "Steph Irson, the Galactic Huntress, bow in hand.";
+            x.level = 1;
+            x.physiqueRaw = 4; x.reflexesRaw = 5; x.aimRaw = 6; x.intelligenceRaw = 3; x.willpowerRaw = 3; x.libidoRaw = 50;
+            x.mf = function (m, f) { return f; };
+            x.mfn = function (m, f) { return f; };
+            // bustDisplay is a getter on the game's characters, so it is replaced on this copy only.
+            P(function () { Object.defineProperty(x, "bustDisplay", { get: stephBust, configurable: true }); });
+            P(function () { x.createVagina(); });
+            var eq = x.inventory.equippedItems;
+            eq.meleeWeapon = window.Serialization.loadSaveObject({ classInstance: "Knife", quantity: 1 });
+            return x;
+        }, null);
+    }
     function buildCopy(id) {
         var src = real(id);
         if (!src) return null;
-        var c = P(function () {
+        var c = ROSTER[id].built ? makeSteph() : P(function () {
             var C = Object.getPrototypeOf(src).constructor;
             var x = new C();
             x.loadSaveObject(JSON.parse(JSON.stringify(src.getSaveObject())));
@@ -588,7 +663,7 @@
         var r = fol(id), lv = level(id), base = P(function () { return Number(src.level) || 1; }, 1);
         var gained = Math.max(0, lv - base);
         if (gained > 0) {
-            var cs = combatCareers(id);
+            var cs = statCareers(id);
             cs.forEach(function (career) {
                 var w = STAT_WEIGHTS[career];
                 Object.keys(w).forEach(function (k) {
@@ -606,6 +681,13 @@
         });
         // Followers with no weapon of their own fight with what nature gave them, not the game's "rock".
         if (id === "VARMINTPET") applyVarmintGender(c);
+        if (id === "STEPH") P(function () {
+            var eq = c.inventory.equippedItems;
+            if (!eq.rangedWeapon || isEmptyItem(eq.rangedWeapon)) eq.rangedWeapon = window.Serialization.loadSaveObject({ classInstance: "PrimitiveBow", quantity: 1 });
+            var profs = ["prof1", "prof2", "prof3", "prof4"].filter(function (k) { return huntHas(c, k); }).length;
+            // Each Bow Proficiency adds 3 Aim, within the game's usual cap of 5 per level.
+            c.aimRaw = Math.min((Number(c.aimRaw) || 0) + 3 * profs, 5 * (Number(c.level) || 1));
+        });
         if (ROSTER[id].natural) P(function () {
             var eq = c.inventory.equippedItems;
             if (eq.meleeWeapon) return;
@@ -730,6 +812,122 @@
                 break;
         }
     }
+    // ---------------------------------------------------------------------------
+    // Huntress track in action
+    // ---------------------------------------------------------------------------
+    function huntScale(me, h) { return Math.max(0, (Number(me.level) || 1) - h.lvl); }
+    function canHunt(me, key) {
+        var h = huntDef(key);
+        if (!h || h.passive || !huntHas(me, key) || !hasBow(me)) return false;
+        return P(function () { return me.energy() >= h.energy; }, true);
+    }
+    function isBlinded(t) { return P(function () { return t.hasStatusEffect("Blinded") || t.isBlind(); }, false); }
+    function bowMult(me) { return 1 + 0.1 * ["prof1", "prof2", "prof3", "prof4"].filter(function (k) { return huntHas(me, k); }).length; }
+    // One bow shot with everything the track adds: proficiency, hiding, Ambush, Hunter's Mark.
+    function huntShot(me, t, mult, opts) {
+        opts = opts || {};
+        var m = bowMult(me) * (mult || 1), memo = fightMemo(), note = "";
+        var hidden = !!me.__tnHidden || !!opts.fromHiding;
+        var ambush = huntHas(me, "ambush") && (hidden || isBlinded(t));
+        if (ambush) { m *= 2; note = "<b>Ambush!</b> "; }
+        else if (hidden) { m *= 1.5; note = "From cover! "; }
+        if (!opts.keepHidden) me.__tnHidden = false;
+        if (memo.mark && memo.mark === t) m *= 1.3;
+        if (note) out(note);
+        return rangedOn(me, t, { mult: m });
+    }
+    function huntDot(me, t, kind, hp, lust, turns) {
+        if (huntHas(me, "barbs")) { turns += 2; hp = Math.round(hp * 1.5); lust = Math.round(lust * 1.5); }
+        addDot(t, { kind: kind, hp: hp, lust: lust, left: turns });
+    }
+    function doHunt(me, key, live, target) {
+        var h = huntDef(key), s = huntScale(me, h), nm = cap(nameOf(me)), memo = fightMemo();
+        if (!target || !alive(target)) target = steeleTarget(live) || weakest(live);
+        P(function () { me.energy(-h.energy); });
+        switch (key) {
+            case "poison":
+                outFirst(nm + " nocks an arrow with a dark, glistening head and lets it fly at " + nameOf(target) + ". <b>Poisoned Arrows!</b>", me);
+                if (huntShot(me, target, 1) !== false && alive(target)) {
+                    if (isRobot(target)) out("The venom just beads on " + nameOf(target) + "’s plating.");
+                    else { huntDot(me, target, "poison", 5 + s, 0, 3); out(cap(nameOf(target)) + " is poisoned!"); }
+                }
+                break;
+            case "aphro":
+                outFirst(nm + " draws a pink-tipped arrow and puts it into " + nameOf(target) + ". <b>Aphrodisiac Arrows!</b>", me);
+                if (huntShot(me, target, 1) !== false && alive(target)) {
+                    P(function () { target.lust(15 + 5 * s); });
+                    huntDot(me, target, "aphrodisiac", 0, 5, 3);
+                    out(cap(nameOf(target)) + " flushes hot.");
+                }
+                break;
+            case "hide":
+                me.__tnHidden = true;
+                outFirst(nm + " drops low and melts into the nearest cover. <b>Hunter’s Hide!</b> Her next shot comes from hiding.", me);
+                break;
+            case "pin":
+                outFirst(nm + " aims low. <b>Pinning Shot!</b>", me);
+                if (huntShot(me, target, 1) !== false && alive(target)) {
+                    P(function () { CA().applyStagger(target, 2); });
+                    P(function () { if (CA().applyTrip) CA().applyTrip(target); });
+                    out(cap(nameOf(target)) + " is pinned in place!");
+                }
+                break;
+            case "blind":
+                outFirst(nm + " fires a flash-tipped arrow at " + nameOf(target) + "’s face. <b>Flash Arrow!</b>", me);
+                if (huntShot(me, target, 1) !== false && alive(target)) {
+                    if (P(function () { return target.hasBlindImmunity(); }, false)) out(cap(nameOf(target)) + " doesn’t even blink.");
+                    else { P(function () { CA().applyBlind(target, 2 + Math.floor(s / 3)); }); out(cap(nameOf(target)) + " can’t see a thing!"); }
+                }
+                break;
+            case "volley":
+                outFirst(nm + " nocks three arrows at once and sweeps the bow across the field. <b>Volley!</b>", me);
+                live.forEach(function (t, n) { if (alive(t)) huntShot(me, t, 0.7, { keepHidden: n < live.length - 1 }); });
+                me.__tnHidden = false;
+                break;
+            case "mark":
+                memo.mark = target;
+                outFirst(nm + " studies " + nameOf(target) + " and calls out where to hit. <b>Hunter’s Mark!</b> Her shots at it hit harder for the rest of the fight.", me);
+                break;
+            case "boom":
+                outFirst(nm + " pulls a fat, blinking arrow from the bottom of her quiver. <i>“Fire in the hole!”</i> <b>Explosive Arrows!</b>", me);
+                huntShot(me, target, 1.5);
+                live.forEach(function (t) { if (t !== target && alive(t)) { out("The blast catches " + nameOf(t) + "!"); rangedOn(me, t, { mult: bowMult(me) * 0.75 }); } });
+                if (alive(target)) { addDot(target, { kind: "fire", hp: 6 + 2 * s, lust: 0, left: 3 }); out(cap(nameOf(target)) + " is on fire!"); }
+                break;
+        }
+    }
+    function huntPick(me, live) {
+        if (!hasBow(me)) return null;
+        var memo = fightMemo();
+        var big = live.slice().sort(function (a, b) { return P(function () { return b.HP() - a.HP(); }, 0); })[0];
+        if (live.length >= 2 && canHunt(me, "boom") && roll(2) === 0) return { key: "boom", target: big };
+        if (live.length >= 3 && canHunt(me, "volley")) return { key: "volley" };
+        if (me.__tnHidden) return null;
+        var blinded = live.filter(isBlinded);
+        if (blinded.length && huntHas(me, "ambush")) return { key: "shot", target: weakest(blinded) };
+        if (canHunt(me, "mark") && !(memo.mark && alive(memo.mark)) && big && P(function () { return big.HPMax() > 2 * window.pc.HPMax(); }, false)) return { key: "mark", target: big };
+        var opts = [];
+        var clean = live.filter(function (t) { return !dotsOn(t).length; });
+        var meat = clean.filter(function (t) { return !isRobot(t); });
+        if (meat.length && canHunt(me, "poison")) opts.push({ key: "poison", target: weakest(meat) });
+        if (clean.length && canHunt(me, "aphro")) opts.push({ key: "aphro", target: clean[0] });
+        if (canHunt(me, "blind")) { var seeing = live.filter(function (t) { return !isBlinded(t) && !P(function () { return t.hasBlindImmunity(); }, false); }); if (seeing.length) opts.push({ key: "blind", target: big && seeing.indexOf(big) >= 0 ? big : seeing[0] }); }
+        if (canHunt(me, "pin") && roll(3) === 0) opts.push({ key: "pin", target: big });
+        if (canHunt(me, "hide") && roll(3) === 0) opts.push({ key: "hide" });
+        if (opts.length && roll(100) < 60) return pick(opts);
+        return null;
+    }
+    // Opening Shot: one free arrow as the fight starts, before anyone moves.
+    function openingShots() {
+        partyInFight().forEach(function (me) {
+            if (!huntHas(me, "opening") || !hasBow(me) || !alive(me)) return;
+            var live = liveOf(P(function () { return CM().getHostileActors(); }, []));
+            if (!live.length) return;
+            var t = live.slice().sort(function (a, b) { return P(function () { return b.HP() - a.HP(); }, 0); })[0];
+            out(cap(nameOf(me)) + " already has an arrow on the string. Before anyone else can move, she lets it fly at " + nameOf(t) + ". <b>Opening Shot!</b>");
+            huntShot(me, t, 1, { fromHiding: huntHas(me, "ambush") });
+        });
+    }
     function addDot(t, d) {
         var m = fightMemo();
         m.dots.forEach(function (x) { if (x.target === t && x.kind === d.kind) x.left = 0; });
@@ -822,7 +1020,8 @@
             }
         }
         var useRanged = hasRanged(me) && (!canMelee(me, target) || P(function () { return me.aim() >= me.physique() || me.isMeleeDisarmed(); }, false));
-        if (useRanged) P(function () { CA().RangedAttack(me, target); });
+        if (useRanged && me.__tnParty === "STEPH" && hasBow(me)) huntShot(me, target, 1);
+        else if (useRanged) P(function () { CA().RangedAttack(me, target); });
         else {
             P(function () { CA().MeleeAttack(me, target); });
             if (me.__tnParty === "DANE" && fol("DANE").gear.offhand && alive(target)) {
@@ -872,11 +1071,13 @@
             if (o.kind === "guard") { outFirst(cap(nameOf(me)) + " stays on guard, watching your back.", me); return; }
             if (o.kind === "melee" || o.kind === "ranged") {
                 var t = o.target && alive(o.target) ? o.target : (steeleTarget(live) || weakest(live));
-                if (o.kind === "ranged" && hasRanged(me)) P(function () { CA().RangedAttack(me, t); });
+                if (o.kind === "ranged" && me.__tnParty === "STEPH" && hasBow(me)) huntShot(me, t, 1);
+                else if (o.kind === "ranged" && hasRanged(me)) P(function () { CA().RangedAttack(me, t); });
                 else basicAttack(me, live, t);
                 return;
             }
             if (o.kind === "heal" && canHeal(me, o.key)) { doHeal(me, o.key, allies, live, o.target); return; }
+            if (o.kind === "hunt" && canHunt(me, o.key)) { doHunt(me, o.key, live, o.target && alive(o.target) ? o.target : null); return; }
             if (o.kind === "special") {
                 var at = specialsFor(me).filter(function (x) { return x.ButtonName === o.name; })[0];
                 if (at) { useSpecial(me, at, allies, live, o.target); return; }
@@ -887,6 +1088,11 @@
         if (ROSTER[id].careers.indexOf("heal") >= 0) {
             var hp = healerPick(me, allies, live);
             if (hp) { doHeal(me, hp.key, allies, live, hp.target); return; }
+        }
+        if (ROSTER[id].careers.indexOf("hunt") >= 0) {
+            var hu = huntPick(me, live);
+            if (hu && hu.key === "shot") { outFirst(cap(nameOf(me)) + " lines up on " + nameOf(hu.target) + " while it can’t see her.", me); huntShot(me, hu.target, 1); return; }
+            if (hu) { doHunt(me, hu.key, live, hu.target); return; }
         }
         var sp = specialsFor(me);
         if (sp.length && roll(100) < 35) { useSpecial(me, pick(sp), allies, live); return; }
@@ -928,6 +1134,18 @@
                 return res;
             };
         });
+        wrap(cc, "earnXP", "__tnParty", function (orig) {
+            return function () {
+                var res = orig.apply(this, arguments);
+                try {
+                    if (modOn()) {
+                        var lines = awardXP();
+                        if (lines.length) res = String(res == null ? "" : res) + lines.map(function (l) { return '<div class="change_xp">' + l + "</div>"; }).join("");
+                    }
+                } catch (err) { dbg("xp report: " + err); }
+                return res;
+            };
+        });
         wrap(cc, "applyFriendlyActions", "__tnParty", function (orig) {
             return function () {
                 try { if (modOn()) tickRound(cc); } catch (err) { dbg("tick: " + err); }
@@ -952,9 +1170,11 @@
                             if (copy) { CM().addFriendlyActor(copy); names.push(srcClass); }
                         });
                     }
-                    if (partyInFight().length) hookContainer(container());
+                    if (partyInFight().length || (modOn() && tikaWorn())) hookContainer(container());
                 } catch (err) { dbg("begin: " + err); }
-                return orig.apply(this, arguments);
+                var res = orig.apply(this, arguments);
+                try { if (modOn() && partyInFight().length) openingShots(); } catch (err) { dbg("opening: " + err); }
+                return res;
             };
         });
         wrap(C, "postCombat", "__tnCrewParty", function (orig) {
@@ -975,8 +1195,9 @@
         }, false);
     }
     function giveXP(id, amount) {
-        if (ROSTER[id] && ROSTER[id].grow) { level(id); return; }
+        if (ROSTER[id] && ROSTER[id].grow) { level(id); return { name: ROSTER[id].name, grow: true }; }
         var r = fol(id), before = level(id);
+        if (before >= MAX_LEVEL) return { name: ROSTER[id].name, max: true };
         r.xp = (Number(r.xp) || 0) + amount;
         while (r.lvl < MAX_LEVEL && r.xp >= xpMax(r.lvl)) { r.xp -= xpMax(r.lvl); r.lvl++; }
         if (r.lvl >= MAX_LEVEL) r.xp = Math.min(r.xp, xpMax(MAX_LEVEL));
@@ -984,21 +1205,31 @@
             grantPoints(id);
             lastNews.push(ROSTER[id].name + " reached level " + r.lvl + "!");
         }
+        return { name: ROSTER[id].name, xp: amount, up: r.lvl > before ? r.lvl : 0 };
     }
+    // Nest asked to see what each party member earned, so the fight's report gets a line for each of them.
     function awardXP() {
+        var m = fightMemo();
+        if (m.xpDone) return [];
         var party = partyInFight();
         var worn = modOn() && tikaWorn() && !party.some(function (c) { return c.__tnParty === "TIKA"; });
-        if (!party.length && !worn) return;
+        if (!party.length && !worn) return [];
         var hostiles = P(function () { return CM().getHostileActors(); }, []) || [];
         var won = hostiles.length && hostiles.every(function (h) { return !alive(h); }) && alive(window.pc);
-        if (!won) return;
+        if (!won) return [];
         var xp = 0;
         hostiles.forEach(function (h) { xp += Number(P(function () { return h.XP(); }, 0)) || 0; });
         xp = Math.round(xp);
-        if (xp <= 0) return;
-        party.forEach(function (c) { giveXP(c.__tnParty, xp); });
-        if (worn) giveXP("TIKA", Math.max(1, Math.round(xp / 2)));
+        if (xp <= 0) return [];
+        m.xpDone = true;
+        var got = party.map(function (c) { return giveXP(c.__tnParty, xp); });
+        if (worn) { var g = giveXP("TIKA", Math.max(1, Math.round(xp / 2))); g.worn = true; got.push(g); }
         save();
+        return got.map(function (g) {
+            if (g.grow) return g.name + " grows with you and earns no XP of her own.";
+            if (g.max) return g.name + " is at max level and earns no more XP.";
+            return g.name + (g.worn ? " (riding along as your accessory)" : "") + ": <b>" + g.xp.toLocaleString() + " XP</b> gained!" + (g.up ? " <b>" + g.name + " reached level " + g.up + "!</b>" : "");
+        });
     }
 
     // ---------------------------------------------------------------------------
@@ -1225,6 +1456,37 @@
             foe: { plant: ["That plant is a remarkable specimen. Please try not to destroy all of it."], any: ["I’m not much of a fighter, but I’ll do my best!", "{foe}. Fascinating. And hostile. Mostly hostile.", "Stay behind me. Or, um, I’ll stay behind you."] }
         }
     };
+    // Steph's lines follow her show (the StephIrson mod's episodes): nothing about mutations before
+    // Episode 1 ends, then ears (1), gray goo lips and eyes (2), New Texas chest (3), cockvine tail (4),
+    // Uveto (5). Each later stage keeps the earlier stages' lines.
+    function stephTalk() {
+        var st = stephStage();
+        var loc = {
+            tavros: ["Tavros! Fans, cameras, and a decent coffee. Let’s not linger, {pc}."],
+            mhenga: st >= 1 ? ["Mhen’ga. The last time I came here, I left with ears. Keep an eye out for naleen, yeah?"] : ["Mhen’ga! Jungle, mud, and things that bite. My kind of set."],
+            tarkus: st >= 2 ? ["Tarkus. If a gray goo so much as looks at my lips again, I’m shooting it."] : ["Tarkus. Junk, raskvel, and a lot of things that want to eat my camera."],
+            texas: st >= 3 ? ["New Texas. Don’t. Say. Anything. About. My. Chest."] : ["New Texas. Big cows, big bulls, and I’m told nobody here takes no for an answer. Charming."],
+            myrellion: st >= 4 ? ["Myrellion. Watch the caves, {pc}. Last time, I came out with a passenger." , "Stay off the cave floor. Ask me how I know."] : ["Myrellion. Bug wars and gold myr honey. The ratings would be insane."],
+            uveto: st >= 5 ? ["Uveto. Cold enough to freeze my tail off. Shame it’s attached."] : ["Uveto. I packed my warmest thong. Kidding. Mostly."],
+            ship: ["Nice to be off camera for once, {pc}."],
+            any: ["Quiet, {pc}. Hunters listen first.", "Tracks. Fresh ones. We’re not alone out here.", "The Galactic Huntress, live on location. Don’t mind me, keep walking."]
+        };
+        if (st >= 1) loc.any.push("My ears are picking up something. Off to the left.");
+        if (st >= 4) loc.any.push("Sorry, the tail has opinions. I’ll keep it in check.");
+        var foe = {
+            robot: ["Robots. Arrows don’t poison metal, so I’ll aim for the joints."],
+            big: ["Now THAT is a trophy. Steady, {pc}. I want one clean shot.", "Big one. Keep it busy and I’ll find the soft spot."],
+            goo: st >= 2 ? ["Goo. Oh, I have history with goo. Stand back."] : ["Goo? Arrows go right through. Hit it with something else."],
+            naleen: st >= 1 ? ["Naleen! Keep its eyes off me, {pc}. I’m not going through that twice."] : ["Naleen! Don’t look in its eyes. Trust me on this one."],
+            plant: st >= 4 ? ["Is that a cockvine? Nope. Shoot it. Shoot it now."] : ["Careful with that plant, {pc}. Everything on this frontier wants to grab you."],
+            pirate: ["Pirates. Lovely. Smile for the camera, boys.", "Thugs with guns. Old school beats new school, {pc}. Watch."],
+            any: ["Crikey, look at this one! Let’s bag it.", "Stay still, {foe}. This won’t hurt. Much.", "Arrow’s on the string. Say when, {pc}."]
+        };
+        if (st >= 3) foe.any.push("Ugh, the chest throws my aim off. Give me a second.");
+        if (st >= 4) foe.any.push("Easy, tail. We shoot first, play later.");
+        return { loc: loc, foe: foe };
+    }
+    Object.defineProperty(TALK, "STEPH", { get: stephTalk, enumerable: true });
     function locKey() {
         if (P(function () { return window.InShipInterior(); }, false)) return "ship";
         var p = String(P(function () { return window.rooms[window.currentLocation].planet; }, "") || "").toUpperCase();
@@ -1301,6 +1563,10 @@
             '<path d="M30 18c10-2 16 4 17 10l7 5c1 2-1 4-4 4l-4 1c0 5-4 9-9 9v9H26l1-10c-6-4-8-12-6-19 2-6 5-8 9-9z"/>'); },
         // Nest's ask: a serrated shark tooth with its root.
         azra: function () { return svg('<path d="M32 4L30.2 5.2L30.3 6.2L28.4 7.4L28.5 8.4L26.7 9.6L26.8 10.7L25.0 11.9L25.1 12.9L23.3 14.2L23.4 15.2L21.7 16.4L21.8 17.5L20.1 18.8L20.3 19.8L18.6 21.1L18.7 22.2L17.1 23.5L17.3 24.6L15.7 25.9L15.8 27.0L14.3 28.3L14.4 29.5L12.9 30.8L13.1 31.9L11.6 33.3L11.8 34.4L10.3 35.8L10.5 36.9L9.0 38.3L9.3 39.5L7.8 40.9L8.0 42.0C18 44.5 46 44.5 56 42L55.7 39.9L54.7 39.5L54.5 37.3L53.5 36.9L53.2 34.8L52.2 34.4L51.9 32.3L50.9 31.9L50.6 29.8L49.6 29.5L49.2 27.4L48.2 27.0L47.8 24.9L46.7 24.6L46.3 22.5L45.3 22.2L44.8 20.2L43.7 19.8L43.2 17.8L42.2 17.5L41.6 15.5L40.6 15.2L40.0 13.2L38.9 12.9L38.3 11.0L37.2 10.7L36.6 8.7L35.5 8.4L34.9 6.5L33.7 6.2L33.1 4.3Z M8 44.5C18 47 46 47 56 44.5C56 50 51 55 44 55C38 55 35 52.5 32 52.5C29 52.5 26 55 20 55C13 55 8 50 8 44.5Z"/>'); },
+        // Steph: a drawn bow with an arrow on the string.
+        steph: function () { return svg('<path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M20 6C40 14 40 50 20 58"/>' +
+            '<path fill="none" stroke="currentColor" stroke-width="2" d="M20 6L34 32L20 58"/>' +
+            '<path d="M8 30h40v4H8z M48 26l10 6-10 6z M8 27l-4-3h6l4 3z M8 37l-4 3h6l4-3z"/>'); },
         // Nest's ask: a shark silhouette (side view, gill slits and eye cut out).
         feruze: function () { return svg('<path fill-rule="evenodd" d="M63 31C58 27 49 25.5 41 25.5L34 10C34 16 32 21 29 25.5C22 26.5 16 28 12 29.5L1 15C4 21 7 26 9 31C7 35 5 39 3 44L13 33.5C20 35.5 27 36.5 33 36.5C30 41 26 46 21 51C29 48 35 43 39 37C47 37 55 35.5 63 33Z' +
             'M54 29a1.4 1.4 0 1 0 0.01 0z M47 29.5l1.2 0-1 5-1.2 0z M44.5 29.5l1.2 0-1 5-1.2 0z M42 29.5l1.2 0-1 5-1.2 0z"/>'); },
@@ -1345,6 +1611,7 @@
         if (o.kind === "melee") return "attacking " + (o.target ? nameOf(o.target) : "your target");
         if (o.kind === "ranged") return "shooting " + (o.target ? nameOf(o.target) : "your target");
         if (o.kind === "heal") return healDef(o.key).name + (o.target ? " on " + (isPC(o.target) ? "you" : nameOf(o.target)) : "");
+        if (o.kind === "hunt") return huntDef(o.key).name + (o.target ? " on " + nameOf(o.target) : "");
         if (o.kind === "special") return o.name + (o.target ? " on " + nameOf(o.target) : "");
         return "?";
     }
@@ -1426,6 +1693,14 @@
                 } else give(c, { kind: "heal", key: h.key });
             }, h.name, h.desc + "\n\nCosts " + h.energy + " energy.");
         });
+        huntKit(id, P(function () { return c.level; }, 1)).forEach(function (h) {
+            if (slot > 12 || h.passive) return;
+            if (!canHunt(c, h.key)) { window.addDisabledButton(slot++, h.name, h.name, h.desc + "\n\n" + (hasBow(c) ? "Not ready (" + h.energy + " energy)." : "Needs a bow in her Ranged slot.")); return; }
+            window.addButton(slot++, h.name, function () {
+                if (h.key === "hide" || h.key === "volley") give(c, { kind: "hunt", key: h.key });
+                else withFoe({ kind: "hunt", key: h.key });
+            }, h.name, h.desc + "\n\nCosts " + h.energy + " energy.");
+        });
         specialsFor(c).forEach(function (at) {
             if (slot > 12) return;
             window.addButton(slot++, at.ButtonName, function () {
@@ -1501,6 +1776,13 @@
         txt += "\n\n<b>Gear:</b> " + gs.join(", ") + ".";
         var kit = healKit(id, level(id));
         if (kit.length) txt += "\n\n<b>Healer moves:</b> " + kit.map(function (h) { return h.name; }).join(", ") + ".";
+        var hk = huntKit(id, level(id));
+        if (hk.length) {
+            txt += "\n\n<b>Huntress track:</b> " + hk.map(function (h) { return h.name; }).join(", ") + ".";
+            var next = HUNT.filter(function (h) { return h.lvl > level(id); })[0];
+            if (next) txt += " Next at level " + next.lvl + ": " + next.name + ".";
+            txt += " Her moves need a bow; she brings a primitive bow if you don’t give her one.";
+        }
         var picked = r.perks.slice();
         txt += "\n\n<b>Perks you picked:</b> " + (picked.length ? picked.join(", ") : "none yet") + ".";
         say(txt);
@@ -1650,6 +1932,7 @@
         return bustLookup;
     }
     function crewBust(id) {
+        if (id === "STEPH") return stephBust();
         if (id === "OVERQUEEN") return P(function () { return (real(id) && real(id).bustDisplay) || "OVERQUEEN"; }, "OVERQUEEN");
         return P(function () { return real(id).bustDisplay; }, "") || "";
     }
@@ -2242,6 +2525,6 @@
         HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene, openPicker: openPicker,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
+        awardXP: awardXP, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
     };
 })();
