@@ -1690,7 +1690,10 @@
         def("shortName", name);
         def("longName", name);
         def("description", name);
-        def("tooltip", "Party slot " + (i + 1) + ": " + name + ", level " + level(id) + " " + careersText(id) + ".\n\nPress Interact to hear what " + name + " thinks of where you are. Tap the box again to swap or empty the slot.");
+        // The marker span lets the item card hide the stat rows (level, rarity, price), which mean nothing for a crewmate.
+        def("tooltip", '<span class="tnPartyTip"></span>' + name + ", level " + level(id) + " " + careersText(id) + ". Interact to hear their thoughts; tap the box again to swap or empty the slot.");
+        def("stackSize", 1);
+        def("quantity", 1);
         def("is", function (o) { return o === it; });
         def("_isInteractable", true);
         def("interactAvailable", function () {
@@ -1744,6 +1747,14 @@
         st.id = "tn-crew-party-css";
         st.textContent =
             ".equipmentCard .equipmentContent .equipmentRow.tnPartyRow{order:2;margin-top:0;margin-bottom:4%;justify-content:space-between}" +
+            // The party row makes the paper doll taller, so let the item card shrink and scroll inside
+            // instead of spilling over the button row (Nest saw it cover Unequip and Interact).
+            ".inventory > .flex-column > .itemCard{min-height:0;overflow:hidden}" +
+            ".inventory > .flex-column > .itemCard .itemCardBody{min-height:2.5em}" +
+            // A selected party slot shows only the crewmate's name, a Crewmate label and one line of text.
+            ".itemCard:has(.tnPartyTip) .itemCardFooter,.itemCard:has(.tnPartyTip) .footer_hr{display:none}" +
+            ".itemCard:has(.tnPartyTip) .itemType{visibility:hidden;position:relative}" +
+            ".itemCard:has(.tnPartyTip) .itemType::after{content:'Crewmate';visibility:visible;position:absolute;right:0;top:0;white-space:nowrap}" +
             "#tnCodexPartySection{clear:both;padding-top:0.5em}#tnCodexPartySection .optionCategory{cursor:pointer;user-select:none}#tnCodexPartySection .optionCategory:active{background:var(--highlightColor,#8D31B0)}" +
             ".tnPartySlot .svgContainer.tnPartyLogo{display:flex;align-items:center;justify-content:center;opacity:.55}" +
             ".tnPartySlot.tnPartyFull .svgContainer.tnPartyLogo{opacity:1}" +
