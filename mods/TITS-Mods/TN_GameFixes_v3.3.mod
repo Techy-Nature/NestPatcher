@@ -99,10 +99,12 @@ delete window.beheA,delete window.beheB
 # ---------------------------------------------------------------------------
 
 # 7a. Inventory > Equip: putting her on over an outfit.
+# Hooked in just before the game's equip line, not inside it, so Second Accessory's
+# patch of that line still finds it whichever runs first. (3.3.2)
 Rep [main.js]:
-window.equipItemSideEffects(@@e@@,@@o@@),pc.inventory.removeItemByRef(@@a@@);var @@r@@=
+){window.equipItemSideEffects(@@e@@,@@o@@),pc.inventory.removeItemByRef(@@a@@);
 W:
-window.equipItemSideEffects(@@e@@,@@o@@),pc.inventory.removeItemByRef(@@a@@),(window.tnGfNovaOn||(window.tnGfNovaOn=function(tnN){var tnP=pc.inventory,tnQ=tnP.equippedItems,tnA=tnQ.armor,tnK=tnA&&!tnA.emptySlot?tnA.getClassName():"",tnC=tnQ.tnClothing;if(!tnN||"GooArmor"!==tnN.getClassName())return!1;if(!tnK||"GooArmor"===tnK)return flags.TN_NOVA_OUTFIT=void 0,!1;if("tnClothing"in tnQ&&!(tnC&&!tnC.emptySlot)&&(!window.tnClothingSlot||!1!==window.tnClothingSlot.settings().on)&&["Omnisuit","OmnisuitCollar","StrangeCollar","GooeyCoverings","HardlightTaurSuit","HardlightNagaSuit"].indexOf(tnK)<0)return tnQ.tnClothing=tnA,tnQ.armor=null,flags.TN_NOVA_OUTFIT=void 0,!0;return flags.TN_NOVA_OUTFIT=tnK,!1}))(@@e@@);var @@r@@=
+){(window.tnGfNovaOn||(window.tnGfNovaOn=function(tnN){var tnP=pc.inventory,tnQ=tnP.equippedItems,tnA=tnQ.armor,tnK=tnA&&!tnA.emptySlot?tnA.getClassName():"",tnC=tnQ.tnClothing;if(!tnN||"GooArmor"!==tnN.getClassName())return!1;if(!tnK||"GooArmor"===tnK)return flags.TN_NOVA_OUTFIT=void 0,!1;if("tnClothing"in tnQ&&!(tnC&&!tnC.emptySlot)&&(!window.tnClothingSlot||!1!==window.tnClothingSlot.settings().on)&&["Omnisuit","OmnisuitCollar","StrangeCollar","GooeyCoverings","HardlightTaurSuit","HardlightNagaSuit"].indexOf(tnK)<0)return tnQ.tnClothing=tnA,tnQ.armor=null,flags.TN_NOVA_OUTFIT=void 0,!0;return flags.TN_NOVA_OUTFIT=tnK,!1}))(@@e@@),window.equipItemSideEffects(@@e@@,@@o@@),pc.inventory.removeItemByRef(@@a@@);
 
 # 7b. She rejoins you after roaming the ship while you wear an outfit.
 Rep [main.js]:
