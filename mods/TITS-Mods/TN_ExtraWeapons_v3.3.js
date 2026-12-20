@@ -3,12 +3,12 @@
  * Goes with TN_ExtraWeapons_v3.3.mod. Needs TN_CombatHooks.mod for the extra hits in fights.
  *
  * Extra Weapon Slots: once Steele has four arms (the "Four Arms" perk from the four-arms
- * pill, TN_FourArms), two three-quarter-size Melee boxes appear beside Steele's own Melee
- * slot and two Ranged boxes beside the Ranged slot, in the inventory's Current Equipment
- * panel. Without four arms the boxes don't show (Nest's rule), and any weapons in them go
+ * pill, TN_FourArms), one three-quarter-size Melee box appears beside Steele's own Melee
+ * slot and one Ranged box beside the Ranged slot (four weapon boxes in all, Nest's ask), in
+ * the inventory's Current Equipment panel. Without four arms the boxes don't show (Nest's rule), and any weapons in them go
  * back to the inventory.
  *   - Tap a box to put a weapon from your inventory in it, swap it, or take it back.
- *   - In fights, each filled box makes one more strike right after Steele's own melee
+ *   - In fights, a filled box makes one more strike right after Steele's own melee
  *     attack or shot, with that weapon (like Dane's second sword in Crew Party).
  *     TN Mod Settings > Extra Weapon Slots can turn the extra strikes off.
  * The weapons are kept in flags.TN_EXTRA_WEAPONS as saved items, so they stay in the save
@@ -26,6 +26,7 @@
         ranged: { key: "r", slot: "rangedWeapon", type: "RANGED_WEAPON", label: "Ranged", impl: "SingleRangedAttackImpl" }
     };
     var TYPE_OF = { MELEE_WEAPON: 3, RANGED_WEAPON: 4 };
+    var SLOTS = 1; // one extra box per weapon slot
 
     function P(fn, dflt) { try { var v = fn(); return v === undefined ? dflt : v; } catch (err) { return dflt; } }
     function dbg(m) { try { if (window.tnDebug) window.tnDebug("[Extra Weapons] " + m); } catch (e) {} }
@@ -56,7 +57,9 @@
     // Saved data (per save, in flags)
     // ---------------------------------------------------------------------------
     var cache = null, cacheFlags = null, cacheRaw = null;
-    function blank() { return { v: 1, m: [null, null], r: [null, null], opts: { strikes: true } }; }
+    function blank() { return { v: 1, m: [null], r: [null], opts: { strikes: true } }; }
+    function idx() { var a = []; for (var i = 0; i < SLOTS; i++) a.push(i); return a; }
+    var spill = []; // weapons from boxes past SLOTS (an earlier test build had two per slot)
     function data() {
         var f = window.flags;
         if (!f) return blank();
@@ -66,8 +69,9 @@
         if (typeof raw === "string") d = P(function () { return JSON.parse(raw); }, null);
         if (!d || typeof d !== "object") d = blank();
         ["m", "r"].forEach(function (k) {
-            if (!Array.isArray(d[k])) d[k] = [null, null];
-            while (d[k].length < 2) d[k].push(null);
+            if (!Array.isArray(d[k])) d[k] = [];
+            while (d[k].length > SLOTS) { var o = d[k].pop(); if (o) spill.push(o); }
+            while (d[k].length < SLOTS) d[k].push(null);
         });
         d.opts = d.opts || {};
         if (d.opts.strikes === undefined) d.opts.strikes = true;
@@ -80,7 +84,20 @@
         f[KEY] = cacheRaw;
     }
     function stored(kind, i) { var o = data()[KINDS[kind].key][i]; return o ? itemFrom(o) : null; }
-    function anyStored() { var d = data(); return !!(d.m[0] || d.m[1] || d.r[0] || d.r[1]); }
+    function anyStored() { var d = data(); return d.m.concat(d.r).some(function (o) { return !!o; }); }
+    // Weapons from extra boxes that no longer exist go back to the inventory (kept if no room).
+    function returnSpill() {
+        var pc = window.pc; if (!pc || !spill.length) return;
+        var keep = [];
+        spill.forEach(function (o) {
+            var it = itemFrom(o);
+            if (!it || isEmptyItem(it)) return;
+            if (P(function () { return pc.inventory.hasSpaceForItem(it); }, false)) P(function () { pc.inventory.insertItem(it); });
+            else keep.push(o);
+        });
+        spill = keep;
+        save();
+    }
 
     function fits(it, kind) {
         if (!it || isEmptyItem(it)) return false;
@@ -91,6 +108,7 @@
     // Put a weapon from the inventory into a box. Returns a message.
     function equip(kind, i, it) {
         var pc = window.pc, d = data(), k = KINDS[kind].key;
+        if (!(i >= 0 && i < SLOTS)) return "There's no such extra slot.";
         if (!hasFourArms(pc)) return "You need four arms to hold more weapons.";
         if (!fits(it, kind)) return "That doesn’t fit a " + KINDS[kind].label.toLowerCase() + " slot.";
         if (d[k][i] && !unequip(kind, i)) return "No room in your inventory for the weapon already in that slot.";
@@ -104,6 +122,7 @@
     }
     // Take a weapon out of a box and back into the inventory. False if there's no room.
     function unequip(kind, i) {
+        if (!(i >= 0 && i < SLOTS)) return true;
         var pc = window.pc, d = data(), k = KINDS[kind].key, obj = d[k][i];
         if (!obj) return true;
         var it = itemFrom(obj);
@@ -118,7 +137,7 @@
     function returnAll() {
         var n = 0, stuck = 0;
         ["melee", "ranged"].forEach(function (kind) {
-            [0, 1].forEach(function (i) {
+            idx().forEach(function (i) {
                 if (!data()[KINDS[kind].key][i]) return;
                 if (unequip(kind, i)) n++; else stuck++;
             });
@@ -146,13 +165,13 @@
     function extraStrikes(CA, kind, attacker, target) {
         if (striking || !modOn() || attacker !== window.pc || !data().opts.strikes || !hasFourArms(attacker)) return;
         var info = KINDS[kind], list = data()[info.key];
-        if (!list[0] && !list[1]) return;
+        if (!list.some(function (o) { return !!o; })) return;
         if (kind === "melee" && P(function () { return attacker.isMeleeDisarmed(); }, false)) return;
         if (kind === "ranged" && P(function () { return attacker.isRangedDisarmed(); }, false)) return;
         var eq = attacker.inventory.equippedItems, orig = eq[info.slot];
         striking = true;
         try {
-            for (var i = 0; i < 2; i++) {
+            for (var i = 0; i < list.length; i++) {
                 if (!list[i] || !alive(target) || !alive(attacker)) continue;
                 var w = itemFrom(list[i]);
                 if (!w || isEmptyItem(w)) continue;
@@ -195,7 +214,7 @@
     function forPlayer(panel) { return !!(modOn() && panel && window.pc && panel.character === window.pc); }
     function iconFor(it) { return it ? P(function () { return window.svgIcon(it.iconDisplay); }, "") : ""; }
     function box(React, panel, kind, i) {
-        var it = stored(kind, i), label = "Extra " + KINDS[kind].label + " " + (i + 1);
+        var it = stored(kind, i), label = "Extra " + KINDS[kind].label + (SLOTS > 1 ? " " + (i + 1) : "");
         return React.createElement("div", {
                 key: "tnXW" + kind + i,
                 onClick: function () { openPicker(kind, i); },
@@ -212,9 +231,10 @@
             if (!forPlayer(panel) || !KINDS[kind]) return null;
             activePanel = panel;
             addCss();
+            if (spill.length) returnSpill();
             if (!hasFourArms()) { checkArms(); return null; }
             return React.createElement("div", { key: "tnXW" + kind, className: "tnXWPair tnXW_" + kind },
-                [0, 1].map(function (i) { return box(React, panel, kind, i); }));
+                idx().map(function (i) { return box(React, panel, kind, i); }));
         } catch (err) {
             dbg("boxes: " + err);
             return null;
@@ -236,19 +256,19 @@
     function closePicker() { var el = document.getElementById("tn-xw-picker"); if (el) el.remove(); }
     function openPicker(kind, i) {
         closePicker();
-        if (!hasFourArms()) return;
+        if (!hasFourArms() || !(i >= 0 && i < SLOTS)) return;
         var info = KINDS[kind], cur = stored(kind, i);
         var items = P(function () { return window.pc.inventory.storage.filter(function (it) { return fits(it, kind); }); }, []) || [];
         var el = document.createElement("div");
         el.id = "tn-xw-picker";
-        var html = '<div class="tnxw-box"><div class="tnxw-head">Extra ' + info.label + " " + (i + 1) + '<button type="button" data-tnxw="close" class="tnxw-x" title="Close">×</button></div>';
+        var html = '<div class="tnxw-box"><div class="tnxw-head">Extra ' + info.label + (SLOTS > 1 ? " " + (i + 1) : "") + '<button type="button" data-tnxw="close" class="tnxw-x" title="Close">×</button></div>';
         html += '<div class="tnxw-now">Holding: ' + (cur ? "<b>" + esc(nameOf(cur)) + "</b>" : "nothing") + "</div>";
         if (!items.length) html += '<div class="tnxw-none">You aren’t carrying any ' + info.label.toLowerCase() + " weapons to hold here.</div>";
         items.forEach(function (it, n) {
             html += '<button type="button" class="tnxw-row" data-tnxw="' + n + '"><span class="tnxw-icon">' + iconFor(it) + '</span><span class="tnxw-text"><b>' + esc(nameOf(it)) + "</b></span></button>";
         });
         if (cur) html += '<button type="button" class="tnxw-row tnxw-back" data-tnxw="back"><span class="tnxw-icon">↩</span><span class="tnxw-text">Take it back</span></button>';
-        html += '<div class="tnxw-foot">Each filled slot strikes once more right after your own ' + (kind === "melee" ? "melee attack" : "shot") + ".</div>";
+        html += '<div class="tnxw-foot">A filled slot strikes once more right after your own ' + (kind === "melee" ? "melee attack" : "shot") + ".</div>";
         html += '<div class="tnxw-msg"></div></div>';
         el.innerHTML = html;
         el.addEventListener("click", function (ev) {
@@ -273,15 +293,14 @@
         if (document.getElementById("tn-extra-weapons-css")) return;
         var st = document.createElement("style");
         st.id = "tn-extra-weapons-css";
-        // A normal slot is 13% of the row. Each extra box is 25% smaller (9.75% of the row).
-        // The melee pair sits just inside the Melee box and the ranged pair just inside the
+        // A normal slot is 13% of the row. The extra box is 25% smaller (9.75% of the row).
+        // The melee box sits just inside the Melee box and the ranged box just inside the
         // Ranged box; the auto margin keeps them apart over the picture.
         st.textContent =
-            ".equipmentCard .equipmentContent .equipmentRow .tnXWPair{display:flex;flex-direction:row;align-self:center;width:21%;pointer-events:none}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnXWPair{display:flex;flex-direction:row;align-self:center;width:9.75%;pointer-events:none}" +
             ".equipmentCard .equipmentContent .equipmentRow .tnXWPair.tnXW_melee{margin-right:auto}" +
             ".equipmentCard .equipmentContent .equipmentRow .tnXWPair.tnXW_ranged{margin-left:auto}" +
-            ".equipmentCard .equipmentContent .equipmentRow .tnXWPair .equipmentSlot.tnXWSlot{width:46.4%;margin:0}" +
-            ".equipmentCard .equipmentContent .equipmentRow .tnXWPair .equipmentSlot.tnXWSlot + .equipmentSlot.tnXWSlot{margin-left:7.2%}" +
+            ".equipmentCard .equipmentContent .equipmentRow .tnXWPair .equipmentSlot.tnXWSlot{width:100%;margin:0}" +
             ".tnXWSlot .box .content .svgContainer{padding:6%}" +
             ".tnXWSlot .svgContainer.tnXWPlus{display:flex;align-items:center;justify-content:center;font-size:1.4em;opacity:.45}" +
             "#tn-xw-picker{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:99999;display:flex;align-items:center;justify-content:center;font-family:inherit}" +
@@ -304,18 +323,18 @@
     function listText() {
         var d = data(), out = [];
         ["melee", "ranged"].forEach(function (kind) {
-            [0, 1].forEach(function (i) {
+            idx().forEach(function (i) {
                 var o = d[KINDS[kind].key][i];
-                if (o) { var it = itemFrom(o); out.push("Extra " + KINDS[kind].label + " " + (i + 1) + ": " + (it ? nameOf(it) : "a weapon")); }
+                if (o) { var it = itemFrom(o); out.push("Extra " + KINDS[kind].label + (SLOTS > 1 ? " " + (i + 1) : "") + ": " + (it ? nameOf(it) : "a weapon")); }
             });
         });
-        return out.length ? out.join("\n") : "All four extra slots are empty.";
+        return out.length ? out.join("\n") : "Both extra slots are empty.";
     }
     function pageHtml() {
         var d = data();
-        var html = "With four arms (the Four Arms perk from the four-arms pill), Steele gets two extra Melee boxes beside the Melee slot and two extra Ranged boxes beside the Ranged slot in the inventory's Current Equipment panel. Tap a box to put a weapon in it. Without four arms the boxes don't show, and weapons in them go back to your inventory." +
+        var html = "With four arms (the Four Arms perk from the four-arms pill), Steele gets one extra Melee box beside the Melee slot and one extra Ranged box beside the Ranged slot in the inventory's Current Equipment panel. Tap a box to put a weapon in it. Without four arms the boxes don't show, and weapons in them go back to your inventory." +
             "\n\nFour arms now: " + (hasFourArms() ? "Yes" : "No") + "\n" + esc(listText()) +
-            "\n\n<b>Extra strikes: " + (d.opts.strikes ? "On" : "Off") + "</b>\n" + (d.opts.strikes ? "Each filled box strikes once more right after your own melee attack or shot." : "The extra weapons are only carried; they don't strike in fights.") +
+            "\n\n<b>Extra strikes: " + (d.opts.strikes ? "On" : "Off") + "</b>\n" + (d.opts.strikes ? "A filled box strikes once more right after your own melee attack or shot." : "The extra weapons are only carried; they don't strike in fights.") +
             "\n\nBefore removing this mod, use Put weapons back so the weapons in the extra boxes return to your inventory." + (lastMsg ? "\n\n" + esc(lastMsg) : (lastNote ? "\n\n" + esc(lastNote) : ""));
         html += '<button type="button" data-mod-act="strikes">Extra strikes: ' + (d.opts.strikes ? "On" : "Off") + "</button>";
         html += '<button type="button" data-mod-act="back">Put weapons back</button>';
@@ -327,7 +346,7 @@
             id: MOD_ID,
             name: NAME,
             author: "TN",
-            description: "Two extra melee and two extra ranged slots beside Steele's weapon slots once Steele has four arms. Each filled slot strikes once more after your own attack.",
+            description: "One extra melee and one extra ranged slot beside Steele's weapon slots once Steele has four arms. A filled slot strikes once more after your own attack.",
             supportsToggle: true,
             getHtml: pageHtml,
             onAct: function (act) {
@@ -355,7 +374,7 @@
         var orig = g.loadGame;
         var w = function () {
             var res = orig.apply(this, arguments);
-            setTimeout(function () { P(checkArms); }, 3000);
+            setTimeout(function () { P(returnSpill); P(checkArms); }, 3000);
             return res;
         };
         w.__tnExtraW = true;

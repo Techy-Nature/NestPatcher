@@ -9,10 +9,10 @@ four-arms pill mod for Steele's four arms.
 Once Steele has four arms (the **Four Arms** perk from the four-arms pill), the inventory's
 Current Equipment panel shows:
 
-- two extra **Melee** boxes just inside Steele's Melee slot, and
-- two extra **Ranged** boxes just inside Steele's Ranged slot.
+- one extra **Melee** box just inside Steele's Melee slot, and
+- one extra **Ranged** box just inside Steele's Ranged slot.
 
-Each extra box is 25% smaller than a normal slot (the same three-quarter size as Crew Party's
+That makes four weapon boxes in all. Each extra box is 25% smaller than a normal slot (the same three-quarter size as Crew Party's
 boxes). Without four arms the boxes don't show at all.
 
 ## Using the boxes
@@ -23,10 +23,9 @@ boxes). Without four arms the boxes don't show at all.
 
 ## In fights
 
-Each filled box strikes once more right after Steele's own melee attack (Swing) or shot, with
-that weapon. Two filled melee boxes mean two extra melee strikes; the same for ranged. The
-weapon is only swapped in for its own strike, so Steele's main weapon, stats and gear don't
-change. Extra strikes stop if the foe goes down. Foes and crewmates don't get them.
+A filled extra box strikes once more right after Steele's own melee attack (Swing) or shot,
+with that weapon: one extra melee strike and one extra shot at most. The weapon is only swapped in for its own strike, so Steele's main weapon, stats and gear don't
+change. The extra strike is skipped if the foe goes down. Foes and crewmates don't get them.
 
 To only carry the weapons without the extra strikes: **Options > TN Mod Settings > Extra Weapon
 Slots > Extra strikes: Off**.
