@@ -1057,6 +1057,65 @@
         if (offense.length && roll(100) < 65) return pick(offense);
         return null;
     }
+    // ---------------------------------------------------------------------------
+    // Tease order: the game's own tease formula (10 + level + half sexiness, capped at 30% of
+    // the foe's lust max + lust defense, 0.7x per level the foe has on them), tease damage
+    // through the game's damage system so resistances count, and the same Charmed rule as
+    // Steele's teases. The roll is the game's: tease skill / 2 + d20 against willpower / 2 + 10.
+    // ---------------------------------------------------------------------------
+    var NO_TEASE = { TIKA: "Tika is a nurse droid. Teasing isn’t in her programming.", VARMINTPET: "Your varmint has no idea how to tease anyone." };
+    function teaseBlock(me) {
+        var id = me && me.__tnParty;
+        if (id && NO_TEASE[id]) return NO_TEASE[id];
+        if (P(function () { return me.hasStatusEffect("Tease Lock"); }, false)) return cap(nameOf(me)) + " can’t tease right now.";
+        return "";
+    }
+    function canTease(me) { return !teaseBlock(me); }
+    function plural(t) { return P(function () { return !!t.isPlural; }, false); }
+    function vs(t, one, many) { return plural(t) ? many : one; }
+    function teaseLine(me, t) {
+        var N = cap(nameOf(me)), T = nameOf(t), my = poss(me);
+        var tits = P(function () { return me.biggestTitSize(); }, 0) > 2;
+        var cock = P(function () { return me.hasCock(); }, false), pussy = P(function () { return me.hasVagina(); }, false);
+        var lines = [
+            N + " blows " + T + " a kiss and follows it with a slow, knowing wink.",
+            N + " looks " + T + " up and down, slowly, and makes sure " + T + " " + vs(t, "notices", "notice") + ".",
+            N + " turns side-on and gives " + T + " a long, playful wiggle of " + my + " backside."
+        ];
+        if (tits) lines.push(N + " pushes " + my + " chest out and gives it a slow shake for " + T + ", smiling the whole time.");
+        if (cock) lines.push(N + " runs a hand down to " + my + " crotch and gives the bulge there a slow, shameless squeeze, eyes locked on " + T + ".");
+        else if (pussy) lines.push(N + " trails a hand down " + my + " body and lower, letting out a soft, needy sound in " + T + "’s direction.");
+        return pick(lines);
+    }
+    function teaseDamage(me, t) {
+        var f = 10 + (Number(me.level) || 1) + P(function () { return me.sexiness(); }, 0) / 2;
+        f += P(function () { return me.statusEffectv4("Heat"); }, 0) || 0;
+        var w = Math.round(P(function () { return t.lustMax(); }, 100) / 100 * 30) + P(function () { return t.lustDef(); }, 0);
+        if (P(function () { return t.isParalyzed(); }, false)) f *= 1.25;
+        if (P(function () { return t.isTripped(); }, false)) f *= 1.25;
+        for (var gap = (Number(t.level) || 1) - (Number(me.level) || 1); gap > 0; gap--) f *= 0.7;
+        return { f: Math.max(0, Math.min(f, w)), w: w };
+    }
+    function teaseRoll(me, t) {
+        var bonus = P(function () { return t.isTripped() || t.isStaggered(); }, false) ? 10 : 0;
+        var skill = P(function () { return me.teaseSkill(); }, 0), resist = P(function () { return t.teaseResistSkill(); }, 0);
+        return skill / 2 + roll(20) + 1 + bonus >= resist / 2 + 10;
+    }
+    function crewTease(me, t) {
+        if (!t || !alive(t)) return;
+        var T = cap(nameOf(t));
+        outFirst(teaseLine(me, t), me);
+        if (P(function () { return t.isLustImmune === true; }, false)) { out("<b>" + T + " " + vs(t, "doesn’t", "don’t") + " seem to care for the display.</b>"); return; }
+        var charmed = P(function () { return t.hasStatusEffect("Charmed"); }, false);
+        if (!charmed && !teaseRoll(me, t)) { out(T + " " + vs(t, "resists", "resist") + " " + nameOf(me) + "’s display... this time."); return; }
+        var d = teaseDamage(me, t);
+        P(function () {
+            if (d.f === d.w && !charmed) t.createStatusEffect("Charmed", 0, 0, 0, 0, false, "Icon_Charmed", "The next tease attack cannot be resisted.", true, 0, GLOBAL.STATUS_BAD);
+            else if (charmed) t.removeStatusEffect("Charmed");
+        });
+        out(T + " " + vs(t, "flushes", "flush") + ", eyes lingering on " + nameOf(me) + ".");
+        P(function () { window.applyDamage({ baseDamage: damageCollection({ tease: d.f }), attacker: me, target: t, outputMinimal: true, special: "TEASE" }); });
+    }
     function partyTurn(me, allies, foes) {
         var live = liveOf(foes);
         if (!live.length) return;
@@ -1072,6 +1131,7 @@
                 else basicAttack(me, live, t);
                 return;
             }
+            if (o.kind === "tease" && canTease(me)) { crewTease(me, o.target && alive(o.target) ? o.target : (steeleTarget(live) || weakest(live))); return; }
             if (o.kind === "heal" && canHeal(me, o.key)) { doHeal(me, o.key, allies, live, o.target); return; }
             if (o.kind === "hunt" && canHunt(me, o.key)) { doHunt(me, o.key, live, o.target && alive(o.target) ? o.target : null); return; }
             if (o.kind === "special") {
@@ -1604,6 +1664,7 @@
         if (o.kind === "guard") return "guarding";
         if (o.kind === "melee") return "attacking " + (o.target ? nameOf(o.target) : "your target");
         if (o.kind === "ranged") return "shooting " + (o.target ? nameOf(o.target) : "your target");
+        if (o.kind === "tease") return "teasing " + (o.target ? nameOf(o.target) : "your target");
         if (o.kind === "heal") return healDef(o.key).name + (o.target ? " on " + (isPC(o.target) ? "you" : nameOf(o.target)) : "");
         if (o.kind === "hunt") return huntDef(o.key).name + (o.target ? " on " + nameOf(o.target) : "");
         if (o.kind === "special") return o.name + (o.target ? " on " + nameOf(o.target) : "");
@@ -1669,7 +1730,9 @@
         if (hasRanged(c)) window.addButton(1, "Shoot", function () { withFoe({ kind: "ranged" }); }, "Shoot", "A plain shot with " + poss(c) + " ranged weapon.");
         else window.addDisabledButton(1, "Shoot", "Shoot", ROSTER[id].name + " has no ranged weapon.");
         window.addButton(2, "Guard", function () { give(c, { kind: "guard" }); }, "Guard", ROSTER[id].name + " holds back and watches your back this round.");
-        var slot = 3;
+        if (canTease(c)) window.addButton(3, "Tease", function () { withFoe({ kind: "tease" }); }, "Tease", ROSTER[id].name + " puts on a show to turn a foe on, for lust damage. Like your own Tease, it works best with more libido and sexier gear, and a foe with strong willpower may shrug it off.");
+        else window.addDisabledButton(3, "Tease", "Tease", teaseBlock(c));
+        var slot = 4;
         healKit(id, P(function () { return c.level; }, 1)).forEach(function (h) {
             if (slot > 12) return;
             if (!canHeal(c, h.key)) { window.addDisabledButton(slot++, h.name, h.name, h.desc + "\n\nNot ready (" + h.energy + " energy" + ((h.key === "revive" || h.key === "remedy") ? ", once a fight" : "") + ")."); return; }
@@ -2697,6 +2760,7 @@
         HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene, openPicker: openPicker,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, crewLook: crewLook, harvestLook: harvestLook, LOOK_SRC: LOOK_SRC, partyItem: partyItem, hookInspect: hookInspect, syncLook: syncLook, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save
+        awardXP: awardXP, crewLook: crewLook, harvestLook: harvestLook, LOOK_SRC: LOOK_SRC, partyItem: partyItem, hookInspect: hookInspect, syncLook: syncLook, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save,
+        crewTease: crewTease, canTease: canTease, teaseBlock: teaseBlock, teaseDamage: teaseDamage
     };
 })();

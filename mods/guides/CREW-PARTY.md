@@ -117,8 +117,11 @@ Your party joins any ground fight Steele is in. A **Party** button appears on th
 (slot 12, or 13, 11, 10 if taken):
 
 - **Party Talk:** everyone comments on the enemy.
-- Pick a crewmate for **Attack**, **Shoot**, **Guard**, their healer moves and specials, and
-  **Orders / Own Thing**. Giving orders doesn't use Steele's turn.
+- Pick a crewmate for **Attack**, **Shoot**, **Guard**, **Tease**, their healer moves and
+  specials, and **Orders / Own Thing**. Giving orders doesn't use Steele's turn.
+- **Tease:** they put on a show for the foe you pick, for lust damage. It follows the game's own
+  tease rules (libido and sexiness raise it, willpower resists it, lust-immune foes ignore it, a
+  maxed-out tease leaves the foe Charmed). Tika and your varmint can't tease.
 
 On **Own Thing** they fight on their own. A crewmate who can't reach a flying foe with melee uses
 their gun, or swings at someone on the ground instead.
