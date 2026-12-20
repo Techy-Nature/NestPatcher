@@ -1838,7 +1838,7 @@
         if (ids.length) window.addButton(0, "Interact", function () {
             sceneStart("Party");
             say(talkText(ids) || "Nobody has anything to say about this place.");
-            window.addButton(0, "Again", function () { partyScene(); }, null, "Again", "Back to the party.");
+            window.addButton(0, "Again", function () { partyScene(); }, "Again", "Back to the party.");
             window.addButton(14, "Back", partyScene);
         }, "Interact", "Hear what your party thinks of where you are.");
         else window.addDisabledButton(0, "Interact", "Interact", "Nobody is in your party.");
