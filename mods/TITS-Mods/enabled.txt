@@ -171,3 +171,4 @@ TN_SleepPlaces_v3.3.mod
 TN_SleepPlaces_v3.3.js
 TN_BethsSlaves_v3.3.mod
 TN_BethsSlaves_v3.3.js
+TN_QaillaRanged_v3.3.js
