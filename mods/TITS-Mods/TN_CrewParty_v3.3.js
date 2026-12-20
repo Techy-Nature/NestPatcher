@@ -98,7 +98,7 @@
         SAM:      { name: "Sam",       careers: ["smug"],         logo: "letter" },
         WULFE:    { name: "Wulfe",     careers: ["tech"],         logo: "letter" },
         GIANNA:   { name: "Gianna",    careers: ["tech"],         logo: "letter" },
-        KASE:     { name: "Kase",      careers: ["tech", "merc"], logo: "letter" },
+        KASE:     { name: "Kase",      careers: ["tech", "merc"], logo: "kase" },
         VARMINTPET: { get name() { return P(function () { return window.chars.VARMINTPET.short; }, "") || "Varmint"; }, careers: ["merc"], logo: "letter", natural: ["claws", "claw", 4] },
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         AZRA:     { name: "Azra",      careers: ["smug"],         logo: "azra", joinAtSteele: true },
@@ -1658,6 +1658,10 @@
         // My pick for the Overqueen (Nest didn't name one): a raised naga hood with a small crown.
         overqueen: function () { return svg('<path d="M24 6l4 6 4-7 4 7 4-6 1 10H23z"/>' +
             '<path fill-rule="evenodd" d="M32 18c9 0 15 6 15 14 0 6-4 10-8 12l-2 6c4 2 9 3 13 7-6 2-14 3-22 3-6 0-11-1-14-3 5-3 10-5 15-6l-2-7c-5-2-9-6-9-12 0-8 6-14 14-14z M26 29a2.5 2 0 1 0 5 0a2.5 2 0 1 0-5 0z M33 29a2.5 2 0 1 0 5 0a2.5 2 0 1 0-5 0z"/>'); },
+        // Nest's ask: Kase's two cat tails, one hooked over, one flicking up.
+        kase: function () { return svg('<g transform="translate(4 3) scale(0.875)">' +
+            '<path d="M35.8 62.5L33.6 57.9L30.9 53.8L27.8 50.1L24.7 46.8L21.7 43.7L19.0 40.6L16.8 37.6L15.2 34.5L14.2 31.2L14.1 27.4L14.7 23.9L15.8 20.9L17.2 18.3L18.8 16.3L20.4 14.9L21.9 14.1L23.0 13.9L23.7 14.0L24.2 14.4L24.8 15.6L29.2 14.4L28.0 11.7L25.8 9.7L23.1 9.0L20.3 9.4L17.6 10.6L15.1 12.5L12.7 15.1L10.7 18.3L9.0 22.2L7.9 26.6L7.7 31.9L8.7 36.8L10.6 41.2L13.0 45.2L15.8 48.8L18.6 52.3L21.2 55.6L23.5 58.9L25.2 62.1L26.2 65.5Z"/><circle cx="27.0" cy="15.0" r="2.2"/><path d="M37.8 65.3L38.8 61.6L40.5 58.3L42.6 55.3L45.2 52.5L48.1 49.6L51.0 46.7L53.8 43.6L56.1 40.0L57.7 35.8L58.2 31.0L57.9 27.3L57.3 23.9L56.6 20.8L55.8 18.0L55.1 15.5L54.5 13.3L54.1 11.3L54.1 9.5L54.3 7.8L55.0 6.1L51.0 3.9L49.9 6.4L49.3 9.0L49.2 11.6L49.5 14.2L49.9 16.7L50.5 19.4L51.1 22.0L51.5 24.9L51.8 27.8L51.8 31.0L51.3 34.0L50.1 36.6L48.2 39.0L45.8 41.4L42.9 43.9L39.7 46.5L36.4 49.6L33.2 53.2L30.4 57.6L28.2 62.7Z"/><circle cx="53.0" cy="5.0" r="2.2"/>' +
+            '</g>'); },
         letter: function (id) { return svg('<circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="4"/>' +
             '<text x="32" y="43" text-anchor="middle" font-size="30" font-weight="700" font-family="sans-serif">' + esc(ROSTER[id].name.charAt(0)) + "</text>"); },
         empty: function () { return svg('<circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5" opacity="0.6"/>' +
