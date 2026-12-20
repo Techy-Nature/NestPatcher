@@ -159,6 +159,8 @@ TN_SelfClone_v3.3.js
 TN_JasvallaAnonsBar_v3.3.js
 TN_BearCake_v3.3.js
 TN_Dzaan_v3.3.js
+TN_FourArms_v3.3.mod
+TN_FourArms_v3.3.js
 TN_EstalliaHangar_v3.3.js
 TN_CrewParty_v3.3.mod
 TN_CrewParty_v3.3.js
