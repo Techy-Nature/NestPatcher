@@ -163,6 +163,7 @@
         d.opts = d.opts || {};
         if (d.opts.join === undefined) d.opts.join = true;
         if (d.opts.cap15 === undefined) d.opts.cap15 = true;
+        if (d.opts.crewRestore === undefined) d.opts.crewRestore = true;
         cache = d; cacheFlags = f; cacheRaw = raw;
         return d;
     }
@@ -1096,10 +1097,40 @@
         for (var gap = (Number(t.level) || 1) - (Number(me.level) || 1); gap > 0; gap--) f *= 0.7;
         return { f: Math.max(0, Math.min(f, w)), w: w };
     }
+    // Tease Restore (TN_TeaseRestore) brings back the Flash game's tease rules for Steele.
+    // When it's on, crewmates follow its "Classic hit chance" and "Ignore enemy lust defense"
+    // switches too. Its practice damage can't apply: only Steele has tease practice counts.
+    function restorePart(key) {
+        if (P(function () { return data().opts.crewRestore === false; }, false)) return false;
+        var tr = window.tnTeaseRestore;
+        var s = tr && typeof tr.settings === "function" ? P(function () { return tr.settings(); }, null) : null;
+        return !!(s && s.active !== false && s[key] === true);
+    }
+    function classicTeaseRoll(me, t) {
+        var bonus = 0;
+        if (P(function () { return me.hasPheromones(true); }, false)) bonus += Number(P(function () { return me.pheromoneLevel(true); }, 0)) || 0;
+        var defend = (Number(P(function () { return t.willpower(); }, 0)) || 0) / 2 + roll(20) + 1;
+        var attack = (Number(me.level) || 1) * 2.5 + 10 + (Number(P(function () { return me.sexiness(); }, 0)) || 0) + bonus;
+        return defend <= attack;
+    }
     function teaseRoll(me, t) {
         var bonus = P(function () { return t.isTripped() || t.isStaggered(); }, false) ? 10 : 0;
         var skill = P(function () { return me.teaseSkill(); }, 0), resist = P(function () { return t.teaseResistSkill(); }, 0);
-        return skill / 2 + roll(20) + 1 + bonus >= resist / 2 + 10;
+        if (skill / 2 + roll(20) + 1 + bonus >= resist / 2 + 10) return true;
+        // Like Tease Restore does for Steele: a miss gets the old Flash roll too.
+        return restorePart("hit") && classicTeaseRoll(me, t);
+    }
+    // Runs fn with Tease Restore's lust defense hook skipping this target's defense once,
+    // the same way it does for Steele's own teases.
+    function withoutLustDef(t, fn) {
+        var hook = window.tnTeaseLustDef;
+        if (!restorePart("lustDef") || typeof hook !== "function") return fn();
+        var used = false;
+        window.tnTeaseLustDef = function (def, target) {
+            if (!used && target === t) { used = true; return 0; }
+            return hook(def, target);
+        };
+        try { return fn(); } finally { window.tnTeaseLustDef = hook; }
     }
     function crewTease(me, t) {
         if (!t || !alive(t)) return;
@@ -1114,7 +1145,7 @@
             else if (charmed) t.removeStatusEffect("Charmed");
         });
         out(T + " " + vs(t, "flushes", "flush") + ", eyes lingering on " + nameOf(me) + ".");
-        P(function () { window.applyDamage({ baseDamage: damageCollection({ tease: d.f }), attacker: me, target: t, outputMinimal: true, special: "TEASE" }); });
+        P(function () { withoutLustDef(t, function () { window.applyDamage({ baseDamage: damageCollection({ tease: d.f }), attacker: me, target: t, outputMinimal: true, special: "TEASE" }); }); });
     }
     function partyTurn(me, allies, foes) {
         var live = liveOf(foes);
@@ -2678,9 +2709,11 @@
             "\n\nParty now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + "." +
             "\n\n<b>Join fights: " + (d.opts.join ? "On" : "Off") + "</b>\n" + (d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.") +
             "\n\n<b>Level cap 15: " + (d.opts.cap15 ? "On" : "Off") + "</b>\n" + (d.opts.cap15 ? "Steele can reach level 15 and pick the new level 14 and 15 perks." : "Steele stops at the game's level 13.") +
+            "\n\n<b>Crew use Tease Restore: " + (d.opts.crewRestore !== false ? "On" : "Off") + "</b>\n" + (d.opts.crewRestore !== false ? "With the Tease Restore mod on, your crewmates' teases follow its Classic hit chance and Ignore enemy lust defense switches, like yours." : "Your crewmates' teases use the current game's rules, even with Tease Restore on.") +
             "\n\nBefore removing this mod, use Send everyone home so the gear you handed out comes back to your inventory." + (lastMsg ? "\n\n" + lastMsg : "");
         html += '<button type="button" data-mod-act="join">Join fights: ' + (d.opts.join ? "On" : "Off") + "</button>";
         html += '<button type="button" data-mod-act="cap">Level cap 15: ' + (d.opts.cap15 ? "On" : "Off") + "</button>";
+        html += '<button type="button" data-mod-act="crewRestore">Crew use Tease Restore: ' + (d.opts.crewRestore !== false ? "On" : "Off") + "</button>";
         html += '<button type="button" data-mod-act="home">Send everyone home</button>';
         var pick = d.opts.eitanName || "auto";
         html += '<div style="margin-top:10px"><b>What Eitan calls Steele:</b> <select data-tn-cp-eitan="1">';
@@ -2723,6 +2756,7 @@
                 var d = data();
                 if (act === "join") { d.opts.join = !d.opts.join; save(); lastMsg = ""; return true; }
                 if (act === "cap") { d.opts.cap15 = !d.opts.cap15; save(); lastMsg = ""; return true; }
+                if (act === "crewRestore") { d.opts.crewRestore = d.opts.crewRestore === false; save(); lastMsg = ""; return true; }
                 if (act === "home") { lastMsg = sendEveryoneHome(); refreshPanel(); return true; }
                 return false;
             }
@@ -2761,6 +2795,6 @@
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
         awardXP: awardXP, crewLook: crewLook, harvestLook: harvestLook, LOOK_SRC: LOOK_SRC, partyItem: partyItem, hookInspect: hookInspect, syncLook: syncLook, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save,
-        crewTease: crewTease, canTease: canTease, teaseBlock: teaseBlock, teaseDamage: teaseDamage
+        crewTease: crewTease, canTease: canTease, teaseRoll: teaseRoll, restorePart: restorePart, teaseBlock: teaseBlock, teaseDamage: teaseDamage
     };
 })();
