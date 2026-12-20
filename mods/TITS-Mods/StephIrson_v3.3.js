@@ -15,8 +15,8 @@
    buttons say "your bunk" instead of "back to the ship", and Double Dick starts in your
    quarters instead of "Back aboard". Anywhere else keeps the old lines.
    v3.3 (2026-12-19, Nest's ask): her looks follow the episodes she has been through, using
-   the game's own episode flags (tnStephBust): ears after Naleen, gray lips and eyes after the
-   Gray Goo, the bigger milky chest after New Texas, the cockvine tail after Nyrea. Met before
+   the game's own episode flags (tnStephBust): ears, gray lips and eyes after the Gray Goo (her
+   second episode; the game first shows her ears there), the bigger milky chest after New Texas, the cockvine tail after Nyrea. Met before
    any of them, she has no Mutations talk and no lines about ears or a tail, and Snake & Vine
    waits for her tail. The Mutations talk grows with each stage; the old text is her last one.
    v3.3 (3.3.2, 2026-12-20, Nest's ask): two longer scenes in her Sex menu. Tribbing (slot 4,
@@ -35,10 +35,10 @@ window.tnStephBust = function () {
     return 0;
 };
 
-/* v3.3: which changes Steph has so far. ears: Naleen (Mhen’ga), gray: Gray Goo (Tarkus),
+/* v3.3: which changes Steph has so far. ears and gray: Gray Goo (Tarkus, episode 2),
    chest: New Texas, tail: Nyrea (Myrellion). Korgonne (Uveto) adds nothing new. */
 window.tnStephHas = function (part) {
-    var need = { ears: 1, gray: 2, chest: 3, tail: 4 }[part] || 0;
+    var need = { ears: 2, gray: 2, chest: 3, tail: 4 }[part] || 0;
     return window.tnStephBust() >= need;
 };
 window.tnStephT = function (part, yes, no) { return window.tnStephHas(part) ? yes : (no || ""); };
@@ -86,7 +86,7 @@ window.tnStephMenu = function () {
     else addButton(0, "Autograph", window.tnStephAutograph, "Autograph", "Ask the Galactic Huntress for her autograph.");
     if (void 0 === flags.STEPH_WORK_CHOICE) addButton(1, "Her Work", window.tnStephWork, "Her Work", "Ask why the Huntress is loitering on a space station.");
     else addDisabledButton(1, "Her Work", "Her Work", "You already had that talk.");
-    // v3.3: nothing to ask about until her first mutation (the Naleen episode).
+    // v3.3: nothing to ask about until her second episode (Gray Goo), when her ears and gray lips show.
     if (window.tnStephHas("ears")) addButton(2, "Mutations", window.tnStephMutations, "Mutations", window.tnStephHas("tail") ? "Ask about the ears, the tail, and the rest of it." : "Ask about the changes the show has left on her.");
     if (1 === flags.TN_STEPH_CREW) addButton(3, "Sex", window.tnStephSexMenu, "Sex", window.tnStephOnShip() ? "Take her to your bunk." : "Take her back to the ship.");
     else addButton(3, "Recruit", window.tnStephRecruit, "Recruit", "Ask her to come aboard your ship.");
@@ -217,8 +217,9 @@ window.tnStephMutations = function () {
         output("\n\nYou nod at the kitty ears, then at her lips and eyes. Both have gone an odd, metallic gray, like polished steel.");
         output("\n\n<i>“Pretty, innit?”</i> She taps her bottom lip. <i>“That’s the goo on Tarkus. Got in everywhere, and when it finally let go, it left a bit of itself behind. The makeup girl cried.”</i> Her ears give a flick. <i>“And these are from the naleen on Mhen’ga, but ya probably saw that one. Everybody saw that one.”</i> She grins anyway. <i>“Two for two. Network reckons it’s good for ratings.”</i>");
     } else {
-        output("\n\nYou nod at the pair of soft, furry cat ears poking up out of her sandy hair. They swivel toward you.");
-        output("\n\n<i>“Oh, these?”</i> She reaches up and gives one a self-conscious rub. <i>“Naleen on Mhen’ga. Went lookin’ for one to film and walked straight into a whole mating ball of ‘em. Woke up with these.”</i> The ear flicks under her fingers. <i>“Still not used to ‘em, if I’m honest. I hear everything now. But the fans love ‘em, so... they stay.”</i>");
+        // Her ears and the rest only show from her second episode on (Nest, 2026-12-20); the button is hidden before that.
+        output("\n\nYou ask whether the show has changed her any. She looks herself over and laughs.");
+        output("\n\n<i>“Not yet! Still all me, more or less. Give it a season.”</i>");
     }
     clearMenu();
     addButton(0, "Next", window.tnStephMenu);
