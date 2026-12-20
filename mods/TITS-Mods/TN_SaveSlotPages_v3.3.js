@@ -13,7 +13,9 @@
    Autosaves and cloud saves keep the game's 14 slots and show no page buttons.
 
    3.3.2: the page buttons moved from the button bar under the slots (which only shows 5
-   buttons in this menu, so they never showed) to the left column.
+   buttons in this menu, so they never showed) to the left column. The player preview in that
+   column no longer shows the minimap, which spilled over the buttons at the bottom and
+   jumped when a save loaded (part 10 of the .mod). Switched off, the minimap is back.
 
    Turned off (Android switch, or the mod menu), or the mod removed: the menus show all 28
    slots in one long list, and every one of them still saves and loads. Nothing is lost.
@@ -125,12 +127,15 @@
     window.tnSlotPagesView = view;
     window.tnSlotPagesOffset = offset;
     window.tnSlotPagesSidebar = sidebar;
+    // No minimap in the Save/Load menu's player preview while the mod is on (part 10 of the .mod).
+    window.tnSlotPagesHideMap = function () { return modOn(); };
 
     function pageHtml() {
         var state = cloudOn() ? "Cloud saves are on, so the game's own 14 slots show (pages are for local saves)." :
             "Showing " + rangeText(clampPage()) + " in the Save/Load menu.";
         return "Adds a second page of save slots: <b>Slots 15-28</b>. In the Save Game or Load Game menu, press <b>Next Page</b> " +
             "(and <b>Previous Page</b> to go back) in the menu's left column, under Save Slot Notice. Slots 1-14 stay where they are.\n\n" +
+            "The player preview in that column leaves out the minimap, so it doesn't spill over the buttons below it.\n\n" +
             "Switched off, the menu lists all 28 slots in one long list, and they all still work.\n\n<b>Now</b>\n" + state;
     }
     function register() {
@@ -161,7 +166,8 @@
         _pad: pad,
         _view: view,
         _offset: offset,
-        _sidebar: sidebar
+        _sidebar: sidebar,
+        _hideMap: function () { return modOn(); }
     };
     dbg("loaded (" + total() + " slots)");
 })();
