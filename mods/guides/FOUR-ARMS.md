@@ -23,6 +23,14 @@ Take it from your inventory.
 The second pair always matches the first. If another transformation changes Steele's arms (fur,
 scales, claws), the Look screen describes all four that way.
 
+## Roravan
+
+A four-armed bear reads as a **roravan**, the race of Bhakar on Tavros. That needs the full bear
+look from **Chocolate Bear Cake** (the game already calls Steele a "bear-morph") plus the Four Arms
+perk. Half-races and taur bodies follow the game's usual rules, so you might read as an
+"amazonian roravan", for example. Losing the second pair of arms or the bear coat puts the old
+race name back, and so does turning this mod off.
+
 ## For other mods
 
 Check for the **Four Arms** perk: `pc.hasPerk("Four Arms")`, or `window.tnFourArms.has(pc)`.

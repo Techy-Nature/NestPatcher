@@ -1,6 +1,6 @@
 /* TN Four Arms for Trials in Tainted Space (Modv3.3, checked against 0.9.169 and 0.9.170).
    A transformative pill that Jade sells on Tavros. It grows Steele a second pair of arms, just
-   below the first, like the game's four-armed myr. Legs, race and everything else stay as they are.
+   below the first, like the game's four-armed myr. Legs and everything else stay as they are.
 
    - Where: Jade's shop on Tavros sells "Quadrarm" (a pill), 1,500 credits a pill.
    - Take it from your inventory. It works in two stages, one per pill:
@@ -14,9 +14,12 @@
      sentence about Steele's hands. Needs TN_FourArms_v3.3.mod.
    - Other mods: the "Four Arms" perk is the check. Use pc.hasPerk("Four Arms") or
      window.tnFourArms.has(pc). The buds don't count.
+   - Roravan: a four-armed bear-morph (Chocolate Bear Cake) reads as a "roravan", Bhakar's race
+     on Tavros. Losing the arms or the bear look puts the old race name back.
    - Settings (TN Mod Settings > Four Arms): "Lose the extra arms" takes the second pair (or the
      buds) away again. Do that before removing the mod, or the perk stays on the Perks screen.
-   - Turned off (Android switch): Jade stops selling it. Pills and arms stay.
+   - Turned off (Android switch): Jade stops selling it and a four-armed bear reads as a bear
+     again. Pills and arms stay.
    Written by Claude at TechyNest's behest.
    Console: tnFourArms._take(), tnFourArms.has(pc), tnFourArms.stage(pc), tnFourArms.status() */
 (function () {
@@ -65,11 +68,13 @@
     function giveArms(c) {
         P(function () { if (c.hasStatusEffect(BUDS)) c.removeStatusEffect(BUDS); });
         P(function () { if (!c.hasPerk(PERK)) c.createPerk(PERK, 1, 0, 0, 0, PERK_DESC); });
+        P(function () { c._cachedRace = null; });
     }
     function loseArms(c) {
         var n = 0;
         P(function () { if (c.hasPerk(PERK)) { c.removePerk(PERK); n++; } });
         P(function () { if (c.hasStatusEffect(BUDS)) { c.removeStatusEffect(BUDS); n++; } });
+        P(function () { c._cachedRace = null; });
         return n;
     }
 
@@ -249,6 +254,45 @@
         if (tries < 2400) setTimeout(function () { waitForShop(tries + 1); }, 500);
     })(0);
     setInterval(function () { if (window.showShop && !tnWrapped(window.showShop, "__tnFourArms")) hookShop(); }, 5000);
+
+    // ---------------------------------------------------------------------------
+    // Roravan: a four-armed bear reads as a roravan (Bhakar's race on Tavros)
+    // ---------------------------------------------------------------------------
+    // The game turns a race key into its display name through window.overrideRaceDisplay(c),
+    // which hands back a fresh object each call. Chocolate Bear Cake adds the "bear-morph" key;
+    // this names it "roravan" while the creature has the Four Arms perk. Half-races, taurs and
+    // nagas follow, since the game builds those from the same name. Losing the arms, the bear
+    // look or turning this mod off puts the old name back.
+    var RORAVAN = "roravan", BEAR_KEY = "bear-morph";
+    function isRoravan(c) { return modOn() && has(c); }
+    function hookRaceNames() {
+        var orig = window.overrideRaceDisplay;
+        if (typeof orig !== "function") return false;
+        if (tnWrapped(orig, "__tnFourArms")) return true;
+        var wrapped = function (c) {
+            var o = orig.apply(this, arguments);
+            try {
+                if (o && typeof o === "object" && isRoravan(c)) {
+                    Object.defineProperty(o, BEAR_KEY, {
+                        enumerable: true, configurable: true,
+                        get: function () { return RORAVAN; }
+                    });
+                                    }
+            } catch (err) { dbg("race name: " + (err && err.message || err)); }
+            return o;
+        };
+        wrapped.__tnFourArms = true;
+        wrapped.__tnOriginal = orig;
+        window.overrideRaceDisplay = wrapped;
+        P(function () { window.pc._cachedRace = null; });
+        dbg("race names hooked");
+        return true;
+    }
+    (function waitForRaceNames(tries) {
+        if (hookRaceNames()) return;
+        if (tries < 600) setTimeout(function () { waitForRaceNames(tries + 1); }, 500);
+    })(0);
+    setInterval(function () { if (window.overrideRaceDisplay && !tnWrapped(window.overrideRaceDisplay, "__tnFourArms")) hookRaceNames(); }, 5000);
 
     // ---------------------------------------------------------------------------
     // Mod menu
