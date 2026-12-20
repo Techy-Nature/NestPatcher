@@ -79,3 +79,45 @@ Rep [content_phaedra.js]:
 delete window.beheA,delete window.behaB
 W:
 delete window.beheA,delete window.beheB
+
+# ---------------------------------------------------------------------------
+# 7. Goo armor takes Steele's outfit off.
+# Putting on your goo armor (Nova, or whatever you named her) sent the outfit you
+# were wearing to your inventory, and asking her to Stay on the ship as crew then
+# left Steele in underwear. She's a living goo that wraps around you, not a set of
+# clothes, so now the outfit stays on:
+#  - With Clothing Slot (TN_ClothingSlot) on and its slot empty, the outfit moves
+#    into the Clothing slot and stays on under her; she takes the Armor slot. When
+#    she stays on the ship, it moves back up into the Armor slot.
+#  - Otherwise (no Clothing Slot, or that slot already holds something) the game
+#    has one slot, so the outfit goes to your inventory as before, and its kind is
+#    kept in flags.TN_NOVA_OUTFIT. When she stays on the ship, the first item of
+#    that kind in your inventory goes back on (if you still have it).
+# The omnisuit, gooey coverings, the TamaniCorp collar and the hardlight taur and
+# naga suits keep the game's own rules. window.tnGfNovaOn is defined by whichever
+# block runs first (each carries the same copy). (Modv3.3)
+# ---------------------------------------------------------------------------
+
+# 7a. Inventory > Equip: putting her on over an outfit.
+Rep [main.js]:
+window.equipItemSideEffects(@@e@@,@@o@@),pc.inventory.removeItemByRef(@@a@@);var @@r@@=
+W:
+window.equipItemSideEffects(@@e@@,@@o@@),pc.inventory.removeItemByRef(@@a@@),(window.tnGfNovaOn||(window.tnGfNovaOn=function(tnN){var tnP=pc.inventory,tnQ=tnP.equippedItems,tnA=tnQ.armor,tnK=tnA&&!tnA.emptySlot?tnA.getClassName():"",tnC=tnQ.tnClothing;if(!tnN||"GooArmor"!==tnN.getClassName())return!1;if(!tnK||"GooArmor"===tnK)return flags.TN_NOVA_OUTFIT=void 0,!1;if("tnClothing"in tnQ&&!(tnC&&!tnC.emptySlot)&&(!window.tnClothingSlot||!1!==window.tnClothingSlot.settings().on)&&["Omnisuit","OmnisuitCollar","StrangeCollar","GooeyCoverings","HardlightTaurSuit","HardlightNagaSuit"].indexOf(tnK)<0)return tnQ.tnClothing=tnA,tnQ.armor=null,flags.TN_NOVA_OUTFIT=void 0,!0;return flags.TN_NOVA_OUTFIT=tnK,!1}))(@@e@@);var @@r@@=
+
+# 7b. She rejoins you after roaming the ship while you wear an outfit.
+Rep [main.js]:
+pc.inventory.hasArmor?(@@t@@+=ParseText(" have swapped your [pc.armor] and"),getEventQueue().addEvent(@@f@@._.ItemObtainedArmorSwap,@@e@@)):pc.inventory.equipItem(@@e@@)
+W:
+(window.tnGfNovaOn||(window.tnGfNovaOn=function(tnN){var tnP=pc.inventory,tnQ=tnP.equippedItems,tnA=tnQ.armor,tnK=tnA&&!tnA.emptySlot?tnA.getClassName():"",tnC=tnQ.tnClothing;if(!tnN||"GooArmor"!==tnN.getClassName())return!1;if(!tnK||"GooArmor"===tnK)return flags.TN_NOVA_OUTFIT=void 0,!1;if("tnClothing"in tnQ&&!(tnC&&!tnC.emptySlot)&&(!window.tnClothingSlot||!1!==window.tnClothingSlot.settings().on)&&["Omnisuit","OmnisuitCollar","StrangeCollar","GooeyCoverings","HardlightTaurSuit","HardlightNagaSuit"].indexOf(tnK)<0)return tnQ.tnClothing=tnA,tnQ.armor=null,flags.TN_NOVA_OUTFIT=void 0,!0;return flags.TN_NOVA_OUTFIT=tnK,!1}))(@@e@@)?pc.inventory.equipItem(@@e@@):pc.inventory.hasArmor?(@@t@@+=ParseText(" have swapped your [pc.armor] and"),getEventQueue().addEvent(@@f@@._.ItemObtainedArmorSwap,@@e@@)):pc.inventory.equipItem(@@e@@)
+
+# 7c. Take (her crew menu) with nothing in the Armor slot: she goes straight on.
+Rep [content_tarkus.js]:
+pc.inventory.hasArmor?itemCollect(mainGameMenu,[@@m@@]):pc.inventory.equipItem(@@m@@),flags.GOO_ARMOR_ON_SHIP=void 0
+W:
+pc.inventory.hasArmor?itemCollect(mainGameMenu,[@@m@@]):((window.tnGfNovaOn||(window.tnGfNovaOn=function(tnN){var tnP=pc.inventory,tnQ=tnP.equippedItems,tnA=tnQ.armor,tnK=tnA&&!tnA.emptySlot?tnA.getClassName():"",tnC=tnQ.tnClothing;if(!tnN||"GooArmor"!==tnN.getClassName())return!1;if(!tnK||"GooArmor"===tnK)return flags.TN_NOVA_OUTFIT=void 0,!1;if("tnClothing"in tnQ&&!(tnC&&!tnC.emptySlot)&&(!window.tnClothingSlot||!1!==window.tnClothingSlot.settings().on)&&["Omnisuit","OmnisuitCollar","StrangeCollar","GooeyCoverings","HardlightTaurSuit","HardlightNagaSuit"].indexOf(tnK)<0)return tnQ.tnClothing=tnA,tnQ.armor=null,flags.TN_NOVA_OUTFIT=void 0,!0;return flags.TN_NOVA_OUTFIT=tnK,!1}))(@@m@@),pc.inventory.equipItem(@@m@@)),flags.GOO_ARMOR_ON_SHIP=void 0
+
+# 7d. Stay: after the game takes her off, the outfit is back in the Armor slot.
+Rep [content_tarkus.js]:
+gooarmor.inventory.armor=pc.inventory.unequipItem(pc.inventory.armor),gooarmor.inventory.armor.quantity=1;else{
+W:
+gooarmor.inventory.armor=pc.inventory.unequipItem(pc.inventory.armor),gooarmor.inventory.armor.quantity=1,function(){var tnP=pc.inventory,tnQ=tnP.equippedItems,tnK=flags.TN_NOVA_OUTFIT,tnC=tnQ.tnClothing;if(flags.TN_NOVA_OUTFIT=void 0,!tnP.hasArmor){if(tnK)for(var tnS=tnP.storage,tnI=0;tnI<tnS.length;tnI++)if(tnS[tnI]&&tnS[tnI].getClassName()===tnK){var tnX=tnS[tnI];return tnP.removeItemByRef(tnX),void tnP.equipItem(tnX,!0)}tnC&&!tnC.emptySlot&&(tnQ.armor=tnC,tnQ.tnClothing=null)}}();else{
