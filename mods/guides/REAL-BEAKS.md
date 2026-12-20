@@ -28,8 +28,39 @@ edges stay soft** and flexible, so you can still purse and seal them. No teeth, 
 | `[pc.mouth]` | "mouth", sometimes "beak" | mostly "beak" ("hard-tipped beak", "hooked beak") |
 | Scenes that check for a muzzle | "your muzzle slips inside", "lick your chops" | the scene's normal face text (nose, face, mouth, lips) |
 
+## Every line about your lips (3.3.2)
+
+The game also writes Steele's lips by hand in scene text, without `[pc.lips]`: about 4,700 places
+in 0.9.169 and 0.9.170. With a beak, those lines now say beak too. The mod reads each page as the
+game shows it and rewrites the lines about *your* lips:
+
+| Before | After |
+|---|---|
+| "You bite your lip." | "You bite your beak." |
+| "You chew on your lower lip." | "You chew on the lower edge of your beak." |
+| "A moan escapes your lips." | "A moan escapes your beak." |
+| "You lick your lips." | "You lick your beak." |
+| "You wrap your plump lips around her cock." | "You wrap your beak around her cock." |
+| "Your lips part." | "Your beak parts." |
+| "Her lips press against yours." | "Her lips press against your beak." |
+| "your tongue and lips" | "your tongue and beak" |
+
+Left as lips:
+
+- **Pussy lips:** "your pussy lips", "lower lips", "nether lips", "outer lips", and "your lips"
+  in a sentence that is about Steele's own pussy ("Her cock spreads your lips and sinks into your pussy").
+- **Other people's lips:** "her lips", "his lips", "Una's lips".
+- **When Steele is talking:** *"I want your lips on me,"* you say.
+
+It only runs while Steele has a beak and **Real beaks** is on. It's a best guess on each
+sentence, so a rare line may pick the wrong one; tell us which and we can add it.
+
 The game's own beak lines (for example "fills your beak" or Pippa's Get Sat On being greyed out
 for beaks) still work. Your save isn't changed: switch the mod off and the game's beak is back.
+
+## Lipstick and lip gloss (3.3.2)
+
+With a beak, Steele can't use the game's lipsticks and lip glosses (Phoenix's Shine, Chroma Gloss, First Aid Fuchsia, Energizing Emerald, Semen Demon, Gloomgloss, Stargloss). You can still buy them. Using one shows a line about your beak having nothing soft to color and leaves the item in your inventory, so nothing is used up. Lip Tease still works, since it also changes lipples and mouthginas. With **Real beaks** off, or without a beak, lipstick works as normal.
 
 ## Settings
 
@@ -37,6 +68,7 @@ Options > **Android Mods** / **TN Mod Settings** > **Real Beaks**:
 
 - **Real beaks** (on/off).
 - **NPC beaks too** (on by default): NPCs with a beak get the same treatment.
+- **Beak text in scenes** (on by default): the lines about your lips above say beak.
 
 ## Install
 

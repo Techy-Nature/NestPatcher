@@ -18,7 +18,13 @@
    the game's own episode flags (tnStephBust): ears after Naleen, gray lips and eyes after the
    Gray Goo, the bigger milky chest after New Texas, the cockvine tail after Nyrea. Met before
    any of them, she has no Mutations talk and no lines about ears or a tail, and Snake & Vine
-   waits for her tail. The Mutations talk grows with each stage; the old text is her last one. */
+   waits for her tail. The Mutations talk grows with each stage; the old text is her last one.
+   v3.3 (3.3.2, 2026-12-20, Nest's ask): two longer scenes in her Sex menu. Tribbing (slot 4,
+   needs a pussy) grinds your pussies together, with her stage features (milky chest, ears,
+   cockvine tail) and biped, naga and taur versions. 69 (slot 5, needs a cock or a pussy, or
+   both) has her straddle your face while she goes down on you; biped and naga only, since a
+   taur's mouth and crotch are at opposite ends. When Steele has a beak, every line about
+   Steele's mouth in these scenes, and the kiss in Blowjob, says beak (tnStephBeak). */
 
 window.tnStephBust = function () {
     if (flags.STEPH_DARGONED) return 5;
@@ -263,6 +269,12 @@ window.tnStephSexMenu = function () {
     try {
         if (window.tnMultiDick) window.tnMultiDick.offer(3, "Double Dick", window.tnStephDoubleDick, ship ? "She drags you to your bunk, and she wants a hands-on look at the whole set." : "She takes you back to the ship, and she wants a hands-on look at the whole set.");
     } catch (e) {}
+    /* v3.3 (3.3.2): Tribbing and 69. */
+    if (pc.hasVagina()) addButton(4, "Tribbing", window.tnStephTrib, "Tribbing", ship ? "Take her to your bunk and grind your pussies together." : "Take her back to the ship and grind your pussies together.");
+    else addDisabledButton(4, "Tribbing", "Tribbing", "You need a pussy for this.");
+    if (!pc.hasCock() && !pc.hasVagina()) addDisabledButton(5, "69", "69", "You need a cock or a pussy for this.");
+    else if (window.tnStephBody() === "taur") addDisabledButton(5, "69", "69", "Your mouth and your crotch are at opposite ends of your body.");
+    else addButton(5, "69", window.tnStephSixtyNine, "69", "Lie back and let her straddle your face while she goes down on you.");
     addButton(14, "Back", window.tnStephMenu, "Back", "Not now.");
 };
 
@@ -324,7 +336,7 @@ window.tnStephBlowjob = function () {
         "Then she dives back down and swallows you whole again. Mouth and hands move in perfect sync, and she’s relentless about it, like there’s a ratings target riding on this.",
         "<i>“C’mon,”</i> she breathes against your skin. <i>“Give it to me.”</i> You do. Climax tears through you as Steph holds you deep, throat working to swallow every drop.",
         "You’re left limp and panting while she lingers at your tip to catch the last of it. She pulls off slowly, a smug smile spreading across her face. <i>“Not bad, eh? Reckon that’s my best one yet.”</i>",
-        "She reaches up and ruffles your hair. <i>“You’re a good sport, Steele. Reckon we make a pretty good team.”</i> She leans in and brushes her lips against yours in a gentle kiss.",
+        "She reaches up and ruffles your hair. <i>“You’re a good sport, Steele. Reckon we make a pretty good team.”</i> She leans in and brushes her lips against " + window.tnStephBeak("your beak", "yours") + " in a gentle kiss.",
         "When you part for air, she sits back on her heels, still glowing. <i>“Y’know,”</i> she muses, <i>“I’m gettin’ heaps better at this blowjob business.”</i> She winks. <i>“Wanna see how good I can get?”</i>",
         "You nod, still catching your breath. <i>“Right then.”</i> She cups your face in her hands, thumbs tracing your cheekbones, and kisses you properly this time, her tongue darting in to taste you.",
         "She pulls back just enough to look you over. <i>“You’re lookin’ a bit knackered, mate.”</i> She ruffles your hair again, softer now. <i>“I’ll give ya a breather. A short one.”</i>",
@@ -337,7 +349,7 @@ window.tnStephBlowjob = function () {
             3: "Then she’s kneeling on the deck beneath your belly, mouth wrapped around [pc.cock], sinking down until you bump the back of her throat. Her hands work the base in time with her bobbing head, and she hums around you, eyes closed, like you’re the best thing she’s tasted all week. All you can see of her is " + window.tnStephT("ears", "a pair of twitching ears", "the top of her blonde head") + ".",
             4: "She must feel your flanks tense up, because she pulls off just long enough to pat your belly. <i>“Relax, yeah? Let me show ya how it’s done.”</i> Then she takes you deeper than before, lips nearly reaching your base.",
             9: "Your legs tremble under you, and you lock your knees to stay upright while she lingers at your tip to catch the last of it. She pulls off slowly, a smug smile spreading across her face. <i>“Not bad, eh? Reckon that’s my best one yet.”</i>",
-            10: "She crawls out from under you and gives your flank a friendly slap. <i>“You’re a good sport, Steele. Reckon we make a pretty good team.”</i> Then she hops up onto the bunk so she can actually reach your face, and brushes her lips against yours in a gentle kiss.",
+            10: "She crawls out from under you and gives your flank a friendly slap. <i>“You’re a good sport, Steele. Reckon we make a pretty good team.”</i> Then she hops up onto the bunk so she can actually reach your face, and brushes her lips against " + window.tnStephBeak("your beak", "yours") + " in a gentle kiss.",
             11: "When you part for air, she sits on the edge of the bunk, still glowing. <i>“Y’know,”</i> she muses, <i>“I’m gettin’ heaps better at this blowjob business.”</i> She winks. <i>“Wanna see how good I can get?”</i>"
         },
         naga: {
@@ -454,6 +466,111 @@ window.tnStephTails = function () {
     });
     processTime(35);
     pc.orgasm();
+    clearMenu();
+    addButton(0, "Next", window.tnStephMenu, "Next", "Back to Steph.");
+};
+
+/* v3.3 (3.3.2): "beak" for Steele's mouth when Steele has one. */
+window.tnStephBeak = function (yes, no) {
+    try { if (typeof pc !== "undefined" && pc.hasBeak && pc.hasBeak()) return yes; } catch (e) {}
+    return no;
+};
+
+/* v3.3 (3.3.2, Nest's ask): Tribbing. Needs a pussy. Biped, naga and taur versions. */
+window.tnStephTrib = function () {
+    var body = window.tnStephBody(), first = !flags.TN_STEPH_TRIB, B = window.tnStephBeak, T = window.tnStephT;
+    var start = window.tnStephOnShip() ? "In your quarters" : "Back aboard";
+    clearOutput();
+    author("Savin");
+    stephHeader(window.tnStephBust(), true);
+    var t = [];
+    if (first) {
+        t.push(start + ", Steph has her ranger shirt half unbuttoned before you’ve even said what you want. When you do say it, she stops with a button between her fingers and cocks her head" + T("ears", ", ears swiveling toward you", "") + ". <i>“Scissorin’, eh?”</i> A slow grin spreads across her face. <i>“Haven’t done that since uni. Reckon it’s like ridin’ a bike.”</i> She thinks about it. <i>“A very wet bike.”</i>");
+    } else {
+        t.push(start + ", Steph doesn’t even let you finish asking. <i>“Again? Oh, too right, again.”</i> She’s already working at her shirt buttons" + T("ears", ", ears perked straight up", "") + ". <i>“Been thinkin’ about last time all week. Couldn’t focus on a single bloody shot.”</i>");
+    }
+    t.push("The shirt comes off and hits the deck, and " + T("chest", "her heavy, milk-swollen tits spill free, nipples already stiff and beading white at the tips. She hefts one in her palm with a rueful laugh. <i>“New Texas. Still not used to the weight of ‘em.”</i>", "her tits bounce free, nipples already stiff in the cool cabin air. She gives them a shameless little shake for your benefit.") + " Her khaki cutoffs follow, kicked across the floor with a showman’s flourish, and then the Galactic Huntress is standing in front of you in nothing but her boots and a grin. She’s already glistening between her thighs.");
+    t.push("She watches you strip with open interest, the same look she gives a rare critter on camera, and her eyes settle on [pc.vagina]. <i>“Now </i>that’s<i> a pretty sight,”</i> she murmurs. She steps close and runs two fingers through your folds, slow and curious, then holds them up to the light. <i>“Oi. You’re wetter than I am, and I’ve been thinkin’ about this since you said it.”</i>");
+    if (body === "taur") {
+        t.push("She hops up onto the edge of your bunk so she can reach you and pulls you in by your shoulders. She kisses like she does everything, all enthusiasm, tongue and a happy hum" + B(", and your beak doesn’t slow her down a bit. She kisses along its edge and nips at the soft corner of it, then laughs right into it. <i>“Never snogged a bird before. Ten outta ten.”</i>", " against your mouth.") + T("gray", " Her gray lips are cool at first, and they warm fast.", ""));
+    } else {
+        t.push("She pulls you down onto the bunk and kisses you, hands roaming everywhere at once. She kisses like she does everything, all enthusiasm, tongue and a happy hum" + B(", and your beak doesn’t slow her down a bit. She kisses along its edge and nips at the soft corner of it, then laughs right into it. <i>“Never snogged a bird before. Ten outta ten.”</i>", " against your mouth.") + T("gray", " Her gray lips are cool at first, and they warm fast.", ""));
+    }
+    if (body === "taur") {
+        t.push("Then she lets go, lies back across the bunk with her rump right at the edge, and props herself up on her elbows. She spreads her legs wide, boots dangling off the mattress. <i>“Right. Back it up, big fella. Let’s see if this works with all of ya.”</i> You turn and back toward her, step by careful step, until your hind legs straddle the end of the bunk. Then you sink your hindquarters down, and down, until [pc.vagina] presses against her spread pussy.");
+    } else if (body === "naga") {
+        t.push("Then she flops onto her back and spreads her legs, propped up on her elbows to watch. <i>“Right. Bring that lovely tail over here.”</i> You slide up onto the bunk alongside her, laying the long front of your tail across her thighs, and wind a loose coil around one of her legs to hold it open. The slit of [pc.vagina] at the front of your scales settles right against her pussy.");
+    } else {
+        t.push("Then she flops onto her back, props herself up on her elbows and spreads her legs, hooking one booted ankle over your hip to pull you in. You slide your leg under hers and the other over, scissoring together until there’s nothing between you but heat, and [pc.vagina] settles flush against her pussy.");
+    }
+    t.push("The first touch makes you both gasp. She’s hot and slick and swollen, and her clit drags right across your [pc.clit] as you settle. Steph’s head falls back. <i>“Oh, that’s the spot. Don’t move.”</i> You start to hold still. <i>“No, do move. Move heaps.”</i>");
+    t.push("You move. It starts slow, a lazy roll of your hips that slides your folds along hers from bottom to top, and the wet, sticky sound of it is almost obscene in the quiet cabin. Steph grabs " + (body === "taur" ? "your haunch" : body === "naga" ? "the coil around her leg" : "your thigh") + " and pulls you tighter, grinding up to meet you, and every time your clits catch on each other she makes a small, startled noise, like she’s surprised every single time.");
+    t.push(T("chest", "Each roll of her hips sets her big tits swaying, and before long milk is running from her nipples in thin streams down her ribs. She catches " + (body === "taur" ? "you looking back over your shoulder" : "you staring") + " and squeezes one on purpose, sending a warm white arc across her own belly. <i>“Souvenir from New Texas. Leaks when I’m worked up.”</i> " + (body === "taur" ? "You can’t reach them from where you are, which she seems to find hilarious. She cups them for you instead and moans about it, loudly, for your benefit." : "You lean down and " + B("close the soft edges of your beak around one", "close your mouth around one") + ", and she cries out as you suck. She tastes sweet and warm, and she holds your head there while you drink."), "Each roll of her hips sets her tits bouncing, and she cups one in her hand and pinches the nipple, hard, eyes half-lidded. " + (body === "taur" ? "<i>“Since you can’t reach ‘em,”</i> she pants. <i>“Doin’ ya a favor.”</i>" : "You lean down and " + B("catch the other nipple between the soft edges of your beak", "catch the other nipple in your mouth") + ", and she gasps and holds your head there.")));
+    t.push(T("ears", "Her ears lie flat against her head, then shoot straight up every time you grind down hard. She has no control over them at all, and you can read every jolt of pleasure in them like a meter.", "Her cheeks are flushed pink all the way down to her chest, and her blonde hair is stuck to her forehead.") + " <i>“Faster, Steele,”</i> she pants. <i>“C’mon. Grind it like ya mean it.”</i>");
+    if (body === "taur") t.push("You mean it. You rock your whole hindquarters against her, your hind legs braced wide on the deck, and the bunk frame creaks under your weight with every push. From her angle all she can see is your rump bearing down on her, and she seems to love it: <i>“Gods, the </i>view<i> from here,”</i> she groans, and grabs two handfuls of your hindquarters to pull you harder against her.");
+    else if (body === "naga") t.push("You mean it. You coil tighter around her leg and pump the front of your tail against her in long, rolling waves, your scales slick with both of you. The bunk creaks in protest. Steph grabs your tail with both hands and holds on like she’s riding it.");
+    else t.push("You mean it. You grip her leg against your chest and grind down hard and fast, your [pc.vagina] smearing against hers, and the bunk starts to creak in protest. Steph fists the sheets with one hand and grips your ankle with the other, holding on.");
+    if (window.tnStephHas("tail")) t.push("Something warm and slick nudges at the place where you meet. Her cockvine tail has snuck around her hip, and its swollen tip is nosing along the seam between your pussies, oozing sap. <i>“Sorry,”</i> Steph gasps, not sounding sorry at all. <i>“It doesn’t like bein’ left out.”</i> The vine slides up and down between your folds, its ridges catching on both your clits, adding a slick of sap to the mess. You both moan at once.");
+    else t.push("Steph reaches down between you and spreads herself open with two fingers, so that more of her rubs against more of you. The next grind drags her bare clit across yours, and you both moan at once.");
+    if (body === "taur") t.push("She can’t kiss you like this, so she talks instead, a steady stream of breathless filth half-muffled by her own panting. <i>“Look at ya. Big strong thing like you, and you’re shakin’. Feel that? That’s me makin’ ya shake.”</i> She isn’t wrong. Your hind legs are trembling, your tail is lashing, and you can’t stop pressing back for more.");
+    else if (body === "naga") t.push("You lift your upper body and draw her up with you, coils looping around her waist until you’re face to face, grinding together in the middle of a nest of scales. She cups your face and kisses you, messy and open-mouthed" + B(", her tongue slipping past the soft edges of your beak", "") + ", and pants against you between kisses. <i>“Reckon this is the best bit. Lookin’ at ya while it happens.”</i>");
+    else t.push("Then she sits up, and you sit up with her, legs still locked together, arms wrapped around each other, chest to chest. You grind together like that, foreheads touching, and she kisses you again, messy and open-mouthed" + B(", her tongue slipping past the soft edges of your beak", "") + ". <i>“Reckon this is the best bit,”</i> she pants between kisses. <i>“Lookin’ at ya while it happens.”</i>");
+    t.push("The pleasure builds slow and then all at once. Every slick slide of her against you sends a spark up your spine, and you can feel her getting close too: her breath hitching, her thighs trembling, her pussy twitching against yours. <i>“Steele,”</i> she gasps. <i>“Steele, I’m gonna... don’t stop, don’t you bloody dare...”</i>");
+    t.push("She goes first. Steph throws her head back with a raw, ragged cry, and you feel her cum against you, her pussy pulsing and gushing hot juice all over your [pc.vagina]" + T("tail", " while her tail spurts sap across both your thighs", "") + ". She keeps grinding the whole way through it, hips jerking, " + T("ears", "ears pinned flat", "eyes squeezed shut") + ".");
+    t.push("The feel of her cumming against you is too much. Your climax crashes over you, [pc.vagina] clenching around nothing as you grind through it" + (body === "taur" ? ", every leg quivering beneath you" : body === "naga" ? ", your coils clenching tight around her" : ", clinging to her") + "." + (pc.hasCock() ? " Even " + (pc.cockTotal() > 1 ? "your neglected cocks join in, spurting" : "your neglected cock joins in, spurting") + " [pc.cum] " + (body === "taur" ? "onto the deck under you." : "across her stomach.") : ""));
+    if (body === "taur") t.push("When it’s over, your legs give out and you sink down onto the deck at the foot of the bunk. Steph slithers off the mattress after you and flops against your side, sticky and boneless, one arm slung over your back.");
+    else if (body === "naga") t.push("When it’s over, you sink down together into a heap of coils and sweaty skin. Your tail settles loosely around her, and she lies sprawled across your scales, sticky and boneless.");
+    else t.push("When it’s over, you collapse together in a tangle of sticky legs. Steph lies sprawled across your chest, still twitching now and then, her heart hammering against yours.");
+    t.push("<i>“Well,”</i> she rasps at last. <i>“That’s not goin’ in the highlight reel either. Somethin’ that good, I’m keepin’ for myself.”</i> She lifts her head" + T("ears", ", ears still twitching", "") + ", and kisses " + B("the tip of your beak", "you") + ", slow and lazy. <i>“Uni had nothin’ on that, mate.”</i>");
+    t.push("She settles back down" + T("tail", " with her tail curled contentedly across your " + (body === "taur" ? "flank" : body === "naga" ? "coils" : "legs"), "") + ", and for a while neither of you is in any hurry to go anywhere.");
+    window.tnStephSay(t);
+    processTime(35);
+    pc.orgasm();
+    IncrementFlag("TN_STEPH_TRIB");
+    clearMenu();
+    addButton(0, "Next", window.tnStephMenu, "Next", "Back to Steph.");
+};
+
+/* v3.3 (3.3.2, Nest's ask): 69. Steele's cock, pussy, or both. Biped and naga; a taur's
+   mouth and crotch are at opposite ends, so the button is off for taurs. */
+window.tnStephSixtyNine = function () {
+    var body = window.tnStephBody(), first = !flags.TN_STEPH_69, B = window.tnStephBeak, T = window.tnStephT;
+    var hasC = pc.hasCock(), hasV = pc.hasVagina(), both = hasC && hasV;
+    var start = window.tnStephOnShip() ? "In your quarters" : "Back aboard";
+    clearOutput();
+    author("Savin");
+    stephHeader(window.tnStephBust(), true);
+    var t = [];
+    if (first) t.push(start + ", you tell Steph what you have in mind, and she bursts out laughing. <i>“Sixty-nine? Oh, a classic.”</i> She’s already unbuttoning her shirt. <i>“Classic for a reason, though. Everyone wins.”</i>");
+    else t.push(start + ", Steph catches the look on your face and grins. <i>“Sixty-nine again, yeah? Good. I’ve been practicin’ my technique.”</i> She pauses. <i>“On a banana. Don’t ask.”</i>");
+    t.push("Her shirt hits the deck, " + T("chest", "and her heavy, milk-full tits swing free, nipples already beading white", "and her tits bounce free, nipples stiff") + ". Her cutoffs follow. She takes her time with your gear, peeling it off piece by piece like she’s unwrapping a present, and when she’s done she looks you over with frank appreciation" + (hasC ? ", her eyes lingering on [pc.cock]" : ", her eyes lingering on [pc.vagina]") + ". <i>“Right,”</i> she says, and licks her lips. <i>“On ya back, Steele.”</i>");
+    if (body === "naga") t.push("You stretch out on the cabin floor, your upper body lying back across a loop of your own coils, the front of your tail laid out flat in front of you. Steph steps over your outer coil and straddles your chest, facing the other way, then walks her knees up until she’s kneeling right over your face. Her pussy hovers just above you, pink and glistening" + T("tail", ", and her cockvine tail sways over her shoulder, a bead of sap trembling at its tip", "") + ".");
+    else t.push("You lie back on your bunk. Steph climbs on after you and swings one leg over your head, facing the other way, and walks her knees up until she’s kneeling right over your face. Her pussy hovers just above you, pink and glistening" + T("tail", ", and her cockvine tail sways behind her, a bead of sap trembling at its tip", "") + ".");
+    t.push("She looks back at you between her own thighs, grinning upside down. <i>“Comfy down there?”</i> Before you can answer, she sinks down onto your " + B("beak", "mouth") + ".");
+    t.push(B("You tip your head back and meet her. Your beak parts around her folds, its soft inner edges pressing into the slick flesh on either side, and your tongue slides out to taste her. She’s salty-sweet and already dripping.", "You grab her hips and pull her down the last inch, and your tongue slides between her folds. She’s salty-sweet and already dripping.") + " Steph lets out a long, shaky moan and braces herself " + (body === "naga" ? "on the scales of your tail" : "on your hips") + ". <i>“Oh, you cheeky thing,”</i> she breathes. <i>“Fine. My turn.”</i>");
+    if (both) t.push("She leans down and takes stock of what she’s working with. <i>“Both, eh? Lucky me.”</i> She wraps one hand around [pc.cock] and slides two fingers of the other through your folds, and then she starts on you: a long lick up the underside of your shaft, a swirl around your tip, then down and down until her tongue finds your [pc.clit].");
+    else if (hasC) t.push("She leans down, wraps her fingers around [pc.cock], and gives it a long, slow lick from base to tip. Then her " + T("gray", "cool gray lips", "lips") + " close around your head and she sinks down, humming, until you bump the back of her throat.");
+    else t.push("She leans down, spreads you open with two fingers, and gives you a long, slow lick from bottom to top. Then she settles in, her " + T("gray", "cool gray lips", "lips") + " closing around your [pc.clit] while her tongue swirls around it.");
+    t.push("It turns into a race fast. Every time you curl your tongue inside her, she answers with something of her own, and every time she makes you gasp, you make her moan. Neither of you is willing to lose, and neither of you is in any hurry to win.");
+    t.push(B("Your beak turns out to be a real asset. There are no teeth to worry about, only smooth, hard tips and soft edges, and you use all of it: the cool keratin pressed flat against her mound, the soft inner edges nibbling at her folds, your tongue doing the rest. Steph swears in what you’re fairly sure is three different languages.", "You draw her clit between your lips and suck on it, flicking it with your tongue, and Steph swears in what you’re fairly sure is three different languages."));
+    t.push(T("ears", "Her ears twitch against your thighs every time you hit a good spot, and before long they’re twitching nonstop. ", "") + T("chest", "Her milk-heavy tits drag against your belly as she rocks, leaving warm, wet streaks behind. <i>“Sorry,”</i> she mumbles around a mouthful of you, not sounding sorry. <i>“They leak when I’m worked up. You’re gettin’ a milk bath.”</i>", "Her tits press against your belly as she rocks, nipples dragging across your skin."));
+    if (window.tnStephHas("tail")) t.push("Her cockvine tail doesn’t stay out of it for long. It curls down along your side and noses at your cheek, leaving a smear of sap. <i>“Ignore it,”</i> Steph pants. <i>“It’s jealous.”</i> You don’t ignore it. You catch it in your hand and start to pump it in time with your tongue, and Steph squeals so loudly into your crotch that you feel it in your bones. Sap drips down onto your chest in thick, warm ropes.");
+    if (both) t.push("She gets serious after that. Two fingers slide into your [pc.vagina] and crook forward while her mouth swallows [pc.cock] again, and she works both at once with a single-minded focus you’ve only ever seen her give a dangerous animal.");
+    else if (hasC) t.push("She gets serious after that. She takes you deeper, deeper, until her nose is pressed to your base, throat fluttering around you, one hand cupping " + (pc.balls > 0 ? "your [pc.balls]" : "the base of you") + " while she bobs.");
+    else t.push("She gets serious after that. Two fingers slide into your [pc.vagina] and crook forward, finding the spot that makes your hips jump, while her tongue works your [pc.clit] in tight, merciless circles.");
+    t.push("She grinds down harder on your face" + B(", smearing your beak with her slick", "") + ", and you can feel her getting close: her thighs trembling against your cheeks, her pussy fluttering against your tongue. She pulls off of you just long enough to gasp, <i>“Don’t you dare cum before me, Steele. Ranger’s honor.”</i>");
+    t.push("You redouble your efforts. You push your tongue as deep as it will go and " + B("press the hard tip of your beak against her clit", "suck her clit hard") + ", and that does it. Steph’s thighs clamp around your head and she cums with a muffled howl, her whole body shaking, a hot flood of juice spilling over your " + B("beak", "mouth") + " and down your chin" + T("tail", " while her tail spurts sap across your chest", "") + ".");
+    if (both) t.push("She moans right into you as she cums, and the vibration does you in. [pc.cock] pulses and spills [pc.cum] across her tongue at the same moment your [pc.vagina] clenches around her fingers, and she rides it out with you, swallowing and stroking until you’re both spent.");
+    else if (hasC) t.push("She moans right around your cock as she cums, and the vibration does you in. You erupt into her mouth, and she holds you deep and swallows every drop, throat working, until you’re spent.");
+    else t.push("She moans right into your pussy as she cums, and the vibration does you in. Your [pc.vagina] clenches hard around her fingers and you cum on her tongue, and she laps at you through all of it, until you’re squirming and spent.");
+    if (body === "naga") t.push("She rolls off you and turns around, crawling up along your coils to flop down against your chest. Her face is a sticky mess, and judging by the look she gives you, so is yours.");
+    else t.push("She rolls off you and turns around, crawling up the bunk to flop down beside you. Her face is a sticky mess, and judging by the look she gives you, so is yours.");
+    t.push("She kisses " + B("the tip of your beak, then the soft corner of it,", "you") + " slow and messy, and you can taste yourself on her just as she can taste herself on you. <i>“Ranger’s honor, eh?”</i> you ask, when she lets you up for air.");
+    t.push("<i>“Made it up,”</i> she admits cheerfully. <i>“Worked, though.”</i> She licks her lips" + T("ears", ", ears flicking lazily", "") + ", and snuggles in" + T("tail", ", her tail looping loosely around your " + (body === "naga" ? "coils" : "leg"), "") + ". <i>“Reckon we call that one a draw. Rematch later?”</i>");
+    window.tnStephSay(t);
+    processTime(30);
+    pc.orgasm();
+    IncrementFlag("TN_STEPH_69");
     clearMenu();
     addButton(0, "Next", window.tnStephMenu, "Next", "Back to Steph.");
 };
