@@ -1451,13 +1451,13 @@
         }
     };
     // Steph's lines follow her show (the StephIrson mod's episodes): nothing about mutations before
-    // Episode 1 ends, then ears (1), gray goo lips and eyes (2), New Texas chest (3), cockvine tail (4),
+    // her second episode, then ears with the gray goo lips and eyes (2; Nest: ears only after episode 2), New Texas chest (3), cockvine tail (4),
     // Uveto (5). Each later stage keeps the earlier stages' lines.
     function stephTalk() {
         var st = stephStage();
         var loc = {
             tavros: ["Tavros! Fans, cameras, and a decent coffee. Let’s not linger, {pc}."],
-            mhenga: st >= 1 ? ["Mhen’ga. The last time I came here, I left with ears. Keep an eye out for naleen, yeah?"] : ["Mhen’ga! Jungle, mud, and things that bite. My kind of set."],
+            mhenga: st >= 2 ? ["Mhen’ga. The last time I came here, I left with ears. Keep an eye out for naleen, yeah?"] : ["Mhen’ga! Jungle, mud, and things that bite. My kind of set."],
             tarkus: st >= 2 ? ["Tarkus. If a gray goo so much as looks at my lips again, I’m shooting it."] : ["Tarkus. Junk, raskvel, and a lot of things that want to eat my camera."],
             texas: st >= 3 ? ["New Texas. Don’t. Say. Anything. About. My. Chest."] : ["New Texas. Big cows, big bulls, and I’m told nobody here takes no for an answer. Charming."],
             myrellion: st >= 4 ? ["Myrellion. Watch the caves, {pc}. Last time, I came out with a passenger." , "Stay off the cave floor. Ask me how I know."] : ["Myrellion. Bug wars and gold myr honey. The ratings would be insane."],
@@ -1465,7 +1465,7 @@
             ship: ["Nice to be off camera for once, {pc}."],
             any: ["Quiet, {pc}. Hunters listen first.", "Tracks. Fresh ones. We’re not alone out here.", "The Galactic Huntress, live on location. Don’t mind me, keep walking."]
         };
-        if (st >= 1) loc.any.push("My ears are picking up something. Off to the left.");
+        if (st >= 2) loc.any.push("My ears are picking up something. Off to the left.");
         if (st >= 4) loc.any.push("Sorry, the tail has opinions. I’ll keep it in check.");
         var foe = {
             robot: ["Robots. Arrows don’t poison metal, so I’ll aim for the joints."],
