@@ -40,6 +40,8 @@ jobs:
         run: node tests/test_loader_import.js
       - name: Wrap guard (tnWrap and the wrap-loop watchdog in nest-guard.js)
         run: node tests/test_wrap_guard.js
+      - name: Mod libraries test
+        run: node tests/test_mod_libraries_standalone.js
       - name: Linux patcher (smoke test, command line, GUI server, "TiTS is running")
         if: runner.os == 'Linux'
         run: |
