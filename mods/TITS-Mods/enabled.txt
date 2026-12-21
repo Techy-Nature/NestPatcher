@@ -176,3 +176,4 @@ TN_BethsSlaves_v3.3.js
 TN_QaillaRanged_v3.3.js
 TN_ExtraWeapons_v3.3.mod
 TN_ExtraWeapons_v3.3.js
+TN_ModSettingsSearch_v3.3.js
