@@ -1642,10 +1642,10 @@
             var tail = '<path d="M30 59c-4 2-7 3-6 5 4 0 7-2 8-4z"/>';
             return svg(two ? swordAt(-35, false) + swordAt(35, false) + '<path d="M29 4h6l-3 6h4l-7 10 2-7h-3z"/>' : swordAt(35, true) + '<g transform="rotate(35 32 32)">' + tail + "</g>");
         },
-        anno: function () { return svg('<path opacity="0.6" d="M22 20C14 24 10 34 12 44c1 8 4 14 8 18l8-4c-4-6-5-14-4-22 1-8 4-14 10-17-4-2-8-1-12 1z"/>' +
-            '<path opacity="0.6" d="M15 30c-2 6-2 14 1 22M19 27c-2 8-1 18 2 27" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
-            '<path d="M23 24L22 3l11 15z M31 18L38 1l4 21z"/>' +
-            '<path d="M30 18c10-2 16 4 17 10l7 5c1 2-1 4-4 4l-4 1c0 5-4 9-9 9v9H26l1-10c-6-4-8-12-6-19 2-6 5-8 9-9z"/>'); },
+        // Nest's ask: an A in a circle with Anubis-style canid ears on top.
+        anno: function () { return svg('<g transform="translate(3.2 3) scale(0.9)">' +
+            '<path fill-rule="evenodd" d="M15.0 28.4Q13.5 14.2 18.0 0.0Q23.6 9.6 29.2 19.2ZM17.0 22.9L19.9 13.4L23.4 18.7Z"/><path fill-rule="evenodd" d="M34.8 19.2Q40.4 9.6 46.0 0.0Q50.5 14.2 49.0 28.4ZM40.6 18.7L44.1 13.4L47.0 22.9Z"/><circle cx="32" cy="39" r="21" fill="none" stroke="currentColor" stroke-width="4"/><text x="32" y="49" text-anchor="middle" font-size="28" font-weight="700" font-family="sans-serif">A</text>' +
+            '</g>'); },
         // Nest's ask: a serrated shark tooth with its root.
         azra: function () { return svg('<path d="M32 4L30.2 5.2L30.3 6.2L28.4 7.4L28.5 8.4L26.7 9.6L26.8 10.7L25.0 11.9L25.1 12.9L23.3 14.2L23.4 15.2L21.7 16.4L21.8 17.5L20.1 18.8L20.3 19.8L18.6 21.1L18.7 22.2L17.1 23.5L17.3 24.6L15.7 25.9L15.8 27.0L14.3 28.3L14.4 29.5L12.9 30.8L13.1 31.9L11.6 33.3L11.8 34.4L10.3 35.8L10.5 36.9L9.0 38.3L9.3 39.5L7.8 40.9L8.0 42.0C18 44.5 46 44.5 56 42L55.7 39.9L54.7 39.5L54.5 37.3L53.5 36.9L53.2 34.8L52.2 34.4L51.9 32.3L50.9 31.9L50.6 29.8L49.6 29.5L49.2 27.4L48.2 27.0L47.8 24.9L46.7 24.6L46.3 22.5L45.3 22.2L44.8 20.2L43.7 19.8L43.2 17.8L42.2 17.5L41.6 15.5L40.6 15.2L40.0 13.2L38.9 12.9L38.3 11.0L37.2 10.7L36.6 8.7L35.5 8.4L34.9 6.5L33.7 6.2L33.1 4.3Z M8 44.5C18 47 46 47 56 44.5C56 50 51 55 44 55C38 55 35 52.5 32 52.5C29 52.5 26 55 20 55C13 55 8 50 8 44.5Z"/>'); },
         // Steph: a drawn bow with an arrow on the string.
