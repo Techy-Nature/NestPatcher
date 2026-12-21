@@ -1617,9 +1617,14 @@
     // Follower logos (Nest's designs). 64x64, drawn in the text colour.
     // ---------------------------------------------------------------------------
     function svg(body) { return '<svg viewBox="0 0 64 64" width="100%" height="100%" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' + body + "</svg>"; }
-    var BOT_HEAD = 'M18 18h26a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8z' +
-        'M20 31a4 4 0 1 0 8 0a4 4 0 1 0-8 0z M34 31a4 4 0 1 0 8 0a4 4 0 1 0-8 0z M24 40h14a2 2 0 0 1 0 4H24a2 2 0 0 1 0-4z';
-    var PLUS_BADGE = 'M49 38a12 12 0 1 0 0.01 0z M46 41h6v5h5v6h-5v5h-6v-5h-5v-6h5z';
+    // Nest's ask: the plus badge sits a little lower, and the head has a thin gap cut around it,
+    // so the whole plus shows instead of its top arm running into the head.
+    var PLUS_BADGE = 'M49 40a12 12 0 1 0 0.01 0z M46 43h6v5h5v6h-5v5h-6v-5h-5v-6h5z';
+    var EYES = 'M20 31a4 4 0 1 0 8 0a4 4 0 1 0-8 0z M34 31a4 4 0 1 0 8 0a4 4 0 1 0-8 0z';
+    var TIKA_HEAD = 'M18 18h26a8 8 0 0 1 8 8V38.33A14 14 0 0 0 35.14 50H18a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8z ' + EYES +
+        ' M24 40h12a2 2 0 0 1 0 4H24a2 2 0 0 1 0-4z';
+    var ZERO_HEAD = 'M24 18h26a8 8 0 0 1 8 8V41.28A14 14 0 0 0 35.14 50H24a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8z' +
+        ' M26 31a4 4 0 1 0 8 0a4 4 0 1 0-8 0z M40 31a4 4 0 1 0 8 0a4 4 0 1 0-8 0z M30 40h6a2 2 0 0 1 0 4H30a2 2 0 0 1 0-4z';
     function swordAt(angle, bolts) {
         return '<g transform="rotate(' + angle + ' 32 32)">' +
             '<path d="M29 9L32 2l3 7v31h-6z"/><rect x="21" y="40" width="22" height="4" rx="2"/>' +
@@ -1629,11 +1634,11 @@
     }
     var LOGOS = {
         tika: function () { return svg('<rect x="29" y="6" width="4" height="12" rx="2"/><circle cx="31" cy="6" r="4"/>' +
-            '<path fill-rule="evenodd" d="' + BOT_HEAD + '"/><path fill-rule="evenodd" d="' + PLUS_BADGE + '"/>'); },
+            '<path fill-rule="evenodd" d="' + TIKA_HEAD + '"/><path fill-rule="evenodd" d="' + PLUS_BADGE + '"/>'); },
         zeroplus: function () { return svg('<path d="M14 46C3 44 2 26 9 15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>' +
             '<circle cx="10" cy="11" r="6"/>' +
-            '<g transform="translate(6 0)"><rect x="29" y="6" width="4" height="12" rx="2"/><circle cx="31" cy="6" r="4"/>' +
-            '<path fill-rule="evenodd" d="' + BOT_HEAD + '"/></g><path fill-rule="evenodd" d="' + PLUS_BADGE + '"/>'); },
+            '<g transform="translate(6 0)"><rect x="29" y="6" width="4" height="12" rx="2"/><circle cx="31" cy="6" r="4"/></g>' +
+            '<path fill-rule="evenodd" d="' + ZERO_HEAD + '"/><path fill-rule="evenodd" d="' + PLUS_BADGE + '"/>'); },
         penny: function () { return svg('<rect x="10" y="16" width="46" height="10" rx="2"/><rect x="50" y="12" width="3" height="4"/><rect x="12" y="12" width="4" height="4"/>' +
             '<rect x="12" y="26" width="30" height="5"/><path d="M14 31h14l-4 17H10z"/>' +
             '<path d="M28 31q1 9 10 9v-9" fill="none" stroke="currentColor" stroke-width="3"/><rect x="31" y="31" width="2" height="5"/>' +
