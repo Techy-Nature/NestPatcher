@@ -177,3 +177,9 @@ TN_QaillaRanged_v3.3.js
 TN_ExtraWeapons_v3.3.mod
 TN_ExtraWeapons_v3.3.js
 TN_ModSettingsSearch_v3.3.js
+TN_Events_v3.3.mod
+TN_Events_v3.3.js
+TN_MenuKit_v3.3.js
+TN_Items_v3.3.js
+TN_BodyTF_v3.3.js
+TN_Mind_v3.3.js
