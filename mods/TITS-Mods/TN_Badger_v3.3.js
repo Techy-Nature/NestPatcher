@@ -640,11 +640,31 @@
         dbg("hooked the shop");
         return true;
     }
-    (function waitForShop(tries) {
-        if (hookShop()) return;
-        if (tries < 2400) setTimeout(function () { waitForShop(tries + 1); }, 500);
+    // Mod libraries: Jade's Specials button (TN_JadeCatalog with TN_Items and TN_Events) holds the
+    // item, under "Mammals". Without those libraries it goes in her Buy list the old way.
+    function stockOldWay() {
+        (function waitForShop(tries) {
+            if (hookShop()) return;
+            if (tries < 2400) setTimeout(function () { waitForShop(tries + 1); }, 500);
+        })(0);
+        setInterval(function () { if (window.showShop && !tnWrapped(window.showShop, "__tnBadger")) hookShop(); }, 5000);
+    }
+    (function waitForCatalog(tries) {
+        var cat = window.tnJadeCatalog;
+        if (cat && typeof cat.ready === "function" && cat.ready()) {
+            cat.add({
+                series: "Mammals", id: ITEM_CLASS, name: LONG,
+                tooltip: "Fur, claws and a striped badger muzzle, a few sticks at a time.",
+                priceLine: LONG + ": fur, claws and a striped badger muzzle, a few sticks at a time.",
+                visible: function () { return modOn(); },
+                stock: function () { var C = ensureItem() ? itemClass() : null; return C ? [C] : []; }
+            });
+            dbg("listed under Jade's Specials");
+            return;
+        }
+        if (tries < 40) setTimeout(function () { waitForCatalog(tries + 1); }, 250);
+        else stockOldWay();
     })(0);
-    setInterval(function () { if (window.showShop && !tnWrapped(window.showShop, "__tnBadger")) hookShop(); }, 5000);
 
     // ---------------------------------------------------------------------------
     // Badger Fury (needs TN_CombatHooks.mod)

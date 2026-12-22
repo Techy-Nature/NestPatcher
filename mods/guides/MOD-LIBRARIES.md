@@ -124,6 +124,17 @@ var C = tnItems.defineConsumable({ className: "TnMyPill", shortName: "MyPill", l
 
 **Flags:** none. **Hooks:** `vendorMenu`, `shopList` via tnEvents.
 
+### Jade's Specials (`TN_JadeCatalog_v3.3.js`, `window.tnJadeCatalog`)
+
+Sets up Jade's catalog once for every mod that sells at her shop on Tavros: one **Specials** button
+next to Buy, then the series (Mammals, Birds, Dragons, Extra limbs), then the items in that series
+by name, then a small shop with that one item. A mod lists an item with
+`tnJadeCatalog.add({series, id, name, stock() -> [class], tooltip, priceLine, visible()})`.
+Badger Jerky, Chocolate Bear Cake, Moonseed, Ember Seed, Storm Seed, Gryphonix, Draconilum,
+Quadrarm and the three Quad pops use it. Each of those mods waits up to 10 seconds for it and,
+if it never answers (TN_JadeCatalog, TN_Items or TN_Events missing), puts its item back in Jade's
+Buy list the old way. The items themselves, their effects and their save names are unchanged.
+
 ## TN_BodyTF (`TN_BodyTF_v3.3.js`, `window.tnBodyTF`)
 
 **Purpose:** move the body toward a target a few parts at a time, through the game's own

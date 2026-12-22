@@ -24,6 +24,8 @@
  * the game calls you a "phoenix"; with Stormborn, a "thunderbird".
  *
  * Both are sold in Jade's shop on Tavros; Ember Seed is also sold by Dr. Lessau on Uveto.
+ * Mod libraries (Modv3.3): at Jade they sit under her Specials button (TN_JadeCatalog, with
+ * TN_Items and TN_Events), series "Birds". Without those libraries they go in her Buy list.
  *
  * Requirements:
  *   - The items, perks and cold immunity work with NO other changes.
@@ -762,6 +764,36 @@
   // -------------------------------------------------------------------------
   // Shop hook: add the seeds to Jade's stock
   // -------------------------------------------------------------------------
+  // Jade's Specials button (TN_JadeCatalog). Until it answers, Jade's Buy list keeps the seeds.
+  var jadeByCatalog = false;
+  function listAtJade(itemClasses) {
+    var lines = {
+      EmberSeed: "Phoenix feathers and ember markings, with the Pyre Veins perk.",
+      StormSeed: "Thunderbird feathers and storm markings, with the Stormborn perk."
+    };
+    (function waitForCatalog(tries) {
+      var cat = window.tnJadeCatalog;
+      if (cat && typeof cat.ready === "function" && cat.ready()) {
+        itemClasses.forEach(function (C) {
+          var id = C.getClassName();
+          if ((CONFIG.sellers[id] || []).indexOf("Jade") === -1) return;
+          var name = id === "EmberSeed" ? "Ember Seed" : id === "StormSeed" ? "Storm Seed" : id;
+          cat.add({
+            series: "Birds", id: id, name: name,
+            tooltip: lines[id] || "",
+            priceLine: name + (lines[id] ? ": " + lines[id].charAt(0).toLowerCase() + lines[id].slice(1) : ""),
+            visible: function () { return enabled(); },
+            stock: function () { return [C]; }
+          });
+        });
+        jadeByCatalog = true;
+        log("listed under Jade's Specials");
+        return;
+      }
+      if (tries < 40) setTimeout(function () { waitForCatalog(tries + 1); }, 250);
+    })(0);
+  }
+
   function hookShop(itemClasses) {
     if (typeof window.showShop !== "function" || window.showShop._tnPT) return !!window.showShop;
     var origShow = window.showShop;
@@ -772,6 +804,7 @@
         if (name && enabled() && Array.isArray(opts.items)) {
           itemClasses.forEach(function (C) {
             var who = CONFIG.sellers[C.getClassName()] || [];
+            if (name === "Jade" && jadeByCatalog) return; // Jade's Specials button holds them
             if (who.indexOf(name) !== -1 && opts.items.indexOf(C) === -1) opts.items.push(C);
           });
         }
@@ -912,6 +945,7 @@
           var items = registerItems(Reg);
           hookCreature(Reg);
           hookShop(items);
+          listAtJade(items);
           coreDone = true;
           log("items, perks and shop hook ready");
         }

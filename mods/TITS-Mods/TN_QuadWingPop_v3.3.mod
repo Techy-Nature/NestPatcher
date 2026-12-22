@@ -24,6 +24,9 @@
 # the item just won't appear.
 # In-game author: Techy-Nest.
 
+# Mod libraries (Modv3.3): with TN_JadeCatalog, Jade lists it under her Specials button
+# (series "Extra limbs") instead of her Buy list.
+
 Add Javascript:
 (function(){
   "use strict";
@@ -190,7 +193,24 @@ Add Javascript:
     Object.keys(orig).forEach(function(key){ try{ wrapped[key]=orig[key]; }catch(e){} });
     window.showShop=wrapped;
   }
-  wrapShop(0);
+  // Mod libraries (Modv3.3): Jade's Specials button (TN_JadeCatalog with TN_Items and TN_Events)
+  // holds the item, under "Extra limbs". Without those libraries it goes in her Buy list the old way.
+  function listAtJade(tries){
+    var cat=window.tnJadeCatalog;
+    if(cat && typeof cat.ready==="function" && cat.ready()){
+      cat.add({
+        series:"Extra limbs", id:CLASS_NAME, name:"Quad-Wing Pop",
+        tooltip:"Four feathered wings, every time.",
+        priceLine:"Quad-Wing Pop: four feathered wings, every time.",
+        visible:function(){ return modOn(); },
+        stock:function(){ return window.TnQuadWingPop ? [window.TnQuadWingPop] : []; }
+      });
+      return;
+    }
+    if(tries<40) setTimeout(function(){ listAtJade(tries+1); },250);
+    else wrapShop(0);
+  }
+  listAtJade(0);
 
   // ---- Mod Menu entry
   function register(tries){

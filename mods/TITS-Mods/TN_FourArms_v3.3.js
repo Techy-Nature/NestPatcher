@@ -249,11 +249,31 @@
         dbg("hooked the shop");
         return true;
     }
-    (function waitForShop(tries) {
-        if (hookShop()) return;
-        if (tries < 2400) setTimeout(function () { waitForShop(tries + 1); }, 500);
+    // Mod libraries: Jade's Specials button (TN_JadeCatalog with TN_Items and TN_Events) holds the
+    // item, under "Extra limbs". Without those libraries it goes in her Buy list the old way.
+    function stockOldWay() {
+        (function waitForShop(tries) {
+            if (hookShop()) return;
+            if (tries < 2400) setTimeout(function () { waitForShop(tries + 1); }, 500);
+        })(0);
+        setInterval(function () { if (window.showShop && !tnWrapped(window.showShop, "__tnFourArms")) hookShop(); }, 5000);
+    }
+    (function waitForCatalog(tries) {
+        var cat = window.tnJadeCatalog;
+        if (cat && typeof cat.ready === "function" && cat.ready()) {
+            cat.add({
+                series: "Extra limbs", id: ITEM_CLASS, name: LONG,
+                tooltip: "Buds first, then a second pair of arms.",
+                priceLine: LONG + ": buds first, then a second pair of arms.",
+                visible: function () { return modOn(); },
+                stock: function () { var C = ensureItem() ? itemClass() : null; return C ? [C] : []; }
+            });
+            dbg("listed under Jade's Specials");
+            return;
+        }
+        if (tries < 40) setTimeout(function () { waitForCatalog(tries + 1); }, 250);
+        else stockOldWay();
     })(0);
-    setInterval(function () { if (window.showShop && !tnWrapped(window.showShop, "__tnFourArms")) hookShop(); }, 5000);
 
     // ---------------------------------------------------------------------------
     // Roravan: a four-armed bear reads as a roravan (Bhakar's race on Tavros)
