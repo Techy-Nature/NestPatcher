@@ -44,7 +44,7 @@
     }
 
     /* ---------- device settings ---------- */
-    var settings = { icon: true, loss: 2, voices: "normal", flash: "normal", lost: "normal", dark: DARK_DEFAULT, slow: true, naming: "coin" };
+    var settings = { icon: true, loss: 2, voices: "normal", flash: "normal", lost: "normal", dark: DARK_DEFAULT, slow: true, naming: "callout", row: true };
     (function () { var s = P(function () { return JSON.parse(localStorage.getItem(LS) || "{}"); }, {}); for (var k in s) if (s.hasOwnProperty(k)) settings[k] = s[k]; })();
     function saveSettings() { P(function () { localStorage.setItem(LS, JSON.stringify(settings)); }); }
     function rate(kind) { var v = settings[kind]; return v === "off" ? 0 : v === "rare" ? 0.35 : 1; }
@@ -212,11 +212,16 @@
         var usedRoles = s.hm.map(function (h) { return h.role; });
         var free = ROLES.filter(function (r) { return usedRoles.indexOf(r) < 0; });
         var role = first ? pick(["Protector", "Coping Manager"]) : pick(free.length ? free : ROLES);
-        var named = settings.naming === "first" ? first : chance(50);
+        // Default ("callout"): only the first headmate's name is left to chance, since Steele meets them after they've
+        // already fronted. Later ones Steele knows how to call out: ask their own name, or name them together.
+        // "first": the first arrives named, Steele names every later one.
+        var mode = settings.naming === "first" ? "first" : "callout";
+        var named = mode === "first" ? first : (first ? chance(50) : false);
+        var own = !first && mode === "callout" ? freshName(sex) : null;
         var trig3 = chance(50) ? { t: "place", v: pick(PLACE_KEYS) } : { t: "person", v: pick(crewOnBoard().length ? crewOnBoard() : ["ANNO", "PENNY", "KIRO", "SYRI"]) };
         var h = {
             id: "h" + (s.hm.length + 1) + "_" + Math.floor(Math.random() * 1e6),
-            sex: sex, name: named ? freshName(sex) : null, came: named, sug: named ? [] : [freshName(sex), freshName(sex), freshName(sex)],
+            sex: sex, name: named ? freshName(sex) : null, came: named, sug: named ? [] : [freshName(sex), freshName(sex), freshName(sex)], own: own,
             role: role, color: ROLE_COLOR[role] || "#7ed957",
             fun: pick((T().fun || ["Stargazing from the viewport."])),
             food: pick(FOODS)[0], cloth: pick(CLOTHES)[0], third: trig3,
@@ -281,7 +286,25 @@
     }
 
     /* ---------- status icon ---------- */
+    // The INSANITY row under TAINT in the left stat panel (the .mod calls this from the panel's render).
+    var rowShown = null, rowTimer = null;
+    window.tnInsanityRow = function (R, Bar) {
+        try {
+            if (!settings.row || !modOn() || !inGame() || !R || !Bar) return null;
+            var v = ins(); rowShown = Math.round(v);
+            return R.createElement(Bar, { key: "tnInsanity", statName: "INSANITY", statTitle: "Insanity", smallBar: true, highBad: true,
+                barMinValue: 0, barMaxValue: 100, barValue: v, canToggleAltText: true });
+        } catch (e) { return null; }
+    };
+    function refreshRow() {
+        if (!settings.row || rowTimer) return;
+        var v = P(function () { return Math.round(ins()); }, null);
+        if (v === rowShown) return;
+        rowShown = v;
+        rowTimer = setTimeout(function () { rowTimer = null; P(function () { window.ui.render(); }); }, 0);
+    }
     function updateIcon() {
+        refreshRow();
         if (!inGame()) return;
         var v = Math.round(ins()), has = P(function () { return pc.hasStatusEffect("Insanity"); }, false);
         if (!settings.icon || !modOn() || v <= 0) { if (has) P(function () { pc.removeStatusEffect("Insanity"); }); return; }
@@ -813,13 +836,15 @@
         var Tx = T();
         screen();
         if (h.name) { h.known.name = true; save(); out("<i>What’s your name?</i>\n\n" + voice(fill(Tx.nameHave, { name: h.name }), h.color, h.name)); nextBtn(function () { talkTo(h.id); }); return; }
-        out("<i>What’s your name?</i>\n\n" + Tx.nameNone + voice(Tx.nameNoneVoice, h.color));
+        if (h.own) out("<i>What’s your name?</i>\n\n" + (Tx.nameCallOut || Tx.nameNone) + voice(Tx.nameCallOutVoice || Tx.nameNoneVoice, h.color));
+        else out("<i>What’s your name?</i>\n\n" + Tx.nameNone + voice(Tx.nameNoneVoice, h.color));
         P(function () { window.clearMenu(); });
         (h.sug || []).slice(0, 3).forEach(function (n, i) {
             P(function () { window.addButton(i, n, function () { h.name = n; h.known.name = true; save(); screen(); out(voice(fill(Tx.nameChosen, { name: n }), h.color, n)); nextBtn(function () { talkTo(h.id); }); }, n, "Suggest the name " + n + "."); });
         });
         P(function () { window.addButton(3, "Others", function () { h.sug = [freshName(h.sex), freshName(h.sex), freshName(h.sex)]; save(); askName(h); }, "Other Names", "Think of some other names together."); });
         P(function () { window.addButton(4, "Wait", function () { screen(); out(voice(Tx.nameWait, h.color)); nextBtn(function () { talkTo(h.id); }); }, "Wait", "No rush."); });
+        if (h.own) P(function () { window.addButton(5, "Their Name", function () { h.name = h.own; h.known.name = true; save(); screen(); out(voice(fill(Tx.nameOwn || Tx.nameHave, { name: h.name }), h.color, h.name)); nextBtn(function () { talkTo(h.id); }); }, "Their Own Name", "Ask if they already have a name of their own."); });
         P(function () { window.addButton(14, "Back", function () { talkTo(h.id); }); });
     }
     function frontReq() {
@@ -949,12 +974,13 @@
         } else L.push("Load a save to see Steele’s insanity.");
         if (MK) {
             L.push({ mk: MK.heading("Settings (this device)") });
+            L.push({ mk: MK.check("row", settings.row !== false, "<b>Stat panel row</b>", "Show INSANITY with a bar under TAINT on the left.") });
             L.push({ mk: MK.check("icon", !!settings.icon, "<b>Status icon</b>", "Show the Insanity status with its number.") });
             L.push({ mk: MK.choose("loss", "<b>Lost fight</b>", [["1", "+1"], ["2", "+2"], ["3", "+3"]], String(settings.loss), "Losing the Phoenix is always +5.") });
             L.push({ mk: MK.choose("voices", "<b>Dark PTSD Brain</b>", [["normal", "Normal"], ["rare", "Rare"], ["off", "Off"]], settings.voices) });
             L.push({ mk: MK.choose("flash", "<b>Flashbacks</b>", [["normal", "Normal"], ["rare", "Rare"], ["off", "Off"]], settings.flash) });
             L.push({ mk: MK.choose("lost", "<b>Lost time</b>", [["normal", "Normal"], ["rare", "Rare"]], settings.lost) });
-            L.push({ mk: MK.choose("naming", "<b>Headmate names</b>", [["coin", "Coin flip: half come named"], ["first", "First comes named, you name the rest"]], settings.naming || "coin") });
+            L.push({ mk: MK.choose("naming", "<b>Headmate names</b>", [["callout", "First by chance, call out the rest"], ["first", "First comes named, you name the rest"]], settings.naming === "first" ? "first" : "callout", "Default: the first headmate has a name only half the time. Later ones you can ask for their own name or name together.") });
             L.push({ mk: MK.check("slow", !!settings.slow, "<b>Depression slows steps</b>", "4 to 5 extra minutes per step from 70.") });
             L.push({ mk: MK.choose("dark", "<b>Dark PTSD Brain colour</b>", DARK_CHOICES, settings.dark) });
             if (inGame() && S().hm.length) {
@@ -969,7 +995,7 @@
         var MK = window.tnMenuKit; if (!MK || typeof MK.bind !== "function") return;
         MK.bind(root, function (key, v) {
             if (/^hm\d+$/.test(key)) { var s = S(), h = s && s.hm[Number(key.slice(2))]; if (h) { h.color = v; save(); } }
-            else if (key === "icon" || key === "slow") { settings[key] = !!v; saveSettings(); updateIcon(); }
+            else if (key === "icon" || key === "slow" || key === "row") { settings[key] = !!v; saveSettings(); updateIcon(); if (key === "row") P(function () { window.ui.render(); }); }
             else { settings[key] = key === "loss" ? Number(v) : v; saveSettings(); }
             MK.redraw(root, pageHtml(), function (r) { pageBind(r, mod); });
         });
@@ -1003,7 +1029,7 @@
         _test: { step: step, onSleep: onSleep, onFood: onFood, onTime: onTime, onCombatStart: onCombatStart, onCombatLoss: onCombatLoss,
             onCombatWin: onCombatWin, onButton: onButton, onWakeEarly: onWakeEarly, lostEpisode: lostEpisode, badEnd: badEnd,
             mitchMenu: mitchMenu, session: session, darkLine: darkLine, crewNotice: crewNotice, planetHere: planetHere, unlocked: unlocked,
-            voice: voice, pageHtml: pageHtml, hookGlobals: hookGlobals, askCrew: askCrew, sceneParalysis: sceneParalysis, checks: checks }
+            voice: voice, pageHtml: pageHtml, hookGlobals: hookGlobals, askCrew: askCrew, sceneParalysis: sceneParalysis, checks: checks, askName: askName }
     };
 
     var tries = 0, regDone = false;

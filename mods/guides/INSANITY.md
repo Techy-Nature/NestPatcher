@@ -79,9 +79,12 @@ have ten. **The eleventh time is a bad end.**
 
 ## Headmates and Plurapack
 
-The first headmate is the opposite sex of Steele (random for herms and the sexless). Half of them
-arrive with a name; the other half ask Steele to pick one (or, with the **Headmate names** setting,
-only the first arrives named). Names come from Neston's lists in `TN_InsanityNames_v3.3.js`.
+The first headmate is the opposite sex of Steele (random for herms and the sexless). Steele only
+meets them after they've already fronted, so whether they have a name is chance: half do, the
+other half ask Steele to pick one. From the second on, Steele knows what to look for and can call
+them out: **Their Name** gets the name they already have, or Steele picks one with them. (The
+**Headmate names** setting can switch to: the first arrives named, Steele names every later one.)
+Names come from Neston's lists in `TN_InsanityNames_v3.3.js`.
 
 Each headmate has one role:
 
@@ -129,13 +132,15 @@ taught them), and finally moves back to Terra as the nursery becomes an office.
 
 Options > **TN Mod Settings > Insanity & Plurapack**:
 
+- **Stat panel row** (on by default): an **INSANITY** row with a bar and number right under
+  **TAINT** on the left panel. Tap it to see the number out of 100.
 - **Status icon** shows the meter as a status with its number.
 - **Lost fight**: +1, +2 or +3.
 - **Dark PTSD Brain**, **Flashbacks**: Normal, Rare or Off.
 - **Lost time**: Normal or Rare.
 - **Depression slows steps**.
-- **Headmate names**: Coin flip (half arrive named, the rest ask Steele) or First comes named,
-  you name the rest.
+- **Headmate names**: First by chance, call out the rest (default), or First comes named, you name
+  the rest.
 - **Dark PTSD Brain colour**: grey, dark grey or black.
 - **Headmate colours** for each headmate in this save.
 - Testing buttons (+10, -10, Set 0, Form Headmate, Paralysis Next Wake, Lost Time Next Sleep,
