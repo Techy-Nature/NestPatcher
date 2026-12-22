@@ -1214,8 +1214,15 @@ Add JS:
     var sbLove = steeleBody(g);
     if (sbLove) t = p(t, sbLove);
     t = p(t,
+      body === "taur"
+        ? "For a long moment you just stay there, buried in her, while she gets used to the stretch. You feel her palms wander up the underside of your barrel, petting and stroking, and her legs squeeze your flanks in slow, happy pulses. " + say("Don’t move yet,") + " she calls up to you. " + say("I just want to feel it.")
+        : "For a long moment neither of you moves. Shelly cups your face in both hands and just looks at you, " + (bunny() ? "her ears trembling" : "her eyes shining") + ", and then she kisses you, slow and deep, her walls fluttering around you with every little hitch of her breath. " + say("Hi,") + " she whispers against your lips, and giggles at herself.",
+      "When you do start to move, you draw back almost all the way, so slowly that she whines, and then sink back in just as slowly. She gasps every time you bottom out. You do it again, and again, never hurrying, until she’s rocking up to meet you and her nails are digging into " + (body === "taur" ? "your flanks" : body === "naga" ? "your scales" : "your back") + "."
+    );
+    t = p(t,
       "You find a slow, rolling rhythm together. She kisses you between thrusts, nips your lip, and whispers encouragement until her breath hitches and she clenches around you, cumming with a muffled cry against your neck." + (g.herm ? " Her fingers keep working your [pc.vagina] the whole time, and you cum in both places at once." : "") + " You follow her over soon after" + (g.knot ? ". Your [pc.knot] finally pushes in at the last moment, tying the two of you together intimately as you spill deep inside her." : ", spilling deep inside her.") + " " + pillLine()
     );
+    t = p(t, "Neither of you wants to let go just yet. You stay joined, catching your breath, while little aftershocks run through her and squeeze you one more time. " + (body === "taur" ? "She strokes your belly from underneath and hums happily to herself." : "She peppers your face with lazy kisses, laughing breathlessly between them.") + " " + say("I could get used to this,") + " she murmurs.");
     if (g.tailCock && g.cock) t = p(t, "Your [pc.tailCock] isn’t content to stay out of it. It snakes up between you, and Shelly squeaks as it nudges at her. She bites her lip, looks at you, and nods. With a little patience you work it in alongside your [pc.cock], stretching her wonderfully full while she claws at your back.");
     if (g.tailCock && !g.cock) t = p(t, "Shelly takes hold of your [pc.tailCock] in both hands, guides it in herself, and sighs as it squirms deeper, finding every spot that makes her toes curl.");
     if (g.tailCunt) t = p(t, "Your [pc.tailCunt] curls around Shelly’s thigh, hungry and wet. She laughs, catches it, and slides two fingers into it as you move together, pumping in time with your thrusts until you’re both shaking.");
@@ -1235,6 +1242,7 @@ Add JS:
     } else {
       t = "Shelly pushes you flat onto her bunk with surprising strength and swings a leg over your hips. " + say("My turn to drive,") + " she announces. She sinks down onto your [pc.cock] with a long, satisfied groan, then plants her hands on your chest and starts to ride. Without the old weight of eggs, she’s light and bouncy and clearly delighted by it, rising almost all the way off you before dropping back down.";
     }
+    t = p(t, "She takes her time finding her rhythm. At first it’s just slow circles of her hips, grinding you as deep as you’ll go and watching your face to see what you like. Then she lifts up, slowly, until only the tip of your [pc.cock] is left inside her, holds herself there just long enough to make you squirm, and sinks back down with a satisfied little hum. " + say("I like being in charge,") + " she decides.");
     var details = [];
     details.push(bunny() ? "Her ears bob with every bounce, and she catches you staring and wiggles them on purpose." : "She tosses her hair back and laughs, enjoying " + (first ? "her newfound lightness and freedom to move." : "how light and free her body feels now."));
     if (cureKind() === "lash") details.push("Every time she comes down she shudders. She’s so sensitive now that she has to stop and catch her breath twice, laughing at herself, before she can keep going.");
@@ -1242,9 +1250,13 @@ Add JS:
     t = p(t, details.join(" "));
     var sbRide = steeleBody(g, "ride");
     if (sbRide) t = p(t, sbRide);
+    t = p(t, body === "taur"
+      ? "You twist around as far as you can to watch her. She’s flushed all the way down to her chest, her breasts bouncing with every stroke, and when she sees you looking she grabs one and squeezes it, putting on a show just for you. Her pace picks up, the slap of her thighs against your hindquarters getting louder and faster."
+      : "You reach up and fill your hands with her: her hips, her waist, her breasts, bouncing with every stroke. She leans into your touch and covers your hands with her own, pressing them harder against her. Her pace picks up, the slap of skin on skin getting louder and faster, and her moans climb right along with it.");
     t = p(t,
       "She rides you until her thighs shake, then grinds down hard and cums, squeezing you so tightly that you let go at the same moment." + (g.knot ? " She sinks down onto your [pc.knot] as you cum, gasping as it locks her in place on top of you." : "") + (g.herm ? " Your [pc.vagina] clenches as you cum in both places." : "") + " " + pillLine()
     );
+    t = p(t, "For a few long seconds she stays upright, head thrown back, trembling all over and squeezing you in slow pulses as if she wants to wring out every last drop. Then she opens her eyes, looks down at you, and breaks into a dazed, delighted grin.");
     if (g.tailCock && g.cock) t = p(t, "While she rides your [pc.cock], your [pc.tailCock] slides around behind her and teases her " + (bunny() ? "tailhole" : "ass") + " until she begs you to push in.");
     if (g.tailCock && !g.cock) t = p(t, "Shelly sits back against your hips and pulls your [pc.tailCock] forward between her thighs, sinking down onto it and riding it while you watch.");
     if (g.tailCunt) t = p(t, "Your [pc.tailCunt] snakes up her back and latches onto her " + (bunny() ? "fluffy tail" : "shoulder") + ", then slides down to suckle at her fingers. She lets it milk two of her fingers the whole time she rides.");
@@ -1260,6 +1272,7 @@ Add JS:
     if (body === "taur") t = "Shelly sits at the edge of the bunk, and you lower your forequarters, folding your front legs so your face is level with her lap. She drapes her legs over your shoulders and holds on tightly.";
     else if (body === "naga") t = "You coil low on the deck and lift Shelly on a loop of your tail until she’s sitting at mouth height, supported and spread, with your tongue free to do its work." + (longTongue() ? " She learns exactly how deep a tongue like yours can reach, and it’s a lesson she won’t soon forget." : "");
     else t = "You kneel at the edge of Shelly’s bunk and pull her hips to the edge. She props herself up on her elbows to watch you, already blushing.";
+    t = p(t, "You don’t go straight for it. You kiss the inside of one knee, then the other, and work your way up her thighs one slow kiss at a time, until she’s squirming and trying to tug you higher. " + say("You’re doing that on purpose,") + " she accuses. You are. You blow a soft breath over her folds, and she whimpers.");
     t = p(t,
       byCure({
         pink: "She’s as sweet as ever: honeyed, candy-sweet slickness that coats your tongue. You can’t stop. She giggles. " + say("I kept that part for you, you know."),
@@ -1267,8 +1280,11 @@ Add JS:
         blue: "She tastes like a woman, simple and clean, and she squirms more than she used to, sensitive in new places.",
         lash: "The candy sweetness has faded to a faint, warm musk. She seems almost shy about it until you show her how much you enjoy it, and then she’s squirming and gasping at every lap of your tongue, far more sensitive than she ever was before."
       }),
+      "You take your time learning her all over again. Long, flat strokes from bottom to top, then little flicks around her clit, then your lips closing over it to suck, gently, while she " + (bunny() ? "grabs at her own ears" : "clutches the sheets") + " and babbles nonsense. Every time she gets too loud, you slow down, and every time you slow down, she begs.",
+      "When she’s soaked and shaking, you slide " + (longTongue() ? "your long tongue deep inside her, curling it against all the spots fingers could never reach," : "two fingers into her and curl them up against that soft, spongy spot,") + " and keep your mouth on her clit. Shelly’s back arches clean off the bunk. " + say("Right there! Don’t you dare stop, [pc.name]!"),
       "You lick and suck until she’s tugging at your " + (body === "biped" ? "hair" : "[pc.hair]") + ", thighs clamping around your head, and she cums with a wail that would have embarrassed her back at the bar." + (cureKind() === "lash" ? " She cums twice, the second time almost right after the first, and has to push your head away, laughing and twitching." : "")
     );
+    t = p(t, "Afterward she tugs you up beside her and kisses you, tasting herself on your lips without a hint of shyness. " + say("Mmm. You’re good at that,") + " she murmurs, still a little out of breath. " + say("Really, really good at that."));
     if (g.tailCock) t = p(t, "While you eat her out, your [pc.tailCock] curls up to her lips. Shelly takes it into her mouth gratefully and sucks it in time with your tongue.");
     if (g.tailCunt) t = p(t, "Your [pc.tailCunt] slides up between her breasts, and she plays with it absently, rubbing its lips, sucking on it and dipping her fingers inside, while you work on her.");
     finishSex(t + firstClosing(first), !(g.tailCock || g.tailCunt));
@@ -1279,21 +1295,48 @@ Add JS:
     sexScene();
     var g = gear(), body = bodyType(), t;
     if (body === "taur") {
-      t = "Shelly crawls under your barrel and sits on the deck beneath you. You can’t see her, only feel her hands on your flanks and her mouth on your " + (g.herm ? "[pc.cock], then your [pc.vagina], back and forth" : g.cock ? "[pc.cock]" : g.vag ? "[pc.vagina]" : "[pc.tailCock]") + ". Not seeing makes it intensely good, because you can’t predict where she’ll touch next.";
+      t = "Shelly crawls under your barrel and sits on the deck beneath you. You can’t see her, only feel her hands on your flanks and her mouth on your " + (g.herm ? "[pc.cock], then your [pc.vagina], back and forth" : g.cock ? "[pc.cock]" : g.vag ? "[pc.vagina]" : g.tailCock ? "[pc.tailCock]" : "tail") + ". Not seeing makes it intensely good, because you can’t predict where she’ll touch next.";
     } else if (body === "naga") {
-      t = "You rise up tall on your coils, and Shelly kneels in the curve of your tail, cradled by it, as she works on your " + (g.herm ? "[pc.cock] and the slit beneath it" : g.cock ? "[pc.cock]" : g.vag ? "slit" : "[pc.tailCock]") + ". Your tail tightens around her as you get close.";
+      t = "You rise up tall on your coils, and Shelly kneels in the curve of your tail, cradled by it, as she works on your " + (g.herm ? "[pc.cock] and the slit beneath it" : g.cock ? "[pc.cock]" : g.vag ? "slit" : g.tailCock ? "[pc.tailCock]" : "tail") + ". Your tail tightens around her as you get close.";
     } else {
       t = "Shelly kneels in front of you and looks up with an eager little smile.";
     }
+    t = p(t, body === "taur"
+      ? "She starts slow, running her palms along the insides of your hind legs and kissing her way upward, so slowly that you find yourself shifting your weight and pushing back toward her. You hear her giggle somewhere beneath you."
+      : body === "naga"
+        ? "She starts slow, kissing her way down the smooth scales of your lower belly, nuzzling and nibbling and taking her sweet time, until your coils are twitching restlessly around her."
+        : "She starts slow, kissing the insides of your [pc.thighs] and working inward one teasing peck at a time, grinning up at you every time you twitch.");
     if (g.herm) {
-      t = p(t, "She licks and kisses your thighs, then zeroes in on your [pc.cock], licking it like a lollipop and bobbing up and down on it while she slowly fingers your [pc.vagina]. She gradually picks up speed until you groan into her hair, grasping her head and begging her not to stop. She doesn’t. In fact she speeds up at your moans, and you cum in both places. She swallows your load while her hand is showered with gooey girlcum, then cleans your [pc.cock] dutifully and licks her hand clean as you watch.");
+      t = p(t,
+        "Then she zeroes in on your [pc.cock], licking it like a lollipop from base to tip and back again. Her fingers find your [pc.vagina] at the same time, stroking your lips, then slipping slowly inside.",
+        "She takes your [pc.cock] into her mouth and bobs up and down on it while she fingers you, slow and steady, matching the two rhythms until you can’t tell which one is making you shake. " + (cureKind() === "pink" ? "Her sweet scent fills your nose." : bunny() ? "Her ears flop forward over her face, and she blows them out of the way with a huff." : "She glances up at you, eyes sparkling."),
+        "She gradually picks up speed until you groan into " + (body === "taur" ? "the cabin air" : "her hair") + ", " + (body === "taur" ? "" : "grasping her head and ") + "begging her not to stop. She doesn’t. In fact she speeds up at your moans, curling her fingers inside you and sucking harder, until you can feel it building in both places at once.",
+        "You cum in both places. She swallows your load while her hand is showered with gooey girlcum, then cleans your [pc.cock] dutifully and licks her hand clean as you watch."
+      );
     } else if (g.cock) {
-      t = p(t, "She wraps her hand around your [pc.cock], licks a slow stripe up its length, then takes you into her mouth, bobbing and humming until you can’t hold back a groan, and you cum." + (g.knot ? " She wraps both hands around your [pc.knot] and squeezes as you cum, milking every drop." : "") + (cureKind() === "pink" ? " She swallows and licks her lips. " + say("Hmm. Fair trade for all the candy, I think.") : ""));
+      t = p(t,
+        "Then she wraps her hand around your [pc.cock] and licks a slow stripe up its length, from base to tip, watching your face the whole way. She does it again on the other side, then swirls her tongue around your [pc.cockHead] until you’re leaking for her.",
+        "She takes you into her mouth an inch at a time, humming happily, and starts to bob. Her hand works whatever she can’t fit, twisting gently on every upstroke. " + (bunny() ? "Her ears flop forward with every bob, and she keeps blowing them out of her face." : "She keeps glancing up at you, eyes sparkling, very pleased with herself."),
+        "Every time you moan, she does it a little faster. Every time you twitch, she does it a little deeper. Before long she’s found a rhythm that has your " + (body === "taur" ? "hind legs" : body === "naga" ? "coils" : "[pc.legs]") + " trembling, and she isn’t letting up.",
+        "You can’t hold back a groan, and you cum." + (g.knot ? " She wraps both hands around your [pc.knot] and squeezes as you cum, milking every drop." : "") + " She keeps you in her mouth through every pulse, swallowing it all." + (cureKind() === "pink" ? " She licks her lips afterward. " + say("Hmm. Fair trade for all the candy, I think.") : "")
+      );
     } else if (g.vag) {
-      t = p(t, "She nuzzles between your [pc.legs] and laps at your [pc.vagina], slow and thorough, until you’re grinding against her face, squealing, and finally cum.");
+      t = p(t,
+        "Then she nuzzles between your [pc.legs] and gives your [pc.vagina] one long, slow lick, bottom to top. You shiver. She does it again.",
+        "She laps at you slow and thorough, tracing every fold, circling your [pc.clit] with the tip of her tongue and then backing away just before it’s enough. " + (bunny() ? "Her ears tickle your skin every time she moves her head." : "She hums against you, and you feel it all the way up your spine."),
+        "When you start to rock against her face, she holds onto your " + (body === "taur" ? "hind legs" : body === "naga" ? "coils" : "hips") + " and lets you, closing her lips around your [pc.clit] and sucking in time with your movements.",
+        "You grind against her face, squealing, until you finally cum, and she keeps lapping at you, gentle and greedy, until the last shudder has passed."
+      );
+    } else {
+      t = p(t,
+        "There’s nothing between your legs for her, but that doesn’t slow her down for a second. She just turns her attention to the rest of you, and to your tail, which is already curling eagerly toward her.",
+        "She kisses and nibbles her way along it, from where it meets your body all the way to its tip, then back again, until it’s twitching in her hands.",
+        "By the time she’s done teasing, your tail is slick and aching, and she finally gives it what it wants."
+      );
     }
     if (g.tailCock) t = p(t, g.cock ? "She alternates between your [pc.cock] and your [pc.tailCock], giggling about having “a snack in each hand.”" : "Your [pc.tailCock] snakes around to her, and Shelly takes it in both hands like a prize, sucking and stroking until it floods her mouth.");
-    if (g.tailCunt) t = p(t, "Shelly cradles your [pc.tailCunt] in her lap and kisses it, then eats it out as eagerly as she would " + (g.vag ? "your [pc.vagina]" : "anything") + ", until it clenches and drips all over her hands.");
+    if (g.tailCunt) t = p(t, "Shelly cradles the [pc.tailCunt] at the tip of your tail in her lap and kisses it, then eats it out as eagerly as she would " + (g.vag ? "your [pc.vagina]" : "anything") + ", until it clenches and drips all over her hands.");
+    t = p(t, (body === "taur" ? "Afterward she crawls out from under your barrel" : "Afterward she sits back on her heels") + ", wipes her mouth with the back of her hand, and grins up at you, very pleased with herself. " + say("Good?") + " she asks, though she can obviously tell.");
     finishSex(t + firstClosing(first));
   }
 
@@ -1302,24 +1345,52 @@ Add JS:
     sexScene();
     var g = gear(), body = bodyType(), t;
     if (!g.vag) {
-      t = "Your [pc.tailCunt] slides down between Shelly’s thighs and presses its lips against hers in a slick, sucking kiss. She gasps and grabs your shoulders as it grinds and suckles against her, and she cums riding the strange, wonderful sensation of being kissed there by your tail.";
+      t = p(
+        "Shelly lies back on her bunk and crooks a finger at you, but it’s your [pc.tailCunt] that answers first. It curls toward her, already drooling, and she watches it come with wide, fascinated eyes. " + say("Is it... looking at me?"),
+        "It slides down between her thighs and presses its lips against hers in a slick, sucking kiss. Shelly gasps and grabs your shoulders. " + say("Oh! Oh, that’s, um. That’s new.") + " She doesn’t let go.",
+        "You let it explore her. It nuzzles up and down her folds, tasting her, then settles over her clit and suckles, slow and greedy, while its own wet lips flutter against hers. Every pulse of it sends a matching shiver back up through you, and you hear yourself moan right along with her.",
+        byCure({
+        pink: "The sweet candy smell of her rises around you both, so thick you can almost taste it.",
+        red: "Her warm, musky scent fills the little cabin, and she hides her face against you, embarrassed and very, very turned on.",
+        blue: "Without the bunny ears, every flicker of pleasure shows plainly on her face, and she doesn’t try to hide a single one.",
+        lash: "She’s so sensitive since the cure that she’s already trembling, little whimpers escaping her at the lightest pressure."
+      }),
+        "She starts to rock her hips against it, then to grind, chasing the strange suction while you hold onto her. Her breath goes short and choppy, and she bites her lip so hard it goes pale.",
+        "She cums riding the strange, wonderful sensation of being kissed there by your tail, thighs clamped tight around it, and the way she clenches and twitches against it drags you right over the edge after her.",
+        "Afterward your tail lets her go with a wet little pop and coils lazily over her hip. Shelly pokes it with one finger and giggles when it twitches. " + say("I like your tail,") + " she announces, a little dazed."
+      );
       finishSex(t + firstClosing(first));
       return;
     }
-    if (body === "taur") {
-      t = "Scissoring with a taur takes more imagination. Shelly lies back at the edge of the bunk while you straddle her from above, lowering your rear [pc.vagina] until it presses down against her. She grabs your hind legs and grinds up into you until you both find release, shuddering in the afterglow." + (g.cock ? " Your [pc.cock] hangs heavy beneath you, and she wraps a hand around it and strokes it in time." : "");
-    } else if (body === "naga") {
-      t = "Your coils wrap the two of you together hip to hip, and the slow squeeze of your tail does the grinding for you, pressing your slit against hers in long, rolling waves." + (g.cock ? " Your [pc.cock] slides between her thighs with every squeeze." : "") + " She clings to you and rides the waves until you both cum, one right after the other, held tight in your coils.";
-    } else {
-      var extra = [];
-      if (cureKind() === "pink") extra.push("She’s slick and sweet, and the room starts to smell like a candy store.");
-      if (cureKind() === "lash") extra.push("She’s so sensitive now that she’s trembling within a minute, clinging to you.");
-      if (g.cock) extra.push("Your [pc.cock] ends up trapped between your bodies, and every roll of her hips strokes it against her stomach.");
-      t = p(
-        "Shelly pulls you down onto the bunk and hooks a leg over yours, scissoring your hips together until your [pc.vagina] presses against hers. She rocks her hips slowly at first, then faster, both of you gasping as you slide wet against wet." + (extra.length ? " " + extra.join(" ") : ""),
-        "She holds your hands and grinds until you both cum, one right after the other." + (g.cock ? " Your [pc.cock] spurts across her flat belly, and she giggles, smearing a finger through it." : "")
-      );
-    }
+    var extra = [];
+    if (cureKind() === "pink") extra.push("She’s slick and sweet, and the room starts to smell like a candy store.");
+    if (cureKind() === "lash") extra.push("She’s so sensitive now that she’s trembling within a minute, clinging to you.");
+    t = p(
+      body === "taur"
+        ? "Scissoring with a taur takes more imagination. Shelly lies back at the edge of the bunk while you straddle her from above, lowering your rear [pc.vagina] until it hovers just over hers. She grabs your hind legs and pulls you the last inch down."
+        : body === "naga"
+          ? "You coil around Shelly and draw her in, loop by loop, until the two of you are wrapped together hip to hip and your slit is pressed flush against her pussy."
+          : "Shelly pulls you down onto the bunk and hooks a leg over yours, scissoring your hips together until your [pc.vagina] presses against hers.",
+      "The first touch makes you both gasp. She’s hot and slick against you, and for a moment neither of you moves at all. You just stay pressed together, breathing, feeling each other’s pulse throb through the wettest parts of you. " + byCure({
+        pink: "The sweet candy smell of her rises around you both, so thick you can almost taste it.",
+        red: "Her warm, musky scent fills the little cabin, and she hides her face against you, embarrassed and very, very turned on.",
+        blue: "Without the bunny ears, every flicker of pleasure shows plainly on her face, and she doesn’t try to hide a single one.",
+        lash: "She’s so sensitive since the cure that she’s already trembling, little whimpers escaping her at the lightest pressure."
+      }),
+      (body === "taur"
+        ? "Then you start to rock your hindquarters, slow, dragging your lips over hers, and she grinds up into you to meet every stroke."
+        : body === "naga"
+          ? "Then your coils start to squeeze, and the slow, rolling pressure of your tail does the grinding for you, pressing your slit against hers in long waves."
+          : "Then she rocks her hips, slowly at first, then faster, both of you gasping as you slide wet against wet.") + (extra.length ? " " + extra.join(" ") : ""),
+      g.cock
+        ? (body === "taur" ? "Your [pc.cock] hangs heavy beneath you, and she wraps a hand around it and strokes it in time." : body === "naga" ? "Your [pc.cock] slides between her thighs with every squeeze, and she traps it there and rubs it with her palm." : "Your [pc.cock] ends up trapped between your bodies, and every roll of her hips strokes it against her stomach.")
+        : (body === "taur" ? "She runs her hands over your flanks and hind legs, holding on and pulling you down harder against her." : "She laces her fingers through yours and holds on tight, pulling you closer and kissing you between gasps."),
+      "The pace builds until the whole bunk is rocking with you. Your clits catch and slide against each other again and again, and every time they do, she makes a high, helpless little sound. " + say("Don’t stop,") + " she pants. " + say("Please, I’m so close. Don’t stop."),
+      "She holds onto you and grinds until you both cum, one right after the other, shuddering and slick against each other." + (g.cock ? (body === "biped" ? " Your [pc.cock] spurts across her flat belly, and she giggles, smearing a finger through it." : " Your [pc.cock] spurts all over her hand, and she giggles.") : ""),
+      body === "taur"
+        ? "Afterward you step carefully back and fold down beside the bunk, and she reaches over to scratch you behind the ear, flushed and grinning."
+        : "Afterward you lie tangled together, sticky and breathless, and she rests her head on your chest and laughs softly to herself, very pleased with the both of you."
+    );
     if (g.tailCunt) t = p(t, "Your [pc.tailCunt] slides down between Shelly’s thighs and joins in, its lips pressing against hers in a slick, sucking kiss that leaves her gasping.");
     finishSex(t + firstClosing(first));
   }
@@ -1355,6 +1426,7 @@ Add JS:
         lash: "She’s so sensitive since the cure that she’s already trembling on the edge, and you haven’t even moved yet."
       })
     );
+    t = p(t, "You give her all the time she needs, holding perfectly still and murmuring to her until her breathing evens out and the tension leaves her body bit by bit. You can feel both of her holes slowly relax around you, then start to flutter. " + say("Okay,") + " she breathes at last. " + say("Okay. Now. Please."));
     if (!d.fitA || !d.fitB) t = p(t, "It’s more than she should be able to take, and you both know it. She squeezes her eyes shut and breathes through it, and when you ask if you should stop she shakes her head hard. " + say("Don’t you dare. Just… give me a second."));
     if (extra) t = p(t, "That leaves " + MD.others(d) + " pressed against her belly, and Shelly isn’t about to leave " + MD.s(d, "it", "them") + " out. She wraps her hands around " + MD.s(d, "it", "them") + " and strokes in time with your thrusts.");
     t = p(t,

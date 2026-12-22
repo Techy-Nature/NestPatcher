@@ -436,6 +436,8 @@
         var b = body();
         var route = (hasCock() && olyVag()) ? "ride" : (olyCock() && !hasCock()) ? "take" : "tongue";
         o("Olympia doesn’t wait for an answer. She pulls you by the hand to the workbench at the back of the engine room, sweeps a tray of tools onto a crate with one arm and shrugs out of her coat with the other. <i>“For science,”</i> she says, and her voice is already shaking.");
+        p("She doesn’t start with the science, though. She starts by kissing you, clumsy and eager, like she’s read about it and never quite worked out the timing, and then not clumsy at all once she has. Her big hands roam over your [pc.chest] and down your sides, cataloguing everything, and every time you shiver she pulls back half an inch to look at your face, golden eyes bright and fascinated, before she does it again. Her scales are warmer than you expected. She runs a little hot when she’s excited, and right now she’s very excited.");
+        p("<i>“I want to see everything,”</i> she murmurs against your throat as she helps you out of your [pc.gear]. <i>“Every response. Every reading. Don’t hold anything back on my account, captain. That would ruin the data.”</i>");
         if (route === "ride") {
             var c = ci();
             if (b === "biped") {
@@ -447,6 +449,7 @@
             }
             p("<i>“Thirty percent,”</i> she gasps the first time you groan. <i>“Thirty percent over baseline from just that. Sixty. Stars, captain, I should stop measur- </i>oh<i>.”</i> She stops measuring.");
             p("Every sound you make lands on her like a jolt. You can see it in her eyes, the way they flare gold each time you grip her hips" + (b === "naga" ? " or tighten your coils" : "") + ", the way her tail lashes. She works herself on you with a precision that keeps slipping into desperation" + (olyCock() ? ", her foot-long draconic cock bobbing hard and leaking between you" : "") + ", until you can’t hold back any longer and bury yourself in her as you cum.");
+            p("Even then she doesn’t stop moving. She rides you through every pulse of it, grinding down slow and deep, the rings of nubs inside her rolling over your [pc.cock " + c + "] in waves as if she means to wring out every last drop for her records.");
             p("Feeling you finish inside her tips her straight over. Olympia throws her head back and roars, a proper dragon’s roar that rattles the tools on the crate" + (olyCock() ? ", her cock spurting thick ropes of synthetic seed across your [pc.chest]" : "") + ", her insides milking every last drop out of you.");
             P(function () { olympia.loadInCunt(pc, 0); return true; }, false);
         } else if (route === "take") {
@@ -463,6 +466,7 @@
             else P(function () { pc.cuntChange(0, olympia.cockVolume(0)); return true; }, false);
             p("<i>“Thirty percent,”</i> she gasps when you moan. <i>“Thirty percent over baseline from just that. Sixty. Stars, captain, I should stop measur- </i>oh<i>.”</i> She stops measuring.");
             p("Every noise you make lands on her like a jolt, and she chases them. She learns you in minutes, the angle that makes you shake, the pace that makes you beg, and she gives you exactly that, over and over, her tail wrapped around your [pc.leg] to hold you steady. When you cum, clenching around her, she lets out a roar that rattles the tools on the crate and floods you with thick, warm synthetic seed.");
+            p("She stays buried in you while it pumps out of her, one big hand stroking down your spine, her forehead resting between your shoulder blades. <i>“Hundred and forty,”</i> she whispers, sounding almost reverent. <i>“I didn’t know the scale went that high.”</i>");
             if (anal) P(function () { pc.loadInAss(olympia); return true; }, false);
             else P(function () { pc.loadInCunt(olympia, 0); return true; }, false);
         } else {
@@ -474,6 +478,7 @@
                 p("She lets your coils wind around her and pull her down to the deck with you.");
             }
             p("Then her mouth is on you, long gryvain tongue and soft synthetic lips, and her tail slides up along your [pc.leg] so the ribbed, slick O-ring at its tip can rub against you too. <i>“Thirty percent,”</i> she murmurs against you when you moan. <i>“Sixty. Stars, captain, I should stop measur- ”</i> She stops measuring.");
+            p("She takes her time with you, licking and kissing and teasing every part of your [pc.crotch] she can reach, holding your [pc.thighs] apart with those big hands whenever they try to close around her head. Each time you gasp she does it again, slower, and each time you buck she pins you down a little harder, her eyes flaring gold and her tail coiling tighter around your [pc.leg].");
             p("Every noise you make lands on her like a jolt, and she chases them. She learns you in minutes and gives you exactly what you need, over and over, until you cum hard against her mouth and she shudders right along with you" + (olyCock() ? ", her own cock spurting across the deck untouched" : "") + ".");
         }
         p("Afterwards she lies against you on the deck plates, warm and boneless, her tail draped over you like a blanket. <i>“Results confirmed,”</i> she mumbles into your shoulder. <i>“I picked well.”</i>");

@@ -60,7 +60,12 @@
     function rnd(n) { return P(function () { return rand(n); }, Math.floor(Math.random() * n)); }
     function pick(list) { return list[rnd(list.length)]; }
     function q(t) { return "<i>“" + t + "”</i>"; }
-    function para() { return Array.prototype.slice.call(arguments).filter(function (x) { return !!x; }).join("\n\n"); }
+    // para("", a, b) starts with a paragraph break, so it can follow text already on the page.
+    function para() {
+        var a = Array.prototype.slice.call(arguments), lead = a.length > 1 && a[0] === "";
+        var t = a.filter(function (x) { return !!x; }).join("\n\n");
+        return lead && t ? "\n\n" + t : t;
+    }
     function numWord(n) { return ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] || String(n); }
     function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
     function colonyHere() { return P(function () { return typeof window.myrOnMhenga === "function" && !!window.myrOnMhenga(); }, false); }
@@ -293,28 +298,33 @@
                 "Two of her hands grab you by the hips and lift you right up onto the throne, standing on the cushions in front of her with your crotch level with her face.",
                 "She has a pair of zil boys drag a heavy bench in front of the throne, and you climb up onto it so that your hindquarters are level with her face when she leans forward.",
                 "She hooks two hands under your coils and lifts you up onto the throne, propping you against the backrest with your hips level with her face."
-            ) + " " + q("Hold still,") + " she says. " + q("Or don’t. Squirming suits you.")
+            ) + " " + q("Hold still,") + " she says. " + q("Or don’t. Squirming suits you."),
+            "She takes her time about it. One of her upper hands strips your [pc.gear] away piece by piece and drops each one over the arm of the throne, while the other trails a thick bronze finger down your [pc.chest] and over your [pc.belly], tracing every line of you like a general reading a map before a battle. Her breath is warm and smells of honey. She leans in and presses her lips to the inside of your [pc.thigh], then the other one, and then just breathes against your [pc.crotch] until you’re trembling and the zil boys at her abdomen have all stopped pretending not to watch."
         ));
         if (hasCock()) {
             out(para("",
                 "She takes " + (multi() ? "the biggest of your [pc.cocks]" : "your [pc.cock]") + " into her mouth in one long slide, then keeps going. A queen’s throat is apparently built to the same scale as the rest of her, because she swallows you to the root without a hint of effort and looks up at you with one smug, dark eye while she does it.",
                 multi() ? "Her four hands find the rest of your cocks and stroke them in time with her bobbing head, so that every one of them is in a warm, tight grip at once." : "Two of her hands squeeze your [pc.butt] and pull you deeper into her throat, while the other two " + (P(function () { return pc.balls > 0; }, false) ? "play with your [pc.balls] and the base of your shaft." : "stroke the base of your shaft."),
                 hasCunt() ? "One finger slips lower and teases your [pc.vagina] as well, until you don’t know which part of you to pay attention to." : "",
-                "She works you like she’s savouring a fine wine, slow and deep and thorough, and when you finally cum she drinks down every drop of [pc.cum] with a satisfied hum that you can feel in your spine."
+                "She works you like she’s savouring a fine wine, slow and deep and thorough. Every so often she pulls all the way back, lets you slide out of her lips with a wet pop, and licks a long, broad stripe up your underside just to watch you jerk, before she swallows you down again. Her hum vibrates up through your shaft each time she bottoms out, and her single dark eye never leaves your face. She wants to see exactly what she’s doing to you.",
+                "When you finally cum, you grab two of her antennae and hold on, and she drinks down every drop of [pc.cum] with a satisfied hum that you can feel in your spine. She doesn’t let go until the last twitch is wrung out of you, and then she lets you slip free and licks her lips like a soldier finishing her rations."
             ));
         } else if (hasCunt()) {
             out(para("",
                 "She buries her face between your legs and runs a long, broad tongue up the length of your [pc.vagina] in one slow lick. Then she does it again. Then she slides that tongue inside you, and it keeps going, deeper and thicker than you were ready for, curling against places you didn’t know you had.",
                 "Her four hands hold you open and steady while she eats you out with the same total, single-minded focus she must have brought to a battlefield. Her lips close on your [pc.clit] and she sucks, and you grab her antennae for something to hold on to. She lets you.",
-                "You cum on her tongue with a cry that echoes off the chamber walls. She keeps going through it, lapping gently, until you’re twitching and begging her to stop."
+                "Then she starts to fuck you with it. That long tongue curls and thrusts and drags slowly back out, over and over, while her lips work your [pc.clit] in between. She keeps you right on the edge for a long time, easing off whenever your thighs start to shake and diving back in once they settle, and the court around you has gone so quiet that every wet sound echoes off the chamber walls.",
+                "You cum on her tongue with a cry that echoes off the chamber walls, [pc.girlCum] spilling down her chin. She keeps going through it, lapping gently, until you’re twitching and begging her to stop."
             ));
         } else {
             out(para("",
                 "She turns you around, spreads your [pc.butt] with two of her hands and presses her face between your cheeks. Her long tongue circles your [pc.asshole] once, twice, then pushes inside, slow and thick and warm.",
-                "She rims you with royal thoroughness until your legs shake, while her other two hands rub soothing circles into your back and thighs. When you finally cum, it hits you like a wave, and she holds you up through every bit of it."
+                "She rims you with royal thoroughness until your legs shake, while her other two hands rub soothing circles into your back and [pc.thighs]. Every time you push back against her face she hums her approval, and every time you sag she slows down and makes you wait for it.",
+                "Then she presses deeper, that thick tongue curling inside you and dragging slowly back out, again and again, until your whole body is clenching around it. When you finally cum, it hits you like a wave, and she holds you up through every bit of it."
             ));
         }
         out(para("",
+            "When your legs give out, she catches you in two of her hands and lowers you into her lap, between her enormous breasts, and lets you lie there against warm bronze skin while your heart slows down. One hand strokes your [pc.hair]. Another rests possessively on your hip. Nobody in the court says a word until you can stand again.",
             "Afterward, she licks her lips and settles back into her cushions as if nothing happened. The zil boys return to her abdomen at once. " + q("Come back whenever you’re hungry, Steele,") + " she says. " + q("My court’s doors are open to you. All of them.")
         ));
         cum();
