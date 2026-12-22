@@ -1,13 +1,8 @@
 # TN mod pack load list (Modv3.3). One file per line; # turns a line off.
 AndroidModMenu_v2.9.js
 TN_Desktop_Menu_v2.9.js
-# Mod libraries: TN_Events patches the game first (its .js files load in name order like every .js)
-TN_Events_v3.3.mod
-TN_Events_v3.3.js
-TN_MenuKit_v3.3.js
-TN_Items_v3.3.js
-TN_BodyTF_v3.3.js
-TN_Mind_v3.3.js
+# Core mods (Noah's libraries and Mod Settings Search) are in the CORE folder. They always load
+# first, so they aren't listed here.
 TN_JadeCatalog_v3.3.js
 ShellyRecruit.mod
 TN_Save_Editor_v3.2.js
@@ -186,7 +181,6 @@ TN_BethsSlaves_v3.3.js
 TN_QaillaRanged_v3.3.js
 TN_ExtraWeapons_v3.3.mod
 TN_ExtraWeapons_v3.3.js
-TN_ModSettingsSearch_v3.3.js
 TN_InsanityNames_v3.3.js
 TN_InsanityText_v3.3.js
 TN_Insanity_v3.3.mod

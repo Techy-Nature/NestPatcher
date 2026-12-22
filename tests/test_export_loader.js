@@ -37,6 +37,9 @@ async function main(argv) {
         T.write(path.join(mods, "NestExports", "old.AppImage"), "old export");
         T.write(path.join(mods, "downloads", "electron.zip"), "zip");
         T.write(path.join(mods, "logs", "ModPatchLog.txt"), "log");
+        // A Core mod in the CORE folder goes in as nestmods/CORE; a stray copy of it stays out.
+        T.write(path.join(mods, "CORE", "TN_Mind_v3.3.js"), "/* core */");
+        T.write(path.join(mods, "TN_Mind_v3.3 (1).js"), "/* stray copy */");
         const tool = path.join(root, "tool");
         const local = T.install(patcher, tool);
         const macZip = path.join(root, "electron-mac.zip");
@@ -57,13 +60,15 @@ async function main(argv) {
         r = run(["--export-mac", "--electron-zip", macZip, "--arch", "x64", "--out", out]);
         let target = path.join(out, "TiTS_v0.9.999_NestPatched_macOS-x64.zip");
         check("Mac export with the mod list exits 0", r.code === 0 && fs.existsSync(target));
-        check("export says the mods go inside", r.out.includes("in-game mod list") && r.out.includes("2 mod files and enabled.txt"));
+        check("export says the mods go inside", r.out.includes("in-game mod list") && r.out.includes("3 mod files and enabled.txt"));
         if (fs.existsSync(target)) {
             const z = zip.open(target);
             try {
                 const base = "TiTS_v0.9.999_NestPatched_macOS-x64/TiTS.app/Contents/Resources/";
                 const names = new Set(z.entries.map((e) => e.name));
                 check("mods inside the Mac app", ["Smoke.mod", "Extra.js", "enabled.txt"].every((n) => names.has(base + "nestmods/" + n)));
+                check("CORE folder inside the Mac app, stray copy left out", names.has(base + "nestmods/CORE/TN_Mind_v3.3.js") &&
+                    ![...names].some((n) => n.includes("TN_Mind_v3.3 (1)")));
                 check("mod file copied as is", z.read(base + "nestmods/Smoke.mod").equals(fs.readFileSync(path.join(mods, "Smoke.mod"))));
                 const config = JSON.parse(z.read(base + "app/tn-loader/config.json").toString());
                 check("loader points at the mods inside the app", config.mods === "../nestmods" && config.originalMain === "electron-main.js");
@@ -150,7 +155,7 @@ async function main(argv) {
         { cwd: tool, encoding: "utf8", env: Object.assign({}, process.env, { NESTPATCHER_HOME: tool }) });
         const st = /STATE (.*)/.exec(String(probe.stdout));
         const loader = st ? JSON.parse(st[1]) : {};
-        check("panel state shows the mod list and its mods", loader.on === true && loader.mods === 2, String(probe.stdout) + String(probe.stderr));
+        check("panel state shows the mod list and its mods", loader.on === true && loader.mods === 3, String(probe.stdout) + String(probe.stderr));
 
         // --- Termux start script: syntax, and it refuses a folder that isn't the repo ---
         const script = path.join(__dirname, "..", "termux", "start-panel.sh");

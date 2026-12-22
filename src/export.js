@@ -705,14 +705,17 @@ function loaderPack() {
         : config.mods ? path.resolve(S.APP, String(config.mods)) : path.resolve(S.APP, "..", "..", LOADER_MODS);
     const files = [];
     let mods = 0, backup = 0;
-    let names = [];
-    try { names = pySorted(fs.readdirSync(modsDir)); } catch (e) { names = []; }
-    for (const name of names) {
-        const full = path.join(modsDir, name);
-        if (name.startsWith("._") || !P.isFile(full)) continue;
-        if (/\.(mod|js)$/i.test(name)) { files.push([LOADER_MODS + "/" + name, full]); mods++; }
-        else if (name === "enabled.txt") files.push([LOADER_MODS + "/" + name, full]);
+    // The mod files, the CORE folder's included (it goes in as nestmods/CORE); left-out copies of
+    // Core mods stay behind (engine.modSet).
+    const set = P.E.modSet(modsDir);
+    const byRel = {};
+    for (const name of set.files) {
+        const inCore = path.dirname(set.paths[name]) !== modsDir;
+        byRel[(inCore ? P.E.CORE_DIR + "/" : "") + name] = set.paths[name];
+        mods++;
     }
+    if (P.isFile(path.join(modsDir, "enabled.txt"))) byRel["enabled.txt"] = path.join(modsDir, "enabled.txt");
+    for (const rel of pySorted(Object.keys(byRel))) files.push([LOADER_MODS + "/" + rel, byRel[rel]]);
     const gamePatched = P.isFile(path.join(S.APP, "mods", "nest", P.RUNTIME_NAME));
     if (gamePatched && P.isDir(path.join(modsDir, "backup"))) {
         for (const [rel, full] of walkFiles(path.join(modsDir, "backup"))) {

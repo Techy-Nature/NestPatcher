@@ -107,7 +107,7 @@ JavaScript engine), so Python is no longer needed. Work happens on branch `node-
     joined by our own `lipo`), ad-hoc signed by `src/export.js`; `macsign_check.js` (now checks
     each slice of a universal file) passes both slices. Not run on a real Mac. Its `nestmods/` sits
     next to the `.app`.
-  - `NestPatcher_TiTS_Android_v2.0.js` for Termux.
+  - `NestPatcher_TiTS_Android_v2.1.js` for Termux.
   - The `.exe` has NestPatcher's icon and version info: `packaging/pe_resources.js` rewrites
     `node.exe`'s resource table into a new section (no rcedit/windres) before `--build-sea` adds the
     patcher. Node's manifest is kept byte for byte; Node's Authenticode signature is dropped (it no

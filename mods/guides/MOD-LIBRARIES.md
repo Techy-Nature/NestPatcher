@@ -25,7 +25,7 @@ game is ready (inside the wait-for-game loop most mods already have), not at the
 ### Core: always on
 
 The five libraries are **Core**, together with `TN_ModSettingsSearch_v3.3.js` (the search bar on
-TN Mod Settings). Whenever their files are in the mods folder, NestPatcher (PC, Android app and
+TN Mod Settings). Whenever their files are in the mods folder or its `CORE` folder, NestPatcher (PC, Android app and
 Termux) and the mod list when the game starts (desktop and Android loader) always load them, first
 and in the order above, with the search bar after them:
 
@@ -35,6 +35,37 @@ and in the order above, with the search bar after them:
   the list writes them back in.
 - Any `_vX.Y` version counts. With two versions of one in the folder, only the newest loads.
 - They have no pages in TN Mod Settings; a library has no settings of its own.
+
+### The CORE folder
+
+The six Core files live in their own folder, `CORE`, inside the mods folder (`nestmods/CORE` on a
+player's copy, `mods/TITS-Mods/CORE` in this repo), so copying mods into `nestmods` never leaves two
+copies of a Core mod side by side:
+
+```
+nestmods/
+├── CORE/
+│   ├── TN_Events_v3.3.mod
+│   ├── TN_Events_v3.3.js
+│   ├── TN_MenuKit_v3.3.js
+│   ├── TN_Items_v3.3.js
+│   ├── TN_BodyTF_v3.3.js
+│   ├── TN_Mind_v3.3.js
+│   └── TN_ModSettingsSearch_v3.3.js
+├── enabled.txt
+└── (every other mod)
+```
+
+- Every patcher and mod list reads `CORE` (any capitalisation) as part of the mods folder, under
+  the files' own names, so `enabled.txt` and the mod lists don't change.
+- When `CORE` has a Core mod, any copy of it left in the main folder is **left out** and named in
+  the log and above the mod list ("the CORE folder has this Core mod, so you can delete this
+  copy"). That covers the same name and any other version, like an old `TN_Items_v3.2.js`.
+- A file named like a copy of a Core mod, such as `TN_Events_v3.3 (1).js`, `TN_Mind_v3.3 - Copy.js`
+  or `Copy of TN_Items_v3.3.js`, is always left out with the same kind of note, wherever it is.
+- Without a `CORE` folder, Core files in the main folder still load as before.
+- Desktop builds (Mac app, AppImage, Windows zip) carry the folder as `nestmods/CORE`. APK builds
+  bundle the Core files with the other mods.
 
 The core list lives in `CORE_LIBS` in `loader/engine.js`. A new library is only core once it's
 added there and the patcher is rebuilt.

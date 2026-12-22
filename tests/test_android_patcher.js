@@ -1,6 +1,6 @@
 // Edge cases for the Termux (Android) patcher on a fake game (no TiTS files). Port of
 // test_android_patcher.py.
-//   node tests/test_android_patcher.js patchers/NestPatcher_TiTS_Android_v2.0.js
+//   node tests/test_android_patcher.js patchers/NestPatcher_TiTS_Android_v2.1.js
 // Layout it expects: TITS-Modding/<patcher folder>/script.js, TITS-Modding/mods,
 // TITS-Modding/extracted/apk/assets/www.
 "use strict";

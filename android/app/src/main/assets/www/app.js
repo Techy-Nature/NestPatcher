@@ -151,8 +151,12 @@ function loadMods() {
     $("mods-unticked").textContent = "Show unticked";
     $("mods-unticked").setAttribute("aria-pressed", "false");
     $("mods-tools").hidden = !mods;
-    if (!mods) { $("mods-list").innerHTML = ""; return; }
-    const files = F.list(mods).filter((n) => /\.(mod|js)$/i.test(n) && !n.startsWith("._")).sort();
+    if (!mods) { $("mods-list").innerHTML = ""; $("mods-notes").hidden = true; return; }
+    const set = E.modSet(mods, F);
+    const files = set.files.slice().sort();
+    const notes = $("mods-notes");
+    notes.textContent = E.strayLines(set.strays).join("\n");
+    notes.hidden = !set.strays.length;
     const enabled = F.join(mods, "enabled.txt");
     const text = F.isFile(enabled) ? E.decode(F.read(enabled), { sig: true }) : null;
     rows = E.modRows(text, files);
@@ -252,6 +256,13 @@ function snapshot(app, mods) {
         const p = F.join(mods, n);
         if (F.isFile(p)) take(p);
     }
+    // The CORE folder (engine.modSet): its listing and its mod files.
+    const coreDir = E.coreDirIn(mods, F);
+    if (coreDir) {
+        const core = F.join(mods, coreDir);
+        dirs[core] = F.list(core);
+        for (const n of dirs[core]) if (/\.(mod|js)$/i.test(n) && F.isFile(F.join(core, n))) take(F.join(core, n));
+    }
     return { files, dirs };
 }
 
@@ -282,6 +293,7 @@ async function patch(dryRun) {
     await paint();
     if (F.isDir(backup)) E.setAsideOldBackup(app, backup, log, dryRun, F);
     if (E.patchedWithoutBackup(app, backup, F)) { alreadyPatchedHelp(backup).forEach(log); busy(false); return; }
+    for (const line of E.strayLines(E.modSet(mods, F).strays)) log("NOTE: " + line);
     const snap = snapshot(app, mods);
     busy("Building " + Object.keys(snap.files).length + " files… (this takes up to a minute)");
     const answer = await buildInWorker({ app, mods, validate: true, files: snap.files, dirs: snap.dirs });
@@ -366,12 +378,13 @@ $("build-apk").onclick = guard(async () => {
     const hashes = {};
     for (const n of tops) hashes[n] = got[PLAN.WWW + n];
     hashes["index.html"] = got[PLAN.WWW + "index.html"];
-    const modNames = F.list(mods).filter((n) => !/^backup$|^logs$/i.test(n) && F.isFile(F.join(mods, n)));
+    const modSet = E.modSet(mods, F);
+    const modNames = modSet.files.concat(F.list(mods).filter((n) => n.toLowerCase() === "enabled.txt" && F.isFile(F.join(mods, n))));
     const picked = PLAN.pickMods(modNames);
     const plan = PLAN.plan({ names, index, hashes, apkName: info.file, modFiles: picked.modFiles, enabled: picked.enabled });
     log("Game scripts started by the loader: " + plan.scripts.join(", "));
     log("Bundled mods: " + picked.modFiles.length + " files" + (picked.enabled ? " + enabled.txt" : ""));
-    const files = plan.files.map((f) => (f.from === "mods" ? { name: f.name, from: "path", path: F.join(mods, f.file) } : f));
+    const files = plan.files.map((f) => (f.from === "mods" ? { name: f.name, from: "path", path: modSet.paths[f.file] || F.join(mods, f.file) } : f));
     building = true;
     busy("Building the APK…");
     call("buildApk", JSON.stringify({ index: plan.index, files }));

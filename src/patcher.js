@@ -634,6 +634,9 @@ function apply(opts = {}) {
     log("NestPatcher " + C.TOOL_VERSION + " (" + S.PLATFORM + ")");
     log("Game: " + S.APP);
     log("Mods: " + S.MODS);
+    const modSet = E.modSet(S.MODS);
+    if (modSet.coreDir) log("Core mods: " + path.join(S.MODS, modSet.coreDir));
+    for (const line of E.strayLines(modSet.strays)) log("NOTE: " + line);
     if (isDir(S.BACKUP)) setAsideOldBackup(dryRun);
     if (patchedWithoutBackup()) { (S.ALREADY_PATCHED_HELP || alreadyPatchedHelp)(); return 1; }
 
@@ -646,8 +649,8 @@ function apply(opts = {}) {
         loadFiles: loadGameFiles,      // backups, if present, are the clean baseline
         backupNames: isDir(S.BACKUP) ? listDir(S.BACKUP) : [],
         names, caseFixed: CASE_FIXED,
-        hasMod: (n) => isFile(path.join(S.MODS, n)),
-        readMod: (n, sig) => E.decode(fs.readFileSync(path.join(S.MODS, n)), { sig }),
+        hasMod: (n) => isFile(modSet.paths[n] || path.join(S.MODS, n)),
+        readMod: (n, sig) => E.decode(fs.readFileSync(modSet.paths[n] || path.join(S.MODS, n)), { sig }),
         validate, backupLabel: S.BACKUP,
     });
     if (!result.ok) return 1;
@@ -971,17 +974,16 @@ function privateText(text) {
 function modListing() {
     const rows = [];
     const enabled = new Set(isDir(S.MODS) ? enabledNames() : []);
-    let names;
-    try { names = sorted(listDir(S.MODS)); } catch (e) { return ["(mods folder missing)"]; }
-    for (const name of names) {
-        const p = path.join(S.MODS, name);
-        const low = name.toLowerCase();
-        if (!isFile(p) || !(low.endsWith(".mod") || low.endsWith(".js"))) continue;
-        const data = fs.readFileSync(p);
+    if (!isDir(S.MODS)) return ["(mods folder missing)"];
+    const set = E.modSet(S.MODS);
+    for (const name of sorted(set.files)) {
+        const data = fs.readFileSync(set.paths[name]);
         const digest = crypto.createHash("sha1").update(data).digest("hex").slice(0, 10);
-        rows.push((enabled.has(name) ? "ON  " : "off ") + name + "  " + data.length + " bytes  sha1 " + digest);
+        const where = path.dirname(set.paths[name]) === S.MODS ? "" : set.coreDir + "/";
+        rows.push((enabled.has(name) ? "ON  " : "off ") + where + name + "  " + data.length + " bytes  sha1 " + digest);
     }
-    for (const name of sorted([...enabled])) if (!isFile(path.join(S.MODS, name))) rows.push("MISSING " + name);
+    for (const s of set.strays) rows.push("LEFT OUT " + s.name);
+    for (const name of sorted([...enabled])) if (!set.files.includes(name)) rows.push("MISSING " + name);
     return rows;
 }
 

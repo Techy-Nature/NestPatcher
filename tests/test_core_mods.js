@@ -36,6 +36,33 @@ try {
     check("modRows leaves other rows alone", rows.some((r) => r.name === "A.mod" && r.on && !r.core));
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 
+// The CORE folder: core files load from it, copies of them in the mods folder are left out.
+const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "tn-core-dir-"));
+try {
+    const coreDir = path.join(dir2, "CORE");
+    fs.mkdirSync(coreDir);
+    for (const f of core) fs.writeFileSync(path.join(coreDir, f), "// core " + f + "\n");
+    // Nest's case: the same files copied into the mods folder too, plus a copy-named one and an old version.
+    for (const f of ["A.mod", "B.js", "TN_Events_v3.3.js", "TN_Mind_v3.2.js", "TN_Items_v3.3 (1).js", "TN_MenuKit_v3.3 - Copy.js"])
+        fs.writeFileSync(path.join(dir2, f), f.endsWith(".mod") ? "Name: x\n" : "// main " + f + "\n");
+    fs.writeFileSync(path.join(dir2, "enabled.txt"), "A.mod\nTN_Events_v3.3.js\nB.js\n");
+    const set = E.modSet(dir2);
+    check("modSet takes core files from CORE", core.every((f) => set.paths[f] === path.join(coreDir, f)), JSON.stringify(set.paths));
+    check("modSet leaves out every copy in the mods folder",
+        JSON.stringify(set.strays.map((s) => s.name).sort()) === JSON.stringify(["TN_Events_v3.3.js", "TN_Items_v3.3 (1).js", "TN_MenuKit_v3.3 - Copy.js", "TN_Mind_v3.2.js"]),
+        set.strays.map((s) => s.name).join(","));
+    check("modSet keeps ordinary mods", set.files.includes("A.mod") && set.files.includes("B.js") && set.files.length === core.length + 2, set.files.join(","));
+    check("strayLines says each copy can go", E.strayLines(set.strays).length === 4 && E.strayLines(set.strays).every((l) => /delete/.test(l)));
+    const names = E.enabledNames(dir2);
+    check("enabled.txt with a CORE folder loads core first, once", JSON.stringify(names) === JSON.stringify(core.concat(["A.mod", "B.js"])), names.join(","));
+    check("copyBase strips copy marks", E.copyBase("TN_Events_v3.3 (2).js") === "TN_Events_v3.3.js" && E.copyBase("Copy of TN_Mind_v3.3.js") === "TN_Mind_v3.3.js" &&
+        E.copyBase("TN_Events_v3.3.js") === "TN_Events_v3.3.js");
+    // No CORE folder: the old layout still works, copy-named core files are still left out.
+    fs.rmSync(coreDir, { recursive: true });
+    const old = E.modSet(dir2);
+    check("without CORE the mods folder's own core files count", old.files.includes("TN_Events_v3.3.js") && old.strays.length === 2, old.strays.map((s) => s.name).join(","));
+} finally { fs.rmSync(dir2, { recursive: true, force: true }); }
+
 const html = UI.pageHtml({ files, selected: ["A.mod"], order: E.modOrder(files, ""), core: E.coreFiles(files) });
 const coreBoxes = (html.match(/disabled data-core="1"/g) || []).length;
 check("game-start list greys out one box per core file", coreBoxes === core.length, String(coreBoxes));

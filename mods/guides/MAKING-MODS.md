@@ -171,7 +171,7 @@ node loader/cli.js --app ~/tits-www/assets/www --mods "<your nestmods folder>"
 ```
 
 If your mods folder has a `backup` folder, the check uses the game files in it instead. Point
-`--mods` at a folder without one (copy just the `.mod` / `.js` files and `enabled.txt`).
+`--mods` at a folder without one (copy just the `.mod` / `.js` files, the `CORE` folder and `enabled.txt`).
 
 ### In the game
 
@@ -238,7 +238,7 @@ The Windows copy, by hand:
    drive. In Termux: in the home folder (`~`), **never** on shared storage or an SD card, which
    drops `snapshot_blob.bin`, `v8_context_snapshot.bin` and `resources.pak`, and then the game
    can't start.
-2. Make `nestmods` in the game folder and copy in your `.mod` / `.js` files and `enabled.txt`.
+2. Make `nestmods` in the game folder and copy in your `.mod` / `.js` files, the `CORE` folder and `enabled.txt`.
    **Not** a `backup` folder: it belongs to one game copy.
 3. Install the loader, with NestPatcher 2.3 (`NestPatcher_v2.4.exe` or
    `NestPatcher_v2.4-x86_64.AppImage`):

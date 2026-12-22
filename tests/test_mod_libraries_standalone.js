@@ -10,6 +10,8 @@ const vm = require("vm");
 
 const ROOT = path.resolve(__dirname, "..");
 const MODS = path.join(ROOT, "mods", "TITS-Mods");
+const E = require(path.join(ROOT, "loader", "engine.js"));
+const MODSET = E.modSet(MODS);   // the libraries live in the CORE folder
 let pass = 0, fail = 0;
 function ok(cond, msg) { if (cond) { pass++; if (process.env.VERBOSE) console.log("ok   " + msg); } else { fail++; console.log("FAIL " + msg); } }
 function eq(a, b, msg) { const A = JSON.stringify(a), B = JSON.stringify(b); ok(A === B, msg + (A === B ? "" : "\n   got:  " + A.slice(0, 400) + "\n   want: " + B.slice(0, 400))); }
@@ -89,7 +91,7 @@ function makeWorld() {
     vm.createContext(ctx);
     return {
         ctx, out, buttons, menus,
-        load(file) { vm.runInContext(fs.readFileSync(path.join(MODS, file), "utf8"), ctx, { filename: file }); },
+        load(file) { vm.runInContext(fs.readFileSync(MODSET.paths[file] || path.join(MODS, file), "utf8"), ctx, { filename: file }); },
         flush(max) { let n = 0; while (timers.length && n < (max || 1000)) { timers.shift()(); n++; } return n; }
     };
 }
@@ -97,9 +99,10 @@ function makeWorld() {
 // ---------------------------------------------------------------------------
 // Load
 // ---------------------------------------------------------------------------
-const lines = fs.readFileSync(path.join(MODS, "enabled.txt"), "utf8").split(/\r?\n/).map(s => s.trim().split(/\s+/)[0]);
-eq(lines.filter(n => LIBS.includes(n)), LIBS, "enabled.txt lists the libraries in load order");
-ok(lines.indexOf("TN_Events_v3.3.mod") >= 0 && lines.indexOf("TN_Events_v3.3.mod") < lines.indexOf("TN_Events_v3.3.js"), "enabled.txt: TN_Events .mod before .js");
+const lines = E.enabledNames(MODS);
+eq(lines.filter(n => LIBS.includes(n)), LIBS, "the patcher loads the libraries in load order");
+ok(lines.indexOf("TN_Events_v3.3.mod") === 0 && lines.indexOf("TN_Events_v3.3.mod") < lines.indexOf("TN_Events_v3.3.js"), "TN_Events .mod loads first, before its .js");
+ok(LIBS.every(n => path.dirname(MODSET.paths[n]) === path.join(MODS, "CORE")), "the libraries are in the CORE folder");
 
 const W = makeWorld();
 LIBS.forEach(f => W.load(f));

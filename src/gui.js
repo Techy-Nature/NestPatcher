@@ -51,16 +51,19 @@ const enabledText = () => (P.isFile(S.ENABLED) ? P.E.decode(fs.readFileSync(S.EN
 // Every mod file in the mods folder plus every name enabled.txt asks for (see engine.modRows).
 function modRows() {
     if (!P.isDir(S.MODS)) return [];
-    const files = P.sorted(fs.readdirSync(S.MODS).filter((n) => /\.(mod|js)$/i.test(n) && !n.startsWith("._") &&
-        P.isFile(path.join(S.MODS, n))));
+    const set = P.E.modSet(S.MODS);
+    const files = P.sorted(set.files);
     return P.E.modRows(enabledText(), files).map((row) => ({ ...row, kind: row.name.toLowerCase().endsWith(".js") ? "script" : "patch",
-        size: row.missing ? 0 : fs.statSync(path.join(S.MODS, row.name)).size }));
+        size: row.missing ? 0 : fs.statSync(set.paths[row.name]).size }));
 }
+
+// Lines about copies of Core mods the patcher leaves out (see engine.modSet).
+const modNotes = () => (P.isDir(S.MODS) ? P.E.strayLines(P.E.modSet(S.MODS).strays) : []);
 
 // Rewrite enabled.txt (see engine.rewriteEnabled). The old file is kept as enabled.txt.bak.
 function writeEnabled(turnOn) {
     // Core libraries stay on whatever was sent (engine.coreFiles).
-    turnOn = turnOn.concat(P.E.coreFiles(P.isDir(S.MODS) ? fs.readdirSync(S.MODS) : []).filter((n) => !turnOn.includes(n)));
+    turnOn = turnOn.concat(P.E.coreFiles(P.isDir(S.MODS) ? P.E.modSet(S.MODS).files : []).filter((n) => !turnOn.includes(n)));
     const old = enabledText();
     if (old !== null) P.E.copyFile(S.ENABLED, S.ENABLED + ".bak");
     const text = P.E.rewriteEnabled(old, turnOn);
@@ -309,7 +312,7 @@ async function handle(req, res) {
             const lines = LINES.slice(since - LINES_BASE, since - LINES_BASE + 4000);
             return reply({ lines, next: since + lines.length, running: JOB.running, result: JOB.result });
         }
-        if (url.pathname === "/api/mods") return reply({ mods: modRows(), hasList: P.isFile(S.ENABLED) });
+        if (url.pathname === "/api/mods") return reply({ mods: modRows(), hasList: P.isFile(S.ENABLED), notes: modNotes() });
         return send(404, "not found", "text/plain");
     }
     if (req.method !== "POST") return send(404, "not found", "text/plain");
@@ -342,7 +345,7 @@ async function handle(req, res) {
         if (JOB.running) return reply({ error: "Wait for the current job to finish." }, 409);
         if (!P.isDir(S.MODS)) return reply({ error: "Mods folder not found." }, 400);
         writeEnabled(Array.isArray(payload.on) ? payload.on.map(String) : []);
-        return reply({ mods: modRows(), hasList: true });
+        return reply({ mods: modRows(), hasList: true, notes: modNotes() });
     case "/api/bug": {
         let zipPath, text;
         try {

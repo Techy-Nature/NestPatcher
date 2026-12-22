@@ -4,8 +4,8 @@
 "use strict";
 const KIND = process.env.NESTPATCHER_KIND || "linux";
 
-const VERSION = "2.5";
-const ANDROID_VERSION = "2.0";
+const VERSION = "2.6";
+const ANDROID_VERSION = "2.1";
 const CREDIT = "Based on KittyPatcher by LibraKitty (the original Windows patcher).";
 
 // file: the bundled script's name (inside the native program; the Termux download itself).
