@@ -623,6 +623,8 @@
         return CreatureCtor;
     }
     function stephStage() { return P(function () { return window.tnStephBust(); }, 0) || 0; }
+    function stephEp() { return P(function () { return window.tnStephEp(); }, 0) || 0; }
+    function stephHas(part) { return P(function () { return !!window.tnStephHas(part); }, false); }
     function stephBust() { return P(function () { return window.stephBustDisplay(stephStage()); }, "") || "STEPH"; }
     function makeSteph() {
         var C = creatureCtor();
@@ -1541,34 +1543,36 @@
             foe: { plant: ["That plant is a remarkable specimen. Please try not to destroy all of it."], any: ["I’m not much of a fighter, but I’ll do my best!", "{foe}. Fascinating. And hostile. Mostly hostile.", "Stay behind me. Or, um, I’ll stay behind you."] }
         }
     };
-    // Steph's lines follow her show (the StephIrson mod's episodes): nothing about mutations before
-    // her second episode, then ears with the gray goo lips and eyes (2; Nest: ears only after episode 2), New Texas chest (3), cockvine tail (4),
-    // Uveto (5). Each later stage keeps the earlier stages' lines.
+    // Steph's lines follow her show (the StephIrson mod's tnStephHas, Nest's rules, 3.3.3), which
+    // go by the picture the game shows: ears from picture 2, gray lips, eyes and pussy from 4, the
+    // cockvine tail from 5 (the Uveto episode). The chest lines come only from the optional New
+    // Texas episode, and only if Steele watched it.
     function stephTalk() {
-        var st = stephStage();
+        var ep = stephEp();
+        var ears = stephHas("ears"), gray = stephHas("gray"), chest = stephHas("chest"), tail = stephHas("tail");
         var loc = {
             tavros: ["Tavros! Fans, cameras, and a decent coffee. Let’s not linger, {pc}."],
-            mhenga: st >= 2 ? ["Mhen’ga. The last time I came here, I left with ears. Keep an eye out for naleen, yeah?"] : ["Mhen’ga! Jungle, mud, and things that bite. My kind of set."],
-            tarkus: st >= 2 ? ["Tarkus. If a gray goo so much as looks at my lips again, I’m shooting it."] : ["Tarkus. Junk, raskvel, and a lot of things that want to eat my camera."],
-            texas: st >= 3 ? ["New Texas. Don’t. Say. Anything. About. My. Chest."] : ["New Texas. Big cows, big bulls, and I’m told nobody here takes no for an answer. Charming."],
-            myrellion: st >= 4 ? ["Myrellion. Watch the caves, {pc}. Last time, I came out with a passenger." , "Stay off the cave floor. Ask me how I know."] : ["Myrellion. Bug wars and gold myr honey. The ratings would be insane."],
-            uveto: st >= 5 ? ["Uveto. Cold enough to freeze my tail off. Shame it’s attached."] : ["Uveto. I packed my warmest thong. Kidding. Mostly."],
+            mhenga: ears ? ["Mhen’ga. The last time I came here, I left with ears. Keep an eye out for naleen, yeah?"] : ["Mhen’ga! Jungle, mud, and things that bite. My kind of set."],
+            tarkus: gray ? ["Tarkus. If a gray goo so much as looks at my lips again, I’m shooting it."] : ["Tarkus. Junk, raskvel, and a lot of things that want to eat my camera."],
+            texas: chest ? ["New Texas. Don’t. Say. Anything. About. My. Chest."] : ["New Texas. Big cows, big bulls, and I’m told nobody here takes no for an answer. Charming."],
+            myrellion: tail ? ["Myrellion. Watch the caves, {pc}. Last time, I came out with a passenger." , "Stay off the cave floor. Ask me how I know."] : ["Myrellion. Bug wars and gold myr honey. The ratings would be insane."],
+            uveto: tail ? ["Uveto. Cold enough to freeze my tail off. Shame it’s attached."] : ["Uveto. I packed my warmest thong. Kidding. Mostly."],
             ship: ["Nice to be off camera for once, {pc}."],
             any: ["Quiet, {pc}. Hunters listen first.", "Tracks. Fresh ones. We’re not alone out here.", "The Galactic Huntress, live on location. Don’t mind me, keep walking."]
         };
-        if (st >= 2) loc.any.push("My ears are picking up something. Off to the left.");
-        if (st >= 4) loc.any.push("Sorry, the tail has opinions. I’ll keep it in check.");
+        if (ears) loc.any.push("My ears are picking up something. Off to the left.");
+        if (tail) loc.any.push("Sorry, the tail has opinions. I’ll keep it in check.");
         var foe = {
             robot: ["Robots. Arrows don’t poison metal, so I’ll aim for the joints."],
             big: ["Now THAT is a trophy. Steady, {pc}. I want one clean shot.", "Big one. Keep it busy and I’ll find the soft spot."],
-            goo: st >= 2 ? ["Goo. Oh, I have history with goo. Stand back."] : ["Goo? Arrows go right through. Hit it with something else."],
-            naleen: st >= 1 ? ["Naleen! Keep its eyes off me, {pc}. I’m not going through that twice."] : ["Naleen! Don’t look in its eyes. Trust me on this one."],
-            plant: st >= 4 ? ["Is that a cockvine? Nope. Shoot it. Shoot it now."] : ["Careful with that plant, {pc}. Everything on this frontier wants to grab you."],
+            goo: gray ? ["Goo. Oh, I have history with goo. Stand back."] : ["Goo? Arrows go right through. Hit it with something else."],
+            naleen: ep >= 1 ? ["Naleen! Keep its eyes off me, {pc}. I’m not going through that twice."] : ["Naleen! Don’t look in its eyes. Trust me on this one."],
+            plant: tail ? ["Is that a cockvine? Nope. Shoot it. Shoot it now."] : ["Careful with that plant, {pc}. Everything on this frontier wants to grab you."],
             pirate: ["Pirates. Lovely. Smile for the camera, boys.", "Thugs with guns. Old school beats new school, {pc}. Watch."],
             any: ["Crikey, look at this one! Let’s bag it.", "Stay still, {foe}. This won’t hurt. Much.", "Arrow’s on the string. Say when, {pc}."]
         };
-        if (st >= 3) foe.any.push("Ugh, the chest throws my aim off. Give me a second.");
-        if (st >= 4) foe.any.push("Easy, tail. We shoot first, play later.");
+        if (chest) foe.any.push("Ugh, the chest throws my aim off. Give me a second.");
+        if (tail) foe.any.push("Easy, tail. We shoot first, play later.");
         return { loc: loc, foe: foe };
     }
     Object.defineProperty(TALK, "STEPH", { get: stephTalk, enumerable: true });
@@ -2316,7 +2320,7 @@
             if (has("gray")) t += " Her lips and eyes have taken on a glossy gray sheen since the goo got to her.";
             if (has("chest")) t += " Her chest has swollen far past what her old khakis were made to hold.";
             if (has("tail")) t += " A tail sways behind her, wagging whenever she gets excited.";
-            if (stephStage() >= 5) t += " She’s changed a lot since her first episode, and she wears every change with a showman’s pride.";
+            if (stephEp() >= 5) t += " She’s changed a lot since her first episode, and she wears every change with a showman’s pride.";
             return t;
         }
         if (id === "PENNY") {
