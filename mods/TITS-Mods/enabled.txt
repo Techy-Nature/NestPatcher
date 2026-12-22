@@ -191,3 +191,5 @@ TN_InsanityNames_v3.3.js
 TN_InsanityText_v3.3.js
 TN_Insanity_v3.3.mod
 TN_Insanity_v3.3.js
+TN_KaedeWatches_v3.3.mod
+TN_KaedeWatches_v3.3.js
