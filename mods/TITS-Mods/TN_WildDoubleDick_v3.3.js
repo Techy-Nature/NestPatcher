@@ -216,6 +216,7 @@
                 ? "That leaves " + MD.others(d) + ". Her tail curls around " + MD.s(d, "it", "them") + " and squeezes" + (extra > 1 ? ", and her hand finds whatever her tail can’t reach." : ".")
                 : "That leaves " + MD.others(d) + " slapping against her [enemy.butt], and she reaches back to wrap her fingers around " + MD.s(d, "it", "them") + " as best she can.");
         }
+        t.push("For a moment you just hold still, buried in both of her holes, and let her get used to it. She’s panting, her whole body trembling around you, and you can feel each of her heartbeats squeeze down along both of your shafts. Then she rocks her hips against you, just once, testing. " + q("Well?") + " she pants. " + q("Don’t just leave them in there. <i>Move.</i>"));
         t.push("You find a rhythm, both shafts pumping in and out of her together, and soon she isn’t holding anything back. She rocks against you, moaning loud enough that anyone nearby must hear, and her holes squeeze you in turn, one and then the other, until you can’t tell which feels better.");
         if (knot) t.push("Your knot swells at the base of your " + MD.ck(a) + ", and you push it into her. She gasps as it locks you together.");
         t.push("She cums first, both holes clamping down at once, and it drags you over the edge right after her. You bury both cocks to the hilt and flood her pussy and her ass with [pc.cum]" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "paints", "paint") + " her " + (shape === "naga" ? "scales" : "back") : "") + ".");

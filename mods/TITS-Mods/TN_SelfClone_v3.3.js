@@ -117,14 +117,22 @@
         if (kind === "coil") {
             txt = para(
                 "You get comfortable, [pc.legs] spread, and let your hand wander down to " + ck + ". It doesn’t need much encouragement. It stirs, thickens and lifts, then sways on its own, the way only a prehensile cock can, tasting the air like it already knows what you want.",
+                "You stroke it slowly to begin with, palm gliding from base to tip, and it leans into your hand like a cat begging to be petted. Your other hand slips lower to tease your [pc.vagina], parting your lips and circling your [pc.clit] until you’re slick and aching. Your cock bends to watch, its tip bobbing just above your fingers, leaking a hot bead of pre that drips down onto your mound.",
                 "You let it. It curls down and back on itself, the [pc.cockHead " + x + "] slipping between your lips until it finds your [pc.vagina]. The first push is the strangest thing you’ve ever felt: filling yourself and being filled in the same breath, every inch you sink in doubled back at you.",
-                "After that, there’s no thinking at all. Your cock coils and thrusts with a mind of its own while your pussy clenches around it, each stroke feeding the other, until the two halves of your pleasure crash together. You cum and cum, [pc.cumNoun] pumping deep into your own womb while your walls milk every last drop out of you."
+                "You hold still and just feel it. Your walls flutter and squeeze around your own shaft, and every squeeze is something you feel twice: the tight, wet grip from the inside and the pressure of being stretched from the outside. Your hips twitch on their own. A low, shaky moan slips out of you before you can stop it.",
+                "Then it starts to move. It draws back slowly, coil by coil, until only the [pc.cockHead " + x + "] is left inside, then slides home again, deeper than before. You grip the sheets with one hand and rub your [pc.clit] with the other while your cock finds its rhythm, curling just so on every stroke to drag across the spot that makes your toes curl.",
+                "After that, there’s no thinking at all. Your cock coils and thrusts with a mind of its own while your pussy clenches around it, each stroke feeding the other, until the two halves of your pleasure crash together. You cum and cum, [pc.cumNoun] pumping deep into your own womb while your walls milk every last drop out of you.",
+                "Even then, it doesn’t want to leave. It stays coiled inside you, twitching with each fading pulse, while aftershocks ripple through your pussy and squeeze out one last weak spurt. When it finally slips free, it curls up against your thigh, spent and sticky, and a slow trickle of your own [pc.cumNoun] follows it out."
             );
         } else {
             txt = para(
                 "You get comfortable, [pc.legs] spread, and take your time with " + ck + ", stroking it to full hardness while your other hand teases your [pc.vagina] until it’s slick and eager.",
+                "You find a rhythm with both hands at once: long, twisting strokes along your shaft, and two fingers sliding in and out of your [pc.vagina] to match. Every time your thumb brushes your [pc.clit] your cock jerks in your fist, and every time you squeeze your [pc.cockHead " + x + "] your pussy clenches around your fingers. Your body can’t decide which half of you to listen to, so it listens to both.",
+                "You tease yourself right to the edge, then ease off, then do it again, until your [pc.thighs] are trembling and pre is drooling down your shaft and over your knuckles. Your pussy is so wet that you can hear it.",
                 "When you feel it building, you cup your hand under your [pc.cockHead " + x + "] and let go. The first ropes of [pc.cumNoun] splash hot into your palm, then over your fingers, and you don’t waste a drop of it.",
-                "You slide your sticky fingers into your own pussy and push your load as deep as it’ll go, curling and pressing until your pussy clenches down in a second, shuddering orgasm that drinks it all in."
+                "You keep stroking through it, milking yourself rope by rope until your palm is brimming and warm, cupped carefully so none of it spills. Your cock twitches out one last weak spurt, and you catch that too.",
+                "You slide your sticky fingers into your own pussy and push your load as deep as it’ll go, curling and pressing until your pussy clenches down in a second, shuddering orgasm that drinks it all in.",
+                "You keep your fingers there long after, slowly rocking them in and out and pushing back every drop that tries to escape, until your breathing slows and the last flutters inside you finally fade."
             );
         }
         var c = chance(), fresh = canCarry();
