@@ -15,16 +15,21 @@
    buttons say "your bunk" instead of "back to the ship", and Double Dick starts in your
    quarters instead of "Back aboard". Anywhere else keeps the old lines.
    v3.3 (2026-12-19, Nest's ask): her looks follow the episodes she has been through, using
-   the game's own episode flags (tnStephBust): ears, gray lips and eyes after the Gray Goo (her
-   second episode; the game first shows her ears there), the bigger milky chest after New Texas, the cockvine tail after Nyrea. Met before
-   any of them, she has no Mutations talk and no lines about ears or a tail, and Snake & Vine
-   waits for her tail. The Mutations talk grows with each stage; the old text is her last one.
+   the game's own episode flags. Met before any of them, she has no Mutations talk and no
+   lines about ears or a tail, and Snake & Vine waits for her tail.
    v3.3 (3.3.2, 2026-12-20, Nest's ask): two longer scenes in her Sex menu. Tribbing (slot 4,
    needs a pussy) grinds your pussies together, with her stage features (milky chest, ears,
    cockvine tail) and biped, naga and taur versions. 69 (slot 5, needs a cock or a pussy, or
    both) has her straddle your face while she goes down on you; biped and naga only, since a
    taur's mouth and crotch are at opposite ends. When Steele has a beak, every line about
-   Steele's mouth in these scenes, and the kiss in Blowjob, says beak (tnStephBeak). */
+   Steele's mouth in these scenes, and the kiss in Blowjob, says beak (tnStephBeak).
+   v3.3 (3.3.3, 2026-12-22, Nest's ask): each change follows the picture the game shows for
+   her (tnStephPic, from her episodes and the Gallery artist): cat ears from picture 2 (after
+   Gray Goo, Tarkus), gray lips, eyes and pussy from picture 4 (after Nyrea, Myrellion), the
+   cockvine tail from picture 5 (it first shows in the Uveto episode). The bigger, milky chest
+   comes only from the New Texas episode, and only if Steele watched it, since that episode is
+   optional. The Mutations talk is built from what she has, and her scenes follow the same
+   rules. */
 
 window.tnStephBust = function () {
     if (flags.STEPH_DARGONED) return 5;
@@ -35,11 +40,44 @@ window.tnStephBust = function () {
     return 0;
 };
 
-/* v3.3: which changes Steph has so far. ears and gray: Gray Goo (Tarkus, episode 2),
-   chest: New Texas, tail: Nyrea (Myrellion). Korgonne (Uveto) adds nothing new. */
+/* v3.3.3: the highest episode Steele has seen by the game's own numbering, leaving out
+   episode 3 (New Texas), which is optional and only gives her the milky chest.
+   1 Naleen (Mhen'ga), 2 Gray Goo (Tarkus), 4 Nyrea (Myrellion), 5 Korgonne (Uveto). */
+window.tnStephEp = function () {
+    if (flags.STEPH_DARGONED) return 5;
+    if (flags.STEPH_COCKED) return 4;
+    if (flags.STEPH_GOOED) return 2;
+    if (flags.STEPH_NYAN) return 1;
+    return 0;
+};
+window.tnStephSawTexas = function () { return !!flags.STEPH_COWGIRL; };
+
+/* v3.3.3: the number on the picture the game shows for Steph right now (STEPH_2 is 2, plain
+   STEPH is 0). The game picks it from the episode ladder above and the artist chosen in the
+   Gallery: Adjatha's art goes up to 6, Gats' stops at 4, so with Gats' art she stays at her
+   episode 4 picture after Uveto. */
+window.tnStephPic = function () {
+    var n = window.tnStephBust();
+    try {
+        if (typeof window.stephBustDisplay === "function") {
+            var m = /^STEPH_(\d+)/.exec(String(window.stephBustDisplay(n)));
+            return m ? Number(m[1]) : 0;
+        }
+    } catch (e) {}
+    return n >= 2 ? n : 0;
+};
+
+/* v3.3.3 (Nest, 2026-12-22): which changes Steph has, going by the picture the game shows
+   (Nest's ask). ears: picture 2 and up (after episode 2, Gray Goo on Tarkus). gray (lips,
+   eyes, pussy): picture 4 and up (after episode 4, Nyrea on Myrellion). tail (cockvine):
+   picture 5 and up; it latches on at the end of the Nyrea episode but first shows in the
+   Uveto one (Nest). chest (bigger, milky): only if Steele watched episode 3, New Texas,
+   which is optional, whatever the picture. */
 window.tnStephHas = function (part) {
-    var need = { ears: 2, gray: 2, chest: 3, tail: 4 }[part] || 0;
-    return window.tnStephBust() >= need;
+    if (part === "chest" || part === "milk") return window.tnStephSawTexas();
+    var need = { ears: 2, gray: 4, pussy: 4, tail: 5 }[part];
+    if (need === undefined) return false;
+    return window.tnStephPic() >= need;
 };
 window.tnStephT = function (part, yes, no) { return window.tnStephHas(part) ? yes : (no || ""); };
 
@@ -86,8 +124,8 @@ window.tnStephMenu = function () {
     else addButton(0, "Autograph", window.tnStephAutograph, "Autograph", "Ask the Galactic Huntress for her autograph.");
     if (void 0 === flags.STEPH_WORK_CHOICE) addButton(1, "Her Work", window.tnStephWork, "Her Work", "Ask why the Huntress is loitering on a space station.");
     else addDisabledButton(1, "Her Work", "Her Work", "You already had that talk.");
-    // v3.3: nothing to ask about until her second episode (Gray Goo), when her ears and gray lips show.
-    if (window.tnStephHas("ears")) addButton(2, "Mutations", window.tnStephMutations, "Mutations", window.tnStephHas("tail") ? "Ask about the ears, the tail, and the rest of it." : "Ask about the changes the show has left on her.");
+    // v3.3.3: nothing to ask about until an episode has changed her (ears after episode 2, or the New Texas chest).
+    if (window.tnStephHas("ears") || window.tnStephHas("chest")) addButton(2, "Mutations", window.tnStephMutations, "Mutations", window.tnStephHas("tail") ? "Ask about the ears, the tail, and the rest of it." : "Ask about the changes the show has left on her.");
     if (1 === flags.TN_STEPH_CREW) addButton(3, "Sex", window.tnStephSexMenu, "Sex", window.tnStephOnShip() ? "Take her to your bunk." : "Take her back to the ship.");
     else addButton(3, "Recruit", window.tnStephRecruit, "Recruit", "Ask her to come aboard your ship.");
     addButton(14, "Back", mainGameMenu, "Back", window.tnStephOnShip() ? "Leave her to her kit." : "Leave her by the lift.");
@@ -204,23 +242,23 @@ window.tnStephStay = function () {
 window.tnStephMutations = function () {
     clearOutput();
     author("Savin");
-    var st = window.tnStephBust();
-    stephHeader(st);
-    if (st >= 4) {
-        // Her last stage: the original talk.
-        output("\n\nYou gesture at the ears, then at the cock-tipped tail trying to hide behind her calf. Out here on a station deck, she looks more like the exhibit than the host.");
-        output("\n\n<i>“Occupational hazard,”</i> she chirps, cheerful about it. <i>“Naleen gave me the ears. Didn’t mean to walk into a mating ball, but that’s the show, isn’t it? Tail’s from a vine on a later shoot. Grows a bit when I’m, um, interested. Rest of it depends which planet the network threw me at.”</i> She plants her hands on her hips. <i>“I used to hate it. Now it’s just me. You get used to bein’ the thing you’re documentin’.”</i>");
-    } else if (st === 3) {
-        output("\n\nYou nod at the kitty ears, the silvery gray of her lips, and then, a little helplessly, at the chest straining her shirt. It’s a lot bigger than the one on her old promo posters.");
-        output("\n\n<i>“Yeah, yeah, I know,”</i> she laughs, hefting it with both hands like a field specimen. <i>“Naleen gave me the ears. The goo on Tarkus left me lookin’ like I’ve been chewin’ on a spanner. And New Texas...”</i> She lets go, and the buttons groan. <i>“New Texas happened. They still leak if I’m not careful, and I’ve gone through heaps of shirts.”</i> She shrugs. <i>“Every shoot leaves somethin’ behind now. Kinda wonder what’s next, honestly.”</i>");
-    } else if (st === 2) {
-        output("\n\nYou nod at the kitty ears, then at her lips and eyes. Both have gone an odd, metallic gray, like polished steel.");
-        output("\n\n<i>“Pretty, innit?”</i> She taps her bottom lip. <i>“That’s the goo on Tarkus. Got in everywhere, and when it finally let go, it left a bit of itself behind. The makeup girl cried.”</i> Her ears give a flick. <i>“And these are from the naleen on Mhen’ga, but ya probably saw that one. Everybody saw that one.”</i> She grins anyway. <i>“Two for two. Network reckons it’s good for ratings.”</i>");
-    } else {
-        // Her ears and the rest only show from her second episode on (Nest, 2026-12-20); the button is hidden before that.
-        output("\n\nYou ask whether the show has changed her any. She looks herself over and laughs.");
-        output("\n\n<i>“Not yet! Still all me, more or less. Give it a season.”</i>");
-    }
+    stephHeader(window.tnStephBust());
+    // v3.3.3 (Nest, 2026-12-22): built from what the watched episodes gave her.
+    var H = window.tnStephHas, ep = window.tnStephEp();
+    var look = [], said = [];
+    if (H("ears")) look.push("the kitty ears");
+    if (H("gray")) look.push("the metallic gray of her lips and eyes");
+    if (H("tail")) look.push("the cock-tipped tail trying to hide behind her calf");
+    if (H("chest")) look.push("the chest straining her shirt, a lot bigger than the one on her old promo posters");
+    var list = look.length > 1 ? look.slice(0, -1).join(", ") + (look.length > 2 ? "," : "") + " and " + look[look.length - 1] : look[0];
+    output("\n\nYou gesture at " + list + ". " + (H("tail") ? "Out here she looks more like the exhibit than the host." : "She follows your eyes and laughs."));
+    if (H("ears")) said.push("<i>“Naleen gave me the ears. Didn’t mean to walk into a mating ball, but that’s the show, isn’t it? They didn’t sprout till after the Tarkus shoot, mind. Woke up with fur in me hair.”</i> They give a flick, right on cue.");
+    if (H("gray")) said.push("She taps her bottom lip. <i>“This is the goo on Tarkus. Took its sweet time, too. Wasn’t till I crawled outta the caves on Myrellion that the makeup girl noticed I’d gone gray. Lips, eyes, and, um, further down. Everywhere, really.”</i>");
+    if (H("tail")) said.push("<i>“And this,”</i> she says, as the tail curls up over her shoulder to have a look at you, <i>“is from a cockvine pit on Myrellion. Fell right in at the end of the shoot. It kept itself tucked away till we were out on Uveto, then, surprise. It grows a bit when I’m, um, interested.”</i>");
+    if (H("chest")) said.push("She hefts her chest with both hands like a field specimen. <i>“And New Texas happened. Some bull fed me a fistful of gummies on camera.”</i> She lets go, and the buttons groan. <i>“They still leak if I’m not careful, and I’ve gone through heaps of shirts.”</i>");
+    if (H("tail")) said.push("She plants her hands on her hips. <i>“I used to hate it. Now it’s just me. You get used to bein’ the thing you’re documentin’.”</i>");
+    else said.push("She shrugs. <i>“Every shoot leaves somethin’ behind now. Kinda wonder what’s next, honestly.”</i>");
+    for (var i = 0; i < said.length; i++) output("\n\n" + said[i]);
     clearMenu();
     addButton(0, "Next", window.tnStephMenu);
 };
@@ -490,7 +528,7 @@ window.tnStephTrib = function () {
     } else {
         t.push(start + ", Steph doesn’t even let you finish asking. <i>“Again? Oh, too right, again.”</i> She’s already working at her shirt buttons" + T("ears", ", ears perked straight up", "") + ". <i>“Been thinkin’ about last time all week. Couldn’t focus on a single bloody shot.”</i>");
     }
-    t.push("The shirt comes off and hits the deck, and " + T("chest", "her heavy, milk-swollen tits spill free, nipples already stiff and beading white at the tips. She hefts one in her palm with a rueful laugh. <i>“New Texas. Still not used to the weight of ‘em.”</i>", "her tits bounce free, nipples already stiff in the cool cabin air. She gives them a shameless little shake for your benefit.") + " Her khaki cutoffs follow, kicked across the floor with a showman’s flourish, and then the Galactic Huntress is standing in front of you in nothing but her boots and a grin. She’s already glistening between her thighs.");
+    t.push("The shirt comes off and hits the deck, and " + T("chest", "her heavy, milk-swollen tits spill free, nipples already stiff and beading white at the tips. She hefts one in her palm with a rueful laugh. <i>“New Texas. Still not used to the weight of ‘em.”</i>", "her tits bounce free, nipples already stiff in the cool cabin air. She gives them a shameless little shake for your benefit.") + " Her khaki cutoffs follow, kicked across the floor with a showman’s flourish, and then the Galactic Huntress is standing in front of you in nothing but her boots and a grin. " + T("gray", "Her silver-gray pussy is already glistening.", "She’s already glistening between her thighs."));
     t.push("She watches you strip with open interest, the same look she gives a rare critter on camera, and her eyes settle on [pc.vagina]. <i>“Now </i>that’s<i> a pretty sight,”</i> she murmurs. She steps close and runs two fingers through your folds, slow and curious, then holds them up to the light. <i>“Oi. You’re wetter than I am, and I’ve been thinkin’ about this since you said it.”</i>");
     if (body === "taur") {
         t.push("She hops up onto the edge of your bunk so she can reach you and pulls you in by your shoulders. She kisses like she does everything, all enthusiasm, tongue and a happy hum" + B(", and your beak doesn’t slow her down a bit. She kisses along its edge and nips at the soft corner of it, then laughs right into it. <i>“Never snogged a bird before. Ten outta ten.”</i>", " against your mouth.") + T("gray", " Her gray lips are cool at first, and they warm fast.", ""));
@@ -545,8 +583,8 @@ window.tnStephSixtyNine = function () {
     if (first) t.push(start + ", you tell Steph what you have in mind, and she bursts out laughing. <i>“Sixty-nine? Oh, a classic.”</i> She’s already unbuttoning her shirt. <i>“Classic for a reason, though. Everyone wins.”</i>");
     else t.push(start + ", Steph catches the look on your face and grins. <i>“Sixty-nine again, yeah? Good. I’ve been practicin’ my technique.”</i> She pauses. <i>“On a banana. Don’t ask.”</i>");
     t.push("Her shirt hits the deck, " + T("chest", "and her heavy, milk-full tits swing free, nipples already beading white", "and her tits bounce free, nipples stiff") + ". Her cutoffs follow. She takes her time with your gear, peeling it off piece by piece like she’s unwrapping a present, and when she’s done she looks you over with frank appreciation" + (hasC ? ", her eyes lingering on [pc.cock]" : ", her eyes lingering on [pc.vagina]") + ". <i>“Right,”</i> she says, and licks her lips. <i>“On ya back, Steele.”</i>");
-    if (body === "naga") t.push("You stretch out on the cabin floor, your upper body lying back across a loop of your own coils, the front of your tail laid out flat in front of you. Steph steps over your outer coil and straddles your chest, facing the other way, then walks her knees up until she’s kneeling right over your face. Her pussy hovers just above you, pink and glistening" + T("tail", ", and her cockvine tail sways over her shoulder, a bead of sap trembling at its tip", "") + ".");
-    else t.push("You lie back on your bunk. Steph climbs on after you and swings one leg over your head, facing the other way, and walks her knees up until she’s kneeling right over your face. Her pussy hovers just above you, pink and glistening" + T("tail", ", and her cockvine tail sways behind her, a bead of sap trembling at its tip", "") + ".");
+    if (body === "naga") t.push("You stretch out on the cabin floor, your upper body lying back across a loop of your own coils, the front of your tail laid out flat in front of you. Steph steps over your outer coil and straddles your chest, facing the other way, then walks her knees up until she’s kneeling right over your face. Her pussy hovers just above you, " + T("gray", "silver-gray and glistening", "pink and glistening") + T("tail", ", and her cockvine tail sways over her shoulder, a bead of sap trembling at its tip", "") + ".");
+    else t.push("You lie back on your bunk. Steph climbs on after you and swings one leg over your head, facing the other way, and walks her knees up until she’s kneeling right over your face. Her pussy hovers just above you, " + T("gray", "silver-gray and glistening", "pink and glistening") + T("tail", ", and her cockvine tail sways behind her, a bead of sap trembling at its tip", "") + ".");
     t.push("She looks back at you between her own thighs, grinning upside down. <i>“Comfy down there?”</i> Before you can answer, she sinks down onto your " + B("beak", "mouth") + ".");
     t.push(B("You tip your head back and meet her. Your beak parts around her folds, its soft inner edges pressing into the slick flesh on either side, and your tongue slides out to taste her. She’s salty-sweet and already dripping.", "You grab her hips and pull her down the last inch, and your tongue slides between her folds. She’s salty-sweet and already dripping.") + " Steph lets out a long, shaky moan and braces herself " + (body === "naga" ? "on the scales of your tail" : "on your hips") + ". <i>“Oh, you cheeky thing,”</i> she breathes. <i>“Fine. My turn.”</i>");
     if (both) t.push("She leans down and takes stock of what she’s working with. <i>“Both, eh? Lucky me.”</i> She wraps one hand around [pc.cock] and slides two fingers of the other through your folds, and then she starts on you: a long lick up the underside of your shaft, a swirl around your tip, then down and down until her tongue finds your [pc.clit].");
