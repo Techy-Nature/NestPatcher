@@ -1,4 +1,4 @@
-/* TN Mod Settings Search for Trials in Tainted Space (Modv3.3).
+/* TN Mod Settings Search for Trials in Tainted Space (Modv3.4).
    Adds a search box to the top of Options > TN Mod Settings (desktop) and
    Options > Android Mods (Android), pinned in the panel's header so it stays in view
    while the list scrolls.
@@ -365,7 +365,7 @@
         check();
     }
 
-    window.tnModSettingsSearch = { version: "3.3", refresh: check, settingsLines: settingsLines };
+    window.tnModSettingsSearch = { version: "3.4", refresh: check, settingsLines: settingsLines };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
     else start();
     console.info("[TN Mod Settings Search] Ready: search box in Options > TN Mod Settings / Android Mods");

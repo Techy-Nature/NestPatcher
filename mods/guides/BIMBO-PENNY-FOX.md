@@ -17,7 +17,7 @@ Her later scenes and pictures need nothing else: every game line about her horse
 
 ## Install
 
-1. Copy `TN_BimboPennyFox_v3.3.js`, `enabled.txt` and `TN_Changelog_v3.3.js` into `nestmods`.
+1. Copy `TN_BimboPennyFox_v3.3.js`, `enabled.txt` and `TN_Changelog_v3.4.js` into `nestmods`.
 2. Repatch.
 
 ## Removing it

@@ -1,4 +1,4 @@
-/* TN BodyTF for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+/* TN BodyTF for Trials in Tainted Space (Modv3.4, checked against 0.9.169).
    Data-driven body transformation: move the player's body toward a target, a few parts at a time,
    through the game's own "...Unlocked()" checks, with a snapshot to revert to and two-tone
    markings the game itself doesn't have. Library: no menu entry, no settings.
@@ -380,7 +380,7 @@
     })(0);
 
     window.tnBodyTF = {
-        version: "3.3",
+        version: "3.4",
         PARTS: PARTS,
         owner: owner,
         step: step,

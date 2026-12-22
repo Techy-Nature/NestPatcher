@@ -3,7 +3,7 @@
 From a player's suggestion ("Kaede cuckfest"): Steele gets to be the bull. **Like to Watch?**
 has Steele fuck Anno while Kaede, her girlfriend, watches from a chair.
 
-Files: `TN_KaedeWatches_v3.3.mod` + `TN_KaedeWatches_v3.3.js` (both lines in `enabled.txt`).
+Files: `TN_KaedeWatches_v3.4.mod` + `TN_KaedeWatches_v3.4.js` (both lines in `enabled.txt`).
 Checked against TiTS 0.9.169 and 0.9.170.
 
 ## Where to find it

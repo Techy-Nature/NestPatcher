@@ -1,4 +1,4 @@
-/* TN MenuKit for Trials in Tainted Space (Modv3.3).
+/* TN MenuKit for Trials in Tainted Space (Modv3.4).
    Small helpers for mod-menu settings pages (TN_Desktop_Menu and AndroidModMenu). Both menus pull
    every <button data-mod-act> out of a page into one row at the bottom, so settings are built as
    checkboxes and dropdowns that stay next to their labels; buttons are for actions only. The page
@@ -28,7 +28,7 @@
      cycleTo(act, get, want, max)  for older settings that only have a "next value" action: call
                             act() until get() equals want (at most max times, default 12). Keeps the
                             mod's own saving code in charge.
-     version                "3.3"
+     version                "3.4"
 
    Example:
      getHtml: function () { tnMenuKit.ensureStyle();
@@ -120,7 +120,7 @@
     }
 
     window.tnMenuKit = {
-        version: "3.3",
+        version: "3.4",
         css: CSS,
         ensureStyle: ensureStyle,
         esc: esc,
