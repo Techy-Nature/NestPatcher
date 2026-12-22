@@ -34,7 +34,7 @@ TN_PhoenixThunderbird_v3.3.js
 TN_Gryphonix_v3.3.mod
 TN_ShellyCureBusts.js
 TN_ShellyCureQuest_v2.9.mod
-TN_Chimerune_v2.4.mod
+TN_Chimerune_v3.3.mod
 TN_ClockFormat_v2.4.mod
 TN_AzraFamily_v2.4.mod
 TN_AzraFamilyBusts.js
@@ -50,7 +50,7 @@ StephIrson_v3.3.js
 Zheniya_v3.3.mod
 Zheniya_v3.3.js
 Pregnancy_v2.9.js
-TN_Virine_v2.4.mod
+TN_Virine_v3.3.mod
 TN_HoloChastity_v3.3.mod
 TN_FeruzeCrew_v2.8.mod
 TN_FeruzeCrew_v3.2.js
@@ -91,7 +91,7 @@ TN_ImplantTasticFix_v3.3.js
 TN_Fly_v3.0.mod
 TN_Fly_v3.3.js
 TN_FemmeFormer_v3.0.mod
-TN_FemmeFormer_v3.0.js
+TN_FemmeFormer_v3.3.js
 TN_TeaseRestore_v3.1.mod
 TN_TeaseRestore_v3.1.js
 TN_ImplantSlots_v3.3.mod
@@ -113,7 +113,7 @@ TN_HeatRutCycle_v3.3.js
 TN_Cumpressionine_v3.3.js
 TN_FisiHeatCycle_v3.3.mod
 TN_FisiHeatCycle_v3.3.js
-TN_CleanWipes_v3.1.js
+TN_CleanWipes_v3.3.js
 TN_TITSI_v3.2.mod
 TN_ClothingSlot_v3.2.mod
 TN_ClothingSlot_v3.2.js

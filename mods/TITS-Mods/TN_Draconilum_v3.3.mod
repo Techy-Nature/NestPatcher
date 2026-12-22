@@ -157,7 +157,9 @@ Add Javascript:
         return result;
       }
     }
-    registry.registerClass(CLASS_NAME,Draconilum);
+    // Mod libraries (Modv3.3): register through TN_Items when it is loaded (same registry).
+    if(window.tnItems && typeof window.tnItems.registerClass==="function") window.tnItems.registerClass(CLASS_NAME,Draconilum);
+    else registry.registerClass(CLASS_NAME,Draconilum);
     window.TnDraconilum=Draconilum;
   }
 

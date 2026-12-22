@@ -1,6 +1,6 @@
 # Femme Former (Modv3.0)
 
-`TN_FemmeFormer_v3.0.mod` + `TN_FemmeFormer_v3.0.js` add the **Femme Former**, a TamaniCorp
+`TN_FemmeFormer_v3.0.mod` + `TN_FemmeFormer_v3.3.js` add the **Femme Former**, a TamaniCorp
 machine in the spirit of the Dong Designer and the Muff Modeler. It reshapes breasts **and**
 pussies in one session. Both files have to be in `enabled.txt`. It works on desktop and Android.
 
@@ -65,7 +65,7 @@ The game's own locks still apply, and their buttons are greyed out with the reas
 
 ## If the box or the booth doesn't show up
 
-1. Make sure both `TN_FemmeFormer_v3.0.mod` and `TN_FemmeFormer_v3.0.js` are in your mods folder
+1. Make sure both `TN_FemmeFormer_v3.0.mod` and `TN_FemmeFormer_v3.3.js` are in your mods folder
    and in `enabled.txt`, then patch again. The `.js` is the box itself. The `.mod` adds it to the
    beach, and the `.js` has a backup way onto the beach if that part didn't apply.
 2. Check that **Femme Former** is on in Android Mods (Android) or TN Mod Settings (desktop).

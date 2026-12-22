@@ -134,6 +134,9 @@
     }
     function mod(req, id) { return P(function () { return req(id); }, null); }
     function itemParts() {
+        // Mod libraries: TN_Items finds the same parts once the game is ready.
+        var lib = window.tnItems;
+        if (lib && typeof lib.ready === "function" && lib.ready()) return lib.parts();
         var req = gameRequire();
         var reg = window.Serialization || P(function () { return mod(req, 54014).yq; }, null);
         var classes = P(function () { return reg.RegisteredClasses; }, null);
@@ -205,7 +208,8 @@
         }
         Object.defineProperty(TnCleanWipes, "name", { value: ITEM_CLASS });
         new TnCleanWipes();
-        if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnCleanWipes);
+        if (window.tnItems && typeof window.tnItems.registerClass === "function") window.tnItems.registerClass(ITEM_CLASS, TnCleanWipes);
+        else if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnCleanWipes);
         else if (reg && reg.RegisteredClasses) reg.RegisteredClasses[ITEM_CLASS] = TnCleanWipes;
         window.TnCleanWipesItem = TnCleanWipes;
     }

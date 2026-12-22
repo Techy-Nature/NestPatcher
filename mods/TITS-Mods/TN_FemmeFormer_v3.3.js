@@ -235,6 +235,9 @@
     // The pieces the item needs, from the game's modules where they can be reached, and from
     // window.Serialization (the game's class registry) where they can't.
     function itemParts() {
+        // Mod libraries: TN_Items finds the same parts once the game is ready.
+        var lib = window.tnItems;
+        if (lib && typeof lib.ready === "function" && lib.ready()) return lib.parts();
         var req = gameRequire();
         var reg = window.Serialization || P(function () { return mod(req, 54014).yq; }, null);
         var classes = P(function () { return reg.RegisteredClasses; }, null);
@@ -310,7 +313,8 @@
         Object.defineProperty(TnFemmeFormer, "name", { value: ITEM_CLASS });
         // Make one to be sure the class works before the game sees it.
         new TnFemmeFormer();
-        if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnFemmeFormer);
+        if (window.tnItems && typeof window.tnItems.registerClass === "function") window.tnItems.registerClass(ITEM_CLASS, TnFemmeFormer);
+        else if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnFemmeFormer);
         else if (reg && reg.RegisteredClasses) reg.RegisteredClasses[ITEM_CLASS] = TnFemmeFormer;
         window.TnFemmeFormerItem = TnFemmeFormer;
     }
