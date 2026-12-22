@@ -517,12 +517,18 @@ class MainActivity : Activity() {
                 val l = n.lowercase()
                 !n.startsWith("._") && (l == "enabled.txt" || l.endsWith(".mod") || l.endsWith(".js")) && fs.isFile("$mods/$n")
             }
-            val modSrcs = files.map { it to (BytesSrc(fs.read("$mods/$it")) as Src) }
+            // The CORE folder's mod files go along as CORE/<name> (the game-start list reads them there).
+            val coreDir = fs.list(mods).firstOrNull { it.equals("CORE", ignoreCase = true) && fs.isDir("$mods/$it") }
+            val coreFiles = if (coreDir == null) emptyList() else fs.list("$mods/$coreDir").filter { n ->
+                val l = n.lowercase()
+                !n.startsWith("._") && (l.endsWith(".mod") || l.endsWith(".js")) && fs.isFile("$mods/$coreDir/$n")
+            }.map { "$coreDir/$it" }
+            val modSrcs = (files + coreFiles).map { it to (BytesSrc(fs.read("$mods/$it")) as Src) }
             val loader = DesktopBuild.LOADER_FILES.associateWith { n -> assets.open("www/tn-loader-desktop/$n").use { it.readBytes() } }
             desktopStopAsked = false
             desktopRunning = true
             thread(name = "desktop-build") { runDesktopBuild(kind, arch, mods, modSrcs, loader) }
-            files.size
+            files.size + coreFiles.size
         }
 
         @JavascriptInterface fun desktopCancel(): String = answer { desktopStopAsked = true; null }

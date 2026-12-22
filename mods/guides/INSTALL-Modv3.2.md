@@ -116,7 +116,8 @@ Use the NestPatcher 2.3 program for your system (`NestPatcher_v2.4.exe` on Windo
    zip. The game needs `snapshot_blob.bin`, `v8_context_snapshot.bin` and `resources.pak` next to
    its program, or it closes at once ("Error loading V8 startup snapshot file").
 2. **Make a folder called `nestmods`** inside the game folder (next to the TiTS program), and copy
-   everything from `mods/TITS-Mods/` into it.
+   everything from `mods/TITS-Mods/` into it, the `CORE` folder included (it holds the Core mods,
+   which always load first).
 3. **Install the loader.** Open a terminal in the folder with NestPatcher (Windows: click the
    folder's address bar, type `cmd`, press Enter) and run, with your game folder's real path:
 
@@ -194,6 +195,14 @@ Mods are always applied in `enabled.txt` order, whatever you tick.
   `enabled.txt` (keep `logs` and `backup`, since the game is still 0.9.169). Copy everything from
   `mods/TITS-Mods/` in, then **Test my mods** and **Patch the game**. Desktop: remove the `#` in
   front of `TN_LauncherFixes_v3.0.mod` in `enabled.txt` if you want the launcher fixes.
+
+## Core mods and the CORE folder
+
+The five mod libraries and Mod Settings Search live in `nestmods/CORE` and always load first. If
+you have an older `nestmods` with those files loose in it (`TN_Events_v3.3.mod`,
+`TN_Events_v3.3.js`, `TN_MenuKit_v3.3.js`, `TN_Items_v3.3.js`, `TN_BodyTF_v3.3.js`,
+`TN_Mind_v3.3.js`, `TN_ModSettingsSearch_v3.3.js`), delete them and copy the `CORE` folder in. Any
+copy left behind is skipped and named in the log and above the mod list. Guide: `MOD-LIBRARIES.md`.
 
 ## If something goes wrong
 

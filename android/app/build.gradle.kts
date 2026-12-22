@@ -4,7 +4,7 @@ plugins {
 }
 
 // The app's own version.
-val appVersion = "1.5"
+val appVersion = "1.6"
 
 android {
     namespace = "com.techynest.nestpatcher"
@@ -14,7 +14,7 @@ android {
         applicationId = "com.techynest.nestpatcher"
         minSdk = 24
         targetSdk = 34
-        versionCode = 150
+        versionCode = 160
         versionName = appVersion
     }
 

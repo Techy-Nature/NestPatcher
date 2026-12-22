@@ -26,6 +26,7 @@ const zip = require("../../src/zip.js");
 const { ArgParser } = require("../../src/args.js");
 
 const PLAN = require("./apk-plan.js");
+const E = require("../engine.js");
 
 const HERE = __dirname;
 const LOADER = path.dirname(HERE);
@@ -134,11 +135,15 @@ function build(apk, args) {
         const names = new Set(z.entries.map((e) => e.name));
         const indexBytes = names.has(WWW + "index.html") ? z.read(WWW + "index.html") : null;
         const index = indexBytes ? indexBytes.toString("utf8") : "";
-        let mods = null, picked = { modFiles: [], enabled: null };
+        let mods = null, modSet = null, picked = { modFiles: [], enabled: null };
         if (args.mods) {
             mods = path.resolve(args.mods);
             if (!fs.existsSync(mods) || !fs.statSync(mods).isDirectory()) die("--mods folder not found: " + mods);
-            picked = PLAN.pickMods(fs.readdirSync(mods).filter((n) => fs.statSync(path.join(mods, n)).isFile()));
+            // The CORE folder's files go in with the rest, under their own names (engine.modSet).
+            modSet = E.modSet(mods);
+            for (const line of E.strayLines(modSet.strays)) console.log("  note: " + line);
+            picked = PLAN.pickMods(modSet.files.concat(fs.readdirSync(mods).filter((n) => n.toLowerCase() === "enabled.txt" &&
+                fs.statSync(path.join(mods, n)).isFile())));
         }
         let plan;
         try {
@@ -153,7 +158,7 @@ function build(apk, args) {
         const modFiles = picked.modFiles, hasEnabled = !!picked.enabled;
         const stamp = z.byName.get(WWW + "index.html").dateTime;
         const bytesOf = (f) => (f.from === "text" ? Buffer.from(f.text, "utf8") : f.from === "loader" ? fs.readFileSync(path.join(LOADER, f.path))
-            : f.from === "mods" ? fs.readFileSync(path.join(mods, f.file)) : z.read(f.entry));
+            : f.from === "mods" ? fs.readFileSync(modSet.paths[f.file] || path.join(mods, f.file)) : z.read(f.entry));
 
         const unsigned = path.join(path.dirname(out), "nest-unsigned-" + crypto.randomBytes(4).toString("hex") + ".apk");
         try {

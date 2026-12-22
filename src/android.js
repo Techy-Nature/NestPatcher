@@ -1,6 +1,6 @@
 // NestPatcher for Termux on Android. Port of NestPatcher_TiTS_Android_v1.6.py: it works inside one
 // project folder (TITS-Modding), with this script in a subfolder of it:
-//   TITS-Modding/<patcher folder>/NestPatcher_TiTS_Android_v2.0.js
+//   TITS-Modding/<patcher folder>/NestPatcher_TiTS_Android_v2.1.js
 //   TITS-Modding/mods                      enabled.txt and your .mod / .js files
 //   TITS-Modding/extracted/apk/assets/www  the unpacked game
 // Flags: --dry-run, --fresh, --skip-validation, --find TERM...

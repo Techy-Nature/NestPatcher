@@ -289,37 +289,74 @@ function withCore(names, files) {
     return core.concat(names.filter((n) => !set.has(n)));
 }
 
+// The CORE folder: core mods can live in a folder named CORE inside the mods folder, so copying
+// mods into the mods folder never leaves two copies of one. Its files count as mod files with
+// their own names. When CORE holds a core mod, copies of that core mod in the mods folder itself
+// are left out (and reported), and so is a copy-named core file anywhere ("TN_Events_v3.3 (1).js").
+const CORE_DIR = "CORE";
+const isModFile = (n) => /\.(mod|js)$/i.test(n) && !String(n).startsWith("._");
+const coreKey = (name) => { const r = coreRank(name); return r < 0 ? "" : CORE_LIBS[r].toLowerCase(); };
+// "TN_Events_v3.3 (1).js", "TN_Events_v3.3 - Copy.js", "Copy of TN_Events_v3.3.js" -> "TN_Events_v3.3.js".
+function copyBase(name) {
+    const m = /^(.*?)(\.(?:mod|js))$/i.exec(String(name));
+    if (!m) return String(name);
+    const stem = m[1].replace(/^copy of\s+/i, "").replace(/(?:\s*-\s*copy(?:\s*\(\d+\))?|\s+copy(?:\s*\d+)?|\s*\(\d+\))+$/i, "");
+    return stem + m[2];
+}
+// The CORE folder's real name in `mods` (any capitalisation), or null.
+function coreDirIn(mods, F = nodeFs()) {
+    let names;
+    try { names = F.list(mods); } catch (e) { return null; }
+    return names.find((n) => n.toLowerCase() === CORE_DIR.toLowerCase() && F.isDir(F.join(mods, n))) || null;
+}
+// Every mod file of a mods folder and its CORE folder.
+//   -> { files: [names], paths: { name: full path }, strays: [{ name, path, why }], coreDir }
+//   why: "copy" (a copy-named core file) or "core" (the CORE folder has this core mod).
+function modSet(mods, F = nodeFs()) {
+    const list = (dir) => {
+        try { return F.list(dir).filter((n) => isModFile(n) && F.isFile(F.join(dir, n))).sort(byCodePoint); }
+        catch (e) { return []; }
+    };
+    const coreDir = coreDirIn(mods, F);
+    const files = [], strays = [];
+    const paths = Object.create(null);
+    const inCore = coreDir ? list(F.join(mods, coreDir)) : [];
+    const keys = new Set();
+    for (const n of inCore) {
+        const p = F.join(mods, coreDir, n);
+        if (copyBase(n) !== n && coreKey(copyBase(n))) { strays.push({ name: coreDir + "/" + n, path: p, why: "copy" }); continue; }
+        files.push(n);
+        paths[n] = p;
+        if (coreKey(n)) keys.add(coreKey(n));
+    }
+    for (const n of list(mods)) {
+        const p = F.join(mods, n);
+        const key = coreKey(copyBase(n));
+        if (key && copyBase(n) !== n) { strays.push({ name: n, path: p, why: "copy" }); continue; }
+        if (n in paths || (key && keys.has(key))) { strays.push({ name: n, path: p, why: "core" }); continue; }
+        files.push(n);
+        paths[n] = p;
+    }
+    return { files, paths, strays, coreDir };
+}
+// One line per left-out file, for logs and the mod lists.
+function strayLines(strays) {
+    return (strays || []).map((s) => s.why === "copy"
+        ? "Left out " + s.name + ": it's a copy of a Core mod. You can delete it."
+        : "Left out " + s.name + ": the " + CORE_DIR + " folder has this Core mod, so you can delete this copy.");
+}
+
 // Names in enabled.txt, with Windows-style capitalisation fixed to the real file names.
 function enabledNames(modsDir, caseFixed = {}) {
     const enabled = path.join(modsDir, "enabled.txt");
-    const realName = (name) => {
-        if (isFile(path.join(modsDir, name))) return name;
-        let matches;
-        try { matches = fs.readdirSync(modsDir).filter((r) => r.toLowerCase() === name.toLowerCase()); }
-        catch (e) { return name; }
-        if (matches.length === 1) { caseFixed[name] = matches[0]; return matches[0]; }
-        return name;
-    };
+    const files = modFilesIn(modsDir);
     if (isFile(enabled)) {
-        const names = [];
-        // Python iterates lines keeping "\n"; split + strip gives the same entries.
-        for (const line of readText(enabled, { sig: true }).split(/(?<=\n)/)) {
-            const entry = strip(line.split("#")[0]);
-            if (entry) names.push(realName(entry));
-        }
-        return withCore(names, modFilesIn(modsDir));
+        const names = enabledNamesFromText(readText(enabled, { sig: true }), files, caseFixed);
+        return withCore(names, files);
     }
-    const all = fs.readdirSync(modsDir)
-        .filter((n) => (n.toLowerCase().endsWith(".mod") || n.toLowerCase().endsWith(".js")) && !n.startsWith("._"))
-        .sort(byCodePoint);
-    return withCore(all, modFilesIn(modsDir));
+    return withCore(files.slice().sort(byCodePoint), files);
 }
-function modFilesIn(dir) {
-    try {
-        return fs.readdirSync(dir).filter((n) => (n.toLowerCase().endsWith(".mod") || n.toLowerCase().endsWith(".js")) &&
-            !n.startsWith("._") && isFile(path.join(dir, n)));
-    } catch (e) { return []; }
-}
+function modFilesIn(dir) { return modSet(dir).files; }
 
 // enabledNames() on the text of an enabled.txt (BOM already dropped), for callers without a
 // folder: `files` lists the mod files that exist.
@@ -734,18 +771,18 @@ function build(opts) {
     const backup = F.join(mods, "backup");
     // Where a mod file is read from: the mods folder, unless opts.modPath says otherwise (the
     // desktop loader's imported mods live in its user data folder).
-    const modPath = (n) => (opts.modPath && opts.modPath(n)) || F.join(mods, n);
+    // Core mods may sit in the CORE folder (see modSet).
+    const set = modSet(mods, F);
+    const modPath = (n) => (opts.modPath && opts.modPath(n)) || set.paths[n] || F.join(mods, n);
     const caseFixed = {};
     const textIf = (p) => (F.isFile(p) ? decode(F.read(p)) : null);
     let names = opts.names ? opts.names.slice() : null;
     if (!names) {
         if (!opts.fs) names = enabledNames(mods, caseFixed);
         else {
-            const files = F.list(mods);
             const enabled = F.join(mods, "enabled.txt");
-            const modFiles = files.filter((n) => /\.(mod|js)$/i.test(n) && !n.startsWith("._"));
-            names = withCore(F.isFile(enabled) ? enabledNamesFromText(decode(F.read(enabled), { sig: true }), files, caseFixed)
-                : modFiles.sort(byCodePoint), modFiles);
+            names = withCore(F.isFile(enabled) ? enabledNamesFromText(decode(F.read(enabled), { sig: true }), set.files, caseFixed)
+                : set.files.slice().sort(byCodePoint), set.files);
         }
     }
     const out = buildCore({
@@ -762,6 +799,7 @@ function build(opts) {
     });
     out.app = app;
     out.mods = mods;
+    out.strays = set.strays;
     return out;
 }
 
@@ -932,5 +970,6 @@ return {
     needlePattern, needleIn, needleCount, replaceFirst, scan, replaceAt, cleanIndex, makeRuntime, checkJs, basenameKey,
     sameModTwice, decode, copyFile, readText, strip, nodeFs, restoreBackups, modRows, rewriteEnabled, patchedWithoutBackup, gameScriptNames,
     backupFromOtherGameVersion, setAsideOldBackup, stamp, CORE_LIBS, coreFiles, withCore,
+    CORE_DIR, modSet, strayLines, copyBase, coreDirIn, modFilesIn,
 };
 });

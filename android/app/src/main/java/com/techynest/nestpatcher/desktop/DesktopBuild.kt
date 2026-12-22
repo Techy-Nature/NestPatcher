@@ -307,6 +307,8 @@ class DesktopBuild(
             if (!game.byName.containsKey(base + "tn-loader/")) w.add(base + "tn-loader/", null, S_IFDIR or 0x1ED)
             for ((rel, data) in loader) w.add(base + rel, data)
             w.add(root + "nestmods/", null, S_IFDIR or 0x1ED)
+            for (dir in modFiles.map { it.first }.filter { '/' in it }.map { it.substringBefore('/') }.distinct())
+                w.add(root + "nestmods/" + dir + "/", null, S_IFDIR or 0x1ED)
             for ((name, src) in modFiles) src.open().use { w.add(root + "nestmods/" + name, it) }
             w.add(root + "HOW-TO-PLAY-WITH-MODS.txt", note.toByteArray(Charsets.UTF_8))
         }

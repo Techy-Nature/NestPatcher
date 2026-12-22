@@ -129,6 +129,7 @@ font:.8125rem/1.45 ui-monospace,Consolas,"DejaVu Sans Mono",monospace;white-spac
  <div class="card"><h2>Mods on or off</h2>
   <p class="hint">Tick the mods you want, then Save. This rewrites enabled.txt in the same order (a copy is kept as enabled.txt.bak). Then go to Patch.</p>
   <div class="row" style="margin-bottom:10px"><button class="b p" id="savemods">Save</button><button class="b" id="allon">All on</button><button class="b" id="unticked" aria-pressed="false">Show unticked</button><button class="b" id="reload">Reload</button></div>
+  <div id="modnotes" class="banner" hidden></div>
   <ul class="mods" id="modlist"></ul></div>
 </section>
 
@@ -229,7 +230,8 @@ $("restore").onclick=()=>{if(confirm("Put the original game files back? Every mo
 $("find").onclick=()=>{const t=$("terms").value.split("|").map(s=>s.trim()).filter(Boolean);if(t.length)run("find",{terms:t})};
 $("terms").onkeydown=e=>{if(e.key==="Enter")$("find").click()};
 let MODS=[];
-async function loadMods(){const r=await api("/api/mods");MODS=r.mods;drawMods(r.hasList);showUnticked(false)}
+function modNotes(lines){const el=$("modnotes");el.hidden=!(lines&&lines.length);el.innerHTML=(lines||[]).map(l=>'<div>'+esc(l)+'</div>').join("")}
+async function loadMods(){const r=await api("/api/mods");MODS=r.mods;modNotes(r.notes);drawMods(r.hasList);showUnticked(false)}
 let ONLYOFF=false;
 function showUnticked(on){ONLYOFF=on;$("unticked").textContent=on?"Show all":"Show unticked";$("unticked").setAttribute("aria-pressed",String(on));
  MODS.forEach((m,i)=>{const box=$("m"+i);if(box)box.closest("li").hidden=on&&(box.checked||box.disabled)})}
@@ -240,7 +242,7 @@ function drawMods(hasList){const ul=$("modlist");
   (m.missing?' <span class="bad">(file missing; untick it)</span>':'')+'</label><span class="k">'+(m.kind==="script"?"script":"patch")+(m.size?" · "+Math.max(1,Math.round(m.size/1024))+" KB":"")+'</span></li>').join("");
  if(!hasList)banner("There is no enabled.txt yet, so every mod in the folder is used. Saving here creates one.","warn")}
 $("savemods").onclick=async()=>{const on=MODS.filter((m,i)=>$("m"+i).checked).map(m=>m.name);const r=await api("/api/mods",{on});
- if(r.error){banner(r.error,"bad");return}MODS=r.mods;drawMods(true);showUnticked(false);banner("Saved. Now press Patch the game on the Patch tab.","good")};
+ if(r.error){banner(r.error,"bad");return}MODS=r.mods;modNotes(r.notes);drawMods(true);showUnticked(false);banner("Saved. Now press Patch the game on the Patch tab.","good")};
 $("allon").onclick=()=>MODS.forEach((m,i)=>{if(!m.missing&&!m.core)$("m"+i).checked=true});
 $("reload").onclick=loadMods;
 $("makebug").onclick=async()=>{$("makebug").disabled=true;

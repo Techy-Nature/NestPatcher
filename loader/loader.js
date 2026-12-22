@@ -63,14 +63,23 @@ function modsIn(dir) {
     catch (e) { return []; }
 }
 
+// The mods folder's mod files, its CORE folder's included (see engine.modSet).
+// Read again at most once a second (the list page asks for every file's path).
+let folderCache = null;
+function folderSet() {
+    const now = Date.now();
+    if (!folderCache || now - folderCache.at > 1000) folderCache = { at: now, set: engine.modSet(MODS) };
+    return folderCache.set;
+}
+
 // Every mod file: the mods folder's and the imported ones (an imported file replaces one with the
 // same name in the mods folder).
-function modFiles() { return [...new Set(modsIn(MODS).concat(modsIn(IMPORTS)))].sort(); }
+function modFiles() { return [...new Set(folderSet().files.concat(modsIn(IMPORTS)))].sort(); }
 function importedFiles() { return modsIn(IMPORTS).sort(); }
 const importedEnabled = () => isFile(path.join(IMPORTS, "enabled.txt"));
 function modPath(name) {
     const imported = path.join(IMPORTS, name);
-    return isFile(imported) ? imported : path.join(MODS, name);
+    return isFile(imported) ? imported : folderSet().paths[name] || path.join(MODS, name);
 }
 
 // enabled.txt's text: an imported one wins over the mods folder's. null when there is none.
@@ -206,7 +215,7 @@ function importPaths(filePaths) {
         keep.push({ name, data: f.read() });            // read everything before writing anything
     }
     fs.mkdirSync(IMPORTS, { recursive: true });
-    const inFolder = new Set(modsIn(MODS));
+    const inFolder = new Set(folderSet().files);
     let replaced = 0;
     for (const f of keep) {
         const dest = path.join(IMPORTS, f.name);
@@ -412,6 +421,7 @@ function selectPage(message) {
             '<a class="btn" href="/__loader/reset">Reset to enabled.txt</a>',
         notes: [
             message ? "<b>" + esc(message) + "</b>" : "",
+            ...engine.strayLines(folderSet().strays).map(esc),
             premodded ? "<b>This copy of the game already has mods built into its files, so they are all on and this list " +
                 "can't turn them off or add others. For a list that works, use a copy made from an untouched TiTS download " +
                 "with the loader installed.</b>" : "",

@@ -18,7 +18,9 @@ fun main(args: Array<String>) {
     }
     val (kind, arch, gameZip) = args
     val modsDir = File(args[3]); val loaderDir = File(args[4]); val downloads = File(args[5]); val out = File(args[6])
-    val mods = (modsDir.listFiles() ?: emptyArray()).filter { it.isFile }.sortedBy { it.name }.map { it.name to (FileSrc(it) as Src) }
+    val coreDir = (modsDir.listFiles() ?: emptyArray()).firstOrNull { it.isDirectory && it.name.equals("CORE", ignoreCase = true) }
+    val mods = (modsDir.listFiles() ?: emptyArray()).filter { it.isFile }.sortedBy { it.name }.map { it.name to (FileSrc(it) as Src) } +
+        (coreDir?.listFiles() ?: emptyArray()).filter { it.isFile }.sortedBy { it.name }.map { "${coreDir!!.name}/${it.name}" to (FileSrc(it) as Src) }
     val loader = DesktopBuild.LOADER_FILES.associateWith { File(loaderDir, it).readBytes() }
     val work = File(out.path + ".work").also { it.deleteRecursively(); it.mkdirs() }
     // A folder stands for the unzipped game picked in the app's folder picker (SafGame.kt).
