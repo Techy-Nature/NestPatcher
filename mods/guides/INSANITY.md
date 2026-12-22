@@ -132,8 +132,9 @@ taught them), and finally moves back to Terra as the nursery becomes an office.
 
 Options > **TN Mod Settings > Insanity & Plurapack**:
 
-- **Stat panel row** (on by default): an **INSANITY** row with a bar and number right under
-  **TAINT** on the left panel. Tap it to see the number out of 100.
+- **Stat panel row** (on by default): an **INS** bar and number beside **TAINT** on the left
+  panel, paired like PHY | INT (in the full-width panel it gets its own INSANITY row under TAINT).
+  Tap it to see the number out of 100. Off puts Taint back the way it was.
 - **Status icon** shows the meter as a status with its number.
 - **Lost fight**: +1, +2 or +3.
 - **Dark PTSD Brain**, **Flashbacks**: Normal, Rare or Off.

@@ -286,15 +286,22 @@
     }
 
     /* ---------- status icon ---------- */
-    // The INSANITY row under TAINT in the left stat panel (the .mod calls this from the panel's render).
+    // INSANITY beside TAINT in the left stat panel, paired like PHY | INT (the .mod hands over the Taint row).
+    // In the condensed panel the two share a row; in the full-width panel INSANITY gets its own row under TAINT.
     var rowShown = null, rowTimer = null;
-    window.tnInsanityRow = function (R, Bar) {
+    window.tnInsanityRow = function (R, Bar, taintEl, condensed) {
         try {
-            if (!settings.row || !modOn() || !inGame() || !R || !Bar) return null;
+            if (!settings.row || !modOn() || !inGame() || !R || !Bar) return taintEl;
             var v = ins(); rowShown = Math.round(v);
-            return R.createElement(Bar, { key: "tnInsanity", statName: "INSANITY", statTitle: "Insanity", smallBar: true, highBad: true,
-                barMinValue: 0, barMaxValue: 100, barValue: v, canToggleAltText: true });
-        } catch (e) { return null; }
+            var props = { key: "tnInsanity", statName: "INSANITY", statTitle: "Insanity", smallBar: true, highBad: true,
+                barMinValue: 0, barMaxValue: 100, barValue: v, canToggleAltText: true };
+            if (!condensed) return R.createElement(R.Fragment, null, taintEl, R.createElement(Bar, props));
+            props.statName = "INS"; props.altName = "_";
+            var left = taintEl && R.cloneElement && taintEl.props && taintEl.props.statName === "TAINT" ? R.cloneElement(taintEl, { altName: "_" }) : taintEl;
+            return R.createElement("div", { className: "stats_condensed tnInsanityPair" },
+                R.createElement("div", { className: "column" }, left),
+                R.createElement("div", { className: "column" }, R.createElement(Bar, props)));
+        } catch (e) { return taintEl; }
     };
     function refreshRow() {
         if (!settings.row || rowTimer) return;

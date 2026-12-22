@@ -4,7 +4,7 @@
 #  1. Mitch's menu on Canadia Station: a Coping button before Touch Fluffy -> tnInsanityMitch(slot, menuFn)
 #  2. The end of Azra's Myrellion expedition, the captive path            -> tnInsanityEvent("azraCaptive")
 #  3. Walking from room to room: extra minutes (depression, the headache)  -> tnInsanityStep(minutes)
-#  4. The left stat panel: an INSANITY row under TAINT                      -> tnInsanityRow(React, StatBar)
+#  4. The left stat panel: INSANITY beside TAINT, paired like PHY | INT     -> tnInsanityRow(React, StatBar, taintRow, condensed)
 
 Rep [content_vesperia.js]:
 addButton(e++,"Touch Fluffy",
@@ -22,6 +22,6 @@ W:
 @@w@@<1&&(@@w@@=1),"function"==typeof window.tnInsanityStep&&(@@w@@+=Number(window.tnInsanityStep(@@w@@))||0),@@f@@.s.track("movement/time travelled",@@w@@),processTime(@@w@@)
 
 Rep [main.js]:
-statName:"TAINT",statTitle:"Taint",smallBar:!0,highBad:!0,barMinValue:@@e@@.taintMin(),barMaxValue:@@e@@.taintMax(),barValue:@@e@@.taint(),rawValue:@@e@@.taintRaw,modValue:@@e@@.taintMod,canToggleAltText:!0}):@@l@@.createElement(@@I@@,{statName:" ",smallBar:!0,forceValue:" "})
+@@l@@.createElement(@@l@@.Fragment,null,this.colL(@@e@@,@@t@@),this.colR(@@e@@,@@t@@)),@@T@@.dI.entryViewed("Taint")?@@l@@.createElement(@@I@@,{statName:"TAINT",statTitle:"Taint",smallBar:!0,highBad:!0,barMinValue:@@e@@.taintMin(),barMaxValue:@@e@@.taintMax(),barValue:@@e@@.taint(),rawValue:@@e@@.taintRaw,modValue:@@e@@.taintMod,canToggleAltText:!0}):@@l@@.createElement(@@I@@,{statName:" ",smallBar:!0,forceValue:" "})
 W:
-statName:"TAINT",statTitle:"Taint",smallBar:!0,highBad:!0,barMinValue:@@e@@.taintMin(),barMaxValue:@@e@@.taintMax(),barValue:@@e@@.taint(),rawValue:@@e@@.taintRaw,modValue:@@e@@.taintMod,canToggleAltText:!0}):@@l@@.createElement(@@I@@,{statName:" ",smallBar:!0,forceValue:" "}),"function"==typeof window.tnInsanityRow?window.tnInsanityRow(@@l@@,@@I@@):null
+@@l@@.createElement(@@l@@.Fragment,null,this.colL(@@e@@,@@t@@),this.colR(@@e@@,@@t@@)),(function(x){return"function"==typeof window.tnInsanityRow?window.tnInsanityRow(@@l@@,@@I@@,x,@@t@@):x})(@@T@@.dI.entryViewed("Taint")?@@l@@.createElement(@@I@@,{statName:"TAINT",statTitle:"Taint",smallBar:!0,highBad:!0,barMinValue:@@e@@.taintMin(),barMaxValue:@@e@@.taintMax(),barValue:@@e@@.taint(),rawValue:@@e@@.taintRaw,modValue:@@e@@.taintMod,canToggleAltText:!0}):@@l@@.createElement(@@I@@,{statName:" ",smallBar:!0,forceValue:" "}))
