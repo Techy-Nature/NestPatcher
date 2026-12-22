@@ -1,4 +1,4 @@
-/* TN Insanity names (Modv3.3): first names for headmates.
+/* TN Insanity names (Modv3.4): first names for headmates.
    Neston's own lists (Male_Names.txt and Female_Names.txt, Dec 22, 2026), with exact repeats
    dropped. A headmate's gender follows the list their name came from. To swap the list,
    replace the two arrays and keep the shape. */

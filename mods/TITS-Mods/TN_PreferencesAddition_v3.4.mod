@@ -1,7 +1,7 @@
 Name: Preferences Addition
 Author: Neston
-# TN_PreferencesAddition - NestPatcher mod (TiTS 0.9.169 and 0.9.170), Modv3.3
-# Goes with TN_PreferencesAddition_v3.3.js, which decides everything; these patches only give it a
+# TN_PreferencesAddition - NestPatcher mod (TiTS 0.9.169 and 0.9.170), Modv3.4
+# Goes with TN_PreferencesAddition_v3.4.js, which decides everything; these patches only give it a
 # say at three places in the game's own code. Without the .js the game runs as before.
 # Dane is into women only (no cock, a pussy, A-cup or more, femininity 62+). While Steele isn't
 # his type:

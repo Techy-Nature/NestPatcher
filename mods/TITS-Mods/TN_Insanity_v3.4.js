@@ -1,4 +1,4 @@
-/* TN Insanity for Trials in Tainted Space (Modv3.3, checked against 0.9.169 and 0.9.170).
+/* TN Insanity for Trials in Tainted Space (Modv3.4, checked against 0.9.169 and 0.9.170).
    Neston's insanity meter: losing fights, losing the Phoenix, nonconsensual pregnancies and a few
    story horrors push it up; Mitch's therapy on Canadia Station, real food, sex with aftercare and a
    long sleep, and a maternity stay with Briget bring it down. At 50 PTSD (flashbacks), at 70 the
@@ -7,15 +7,15 @@
    another headmate; the eleventh time is a bad end. Plurapack in Codex > Extras talks to them.
 
    Built on the PR 240 libraries: TN_Mind (meter), TN_Events (fights, sleep, wake screens,
-   buttons, flying), TN_MenuKit (settings). TN_Insanity_v3.3.mod adds three hooks: Mitch's
-   Coping button, Azra's captive scene, and slower steps. Words live in TN_InsanityText_v3.3.js,
-   headmate names in TN_InsanityNames_v3.3.js. State per save: flags.TN_INS (JSON) and
+   buttons, flying), TN_MenuKit (settings). TN_Insanity_v3.4.mod adds three hooks: Mitch's
+   Coping button, Azra's captive scene, and slower steps. Words live in TN_InsanityText_v3.4.js,
+   headmate names in TN_InsanityNames_v3.4.js. State per save: flags.TN_INS (JSON) and
    flags.TN_INS_X10 (the meter in tenths). Device settings: localStorage tn.insanity.v1. */
 (function () {
     "use strict";
     if (window.tnInsanity && window.tnInsanity.version) return;
 
-    var MOD_ID = "tn_insanity", NAME = "Insanity & Plurapack", VERSION = "3.3";
+    var MOD_ID = "tn_insanity", NAME = "Insanity & Plurapack", VERSION = "3.4";
     var LS = "tn.insanity.v1";
     var DARK_DEFAULT = "#9a9a9a";
 
@@ -956,7 +956,7 @@
         return true;
     }
 
-    /* ---------- entry points for TN_Insanity_v3.3.mod ---------- */
+    /* ---------- entry points for TN_Insanity_v3.4.mod ---------- */
     window.tnInsanityMitch = function (slot, back) { return P(function () { return mitchButton(slot, back); }, false) === true; };
     window.tnInsanityEvent = function (key) { P(function () { event(key); }); };
     window.tnInsanityStep = function (w) { return P(function () { return step(w); }, 0) || 0; };

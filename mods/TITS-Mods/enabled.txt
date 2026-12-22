@@ -68,8 +68,8 @@ TN_SceneText_v3.3.js
 TN_OfflineGuard_v2.9.mod
 TN_DaneDating_v2.9.js
 TN_DanePups_v3.3.js
-TN_PreferencesAddition_v3.3.mod
-TN_PreferencesAddition_v3.3.js
+TN_PreferencesAddition_v3.4.mod
+TN_PreferencesAddition_v3.4.js
 TN_BiancaExtras_v3.0.mod
 TN_BiancaExtras_v3.2.js
 TN_BiancaClinic_v2.9.mod
@@ -181,9 +181,9 @@ TN_BethsSlaves_v3.3.js
 TN_QaillaRanged_v3.3.js
 TN_ExtraWeapons_v3.3.mod
 TN_ExtraWeapons_v3.3.js
-TN_InsanityNames_v3.3.js
-TN_InsanityText_v3.3.js
-TN_Insanity_v3.3.mod
-TN_Insanity_v3.3.js
-TN_KaedeWatches_v3.3.mod
-TN_KaedeWatches_v3.3.js
+TN_InsanityNames_v3.4.js
+TN_InsanityText_v3.4.js
+TN_Insanity_v3.4.mod
+TN_Insanity_v3.4.js
+TN_KaedeWatches_v3.4.mod
+TN_KaedeWatches_v3.4.js

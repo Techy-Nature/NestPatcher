@@ -1,6 +1,6 @@
-/* TN Kaede Watches for Trials in Tainted Space (Modv3.3, checked against 0.9.169 and 0.9.170).
+/* TN Kaede Watches for Trials in Tainted Space (Modv3.4, checked against 0.9.169 and 0.9.170).
    Written by Claude for Neston, from a player's suggestion ("Kaede cuckfest"). Needs
-   TN_KaedeWatches_v3.3.mod, which puts the button in the game's three Anno & Kaede menus.
+   TN_KaedeWatches_v3.4.mod, which puts the button in the game's three Anno & Kaede menus.
 
    - "Like to Watch?" (slot 3) next to Fuck Them / Service Kaede / Watch, wherever Anno and
      Kaede offer the threesome: Steele Tech on Tarkus, Anon's bar on Tavros, and Kaede's room on
@@ -87,7 +87,7 @@
         return P(function () { return pc.cocks[i].cLength() > kaede.cocks[0].cLength() + 1; }, false);
     }
 
-    /* ---------- Button (from TN_KaedeWatches_v3.3.mod) ---------- */
+    /* ---------- Button (from TN_KaedeWatches_v3.4.mod) ---------- */
     // where: "shop" (Steele Tech on Tarkus), "bar" (Anon's on Tavros), "room" (Kaede's room on Canadia).
     function button(where) {
         if (!modOn() || !settings.on) return;
