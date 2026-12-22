@@ -80,8 +80,8 @@ have ten. **The eleventh time is a bad end.**
 ## Headmates and Plurapack
 
 The first headmate is the opposite sex of Steele (random for herms and the sexless). Half of them
-arrive with a name; the other half ask Steele to pick one. Names come from
-`TN_InsanityNames_v3.3.js`.
+arrive with a name; the other half ask Steele to pick one (or, with the **Headmate names** setting,
+only the first arrives named). Names come from Neston's lists in `TN_InsanityNames_v3.3.js`.
 
 Each headmate has one role:
 
@@ -134,6 +134,8 @@ Options > **TN Mod Settings > Insanity & Plurapack**:
 - **Dark PTSD Brain**, **Flashbacks**: Normal, Rare or Off.
 - **Lost time**: Normal or Rare.
 - **Depression slows steps**.
+- **Headmate names**: Coin flip (half arrive named, the rest ask Steele) or First comes named,
+  you name the rest.
 - **Dark PTSD Brain colour**: grey, dark grey or black.
 - **Headmate colours** for each headmate in this save.
 - Testing buttons (+10, -10, Set 0, Form Headmate, Paralysis Next Wake, Lost Time Next Sleep,

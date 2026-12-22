@@ -44,7 +44,7 @@
     }
 
     /* ---------- device settings ---------- */
-    var settings = { icon: true, loss: 2, voices: "normal", flash: "normal", lost: "normal", dark: DARK_DEFAULT, slow: true };
+    var settings = { icon: true, loss: 2, voices: "normal", flash: "normal", lost: "normal", dark: DARK_DEFAULT, slow: true, naming: "coin" };
     (function () { var s = P(function () { return JSON.parse(localStorage.getItem(LS) || "{}"); }, {}); for (var k in s) if (s.hasOwnProperty(k)) settings[k] = s[k]; })();
     function saveSettings() { P(function () { localStorage.setItem(LS, JSON.stringify(settings)); }); }
     function rate(kind) { var v = settings[kind]; return v === "off" ? 0 : v === "rare" ? 0.35 : 1; }
@@ -212,7 +212,7 @@
         var usedRoles = s.hm.map(function (h) { return h.role; });
         var free = ROLES.filter(function (r) { return usedRoles.indexOf(r) < 0; });
         var role = first ? pick(["Protector", "Coping Manager"]) : pick(free.length ? free : ROLES);
-        var named = chance(50);
+        var named = settings.naming === "first" ? first : chance(50);
         var trig3 = chance(50) ? { t: "place", v: pick(PLACE_KEYS) } : { t: "person", v: pick(crewOnBoard().length ? crewOnBoard() : ["ANNO", "PENNY", "KIRO", "SYRI"]) };
         var h = {
             id: "h" + (s.hm.length + 1) + "_" + Math.floor(Math.random() * 1e6),
@@ -954,6 +954,7 @@
             L.push({ mk: MK.choose("voices", "<b>Dark PTSD Brain</b>", [["normal", "Normal"], ["rare", "Rare"], ["off", "Off"]], settings.voices) });
             L.push({ mk: MK.choose("flash", "<b>Flashbacks</b>", [["normal", "Normal"], ["rare", "Rare"], ["off", "Off"]], settings.flash) });
             L.push({ mk: MK.choose("lost", "<b>Lost time</b>", [["normal", "Normal"], ["rare", "Rare"]], settings.lost) });
+            L.push({ mk: MK.choose("naming", "<b>Headmate names</b>", [["coin", "Coin flip: half come named"], ["first", "First comes named, you name the rest"]], settings.naming || "coin") });
             L.push({ mk: MK.check("slow", !!settings.slow, "<b>Depression slows steps</b>", "4 to 5 extra minutes per step from 70.") });
             L.push({ mk: MK.choose("dark", "<b>Dark PTSD Brain colour</b>", DARK_CHOICES, settings.dark) });
             if (inGame() && S().hm.length) {
