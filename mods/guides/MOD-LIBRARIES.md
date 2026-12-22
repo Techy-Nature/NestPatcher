@@ -22,6 +22,23 @@ in name order (the loader sorts them), so a mod whose name sorts before `TN_Even
 example `TN_Badger_v3.3.js`) runs before `window.tnEvents` exists. Look for the libraries once the
 game is ready (inside the wait-for-game loop most mods already have), not at the top of the file.
 
+### Core: always on
+
+The five libraries are **Core**, together with `TN_ModSettingsSearch_v3.3.js` (the search bar on
+TN Mod Settings). Whenever their files are in the mods folder, NestPatcher (PC, Android app and
+Termux) and the mod list when the game starts (desktop and Android loader) always load them, first
+and in the order above, with the search bar after them:
+
+- In every mod list they show ticked and greyed out with a **Core** tag, and can't be unticked.
+  **All off** / **None** leaves them on.
+- An `enabled.txt` that leaves one out, or puts `#` in front of it, still loads it, and saving
+  the list writes them back in.
+- Any `_vX.Y` version counts. With two versions of one in the folder, only the newest loads.
+- They have no pages in TN Mod Settings; a library has no settings of its own.
+
+The core list lives in `CORE_LIBS` in `loader/engine.js`. A new library is only core once it's
+added there and the patcher is rebuilt.
+
 Every library guards against loading twice and has `version: "3.3"`. BodyTF, Items and Mind use
 `window.tnEvents` when it's there (checked with `typeof`) and load without errors when it isn't;
 the libraries never call each other or any content mod directly. The full API is in the header

@@ -98,6 +98,8 @@ function initialSelection() {
         const text = enabledText();
         chosen = new Set(text === null ? modFiles() : engine.enabledNamesFromText(text, modFiles()));
     }
+    // Core libraries are always on, even in a selection saved before they were locked.
+    for (const n of engine.coreFiles(modFiles())) chosen.add(n);
     return canonicalOrder().filter((n) => chosen.has(n));
 }
 
@@ -347,7 +349,7 @@ async function route(p, u, req) {
     }
     if (p === "/__loader/play") {
         const vanilla = u.searchParams.has("vanilla");
-        const names = vanilla ? [] : u.searchParams.getAll("m");
+        const names = vanilla ? [] : engine.withCore([...new Set(u.searchParams.getAll("m"))], modFiles());
         const have = new Set(modFiles());
         const missing = names.filter((n) => !have.has(n));
         if (missing.length) return html(errorPage(["STOP: Missing mod files: " + missing.join(", ")]));
@@ -378,6 +380,16 @@ async function route(p, u, req) {
 // run them as they are (see install.js).
 const gamePremodded = () => engine.patchedWithoutBackup(APP, BACKUP);
 
+// The start of a file (enough for the description at its top), "" if it can't be read.
+function headOf(p) {
+    let fd = null;
+    try {
+        fd = fs.openSync(p, "r");
+        const buf = Buffer.alloc(4000);
+        return engine.decode(buf.subarray(0, fs.readSync(fd, buf, 0, buf.length, 0)), { sig: true });
+    } catch (e) { return ""; } finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) { /* closed */ } }
+}
+
 function selectPage(message) {
     const files = modFiles();
     const premodded = gamePremodded();
@@ -390,7 +402,8 @@ function selectPage(message) {
         ? "This start runs main.js from your last selection's build."
         : "This start runs the clean main.js (no build of your last selection yet).";
     const body = UI.pageHtml({
-        files, selected, order: canonicalOrder(), skip: !!loadState().skip,
+        files, selected, order: canonicalOrder(), skip: !!loadState().skip, core: engine.coreFiles(files),
+        about: Object.fromEntries(files.map((n) => [n, UI.aboutOf(n, headOf(modPath(n)))])),
         sources: Object.fromEntries(imported.map((n) => [n, "imported"])),
         skipHelp: "Next time the game starts with this selection without showing this list. " + LIST_KEY_LABEL +
             " in the game brings the list back.",

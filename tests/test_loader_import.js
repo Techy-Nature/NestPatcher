@@ -153,7 +153,7 @@ async function scenario(name) {
 
         page = (await get(reg, "/__loader/select?msg=" + encodeURIComponent(msg))).body;
         check("list shows the message", page.includes("<b>" + msg + "</b>"));
-        check("list marks imported mods", page.includes("Smoke <span class=\"src\">(imported)</span>") && page.includes("New <span"));
+        check("list marks imported mods", page.includes(">Smoke</span> <span class=\"src\">(imported)</span>") && page.includes(">New</span> <span"));
         check("list offers Remove imported mods (2)", page.includes("Remove imported mods (2)"));
         check("list escapes a message", (await get(reg, "/__loader/select?msg=%3Cscript%3E")).body.includes("<b>&lt;script&gt;</b>"));
         const st = await status(reg);

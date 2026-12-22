@@ -42,6 +42,8 @@ jobs:
         run: node tests/test_wrap_guard.js
       - name: Mod libraries test
         run: node tests/test_mod_libraries_standalone.js
+      - name: Core mods (always on, first, locked in the mod lists)
+        run: node tests/test_core_mods.js
       - name: Linux patcher (smoke test, command line, GUI server, "TiTS is running")
         if: runner.os == 'Linux'
         run: |

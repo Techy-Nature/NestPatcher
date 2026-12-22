@@ -93,6 +93,8 @@ function currentSelection(mods) {
     let chosen;
     if (Array.isArray(st.names)) chosen = new Set(st.names);
     else chosen = new Set(E.enabledNamesFromText(mods.enabledText, mods.files));
+    // Core libraries are always on, even in a selection saved before they were locked.
+    for (const n of E.coreFiles(mods.files)) chosen.add(n);
     return { order, selected: order.filter((n) => chosen.has(n)) };
 }
 
@@ -275,12 +277,38 @@ function overlay(html) {
     return el;
 }
 
+// The descriptions the search box also matches (the top of each mod file), read after the list is
+// up so it shows at once; the search re-runs when they arrive.
+let aboutRun = 0;
+async function fillAbout(mods, el) {
+    const run = ++aboutRun;
+    const live = () => run === aboutRun && el.isConnected;
+    const queue = mods.files.slice();
+    const about = {};
+    const worker = async () => {
+        while (queue.length && live()) {
+            const n = queue.shift();
+            try {
+                const bytes = new Uint8Array(await modBytes(mods, n));
+                about[n] = UI.aboutOf(n, E.decode(bytes.subarray(0, 4000), { sig: true }));
+            } catch (e) { about[n] = ""; }
+        }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if (!live()) return;
+    const base = (n) => n.replace(/\.(mod|js)$/i, "");
+    el.querySelectorAll("tr[data-b]").forEach((tr) => {
+        tr.dataset.about = mods.files.filter((n) => base(n) === tr.dataset.b).map((n) => about[n]).filter(Boolean).join(" ");
+    });
+    el.dispatchEvent(new Event("tn-about"));
+}
+
 async function showList(message) {
     const mods = await modSources();
     const { order, selected } = currentSelection(mods);
     const nImported = [...mods.imported.keys()].length;
     const body = UI.pageHtml({
-        files: mods.files, selected, order, skip: !!loadState().skip,
+        files: mods.files, selected, order, skip: !!loadState().skip, core: E.coreFiles(mods.files),
         sources: Object.fromEntries(Object.entries(mods.src).filter(([, v]) => v === "imported")),
         skipHelp: "Next time the game starts with this selection after a " + SKIP_SECONDS + "-second countdown you can tap to come back here.",
         extraButtons: '<button type="button" id="tn-import">Import mods</button>' +
@@ -298,6 +326,7 @@ async function showList(message) {
     });
     const el = overlay('<form>' + body + "</form>");
     UI.wire(document, { onPlay: (choice) => onPlay(mods, choice) });
+    fillAbout(mods, el);
     const fileInput = el.querySelector("#tn-file");
     el.querySelector("#tn-import").onclick = () => fileInput.click();
     fileInput.onchange = async () => {
@@ -325,7 +354,7 @@ async function onPlay(mods, choice) {
     if (choice.vanilla) { play(null); return; }
     const order = E.modOrder(mods.files, mods.enabledText);
     const pos = new Map(order.map((n, i) => [n, i]));
-    const names = choice.names.slice().sort((a, b) => pos.get(a) - pos.get(b));
+    const names = E.withCore([...new Set(choice.names)], mods.files).sort((a, b) => pos.get(a) - pos.get(b));
     saveState(Object.assign(st, { names, skip: choice.skip }));
     const t0 = Date.now();
     const note = document.getElementById("tn-busy-note");
