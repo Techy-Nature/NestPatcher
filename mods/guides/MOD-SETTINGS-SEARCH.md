@@ -3,7 +3,7 @@
 A search box at the top of the mod settings list, so you can find a mod or one of its settings
 without scrolling through every card.
 
-File: `TN_ModSettingsSearch_v3.3.js` (in `enabled.txt`, after the two menu files). It changes no game
+File: `TN_ModSettingsSearch_v3.4.js` (in `enabled.txt`, after the two menu files). It changes no game
 files and saves nothing.
 
 ## Where it is

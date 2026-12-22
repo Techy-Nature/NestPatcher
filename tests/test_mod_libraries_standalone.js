@@ -1,4 +1,4 @@
-// Offline test for the TN mod libraries on their own (Modv3.3).
+// Offline test for the TN mod libraries on their own (Modv3.4).
 // usage: node tests/test_mod_libraries_standalone.js
 // Loads TN_Events / TN_MenuKit / TN_Items / TN_BodyTF / TN_Mind (in enabled.txt order) into a
 // stubbed game (window, GLOBAL, flags, pc, Serialization) and exercises every public API with
@@ -16,7 +16,7 @@ let pass = 0, fail = 0;
 function ok(cond, msg) { if (cond) { pass++; if (process.env.VERBOSE) console.log("ok   " + msg); } else { fail++; console.log("FAIL " + msg); } }
 function eq(a, b, msg) { const A = JSON.stringify(a), B = JSON.stringify(b); ok(A === B, msg + (A === B ? "" : "\n   got:  " + A.slice(0, 400) + "\n   want: " + B.slice(0, 400))); }
 
-const LIBS = ["TN_Events_v3.3.js", "TN_MenuKit_v3.3.js", "TN_Items_v3.3.js", "TN_BodyTF_v3.3.js", "TN_Mind_v3.3.js"];
+const LIBS = ["TN_Events_v3.4.js", "TN_MenuKit_v3.4.js", "TN_Items_v3.4.js", "TN_BodyTF_v3.4.js", "TN_Mind_v3.4.js"];
 
 // ---------------------------------------------------------------------------
 // Stub game
@@ -101,14 +101,14 @@ function makeWorld() {
 // ---------------------------------------------------------------------------
 const lines = E.enabledNames(MODS);
 eq(lines.filter(n => LIBS.includes(n)), LIBS, "the patcher loads the libraries in load order");
-ok(lines.indexOf("TN_Events_v3.3.mod") === 0 && lines.indexOf("TN_Events_v3.3.mod") < lines.indexOf("TN_Events_v3.3.js"), "TN_Events .mod loads first, before its .js");
+ok(lines.indexOf("TN_Events_v3.4.mod") === 0 && lines.indexOf("TN_Events_v3.4.mod") < lines.indexOf("TN_Events_v3.4.js"), "TN_Events .mod loads first, before its .js");
 ok(LIBS.every(n => path.dirname(MODSET.paths[n]) === path.join(MODS, "CORE")), "the libraries are in the CORE folder");
 
 const W = makeWorld();
 LIBS.forEach(f => W.load(f));
 W.flush(50);
 const C = W.ctx;
-["tnEvents", "tnMenuKit", "tnItems", "tnBodyTF", "tnMind"].forEach(n => eq(C[n] && C[n].version, "3.3", n + " loaded, version 3.3"));
+["tnEvents", "tnMenuKit", "tnItems", "tnBodyTF", "tnMind"].forEach(n => eq(C[n] && C[n].version, "3.4", n + " loaded, version 3.3"));
 eq(W.menus.length, 0, "libraries register no mod-menu entries");
 const ev0 = C.tnEvents;
 LIBS.forEach(f => W.load(f));
@@ -330,7 +330,7 @@ ok(W.out.join("").indexOf("page two") >= 0 && C._badEnd === true, "mind: last pa
 
 // libraries load without TN_Events
 const W3 = makeWorld();
-LIBS.filter(f => f !== "TN_Events_v3.3.js").forEach(f => W3.load(f));
+LIBS.filter(f => f !== "TN_Events_v3.4.js").forEach(f => W3.load(f));
 W3.flush(1000);
 ok(W3.ctx.tnBodyTF && W3.ctx.tnMind && W3.ctx.tnItems && W3.ctx.tnMenuKit, "BodyTF / Items / Mind / MenuKit load without TN_Events");
 

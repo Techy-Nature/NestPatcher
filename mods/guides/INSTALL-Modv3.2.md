@@ -202,7 +202,9 @@ The five mod libraries and Mod Settings Search live in `nestmods/CORE` and alway
 you have an older `nestmods` with those files loose in it (`TN_Events_v3.3.mod`,
 `TN_Events_v3.3.js`, `TN_MenuKit_v3.3.js`, `TN_Items_v3.3.js`, `TN_BodyTF_v3.3.js`,
 `TN_Mind_v3.3.js`, `TN_ModSettingsSearch_v3.3.js`), delete them and copy the `CORE` folder in. Any
-copy left behind is skipped and named in the log and above the mod list. Guide: `MOD-LIBRARIES.md`.
+copy left behind is skipped and named in the log and above the mod list. From Modv3.4 the Core
+files end in `_v3.4`: delete the `_v3.3` ones from `nestmods/CORE` before you copy the folder in
+again, so only the new ones are left. Guide: `MOD-LIBRARIES.md`.
 
 ## If something goes wrong
 

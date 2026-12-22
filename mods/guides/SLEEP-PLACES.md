@@ -46,7 +46,7 @@ Setting: Options > **Android Mods** (Android) or **TN Mod Settings** (desktop) >
 
 ## Install
 
-1. Copy `TN_SleepPlaces_v3.3.mod`, `TN_SleepPlaces_v3.3.js`, `enabled.txt` and `TN_Changelog_v3.3.js` into `nestmods`.
+1. Copy `TN_SleepPlaces_v3.3.mod`, `TN_SleepPlaces_v3.3.js`, `enabled.txt` and `TN_Changelog_v3.4.js` into `nestmods`.
 2. Repatch.
 
 ## Removing it

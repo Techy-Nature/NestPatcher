@@ -1,4 +1,4 @@
-/* TN Items for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+/* TN Items for Trials in Tainted Space (Modv3.4, checked against 0.9.169).
    Save-safe custom item classes and a vendor catalog. Library: no menu entry, no settings.
 
    API (window.tnItems):
@@ -252,7 +252,7 @@
     })(0);
 
     window.tnItems = {
-        version: "3.3",
+        version: "3.4",
         gameRequire: gameRequire,
         parts: parts,
         ready: ready,

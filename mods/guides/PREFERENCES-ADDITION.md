@@ -5,8 +5,8 @@ A Steele who isn't his type is a friend to him, never a lover, and he's happy to
 wingman instead.
 
 Files: `TN_PreferencesAddition_v3.3.mod` + `TN_PreferencesAddition_v3.3.js` (in `enabled.txt`
-right after `TN_DanePups_v3.3.js`). The crew gates need `TN_Events_v3.3.mod` +
-`TN_Events_v3.3.js`; the settings page uses `TN_MenuKit_v3.3.js` when it's there.
+right after `TN_DanePups_v3.3.js`). The crew gates need `TN_Events_v3.4.mod` +
+`TN_Events_v3.4.js`; the settings page uses `TN_MenuKit_v3.4.js` when it's there.
 
 ## Dane's type
 

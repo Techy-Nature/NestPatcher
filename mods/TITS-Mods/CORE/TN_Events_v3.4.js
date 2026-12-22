@@ -1,5 +1,5 @@
-/* TN Events for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
-   A shared event bus for the game hooks in TN_Events_v3.3.mod, so content mods listen to events
+/* TN Events for Trials in Tainted Space (Modv3.4, checked against 0.9.169).
+   A shared event bus for the game hooks in TN_Events_v3.4.mod, so content mods listen to events
    instead of each patching the game. Library: no menu entry, no settings, no game changes of its
    own. Without the .mod the bus still loads; nothing emits the game events.
 
@@ -15,7 +15,7 @@
                           if it took over the screen (the rest of the queue waits for the next
                           mainGameMenu()).
      vendorMenuSeen(id)   true once the vendor menu hook has run for that vendor this session.
-     version              "3.3"
+     version              "3.4"
 
    Events and listener contracts:
      "appearance" (creature, isPc)  return text; all results are concatenated, in priority order.
@@ -43,7 +43,7 @@
     "use strict";
     if (window.tnEvents && window.tnEvents.version) return;
 
-    var VERSION = "3.3";
+    var VERSION = "3.4";
     var listeners = {}; // name -> [{fn, priority, owner, seq}]
     var seq = 0;
     var vendorSeen = {};
@@ -183,7 +183,7 @@
         _listeners: function (name) { return list(name).map(function (x) { return { owner: x.owner, priority: x.priority }; }); }
     };
 
-    // Entry points for TN_Events_v3.3.mod.
+    // Entry points for TN_Events_v3.4.mod.
     window.tnEventsAppearance = function (creature, isPc) {
         return P(function () {
             return emit("appearance", creature, isPc).filter(function (s) { return typeof s === "string" && s; }).join("");

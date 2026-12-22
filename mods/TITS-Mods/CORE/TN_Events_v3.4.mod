@@ -1,5 +1,5 @@
-# TN Events (Modv3.3, checked against 0.9.169)
-# Shared game hooks for TN_Events_v3.3.js (window.tnEvents). Library mods (TN_BodyTF, TN_Items,
+# TN Events (Modv3.4, checked against 0.9.169)
+# Shared game hooks for TN_Events_v3.4.js (window.tnEvents). Library mods (TN_BodyTF, TN_Items,
 # TN_Mind) and content mods listen to these events instead of patching the same spots of the game
 # themselves (two mods patching one needle make the second one miss). Every hook checks that the
 # .js is loaded ("function"==typeof window.tnEvents...), so without it the game runs unchanged.
