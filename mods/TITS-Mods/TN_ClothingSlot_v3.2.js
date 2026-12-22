@@ -296,7 +296,31 @@
         save();
         return "Your " + item.longName + " now goes " + next + " your armor.";
     }
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var p = player(), iv = inv(p);
+        if (!iv || typeof flags === "undefined" || !flags) return "Load a save first.";
+        var armor = real(iv.armor) ? iv.armor.longName : "(empty)";
+        var item = worn(iv);
+        var html = "Wear clothes with your armor: a dress, suit or jumpsuit goes under it, and a coat or jacket goes over it.";
+        html += MK.status("Armor slot: <b>" + armor + "</b><br>Clothing slot: <b>" + (item ? item.longName + "</b> (" + layer(item) + " the armor)" : "(empty)</b>"));
+        html += "Equip clothes from your inventory while you wear armor and they go in the Clothing slot. The Clothing box is on the left of the inventory’s Current Equipment panel, under Tent.";
+        html += MK.check("keep", cfg.keepUnder, "Keep clothes on under new armor", cfg.keepUnder ? "Equip armor while you wear clothes and the clothes stay on." : "Equip armor while you wear clothes and they go back to your inventory.");
+        if (lastMsg) html += "<br><i>" + lastMsg + "</i>";
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "keep") { cfg.keepUnder = !!v; save(); lastMsg = ""; }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var p = player(), iv = inv(p);
         if (!iv || typeof flags === "undefined" || !flags) return "Load a save first.";
         var armor = real(iv.armor) ? iv.armor.longName : "(empty)";
@@ -322,6 +346,7 @@
             description: "Wear clothes with your armor: under it, or a coat over it.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "flip") { lastMsg = flipLayer(); return true; }
                 if (act === "keep") { cfg.keepUnder = !cfg.keepUnder; save(); lastMsg = ""; return true; }

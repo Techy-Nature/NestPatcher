@@ -114,7 +114,27 @@
     // ---------------------------------------------------------------------------
     // Settings page
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var html = "Double Dick scenes for a Steele with two or more cocks, in the TN mods with a female character: both cocks at once (one in each hole, or one in each girl), with lines for any extra ones.";
+        html += "<br><br>Where they are: Saendra’s Sex menu, Bianca’s nights aboard and at her apartment, Anno & Bianca, Anyxine’s Take Charge menu, Azra’s Sex menu, Olympia’s menu once she’s loyal, Steph Irson’s Sex menu, Breast Boobily’s crew menu, Feruze’s Sex menu, the Blue Viper’s and the Slavebreaker’s crew menus, Roo’s Sex menu, Shekka’s Talk menu, Mel’Ysolte’s cabin, cured Shelly’s Sex menu, the sub Siegwulfe’s Sex menu, and the victory menu after you beat a female enemy in the wilds. Each mod’s own switch still has to be on.";
+        if (PC() && n() > 0) html += MK.status("Right now you have " + word(n()) + (n() === 1 ? " cock." : " cocks."));
+        html += MK.choose("lacking", "<b>Without two cocks, the buttons are</b>", [["grey", "Greyed out"], ["hide", "Hidden"]], settings.lacking === "hide" ? "hide" : "grey",
+            settings.lacking === "hide" ? "The Double Dick buttons only show when you have two or more cocks." : "The Double Dick buttons show greyed out, so you know where they are.");
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "lacking") { settings.lacking = v === "hide" ? "hide" : "grey"; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var html = "Double Dick scenes for a Steele with two or more cocks, in the TN mods with a female character: both cocks at once (one in each hole, or one in each girl), with lines for any extra ones.";
         html += "\n\nWhere they are: Saendra’s Sex menu, Bianca’s nights aboard and at her apartment, Anno & Bianca, Anyxine’s Take Charge menu, Azra’s Sex menu, Olympia’s menu once she’s loyal, Steph Irson’s Sex menu, Breast Boobily’s crew menu, Feruze’s Sex menu, the Blue Viper’s and the Slavebreaker’s crew menus, Roo’s Sex menu, Shekka’s Talk menu, Mel’Ysolte’s cabin, cured Shelly’s Sex menu, the sub Siegwulfe’s Sex menu, and the victory menu after you beat a female enemy in the wilds. Each mod’s own switch still has to be on.";
         if (PC() && n() > 0) html += "\n\nRight now you have " + word(n()) + (n() === 1 ? " cock." : " cocks.");
@@ -133,6 +153,7 @@
             description: "Double Dick scenes for a Steele with two or more cocks, in the TN mods with a female character.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "lacking") { settings.lacking = settings.lacking === "hide" ? "grey" : "hide"; save(); return true; }
                 return false;

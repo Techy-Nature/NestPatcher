@@ -52,14 +52,21 @@
                 var html = "Scales the crew limit of whatever ship you are flying. x1 leaves the ship as it is. Free-rent crew still do not take a bunk. The ship screen’s Current Crew Capacity uses the new number. Save the game after you change it.\n\nCurrent multiplier: x" + current + ".";
                 html += '<label class="tnCrewCheck"><input type="checkbox" data-tn-bypass="1"' + (bypassOn() ? " checked" : "") + '><span>Bypass crew limit</span></label>';
                 html += "\nWhen this is on, Fly stays available even if the crew does not fit. The ship screen will say crew space is unlimited.";
+                var MK = window.tnMenuKit;
+                if (MK && typeof MK.choose === "function") {
+                    MK.ensureStyle();
+                    return html + MK.choose("mult", "<b>Crew multiplier</b>", choices.map(function (n) { return [String(n), "x" + n]; }), String(current));
+                }
                 for (var i = 0; i < choices.length; i++) {
                     var n = choices[i];
                     html += '<button type="button" data-mod-act="' + n + '">' + (n === 1 ? "x1" : "x" + n) + "</button>";
                 }
                 return html;
             },
-            onBind: function (root) {
+            onBind: function (root, mod) {
                 if (!root || !root.querySelector) return;
+                var MK = window.tnMenuKit;
+                if (MK && typeof MK.bind === "function" && mod && mod.onAct) MK.bind(root, function (key, v) { if (key === "mult") mod.onAct(v); });
                 var box = root.querySelector("[data-tn-bypass]");
                 if (!box) return;
                 box.checked = bypassOn();

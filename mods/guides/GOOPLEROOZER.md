@@ -1,6 +1,6 @@
 # Goopleroozer (Modv3.2)
 
-`TN_Goopleroozer_v3.2.mod` + `TN_Goopleroozer_v3.2.js` stop the Goopleroozer (the ball of goo
+`TN_Goopleroozer_v3.2.mod` + `TN_Goopleroozer_v3.3.js` stop the Goopleroozer (the ball of goo
 Corellah Dova traps Feruze in) from just falling apart when you win the Corellah Dova fight. If
 it's still standing when Corellah goes down, it rolls off into the Gyre on Dhaal with Feruze still
 inside. You can meet it on the streets, beat it, and then free Feruze, recruit the goo as crew, or
@@ -13,7 +13,7 @@ happened to her and can be hired once she's out.
 
 1. Copy these three files into `mods/TITS-Mods/`:
    - `TN_Goopleroozer_v3.2.mod`
-   - `TN_Goopleroozer_v3.2.js`
+   - `TN_Goopleroozer_v3.3.js`
    - `TN_FeruzeCrew_v3.2.js`
 2. Delete the old `TN_FeruzeCrew_v2.8.js` from `mods/TITS-Mods/`. Keep `TN_FeruzeCrew_v2.8.mod`,
    it didn't change.
@@ -22,7 +22,7 @@ happened to her and can be hired once she's out.
    TN_FeruzeCrew_v2.8.mod
    TN_FeruzeCrew_v3.2.js
    TN_Goopleroozer_v3.2.mod
-   TN_Goopleroozer_v3.2.js
+   TN_Goopleroozer_v3.3.js
    ```
 4. Re-patch the game the way you usually do (NestPatcher on desktop, the Android patcher on a phone).
 5. Load your save. **TN Mod Settings** now has a **Goopleroozer** entry. It's on by default.

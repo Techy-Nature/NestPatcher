@@ -134,6 +134,9 @@
     }
     function mod(req, id) { return P(function () { return req(id); }, null); }
     function itemParts() {
+        // Mod libraries: TN_Items finds the same parts once the game is ready.
+        var lib = window.tnItems;
+        if (lib && typeof lib.ready === "function" && lib.ready()) return lib.parts();
         var req = gameRequire();
         var reg = window.Serialization || P(function () { return mod(req, 54014).yq; }, null);
         var classes = P(function () { return reg.RegisteredClasses; }, null);
@@ -205,7 +208,8 @@
         }
         Object.defineProperty(TnCleanWipes, "name", { value: ITEM_CLASS });
         new TnCleanWipes();
-        if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnCleanWipes);
+        if (window.tnItems && typeof window.tnItems.registerClass === "function") window.tnItems.registerClass(ITEM_CLASS, TnCleanWipes);
+        else if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnCleanWipes);
         else if (reg && reg.RegisteredClasses) reg.RegisteredClasses[ITEM_CLASS] = TnCleanWipes;
         window.TnCleanWipesItem = TnCleanWipes;
     }
@@ -285,7 +289,29 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var pc = PC();
+        var html = "J’ejune vending machines sell FreshStart wipes (" + PRICE.toLocaleString() + " credits for a pack of " + PER_PACK + "). Use one from your inventory to wipe off cum, girlcum, breastmilk, sweat and roehm slime" + (settings.mareMusk ? ", and mare musk" : "") + ", like a shower would.";
+        html += MK.check("mareMusk", settings.mareMusk, "Mare Musk counts as mess", settings.mareMusk ? "A wipe takes off the Mare Musk scent too." : "A wipe leaves the Mare Musk scent on you (a shower still washes it off).");
+        if (pc) {
+            var n = carried(), open = left();
+            html += MK.heading("Your wipes") + (n > 0 ? n + " pack" + (n === 1 ? "" : "s") + (open > 0 ? ", " + open + " wipe" + (open === 1 ? "" : "s") + " left in the open one" : "") + "." : "None on you.");
+        }
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "mareMusk") { settings.mareMusk = !!v; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var pc = PC();
         var html = "J’ejune vending machines sell FreshStart wipes (" + PRICE.toLocaleString() + " credits for a pack of " + PER_PACK + "). Use one from your inventory to wipe off cum, girlcum, breastmilk, sweat and roehm slime" + (settings.mareMusk ? ", and mare musk" : "") + ", like a shower would." +
             "\n\n<b>Mare Musk counts as mess: " + (settings.mareMusk ? "On" : "Off") + "</b>\n" +
@@ -306,6 +332,7 @@
             description: "J'ejune vending machines sell packs of five cleaning wipes that take cum, girlcum, milk, sweat and slime off Steele.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "mareMusk") { settings.mareMusk = !settings.mareMusk; save(); return true; }
                 return false;

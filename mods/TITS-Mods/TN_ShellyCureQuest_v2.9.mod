@@ -1521,10 +1521,25 @@ Add JS:
       supportsToggle: true,
       getHtml: function () {
         var on = nullifyGenitals();
+        // Mod libraries: TN_MenuKit checkbox when it is loaded; the older button otherwise.
+        var MK = window.tnMenuKit;
+        if (MK && typeof MK.redraw === "function") {
+          MK.ensureStyle();
+          return MK.page(MK.check("nullify", on, "<b>Dr. Lash removes Steele’s genitals</b>", "When on, Dr. Lash’s sterilization also removes Steele’s genitals (as written in the quest). When off, Steele is only made permanently sterile.") +
+            "<br>" + progressHtml());
+        }
         var setting = "<b>Dr. Lash removes Steele’s genitals:</b> " + (on ? "On" : "Off") +
           "\nWhen on, Dr. Lash’s sterilization also removes Steele’s genitals (as written in the quest). When off, Steele is only made permanently sterile." +
           "<button data-mod-act=\"toggle-nullify\">" + (on ? "Turn Off" : "Turn On") + "</button>\n\n";
         return setting + progressHtml();
+      },
+      onBind: function (root, mod) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function" || !mod) return;
+        MK.bind(root, function (key, v) {
+          if (key === "nullify" && !!nullifyGenitals() !== !!v) mod.onAct("toggle-nullify");
+          MK.redraw(root, mod.getHtml(), function (r) { mod.onBind(r, mod); });
+        });
       },
       onAct: function (act) {
         if (act === "toggle-nullify") setNullifyGenitals(!nullifyGenitals());

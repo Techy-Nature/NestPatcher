@@ -1,4 +1,5 @@
 /* TN Nursery IVF for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   Mod libraries: uses TN_Events' "wake" event (start of every mainGameMenu()) when TN_Events is loaded, instead of wrapping mainGameMenu itself.
    Written by Claude for Neston. Needs TN_NurseryIVF_v3.3.mod (Briget's menu button).
    Works best with Bianca Extras and Bianca's Clinic loaded (the IVF and gene tailoring are at her
    clinic); without them, the nursery side still works.
@@ -1457,8 +1458,12 @@
         };
         var oCrew = window.crew;
         window.crew = function () { inRoster++; try { return oCrew.apply(this, arguments); } finally { inRoster--; } };
-        var oMain = window.mainGameMenu;
-        if (typeof oMain === "function") window.mainGameMenu = function () { curCrew = null; return oMain.apply(this, arguments); };
+        // Back on the map: TN_Events' "wake" event runs at the start of every mainGameMenu().
+        if (window.tnEvents && typeof window.tnEvents.on === "function") window.tnEvents.on("wake", function () { curCrew = null; }, { priority: 0, owner: "TN_NurseryIVF" });
+        else {
+            var oMain = window.mainGameMenu;
+            if (typeof oMain === "function") window.mainGameMenu = function () { curCrew = null; return oMain.apply(this, arguments); };
+        }
     }
     function harvestAsk(k) {
         clearOutput(); clearMenu();
@@ -1975,9 +1980,30 @@
     }
 
     /* ---------- Settings page ---------- */
+    // Mod libraries: with TN_MenuKit loaded, settings lines become checkbox and dropdown rows.
+    function kitPage(MK, L) {
+        var out = "", buf = [];
+        L.forEach(function (x) {
+            if (x && x.mk != null) { if (buf.length) { out += MK.text(buf.join("\n")); buf = []; } out += x.mk; }
+            else buf.push(x);
+        });
+        if (buf.length) out += MK.text(buf.join("\n"));
+        return MK.page(out);
+    }
+    function pageBind(root, mod) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function" || !mod) return;
+        MK.bind(root, function (key, v) {
+            if (key === "term") MK.cycleTo(function () { mod.onAct("term"); }, function () { return String(settings.termDays); }, String(v), TERMS.length);
+            
+            MK.redraw(root, pageHtml(), function (r) { pageBind(r, mod); });
+        });
+    }
     function pageHtml() {
         if (!window.flags || !window.pc) return "Load a save to see the nursery lab.";
         var L = [];
+        var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
+        if (MK) MK.ensureStyle();
         L.push("Buy a storage freezer (" + money(FREEZER_COST) + ") and an insemination suite (" + money(IUI_COST) + ") from Briget at the Tavros nursery, or find a cordless freezer under the dead roots in Tarkus’ Scything Glade. Bianca does egg harvests (PreVF, then ExtraVF), samples, embryo transfers and, with Dr. Rewell, gene tailoring at her clinic. Or hire Tika (egg harvests, embryos, healing, medicine) and Zero Plus (samples, healing, fertility supplies) off your crew to work in the lab, where harvests cost 4,000 and transfers 2,000. Dr. Lessau on Uveto edits babies already on the way for 15,000.");
         L.push("<b>Lab staff:</b> " + (STAFF.filter(hired).map(function (k) { return k === "TIKA" ? "Tika" : "Zero Plus"; }).join(", ") || "None"));
         L.push("<b>Freezers:</b> " + freezers() + " (" + stored().length + " of " + spaces() + " spaces used)" + (num("TN_NIVF_FOUND") ? "; Tarkus freezer found" + (num("TN_NIVF_FITTED") ? " and fitted" : "") : ""));
@@ -1988,9 +2014,11 @@
         var inc = incubator();
         L.push("<b>Egg incubator</b> (Specialist Deck): " + (inc.length ? inc.map(function (e) { return whose(e.info) + " " + eggWord(e.n); }).join(", ") : "Empty"));
         L.push("<b>Children so far:</b> " + num("TN_NIVF_KIDS"));
-        L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for the next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
+        if (MK) L.push({ mk: MK.choose("term", "<b>Pregnancy length</b>", TERMS.map(function (d) { return [String(d), d + " days"]; }), String(settings.termDays), "For the next pregnancy.") });
+        else L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for the next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
         L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"freezer\">Install Freezer</button><button data-mod-act=\"iui\">Install IUI Suite</button><button data-mod-act=\"pcskip\">Steele: Skip 30 Days</button><button data-mod-act=\"lskip\">Lovers and Incubator: Skip 30 Days</button>");
         L.push("Removing this mod? End Steele’s IVF pregnancy first, and take your bubbles out of the freezer.");
+        if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
     function register() {
@@ -2003,6 +2031,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: function (act) {
                 if (act === "term") { settings.termDays = TERMS[(TERMS.indexOf(settings.termDays) + 1) % TERMS.length]; saveSettings(); return true; }
                 if (!window.flags) return true;

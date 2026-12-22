@@ -230,7 +230,7 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
-    function pageHtml() {
+    function pageHtmlButtons() {
         var c = hasCustom("pc_preg"), n = hasCustom("pc_preg_nude");
         var html = "Your own pregnant pictures of Steele, clothed and nude, shown once Steele's belly shows.";
         html += "\n\n<b>Pregnant pictures: " + MODE_TEXT[settings.mode] + "</b>";
@@ -254,6 +254,47 @@
         });
         return html;
     }
+    // Mod libraries: TN_MenuKit dropdowns when it is loaded; the older buttons otherwise.
+    function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var c = hasCustom("pc_preg"), n = hasCustom("pc_preg_nude");
+        var cb = { ml: 0, belly: 0 };
+        try { if (window.pc) cb = cumBelly(window.pc); } catch (err) {}
+        var html = MK.text("Your own pregnant pictures of Steele, clothed and nude, shown once Steele's belly shows.");
+        html += MK.choose("mode", "<b>Pregnant pictures</b>", MODES.map(function (m) { return [m, MODE_TEXT[m]]; }), settings.mode);
+        html += MK.choose("cum", "<b>Cumflation counts</b>", CUMS.map(function (m) { return [m, CUM_TEXT[m]]; }), settings.cum,
+            "A belly swollen with cum shows the pregnant pictures too, pregnant or not. The game counts 1,000 mL of cum as 1 belly point and starts calling the belly cum-bloated at 500 mL and a belly of 10 (\"pregnant-looking\" over 20). Right now: " +
+            Math.round(cb.ml).toLocaleString() + " mL inside, belly " + (Math.round(cb.belly * 10) / 10) + ".");
+        html += MK.text("Pregnant clothed picture: " + (c ? "set" : "<b>not set</b>") + ". Pregnant nude picture: " + (n ? "set" : "<b>not set</b>") + ".\nSteele right now: " + (showing() ? "showing" : "not showing") + ".");
+        html += MK.text("\n<b>To add them:</b> tap Steele's portrait to open your Gallery, use the arrows to go to <i>Gallery (Pregnant)</i> or <i>Gallery (Pregnant, Nude)</i>, pick <b>Custom</b> and upload the picture. A page with no picture keeps your normal picture.");
+        return MK.page(html);
+    }
+    function pageBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "mode") onPageAct("mode:" + v);
+            else if (key === "cum") onPageAct("cum:" + v);
+            MK.redraw(root, pageHtml(), pageBind);
+        });
+    }
+    function onPageAct(act) {
+        act = String(act || "");
+        if (/^cum:/.test(act)) {
+            var cm = act.replace(/^cum:/, "");
+            if (CUMS.indexOf(cm) === -1) return false;
+            settings.cum = cm;
+        } else {
+            var m = act.replace(/^mode:/, "");
+            if (MODES.indexOf(m) === -1) return false;
+            settings.mode = m;
+        }
+        save();
+        try { if (window.ui && typeof window.ui.render === "function") window.ui.render(); } catch (err) {}
+        return true;
+    }
     function register() {
         if (window.tnModMenuActive !== true || typeof window.registerModMenu !== "function") return false;
         window.registerModMenu({
@@ -263,21 +304,8 @@
             description: "Pregnant clothed and nude pictures of Steele, shown once Steele's belly shows (pregnancy or cumflation).",
             supportsToggle: true,
             getHtml: pageHtml,
-            onAct: function (act) {
-                act = String(act || "");
-                if (/^cum:/.test(act)) {
-                    var cm = act.replace(/^cum:/, "");
-                    if (CUMS.indexOf(cm) === -1) return false;
-                    settings.cum = cm;
-                } else {
-                    var m = act.replace(/^mode:/, "");
-                    if (MODES.indexOf(m) === -1) return false;
-                    settings.mode = m;
-                }
-                save();
-                try { if (window.ui && typeof window.ui.render === "function") window.ui.render(); } catch (err) {}
-                return true;
-            }
+            onBind: pageBind,
+            onAct: onPageAct
         });
         return true;
     }

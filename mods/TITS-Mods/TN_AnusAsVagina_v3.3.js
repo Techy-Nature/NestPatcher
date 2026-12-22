@@ -414,13 +414,21 @@
                     + '<input type="text" maxlength="30" placeholder="your word" data-tn-av-custom="1" value="' + (custom ? String(cur).replace(/"/g, "&quot;") : "") + '"' + (custom ? "" : ' style="display:none"') + "></div>"
                     + '<div class="tnAVNote">Used by the text switch above. "Asshole" uses the game\'s own asshole words (pucker, backdoor...).</div>';
                 var wet = wetMin();
+                var MK = window.tnMenuKit;
+                if (MK && typeof MK.choose === "function") {
+                    MK.ensureStyle();
+                    return html + MK.choose("wet", "<b>Natural lube</b>", [["0", "Off"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"]], String(wet),
+                        "Your ass is at least this wet while it stands in (0 dry \u2026 5 drooling), for scenes that check how wet you are. Off: its own wetness.");
+                }
                 html += '<div class="tnAVRow"><b>Natural lube:</b> ';
                 for (var i = 0; i <= 5; i++) html += '<button type="button" data-mod-act="wet' + i + '"' + (i === wet ? ' disabled' : "") + ">" + (i === 0 ? "Off" : i) + "</button>";
                 html += '</div><div class="tnAVNote">Your ass is at least this wet while it stands in (0 dry \u2026 5 drooling), for scenes that check how wet you are. Off: its own wetness.</div>';
                 return html;
             },
-            onBind: function (root) {
+            onBind: function (root, mod) {
                 if (!root || !root.querySelectorAll) return;
+                var MK = window.tnMenuKit;
+                if (MK && typeof MK.bind === "function" && mod && mod.onAct) MK.bind(root, function (key, v) { if (key === "wet") mod.onAct("wet" + v); });
                 Array.prototype.forEach.call(root.querySelectorAll("[data-tn-av]"), function (box) {
                     var flag = box.getAttribute("data-tn-av");
                     box.checked = flagOn(flag);

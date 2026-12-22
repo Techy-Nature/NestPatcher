@@ -1,7 +1,7 @@
 # CleanWipes
 
 A J'ejune Pharmaceutical pack of five cleaning wipes that takes the mess off Steele when there's no
-shower handy. File: `TN_CleanWipes_v3.1.js` (no `.mod`).
+shower handy. File: `TN_CleanWipes_v3.3.js` (no `.mod`).
 
 ## Getting them
 

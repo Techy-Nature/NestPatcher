@@ -553,26 +553,38 @@
             description: "Other characters call Steele he, they or she based on femininity (1-30 he, 31-60 they, 61+ she). Verbs after \"they\" are fixed to match. Neutral titles (mir, Mx., person, enby, alluring, moddy or race-based parent titles like drakther) are all editable.",
             supportsToggle: true,
             getHtml: function () {
+                // Mod libraries: TN_MenuKit rows for the choices when it is loaded; the older buttons otherwise.
+                var MK = window.tnMenuKit, kit = !!(MK && typeof MK.redraw === "function");
+                if (kit) MK.ensureStyle();
                 var h = "Pick how other characters refer to Steele: he/she/they, plus neutral titles in the they range.";
-                h += "\n\nMode: <b>" + MODE_TEXT[cfg.mode] + "</b>";
+                if (kit) h += MK.choose("mode", "<b>Mode</b>", Object.keys(MODE_TEXT).map(function (k) { return [k, MODE_TEXT[k]]; }), cfg.mode);
+                else h += "\n\nMode: <b>" + MODE_TEXT[cfg.mode] + "</b>";
                 h += "\nHe / him up to femininity <b>" + cfg.mascMax + "</b>, she / her from <b>" + cfg.femMin + "</b>, they / them in between.";
-                h += "\nReflexive: <b>" + cfg.reflexive + "</b>";
+                if (kit) h += MK.choose("refl", "<b>Reflexive</b>", [["themself", "themself"], ["themselves", "themselves"]], cfg.reflexive);
+                else h += "\nReflexive: <b>" + cfg.reflexive + "</b>";
                 h += nowLine();
-                h += '<button type="button" data-mod-act="mode:ranges">Femininity ranges</button>';
-                h += '<button type="button" data-mod-act="mode:middle">Middle range only</button>';
-                h += '<button type="button" data-mod-act="mode:always">Always they</button>';
-                h += '<button type="button" data-mod-act="mode:off">Off</button>';
+                if (!kit) {
+                    h += '<button type="button" data-mod-act="mode:ranges">Femininity ranges</button>';
+                    h += '<button type="button" data-mod-act="mode:middle">Middle range only</button>';
+                    h += '<button type="button" data-mod-act="mode:always">Always they</button>';
+                    h += '<button type="button" data-mod-act="mode:off">Off</button>';
+                }
                 h += '<button type="button" data-mod-act="masc:-5">He up to -5</button>';
                 h += '<button type="button" data-mod-act="masc:5">He up to +5</button>';
                 h += '<button type="button" data-mod-act="fem:-5">She from -5</button>';
                 h += '<button type="button" data-mod-act="fem:5">She from +5</button>';
-                h += '<button type="button" data-mod-act="refl">Use ' + (cfg.reflexive === "themself" ? "themselves" : "themself") + '</button>';
+                if (!kit) h += '<button type="button" data-mod-act="refl">Use ' + (cfg.reflexive === "themself" ? "themselves" : "themself") + '</button>';
                 h += '<button type="button" data-mod-act="reset">Reset to 30 / 61</button>';
-                h += "\n\nGame’s Force Male/Female/It Gender effects: <b>"
-                    + (cfg.respectForce ? "they win while active" : "this mod wins") + "</b>";
-                h += '<button type="button" data-mod-act="force">' + (cfg.respectForce ? "Let this mod win" : "Let Force effects win") + '</button>';
-                h += "\nForce It Gender means they / them: <b>" + (cfg.itThey ? "on" : "off") + "</b>";
-                h += '<button type="button" data-mod-act="itthey">' + (cfg.itThey ? "Turn off" : "Turn on") + '</button>';
+                if (kit) {
+                    h += MK.choose("force", "<b>Game’s Force Male/Female/It Gender effects</b>", [["1", "They win while active"], ["0", "This mod wins"]], cfg.respectForce ? "1" : "0");
+                    h += MK.check("itthey", cfg.itThey, "Force It Gender means they / them");
+                } else {
+                    h += "\n\nGame’s Force Male/Female/It Gender effects: <b>"
+                        + (cfg.respectForce ? "they win while active" : "this mod wins") + "</b>";
+                    h += '<button type="button" data-mod-act="force">' + (cfg.respectForce ? "Let this mod win" : "Let Force effects win") + '</button>';
+                    h += "\nForce It Gender means they / them: <b>" + (cfg.itThey ? "on" : "off") + "</b>";
+                    h += '<button type="button" data-mod-act="itthey">' + (cfg.itThey ? "Turn off" : "Turn on") + '</button>';
+                }
                 h += "\n\n<b>Neutral titles</b> (used in the they range). Type a word and tap outside the box to save it.";
                 TITLES.forEach(function (t) {
                     h += '<label style="display:block;margin:6px 0">' + t.label + ' → '
@@ -580,19 +592,26 @@
                         + '" style="width:9em"></label>';
                 });
                 h += '<button type="button" data-mod-act="titles-reset">Reset titles</button>';
-                h += "\n\n<b>Nickname</b> for hunk / cutie lines: <b>"
-                    + (cfg.nick === "custom" ? (cfg.nickCustom ? "“" + cfg.nickCustom + "”" : "your own word (empty, so the game picks)") : cfg.nick) + "</b>";
-                h += '<button type="button" data-mod-act="nick:cutie">Cutie</button>';
-                h += '<button type="button" data-mod-act="nick:hunk">Hunk</button>';
-                h += '<button type="button" data-mod-act="nick:custom">Your own word</button>';
+                if (kit) h += MK.choose("nick", "<b>Nickname</b> for hunk / cutie lines", [["cutie", "Cutie"], ["hunk", "Hunk"], ["custom", "Your own word"]], cfg.nick,
+                    cfg.nick === "custom" && !cfg.nickCustom ? "Your own word is empty, so the game picks." : "");
+                else {
+                    h += "\n\n<b>Nickname</b> for hunk / cutie lines: <b>"
+                        + (cfg.nick === "custom" ? (cfg.nickCustom ? "“" + cfg.nickCustom + "”" : "your own word (empty, so the game picks)") : cfg.nick) + "</b>";
+                    h += '<button type="button" data-mod-act="nick:cutie">Cutie</button>';
+                    h += '<button type="button" data-mod-act="nick:hunk">Hunk</button>';
+                    h += '<button type="button" data-mod-act="nick:custom">Your own word</button>';
+                }
                 if (cfg.nick === "custom") {
                     h += '<label style="display:block;margin:6px 0">Your word → <input type="text" data-tn-pron-nick="1" maxlength="24" placeholder="e.g. sweetie" value="'
                         + cfg.nickCustom.replace(/&/g, "&amp;") + '" style="width:9em"></label>';
                 }
-                h += "\n\n<b>Parent titles</b> (daddy/mommy, dad/mom, father/mother): <b>"
-                    + (cfg.parentRace ? "by Steele’s race" : "the words above") + "</b>";
-                h += '<button type="button" data-mod-act="parent:words">Use the words above</button>';
-                h += '<button type="button" data-mod-act="parent:race">Use Steele’s race</button>';
+                if (kit) h += MK.choose("parent", "<b>Parent titles</b> (daddy/mommy, dad/mom, father/mother)", [["words", "The words above"], ["race", "By Steele’s race"]], cfg.parentRace ? "race" : "words");
+                else {
+                    h += "\n\n<b>Parent titles</b> (daddy/mommy, dad/mom, father/mother): <b>"
+                        + (cfg.parentRace ? "by Steele’s race" : "the words above") + "</b>";
+                    h += '<button type="button" data-mod-act="parent:words">Use the words above</button>';
+                    h += '<button type="button" data-mod-act="parent:race">Use Steele’s race</button>';
+                }
                 if (cfg.parentRace) {
                     var rk = steeleRaceKey();
                     h += "\nRace titles are the first 4 letters of the race plus “ther”. Type your own spelling for any race; clear the box to go back to the automatic one.";
@@ -605,10 +624,20 @@
                             + '" value="' + (cfg.raceTitles[k] || "").replace(/&/g, "&amp;") + '" style="width:9em"></label>';
                     });
                 }
-                return h;
+                return kit ? MK.page(MK.text(h)) : h;
             },
-            onBind: function (root) {
+            onBind: function (root, mod) {
                 if (!root || !root.querySelectorAll) return;
+                var MK = window.tnMenuKit;
+                if (MK && typeof MK.bind === "function" && mod && typeof mod.onAct === "function") {
+                    MK.bind(root, function (key, v) {
+                        if (key === "mode" || key === "nick" || key === "parent") mod.onAct(key + ":" + v);
+                        else if (key === "refl") { if (cfg.reflexive !== v) mod.onAct("refl"); }
+                        else if (key === "force") { if (cfg.respectForce !== (v === "1")) mod.onAct("force"); }
+                        else if (key === "itthey") { if (!!cfg.itThey !== !!v) mod.onAct("itthey"); }
+                        MK.redraw(root, mod.getHtml(), function (r) { mod.onBind(r, mod); });
+                    });
+                }
                 var boxes = root.querySelectorAll("[data-tn-pron-title]");
                 Array.prototype.forEach.call(boxes, function (box) {
                     var key = box.getAttribute("data-tn-pron-title");

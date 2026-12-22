@@ -509,17 +509,42 @@
     });
 
     /* ---------- Settings page ---------- */
+    // Mod libraries: with TN_MenuKit loaded, settings lines become checkbox and dropdown rows.
+    function kitPage(MK, L) {
+        var out = "", buf = [];
+        L.forEach(function (x) {
+            if (x && x.mk != null) { if (buf.length) { out += MK.text(buf.join("\n")); buf = []; } out += x.mk; }
+            else buf.push(x);
+        });
+        if (buf.length) out += MK.text(buf.join("\n"));
+        return MK.page(out);
+    }
+    function pageBind(root, mod) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function" || !mod) return;
+        MK.bind(root, function (key, v) {
+            if (key === "term") MK.cycleTo(function () { mod.onAct("term"); }, function () { return String(settings.termDays); }, String(v), TERMS.length);
+            else if (key === "steele" && !!settings.steele !== !!v) mod.onAct("steele"); else if (key === "art" && !!settings.art !== !!v) mod.onAct("art");
+            MK.redraw(root, pageHtml(), function (r) { pageBind(r, mod); });
+        });
+    }
     function pageHtml() {
         if (!window.flags || !window.pc) return "Load a save to see how Anno is doing.";
         var L = [];
+        var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
+        if (MK) MK.ensureStyle();
         L.push("Once you’ve slept with Anno, ask her Pups? in her crew menu on your ship. If she agrees, she comes off her Sterilex and can get pregnant when your cock finishes in her pussy (Suck & Fuck, her Walkies knot ending, the Syri, Shekka and Anno & Bianca threesomes). Her pups are born at the Steele Tech nursery on Tavros.");
         L.push("<b>Agreed to pups:</b> " + (agreed() ? (paused() ? "Yes, taking a break (back on Sterilex)" : "Yes, off her Sterilex") : "Not yet"));
         L.push("<b>Anno pregnant:</b> " + (pregnant() ? "Yes, day " + pregDay() + " of " + Math.round(term() / DAY) + ", " + numWord(count()) + " pups" + (held() ? " (paused)" : "") + (told() ? "" : " (she hasn’t told you yet)") : "No"));
         L.push("<b>Pups with Anno:</b> " + pups() + (num("TN_AP_PC_PUPS") ? " (and " + num("TN_AP_PC_PUPS") + " you carried)" : ""));
-        L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for her next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
-        L.push("<b>Steele carries:</b> " + (settings.steele ? "On" : "Off") + " (with Anno’s Dick, her loads in your pussy can get you pregnant once she’s agreed; the game’s own ausar pregnancy)<button data-mod-act=\"steele\">" + (settings.steele ? "Turn Off" : "Turn On") + "</button>" + (pcCarrying() ? " You’re carrying her pups now." : ""));
-        L.push("<b>Pictures:</b> " + (settings.art ? "Edited art" : "Game art") + " (Techy-Nest's pregnant Anno, both forms, once her belly shows)<button data-mod-act=\"art\">" + (settings.art ? "Use Game Art" : "Use Edited Art") + "</button>");
+        if (MK) L.push({ mk: MK.choose("term", "<b>Pregnancy length</b>", TERMS.map(function (d) { return [String(d), d + " days"]; }), String(settings.termDays), "For her next pregnancy.") });
+        else L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for her next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
+        if (MK) L.push({ mk: MK.check("steele", settings.steele, "<b>Steele carries</b>", "With Anno’s Dick, her loads in your pussy can get you pregnant once she’s agreed; the game’s own ausar pregnancy.") });
+        else L.push("<b>Steele carries:</b> " + (settings.steele ? "On" : "Off") + " (with Anno’s Dick, her loads in your pussy can get you pregnant once she’s agreed; the game’s own ausar pregnancy)<button data-mod-act=\"steele\">" + (settings.steele ? "Turn Off" : "Turn On") + "</button>" + (pcCarrying() ? " You’re carrying her pups now." : ""));
+        if (MK) L.push({ mk: MK.check("art", settings.art, "<b>Edited pictures</b>", "Techy-Nest's pregnant Anno, both forms, once her belly shows. Off: game art.") });
+        else L.push("<b>Pictures:</b> " + (settings.art ? "Edited art" : "Game art") + " (Techy-Nest's pregnant Anno, both forms, once her belly shows)<button data-mod-act=\"art\">" + (settings.art ? "Use Game Art" : "Use Edited Art") + "</button>");
         L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"agree\">Skip Talk: She Agrees</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Birth Now</button>");
+        if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
     function register() {
@@ -532,6 +557,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: function (act) {
                 if (act === "term") { settings.termDays = TERMS[(TERMS.indexOf(settings.termDays) + 1) % TERMS.length]; saveSettings(); return true; }
                 if (act === "art") { settings.art = !settings.art; saveSettings(); return true; }

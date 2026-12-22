@@ -2711,7 +2711,54 @@
             if (FORCE[pick]) c.createStatusEffect(FORCE[pick]);
         });
     }
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var d = data();
+        var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel (tap a filled box, then Interact to hear them), or with the Party button in the Codex (Log > Companions, the main page's bottom-left spot without Quest Helper, or the left bar under Wiki), where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
+            "<br><br>Careers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15.";
+        html += MK.status("Party now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + ".");
+        html += MK.check("join", d.opts.join, "Join fights", d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.");
+        html += MK.check("cap", d.opts.cap15, "Level cap 15", d.opts.cap15 ? "Steele can reach level 15 and pick the new level 14 and 15 perks." : "Steele stops at the game's level 13.");
+        html += MK.check("crewRestore", d.opts.crewRestore !== false, "Crew use Tease Restore", d.opts.crewRestore !== false ? "With the Tease Restore mod on, your crewmates' teases follow its Classic hit chance and Ignore enemy lust defense switches, like yours." : "Your crewmates' teases use the current game's rules, even with Tease Restore on.");
+        html += MK.choose("eitan", "<b>What Eitan calls Steele</b>", EITAN_NAMES, d.opts.eitanName || "auto", "Automatic has him say \"my mate\" only once you two have slept together, and \"buddy\" before that.");
+        if (varmintAboard()) html += MK.choose("varmint", "<b>Your varmint is</b>", VARMINT_GENDERS, d.opts.varmintGender || "game", "Sets the words the game and your party use for your varmint.");
+        else html += MK.status("<b>Your varmint:</b> once you bring a varmint aboard, you can pick its gender here.");
+        html += MK.heading("Before removing this mod") + "Use Send everyone home so the gear you handed out comes back to your inventory." + (lastMsg ? "<br><br>" + lastMsg : "");
+        return MK.page(html);
+    }
+    function oldBind(root) {
+        if (!root || !root.querySelector) return;
+        var sel = root.querySelector("[data-tn-cp-eitan]");
+        if (!sel) return;
+        sel.addEventListener("change", function () {
+            var d = data();
+            if (sel.value === "auto") delete d.opts.eitanName; else d.opts.eitanName = sel.value;
+            save();
+        });
+        var vsel = root.querySelector("[data-tn-cp-varmint]");
+        if (vsel) vsel.addEventListener("change", function () {
+            var d = data();
+            if (vsel.value === "game") delete d.opts.varmintGender; else d.opts.varmintGender = vsel.value;
+            save(); applyVarmintGender();
+        });
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return oldBind(root);
+        MK.bind(root, function (key, v) {
+            var d = data();
+            if (key === "join") { d.opts.join = !!v; save(); lastMsg = ""; }
+            if (key === "cap") { d.opts.cap15 = !!v; save(); lastMsg = ""; }
+            if (key === "crewRestore") { d.opts.crewRestore = !!v; save(); lastMsg = ""; }
+            if (key === "eitan") { if (v === "auto") delete d.opts.eitanName; else d.opts.eitanName = v; save(); }
+            if (key === "varmint") { if (v === "game") delete d.opts.varmintGender; else d.opts.varmintGender = v; save(); applyVarmintGender(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var d = data();
         var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel (tap a filled box, then Interact to hear them), or with the Party button in the Codex (Log > Companions, the main page's bottom-left spot without Quest Helper, or the left bar under Wiki), where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
             "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
@@ -2745,22 +2792,7 @@
             description: "Two party slots for combat-ready crew: they fight beside you, level up, use gear you give them, take career perks you pick, and comment on places and foes. Tika and Zero Plus get a 15-level healer track. Raises Steele's level cap to 15 with new perks.",
             supportsToggle: true,
             getHtml: pageHtml,
-            onBind: function (root) {
-                if (!root || !root.querySelector) return;
-                var sel = root.querySelector("[data-tn-cp-eitan]");
-                if (!sel) return;
-                sel.addEventListener("change", function () {
-                    var d = data();
-                    if (sel.value === "auto") delete d.opts.eitanName; else d.opts.eitanName = sel.value;
-                    save();
-                });
-                var vsel = root.querySelector("[data-tn-cp-varmint]");
-                if (vsel) vsel.addEventListener("change", function () {
-                    var d = data();
-                    if (vsel.value === "game") delete d.opts.varmintGender; else d.opts.varmintGender = vsel.value;
-                    save(); applyVarmintGender();
-                });
-            },
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 var d = data();
                 if (act === "join") { d.opts.join = !d.opts.join; save(); lastMsg = ""; return true; }

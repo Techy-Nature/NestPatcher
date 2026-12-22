@@ -455,17 +455,40 @@
     });
 
     /* ---------- Settings page ---------- */
+    // Mod libraries: with TN_MenuKit loaded, settings lines become checkbox and dropdown rows.
+    function kitPage(MK, L) {
+        var out = "", buf = [];
+        L.forEach(function (x) {
+            if (x && x.mk != null) { if (buf.length) { out += MK.text(buf.join("\n")); buf = []; } out += x.mk; }
+            else buf.push(x);
+        });
+        if (buf.length) out += MK.text(buf.join("\n"));
+        return MK.page(out);
+    }
+    function pageBind(root, mod) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function" || !mod) return;
+        MK.bind(root, function (key, v) {
+            if (key === "term") MK.cycleTo(function () { mod.onAct("term"); }, function () { return String(settings.termDays); }, String(v), TERMS.length);
+            
+            MK.redraw(root, pageHtml(), function (r) { pageBind(r, mod); });
+        });
+    }
     function pageHtml() {
         if (!window.flags || !window.pc) return "Load a save to see how Bianca is doing.";
         var L = [];
+        var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
+        if (MK) MK.ensureStyle();
         L.push("Once Bianca is your lover, ask her Children? at the bar (her booth) or at her apartment after dinner. If she agrees, she can get pregnant from your cock in her bedroom scenes on your ship and at her apartment, Double Dick and the threesomes. She tells you about two weeks in, gives birth at term, and raises the kits at home on Tavros.");
         L.push("<b>Bianca Extras:</b> " + (bxOn() ? "On" : "Off or missing (this mod needs it)"));
         L.push("<b>Lovers:</b> " + (lover() ? "Yes" : "Not yet (Confess in Bianca Extras)"));
         L.push("<b>Agreed to children:</b> " + (agreed() ? (paused() ? "Yes, taking a break" : "Yes") : "Not yet"));
         L.push("<b>Pregnant:</b> " + (pregnant() ? "Yes, day " + pregDay() + " of " + Math.round(term() / DAY) + (count() > 1 ? ", twins" : "") + (held() ? " (paused)" : "") + (told() ? "" : " (she hasn’t told you yet)") : "No"));
         L.push("<b>Children with Bianca:</b> " + kids());
-        L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for the next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
+        if (MK) L.push({ mk: MK.choose("term", "<b>Pregnancy length</b>", TERMS.map(function (d) { return [String(d), d + " days"]; }), String(settings.termDays), "For the next pregnancy.") });
+        else L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for the next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
         L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"agree\">Skip Talk: She Agrees</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Give Birth Now</button>");
+        if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
     function register() {
@@ -478,6 +501,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: function (act) {
                 if (act === "term") { settings.termDays = TERMS[(TERMS.indexOf(settings.termDays) + 1) % TERMS.length]; saveSettings(); return true; }
                 if (!window.flags) return true;

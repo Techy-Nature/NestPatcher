@@ -113,13 +113,20 @@
                     + (base != null && now != null ? "\nSlots: " + now + " (the game's own number is " + base + ")." : "");
                 html += '<label class="tnInvCheck"><input type="checkbox" data-tn-inv-unlimited="1"' + (unlimited() ? " checked" : "") + '><span>No inventory limit</span></label>';
                 html += "\nWhen this is on you have " + UNLIMITED + " slots, whatever the multiplier says. If you lower the limit while carrying more than fits, the game asks you to drop or store the extra, as usual.";
+                var MK = window.tnMenuKit;
+                if (MK && typeof MK.choose === "function") {
+                    MK.ensureStyle();
+                    return html + MK.choose("mult", "<b>Inventory multiplier</b>", CHOICES.map(function (n) { return [String(n), "x" + n]; }), String(multiplier()));
+                }
                 for (var i = 0; i < CHOICES.length; i++) {
                     html += '<button type="button" data-mod-act="' + CHOICES[i] + '">x' + CHOICES[i] + "</button>";
                 }
                 return html;
             },
-            onBind: function (root) {
+            onBind: function (root, mod) {
                 if (!root || !root.querySelector) return;
+                var MK = window.tnMenuKit;
+                if (MK && typeof MK.bind === "function" && mod && mod.onAct) MK.bind(root, function (key, v) { if (key === "mult") mod.onAct(v); });
                 var box = root.querySelector("[data-tn-inv-unlimited]");
                 if (!box) return;
                 box.checked = unlimited();

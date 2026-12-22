@@ -521,6 +521,54 @@
         return "Auto";
     }
 
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
+    function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return view === "recent" ? recentHtml() : mainHtml();
+        MK.ensureStyle();
+        var html = "";
+        if (view === "recent") {
+            html = "The last busts the game tried to draw, newest first. Pick a group for one by hand; your picks are kept on this device.";
+            if (!recent.length) html += "<br><br>No NPC busts seen yet. Talk to someone first, then come back.";
+            var picks = [["", "Auto"]].concat(OVERRIDE_CYCLE.slice(1).map(function (k) { return [k, groupLabel(k)]; }));
+            for (var i = 0; i < recent.length; i++) {
+                var r = recent[i];
+                html += MK.choose("pick:" + r.id, (i + 1) + ". <b>" + esc(r.id) + "</b>", picks, cfg.overrides[r.id] || "",
+                    "Sorted as " + groupLabel(r.gender) + (r.source ? " (" + esc(r.source) + ")" : "") + (r.hidden ? ", hidden" : ", shown") + ".");
+            }
+            html += MK.status("Saved picks: " + Object.keys(cfg.overrides).length + ".");
+            return MK.page(html);
+        }
+        html = (cfg.mode === "genitals"
+            ? "Sorting <b>by genitals only</b>: a cock only is <b>Male</b>, a vagina only is <b>Female</b>, both is <b>Herm</b>, neither is <b>Sexless</b>. "
+            : "Sorting <b>by gender</b>: a gender the game sets for the NPC comes first. If there isn't one, an NPC with both a cock and a vagina is <b>Herm</b>; " +
+              "otherwise the pronouns the game uses decide (he = <b>Male</b>, she = <b>Female</b>), then genitals and chest size. " +
+              "<b>Sexless</b> is an NPC set as an \"it\" or with no genitals and a small chest. ") +
+            "<b>Unidentified</b> is a bust the mod could not match to any NPC (some generic or background busts). " +
+            "Your own bust is never hidden. When every bust in a scene is hidden, the minimap shows instead. Changes apply from the next bust the game draws.";
+        html += MK.choose("mode", "<b>Sort</b>", [["gender", "By gender"], ["genitals", "By genitals only"]], cfg.mode === "genitals" ? "genitals" : "gender");
+        html += MK.heading("Hide these busts");
+        for (var g = 0; g < GROUPS.length; g++) html += MK.check("toggle:" + GROUPS[g].key, !!cfg.hide[GROUPS[g].key], GROUPS[g].num + ". " + GROUPS[g].label);
+        html += MK.choose("combat", "<b>Battle busts</b>", [["filter", "Filtered (same switches)"], ["hideall", "Hide all"], ["show", "Always show"]],
+            cfg.combat === "hideall" || cfg.combat === "show" ? cfg.combat : "filter",
+            "The portraits in a fight. A fighter whose bust is hidden keeps an empty portrait box. Ships and you are never hidden. Battle hook: " + (combatPatched ? "<b>on</b>" : "<b>waiting</b> (the page watcher covers fights meanwhile)") + ".");
+        html += "<br>If a bust lands in the wrong group, open <b>Recent busts</b> and set it by hand.";
+        return MK.page(html);
+    }
+    function pageBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "mode") { cfg.mode = v === "genitals" ? "genitals" : "gender"; save(); }
+            else if (key === "combat") { cfg.combat = v === "hideall" || v === "show" ? v : "filter"; save(); queueScan(); }
+            else if (key.indexOf("toggle:") === 0) { if (!!cfg.hide[key.slice(7)] !== !!v) onAct(key); }
+            else if (key.indexOf("pick:") === 0) {
+                var id = key.slice(5);
+                MK.cycleTo(function () { onAct("cycle:" + id); }, function () { return cfg.overrides[id] || ""; }, v, OVERRIDE_CYCLE.length);
+            }
+            MK.redraw(root, pageHtml(), pageBind);
+        });
+    }
     function mainHtml() {
         var html = (cfg.mode === "genitals"
             ? "Sorting <b>by genitals only</b>: a cock only is <b>Male</b>, a vagina only is <b>Female</b>, both is <b>Herm</b>, neither is <b>Sexless</b>. "
@@ -619,7 +667,8 @@
             author: "Kitty",
             description: "Hide NPC busts by gender (male, female, herm, each on its own switch), in scenes and in battle.",
             supportsToggle: true,
-            getHtml: function () { return view === "recent" ? recentHtml() : mainHtml(); },
+            getHtml: pageHtml,
+            onBind: pageBind,
             onAct: onAct
         });
         window.registerModMenu.__tnBustFilter = true;

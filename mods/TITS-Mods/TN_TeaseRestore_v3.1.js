@@ -145,7 +145,25 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit checkboxes when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var html = "Brings Tease back to its old Flash-game strength. Each part has its own switch. Changes take effect on your next tease.";
+        Object.keys(PARTS).forEach(function (k) { html += MK.check(k, settings[k], PARTS[k].name, PARTS[k].tip); });
+        return MK.page(html);
+    }
+    function bindPage(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, on) {
+            if (!PARTS[key]) return;
+            settings[key] = !!on;
+            save();
+        });
+    }
+    function pageHtmlButtons() {
         var html = "Brings Tease back to its old Flash-game strength. Each part has its own switch. Changes take effect on your next tease.";
         Object.keys(PARTS).forEach(function (k) {
             html += "\n\n<b>" + PARTS[k].name + ": " + (settings[k] ? "On" : "Off") + "</b>\n" + PARTS[k].tip;
@@ -164,6 +182,7 @@
             description: "Tease hits as hard as it did in the Flash game: the old hit chance, practice damage, and no enemy lust defense on your teases.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: bindPage,
             onAct: function (act) {
                 if (!PARTS[act]) return false;
                 settings[act] = !settings[act];

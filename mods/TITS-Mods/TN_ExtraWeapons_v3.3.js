@@ -330,7 +330,27 @@
         });
         return out.length ? out.join("\n") : "Both extra slots are empty.";
     }
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var d = data();
+        var html = "With four arms (the Four Arms perk from the four-arms pill), Steele gets one extra Melee box beside the Melee slot and one extra Ranged box beside the Ranged slot in the inventory's Current Equipment panel. Tap a box to put a weapon in it. Without four arms the boxes don't show, and weapons in them go back to your inventory.";
+        html += MK.status("Four arms now: " + (hasFourArms() ? "Yes" : "No") + "<br>" + MK.text(esc(listText())));
+        html += MK.check("strikes", d.opts.strikes, "Extra strikes", d.opts.strikes ? "A filled box strikes once more right after your own melee attack or shot." : "The extra weapons are only carried; they don't strike in fights.");
+        html += MK.heading("Before removing this mod") + "Use Put weapons back so the weapons in the extra boxes return to your inventory." + (lastMsg ? "<br><br>" + esc(lastMsg) : (lastNote ? "<br><br>" + esc(lastNote) : ""));
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "strikes") { var d = data(); d.opts.strikes = !!v; save(); lastMsg = ""; }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var d = data();
         var html = "With four arms (the Four Arms perk from the four-arms pill), Steele gets one extra Melee box beside the Melee slot and one extra Ranged box beside the Ranged slot in the inventory's Current Equipment panel. Tap a box to put a weapon in it. Without four arms the boxes don't show, and weapons in them go back to your inventory." +
             "\n\nFour arms now: " + (hasFourArms() ? "Yes" : "No") + "\n" + esc(listText()) +
@@ -349,6 +369,7 @@
             description: "One extra melee and one extra ranged slot beside Steele's weapon slots once Steele has four arms. A filled slot strikes once more after your own attack.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 var d = data();
                 if (act === "strikes") { d.opts.strikes = !d.opts.strikes; save(); lastMsg = ""; return true; }

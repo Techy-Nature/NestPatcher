@@ -17,6 +17,11 @@ TN_Mind_v3.3.js
 <your mod>.js
 ```
 
+The `.mod` order above is the order the game is patched in. The `.js` files themselves are loaded
+in name order (the loader sorts them), so a mod whose name sorts before `TN_Events_v3.3.js` (for
+example `TN_Badger_v3.3.js`) runs before `window.tnEvents` exists. Look for the libraries once the
+game is ready (inside the wait-for-game loop most mods already have), not at the top of the file.
+
 Every library guards against loading twice and has `version: "3.3"`. BodyTF, Items and Mind use
 `window.tnEvents` when it's there (checked with `typeof`) and load without errors when it isn't;
 the libraries never call each other or any content mod directly. The full API is in the header
@@ -76,6 +81,14 @@ newlines (the page body is `white-space:pre-line`).
 `status(html)`, `heading(text)`, `check(key, on, label, note)`, `choose(key, label, [[value,
 text], ...], current, note)`, `sub(name, on, html)` / `setSub(root, name, on)` (an indented group
 that greys out), `actions(text)`, `bind(root, handlers)`, `esc(text)`.
+Three more for pages that change as you click: `text(html)` (plain page text, `\n` becomes a
+line break), `redraw(root, html, rebind)` (swaps the kit block in `root` for a freshly drawn one,
+so notes and greyed rows update without the menu redrawing; call it from your `bind` handler with
+`getHtml()` and your `onBind`), and `cycleTo(act, get, want, max)` (for a setting that only has a
+"next value" action: calls `act()` until `get()` equals `want`).
+
+Most of our own mods (42 settings pages) use the kit when it is loaded and keep their older
+On/Off buttons when it isn't, so they still work without the libraries.
 
 ```js
 getHtml: function () {
@@ -118,6 +131,17 @@ var C = tnItems.defineConsumable({ className: "TnMyPill", shortName: "MyPill", l
 ```
 
 **Flags:** none. **Hooks:** `vendorMenu`, `shopList` via tnEvents.
+
+### Jade's Specials (`TN_JadeCatalog_v3.3.js`, `window.tnJadeCatalog`)
+
+Sets up Jade's catalog once for every mod that sells at her shop on Tavros: one **Specials** button
+next to Buy, then the series (Mammals, Birds, Dragons, Extra limbs), then the items in that series
+by name, then a small shop with that one item. A mod lists an item with
+`tnJadeCatalog.add({series, id, name, stock() -> [class], tooltip, priceLine, visible()})`.
+Badger Jerky, Chocolate Bear Cake, Moonseed, Ember Seed, Storm Seed, Gryphonix, Draconilum,
+Quadrarm and the three Quad pops use it. Each of those mods waits up to 10 seconds for it and,
+if it never answers (TN_JadeCatalog, TN_Items or TN_Events missing), puts its item back in Jade's
+Buy list the old way. The items themselves, their effects and their save names are unchanged.
 
 ## TN_BodyTF (`TN_BodyTF_v3.3.js`, `window.tnBodyTF`)
 

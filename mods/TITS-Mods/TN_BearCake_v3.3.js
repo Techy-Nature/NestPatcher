@@ -315,6 +315,9 @@
     }
     function mod(req, id) { return P(function () { return req(id); }, null); }
     function itemParts() {
+        // Mod libraries: TN_Items finds the same parts once the game is ready.
+        var lib = window.tnItems;
+        if (lib && typeof lib.ready === "function" && lib.ready()) return lib.parts();
         var req = gameRequire();
         var reg = window.Serialization || P(function () { return mod(req, 54014).yq; }, null);
         var classes = P(function () { return reg.RegisteredClasses; }, null);
@@ -389,7 +392,8 @@
         }
         Object.defineProperty(TnChocolateBearCake, "name", { value: ITEM_CLASS });
         new TnChocolateBearCake();
-        if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnChocolateBearCake);
+        if (window.tnItems && typeof window.tnItems.registerClass === "function") window.tnItems.registerClass(ITEM_CLASS, TnChocolateBearCake);
+        else if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnChocolateBearCake);
         else if (reg && reg.RegisteredClasses) reg.RegisteredClasses[ITEM_CLASS] = TnChocolateBearCake;
         window.TnBearCakeItem = TnChocolateBearCake;
     }
@@ -428,11 +432,31 @@
         dbg("hooked the shop");
         return true;
     }
-    (function waitForShop(tries) {
-        if (hookShop()) return;
-        if (tries < 2400) setTimeout(function () { waitForShop(tries + 1); }, 500);
+    // Mod libraries: Jade's Specials button (TN_JadeCatalog with TN_Items and TN_Events) holds the
+    // item, under "Mammals". Without those libraries it goes in her Buy list the old way.
+    function stockOldWay() {
+        (function waitForShop(tries) {
+            if (hookShop()) return;
+            if (tries < 2400) setTimeout(function () { waitForShop(tries + 1); }, 500);
+        })(0);
+        setInterval(function () { if (window.showShop && !tnWrapped(window.showShop, "__tnBearCake")) hookShop(); }, 5000);
+    }
+    (function waitForCatalog(tries) {
+        var cat = window.tnJadeCatalog;
+        if (cat && typeof cat.ready === "function" && cat.ready()) {
+            cat.add({
+                series: "Mammals", id: ITEM_CLASS, name: LONG,
+                tooltip: "A bear’s fur, ears, muzzle and build, a few bites at a time.",
+                priceLine: LONG + ": a bear’s fur, ears, muzzle and build, a few bites at a time.",
+                visible: function () { return modOn(); },
+                stock: function () { var C = ensureItem() ? itemClass() : null; return C ? [C] : []; }
+            });
+            dbg("listed under Jade's Specials");
+            return;
+        }
+        if (tries < 40) setTimeout(function () { waitForCatalog(tries + 1); }, 250);
+        else stockOldWay();
     })(0);
-    setInterval(function () { if (window.showShop && !tnWrapped(window.showShop, "__tnBearCake")) hookShop(); }, 5000);
 
     // ---------------------------------------------------------------------------
     // Race name: "bear-morph", short "bear"

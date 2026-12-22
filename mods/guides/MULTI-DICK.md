@@ -25,12 +25,12 @@ that mod's other scenes. With three or more cocks, the extra ones get their own 
 | `OverqueenRecruit_v2.5.mod` (same name, replace it) | |
 | `TN_ShellyCureQuest_v2.9.mod` (same name, replace it) | |
 | `TN_SiegwulfeSub_v3.3.mod` | `TN_SiegwulfeSub_v3.0.mod` |
-| `TN_WildDoubleDick_v3.2.js` (new: wild encounters) | |
+| `TN_WildDoubleDick_v3.3.js` (new: wild encounters) | |
 | `TN_StackEmAnyCocks_v3.2.mod` (new: Zheng Shi's Stack 'Em) | |
 
 Apart from the three `.mod` files in the table, you don't need to replace any `.mod` files: only a comment in some of them changed. The `enabled.txt` in this pack already lists the
 new names. If you keep your own `enabled.txt`, change the old names to the new ones and add
-`TN_MultiDick_v3.2.js`, `TN_WildDoubleDick_v3.2.js` and `TN_StackEmAnyCocks_v3.2.mod` anywhere in the list.
+`TN_MultiDick_v3.2.js`, `TN_WildDoubleDick_v3.3.js` and `TN_StackEmAnyCocks_v3.2.mod` anywhere in the list.
 
 Then re-patch as usual.
 
@@ -63,7 +63,7 @@ the cock in her pussy gets a line of its own.
 The game's planet encounters have only one real cock-count check: Zheng Shi's Rat's Raiders
 **Stack 'Em**, which needed three cocks over 12 inches each. `TN_StackEmAnyCocks_v3.2.mod`
 makes any three cocks do. The other multi-cock checks in the wilds only change a line of text,
-so `TN_WildDoubleDick_v3.2.js` adds a **Double Dick** button to the victory menu of every
+so `TN_WildDoubleDick_v3.3.js` adds a **Double Dick** button to the victory menu of every
 one-on-one fight against a female enemy instead. It goes in the first free slot. It also shows
 after one-on-one boss fights with a sex menu.
 

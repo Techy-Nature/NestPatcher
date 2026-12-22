@@ -330,6 +330,9 @@
     }
     function mod(req, id) { return P(function () { return req(id); }, null); }
     function itemParts() {
+        // Mod libraries: TN_Items finds the same parts once the game is ready.
+        var lib = window.tnItems;
+        if (lib && typeof lib.ready === "function" && lib.ready()) return lib.parts();
         var req = gameRequire();
         var reg = window.Serialization || P(function () { return mod(req, 54014).yq; }, null);
         var classes = P(function () { return reg.RegisteredClasses; }, null);
@@ -403,7 +406,8 @@
         }
         Object.defineProperty(TnHeatRutCycle, "name", { value: ITEM_CLASS });
         new TnHeatRutCycle();
-        if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnHeatRutCycle);
+        if (window.tnItems && typeof window.tnItems.registerClass === "function") window.tnItems.registerClass(ITEM_CLASS, TnHeatRutCycle);
+        else if (reg && typeof reg.registerClass === "function") reg.registerClass(ITEM_CLASS, TnHeatRutCycle);
         else if (reg && reg.RegisteredClasses) reg.RegisteredClasses[ITEM_CLASS] = TnHeatRutCycle;
         window.TnHeatRutCycleItem = TnHeatRutCycle;
     }
@@ -652,7 +656,27 @@
         });
         return rows.length ? "\n\n<b>On the cycle</b>\n" + rows.join("\n") : "\n\nNobody is on the cycle right now.";
     }
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var html = "J’ejune vending machines sell the HeatRutCycle pill (" + PRICE.toLocaleString() + " credits). Use it from your inventory to start a natural heat and rut cycle for yourself or a crew member aboard your ship, or to stop one.";
+        html += MK.choose("pace", "<b>Pace</b>", PACE_ORDER.map(function (k) { return [k, PACES[k].label]; }), PACES[settings.pace] ? settings.pace : "behemoth", pace().text + ". Changing it applies to everyone at their next heat or rut.");
+        html += MK.check("sterilex", settings.sterilexPause, "Sterilex pauses the cycle", settings.sterilexPause ? "A cycle from the pill waits while Sterilex works, then carries on." : "The game's own rule: a Sterilex dose ends your heat cycle for good the next day.");
+        html += MK.text(statusHtml());
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "pace" && PACES[v]) { settings.pace = v; save(); applyPaceToPerks(); }
+            if (key === "sterilex") { settings.sterilexPause = !!v; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var html = "J’ejune vending machines sell the HeatRutCycle pill (" + PRICE.toLocaleString() + " credits). Use it from your inventory to start a natural heat and rut cycle for yourself or a crew member aboard your ship, or to stop one." +
             "\n\n<b>Pace: " + pace().label + "</b>\n" + pace().text + ". Changing it applies to everyone at their next heat or rut." +
             "\n\n<b>Sterilex pauses the cycle: " + (settings.sterilexPause ? "On" : "Off") + "</b>\n" +
@@ -671,6 +695,7 @@
             description: "A J'ejune pill (from their vending machines) that gives Steele or a crew member a natural heat and rut cycle, like the Behemoths on Phaedra.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "pace") {
                     var i = PACE_ORDER.indexOf(settings.pace);

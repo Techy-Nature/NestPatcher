@@ -124,7 +124,9 @@ Add Javascript:
         return false;
       }
     }
-    registry.registerClass(CLASS_NAME,Virine);
+    // Mod libraries (Modv3.3): register through TN_Items when it is loaded (same registry).
+    if(window.tnItems && typeof window.tnItems.registerClass==="function") window.tnItems.registerClass(CLASS_NAME,Virine);
+    else registry.registerClass(CLASS_NAME,Virine);
     window.TnVirine=Virine;
   }
 

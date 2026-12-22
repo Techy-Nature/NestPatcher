@@ -147,18 +147,40 @@
         addButton(0, "Next", function () { P(mainGameMenu); });
     }
 
+    // Mod libraries: with TN_MenuKit loaded, settings lines become checkbox and dropdown rows.
+    function kitPage(MK, L) {
+        var out = "", buf = [];
+        L.forEach(function (x) {
+            if (x && x.mk != null) { if (buf.length) { out += MK.text(buf.join("\n")); buf = []; } out += x.mk; }
+            else buf.push(x);
+        });
+        if (buf.length) out += MK.text(buf.join("\n"));
+        return MK.page(out);
+    }
+    function pageBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "sex" && (v === "like") !== (settings.sex === "like")) { settings.sex = settings.sex === "like" ? "nature" : "like"; saveSettings(); }
+            MK.redraw(root, pageHtml(), pageBind);
+        });
+    }
     /* ---------- Settings page ---------- */
     function pageHtml() {
         var L = [];
+        var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
+        if (MK) MK.ensureStyle();
         L.push("Steele can make a baby clone of themself: <b>Coil Inside</b> (a prehensile cock fucks your own pussy) and <b>Self-Seed</b> (any herm) in the Masturbate menu, or your own sample with you as the carrier in the nursery’s IUI suite.");
         if (!window.tnNurseryIVF) L.push("<b>Needs Nursery IVF</b> (TN_NurseryIVF_v3.3), which carries the pregnancy. Without it nothing shows.");
         if (window.flags && window.pc) {
             L.push("<b>Right now:</b> " + (herm() ? "you’re a herm" + (prehensileCock() >= 0 ? " with a prehensile cock" : "") : "you need a cock and a pussy") + "; chance per try " + Math.round(chance() * 100) + "%" + (canCarry() ? "" : " (your womb is busy)") + ".");
             L.push("<b>Tries so far:</b> " + (Number(flags.TN_SELFCLONE_TIMES) || 0) + ", clones conceived: " + (Number(flags.TN_SELFCLONE_HITS) || 0));
         }
-        L.push("<b>Clone’s sex:</b> " + (settings.sex === "like" ? "Like Steele at conception" : "Nature decides") + "<button data-mod-act=\"sex\">Change</button>");
+        if (MK) L.push({ mk: MK.choose("sex", "<b>Clone’s sex</b>", [["like", "Like Steele at conception"], ["nature", "Nature decides"]], settings.sex === "like" ? "like" : "nature") });
+        else L.push("<b>Clone’s sex:</b> " + (settings.sex === "like" ? "Like Steele at conception" : "Nature decides") + "<button data-mod-act=\"sex\">Change</button>");
         L.push("<b>Testing:</b> " + (settings.force ? "the next try will take (if you can carry)" : "") + "<button data-mod-act=\"force\">Next Try Takes</button>");
         L.push("Removing this mod leaves a clone pregnancy to Nursery IVF, which still carries it to term.");
+        if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
     function register() {
@@ -171,6 +193,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: function (act) {
                 if (act === "sex") { settings.sex = settings.sex === "like" ? "nature" : "like"; saveSettings(); }
                 if (act === "force") settings.force = !settings.force;

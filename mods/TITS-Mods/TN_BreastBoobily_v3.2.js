@@ -479,7 +479,30 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var html = "Recruit Breast Boobily, the star of the bar-screen legal drama, after she shoots the last episode of her show. She waits on Tavros, Residential Deck, North-East Plaza, " + (fountainOn() ? "on the rim of the wishing fountain" : "on a bench under the palms (turn on the Wishing Fountain mod to put her on its rim)") + ". Offer her a berth and she joins your crew as Jenna.";
+        var now = "";
+        if (recruited()) now = "She’s on your crew" + (F().TN_BB_CREW === 1 ? " and aboard your ship." : ", waiting for you on Tavros.");
+        else if (met()) now = "You’ve met her. She’s still in the plaza.";
+        else if (settings.meet === "finale") now = sawFinale() ? (finaleCooling() ? "You’ve seen the last episode. She’ll be in the plaza once a day has passed." : "You’ve seen the last episode. She’s in the plaza now.") : "She shows up a day after you watch Episode 4 on a bar screen.";
+        if (now) html += MK.status(now);
+        html += MK.choose("meet", "<b>Meet her</b>", [["finale", "After the last episode"], ["anytime", "Any time"]], settings.meet === "anytime" ? "anytime" : "finale",
+            settings.meet === "anytime" ? "She’s in the plaza right away, even if you’ve never seen the show." : "She’s in the plaza a day after you watch Episode 4 of her show on a bar screen.");
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "meet") { settings.meet = v === "anytime" ? "anytime" : "finale"; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var html = "Recruit Breast Boobily, the star of the bar-screen legal drama, after she shoots the last episode of her show. She waits on Tavros, Residential Deck, North-East Plaza, " + (fountainOn() ? "on the rim of the wishing fountain" : "on a bench under the palms (turn on the Wishing Fountain mod to put her on its rim)") + ". Offer her a berth and she joins your crew as Jenna.";
         if (recruited()) html += "\n\nShe’s on your crew" + (F().TN_BB_CREW === 1 ? " and aboard your ship." : ", waiting for you on Tavros.");
         else if (met()) html += "\n\nYou’ve met her. She’s still in the plaza.";
@@ -499,6 +522,7 @@
             description: "Recruit Breast Boobily after her show’s last episode. She’s on Tavros by the wishing fountain on the Residential Deck.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "meet") { settings.meet = settings.meet === "anytime" ? "finale" : "anytime"; save(); return true; }
                 return false;

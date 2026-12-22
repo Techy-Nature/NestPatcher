@@ -424,7 +424,31 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var pc = window.pc, has = false;
+        try { has = !!pc && beaked(pc); } catch (err) {}
+        var html = "Makes a beak a <b>real beak</b>, not a muzzle shaped like one: hard keratin tips on the upper and lower halves, soft, flexible inner edges, and no teeth.";
+        html += "<br><br>Scenes stop calling your beak a snout or muzzle, every line about your lips says beak instead (\"you bite your beak\", \"a moan escapes your beak\"; pussy lips are left alone), lipstick and lip gloss stay in your pack (you can still buy them), [pc.lips] become your soft beak edges, and your appearance and the beak transformation describe a real beak. Your save is not changed.";
+        html += MK.check("toggle", settings.on, "Real beaks");
+        html += MK.sub("beaks", settings.on, MK.check("npc", settings.npc, "NPC beaks too") + MK.check("text", settings.text, "Beak text in scenes", "Scene lines about Steele's lips say beak instead."));
+        html += MK.status("Steele has a beak right now: " + (has ? "yes" : "no") + ".");
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "toggle") { settings.on = !!v; save(); }
+            if (key === "npc") { settings.npc = !!v; save(); }
+            if (key === "text") { settings.text = !!v; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var pc = window.pc, has = false;
         try { has = !!pc && beaked(pc); } catch (err) {}
         var html = "Makes a beak a <b>real beak</b>, not a muzzle shaped like one: hard keratin tips on the upper and lower halves, soft, flexible inner edges, and no teeth.";
@@ -447,6 +471,7 @@
             description: "A beak is a real beak: hard tips, soft inner edges, no teeth, and no more muzzle or snout text.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "toggle") { settings.on = !settings.on; save(); return true; }
                 if (act === "npc") { settings.npc = !settings.npc; save(); return true; }

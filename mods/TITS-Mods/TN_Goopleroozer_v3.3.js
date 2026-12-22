@@ -1,4 +1,6 @@
-/* TN Goopleroozer v3.2 (Techy-Nest, 2026-12-04)
+/* TN Goopleroozer v3.3 (Techy-Nest, 2026-12-04)
+   v3.3: uses TN_Events' "combatStart" event (TN_Events_v3.3.mod + .js) to catch the Corellah
+   fight, instead of wrapping CombatManager.beginCombat itself (still does that without TN_Events).
    In the Corellah Dova fight at the end of the Farrow job on Dhaal, Corellah balls her leftover
    gooplegangers around Feruze into the "Goopleroozer". In the base game it just disappears when
    Corellah goes down. With this mod, if the Goopleroozer is still in one piece when Corellah falls,
@@ -192,7 +194,17 @@
         };
     }
 
+    var evHooked = false;
     function hookCombat() {
+        // TN_Events' "combatStart" event (round 1 of every fight) wraps the victory in time.
+        if (evHooked) return;
+        if (window.tnEvents && typeof window.tnEvents.on === "function") {
+            window.tnEvents.on("combatStart", function () {
+                try { wrapCeoVictory(); } catch (err) { if (window.console) console.warn("[TN Goopleroozer] fight hook", err); }
+            }, { owner: "TN_Goopleroozer" });
+            evHooked = true;
+            return;
+        }
         var CM = window.CombatManager;
         if (!CM || CM.__tnGoopHooked || typeof CM.beginCombat !== "function") return;
         var orig = CM.beginCombat;
@@ -839,14 +851,28 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: function () {
+                // Mod libraries: TN_MenuKit checkbox when it is loaded; the older button otherwise.
+                var MK = window.tnMenuKit, kit = !!(MK && typeof MK.redraw === "function");
                 var s = "How: in the Corellah Dova fight, don't break the Goopleroozer open. Beat Corellah while it's still standing.\nWhere: a street encounter in the Gyre on Dhaal (the Mean Streets and the streets around them).";
                 try {
                     if (ready()) {
                         s += "\n\n" + statusText();
-                        s += "\nMeet it more often: " + (flags.TN_GOOP_OFTEN === 1 ? "on" : "off") + ".";
+                        if (!kit) s += "\nMeet it more often: " + (flags.TN_GOOP_OFTEN === 1 ? "on" : "off") + ".";
                     }
                 } catch (err) {}
                 var html = s;
+                if (kit) {
+                    MK.ensureStyle();
+                    html = MK.text(s);
+                    try { if (ready()) html += MK.check("often", flags.TN_GOOP_OFTEN === 1, "Meet it more often"); } catch (err) {}
+                    try {
+                        if (ready() && canLetLoose()) {
+                            if (feruzeFree()) html += '<button type="button" data-mod-act="loose-feruze">Old save: let it loose, with Feruze inside</button>';
+                            html += '<button type="button" data-mod-act="loose-empty">Old save: let it loose, empty</button>';
+                        }
+                    } catch (err) {}
+                    return MK.page(html);
+                }
                 try {
                     if (ready()) {
                         html += '<button type="button" data-mod-act="often">Meet it more often: ' + (flags.TN_GOOP_OFTEN === 1 ? "turn off" : "turn on") + "</button>";
@@ -857,6 +883,14 @@
                     }
                 } catch (err) {}
                 return html;
+            },
+            onBind: function (root, mod) {
+                var MK = window.tnMenuKit;
+                if (!MK || typeof MK.bind !== "function" || !mod) return;
+                MK.bind(root, function (key, v) {
+                    try { if (key === "often" && ready() && (flags.TN_GOOP_OFTEN === 1) !== !!v) mod.onAct("often"); } catch (err) {}
+                    MK.redraw(root, mod.getHtml(), function (r) { mod.onBind(r, mod); });
+                });
             },
             onAct: function (act) {
                 if (!ready()) return false;

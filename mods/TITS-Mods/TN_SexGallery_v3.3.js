@@ -1440,7 +1440,35 @@
         try { if (window.tnInfo && typeof window.tnInfo.refresh === "function") window.tnInfo.refresh(); } catch (err) {}
     }
 
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function menuHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return menuHtmlButtons();
+        MK.ensureStyle();
+        var p = progress();
+        var html = "A gallery of every sex scene in the game, with a summary of each, that fills in as you play. " +
+            "Open it from <b>Sex Gallery</b> on the main menu, or with the button below. " +
+            "In the game's <b>Gallery</b>, double-tap (or double-click) a character's portrait to see just their scenes.";
+        html += MK.status(inGame() ? "This save: <b>" + p.seen + " of " + p.total + "</b> scenes (" + p.pct.toFixed(1) + "%)." : "Scenes in the list: <b>" + p.total + "</b>. Load a save to see its progress.");
+        html += MK.check("toasts", settings.toasts, "Achievement pop-ups");
+        html += MK.check("newtoasts", settings.newSceneToasts, "New scene pop-ups");
+        html += MK.check("spoilers", settings.spoilers, "Show summaries of scenes you haven't seen");
+        html += MK.check("saveunlocks", settings.saveUnlocks, "Unlock scenes your save's flags show you played");
+        html += MK.check("shared", settings.sharedUnlocks, "Unlock shared counters", "A flag a few scenes share unlocks all of them.");
+        if (textPack()) html += MK.heading("Full scene text add-on") + textPack().count + " scenes. Tap <b>Read scene</b> on an unlocked scene." + MK.check("readlocked", settings.readLocked, "Read scenes you haven't unlocked yet");
+        else html += MK.heading("Full scene text") + "Not installed (add " + TEXT_FILE + " to read whole scenes).";
+        return MK.page(html);
+    }
+    function menuHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            var cur = { toasts: settings.toasts, newtoasts: settings.newSceneToasts, spoilers: settings.spoilers, saveunlocks: settings.saveUnlocks, shared: settings.sharedUnlocks, readlocked: settings.readLocked }[key];
+            if (cur !== undefined && !!cur !== !!v) onMenuAct(key);
+            MK.redraw(root, menuHtml(), menuHtmlBind);
+        });
+    }
+    function menuHtmlButtons() {
         var p = progress();
         var html = "A gallery of every sex scene in the game, with a summary of each, that fills in as you play. " +
             "Open it from <b>Sex Gallery</b> on the main menu, or with the button below. " +
@@ -1492,6 +1520,7 @@
             description: "A gallery of every sex scene with summaries, and achievements for filling it.",
             supportsToggle: true,
             getHtml: menuHtml,
+            onBind: menuHtmlBind,
             onAct: onMenuAct,
             onEnabledChange: function (next) { if (!next) closeGallery(); return true; }
         });

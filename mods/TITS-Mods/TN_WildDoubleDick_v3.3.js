@@ -1,5 +1,7 @@
 /*
- * TN_WildDoubleDick_v3.2.js - "Wild Double Dick" (NestPatcher runtime mod, TiTS 0.9.169), Modv3.2
+ * TN_WildDoubleDick_v3.3.js - "Wild Double Dick" (NestPatcher runtime mod, TiTS 0.9.169), Modv3.3
+ * v3.3: catches each fight through TN_Events' "combatStart" event instead of wrapping
+ *       CombatManager.beginCombat itself (still does that without TN_Events).
  * Author: Neston
  *
  * A "Double Dick" button after you win a fight against a female enemy, for a Steele with two or
@@ -149,7 +151,17 @@
             return watchMenu(cc, e, function () { return orig.apply(self, args); });
         };
     }
+    var evHooked = false;
     function hookCombat() {
+        // TN_Events' "combatStart" event (round 1 of every fight) wraps the victory in time.
+        if (evHooked) return true;
+        if (window.tnEvents && typeof window.tnEvents.on === "function") {
+            window.tnEvents.on("combatStart", function () {
+                try { wrapVictory(); } catch (err) { dbg("fight hook failed: " + err); }
+            }, { owner: "TN_WildDoubleDick" });
+            evHooked = true;
+            return true;
+        }
         var CM = window.CombatManager;
         if (!CM || CM.__tnWildDDHooked || typeof CM.beginCombat !== "function") return false;
         var orig = CM.beginCombat;
