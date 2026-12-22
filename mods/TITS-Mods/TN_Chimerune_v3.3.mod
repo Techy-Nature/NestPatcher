@@ -500,11 +500,27 @@ Add Javascript:
         var on=extraArmsOn();
         var has=false;
         try{ has=!!(window.pc && window.pc.hasPerk && window.pc.hasPerk(ARMS_PERK)); }catch(err){}
+        // Mod libraries: TN_MenuKit checkbox when it is loaded; the older button otherwise.
+        var MK=window.tnMenuKit;
+        if(MK && typeof MK.redraw==="function"){
+          MK.ensureStyle();
+          var kh=MK.check("arms",on,"<b>Grow a second pair of arms</b>","When off, Chimerune skips the extra arms and makes every other change.");
+          if(has) kh+=MK.text("\nYour Steele has four arms (the “"+ARMS_PERK+"” perk).")+"<button data-mod-act=\"lose-arms\">Lose Extra Arms</button>";
+          return MK.page(kh);
+        }
         var html="<b>Grow a second pair of arms:</b> "+(on?"On":"Off")+
           "\nWhen off, Chimerune skips the extra arms and makes every other change." +
           "<button data-mod-act=\"toggle-arms\">"+(on?"Turn Off":"Turn On")+"</button>\n\n";
         if(has) html+="Your Steele has four arms (the “"+ARMS_PERK+"” perk).<button data-mod-act=\"lose-arms\">Lose Extra Arms</button>";
         return html;
+      },
+      onBind:function(root,mod){
+        var MK=window.tnMenuKit;
+        if(!MK || typeof MK.bind!=="function" || !mod) return;
+        MK.bind(root,function(key,v){
+          if(key==="arms" && !!extraArmsOn()!==!!v) mod.onAct("toggle-arms");
+          MK.redraw(root,mod.getHtml(),function(r){ mod.onBind(r,mod); });
+        });
       },
       onAct:function(act){
         if(act==="toggle-arms") setExtraArms(!extraArmsOn());

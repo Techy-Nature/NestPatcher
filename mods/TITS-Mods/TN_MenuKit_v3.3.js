@@ -20,6 +20,14 @@
                             value is el.checked (checkbox) or el.value (select). handlers may also
                             be a function (key, value, el, root).
      esc(text)              HTML-escape & and <.
+     text(html)             turn newlines into <br> (for older page text moved inside page()).
+     redraw(root, html, rebind)  swap the page() block inside root for a freshly drawn one (html is
+                            the whole getHtml() result; its action buttons are left out, since the
+                            menu already shows them) and call rebind(root) so its rows work again.
+                            Use it after a change that alters other rows or text on the page.
+     cycleTo(act, get, want, max)  for older settings that only have a "next value" action: call
+                            act() until get() equals want (at most max times, default 12). Keeps the
+                            mod's own saving code in charge.
      version                "3.3"
 
    Example:
@@ -88,6 +96,29 @@
         });
     }
 
+    function redraw(root, html, rebind) {
+        try {
+            if (!root || !root.querySelector) return false;
+            var cur = root.classList && root.classList.contains("tnMK") ? root : root.querySelector(".tnMK");
+            if (!cur || !cur.parentNode) return false;
+            var box = document.createElement("div");
+            box.innerHTML = String(html || "").replace(/<button\b[^>]*data-mod-(?:act|open)=[^>]*>[\s\S]*?<\/button>/gi, "");
+            var fresh = box.querySelector(".tnMK");
+            if (!fresh) return false;
+            var host = cur === root ? cur.parentNode : root;
+            cur.parentNode.replaceChild(fresh, cur);
+            if (typeof rebind === "function") rebind(host);
+            return true;
+        } catch (e) { return false; }
+    }
+    function cycleTo(act, get, want, max) {
+        var n = max || 12;
+        try {
+            while (n-- > 0 && String(get()) !== String(want)) act();
+            return String(get()) === String(want);
+        } catch (e) { return false; }
+    }
+
     window.tnMenuKit = {
         version: "3.3",
         css: CSS,
@@ -101,6 +132,9 @@
         sub: sub,
         setSub: setSub,
         actions: function (text) { return '<div class="tnMKActions">' + text + "</div>"; },
-        bind: bind
+        bind: bind,
+        text: function (html) { return String(html == null ? "" : html).replace(/\r?\n/g, "<br>"); },
+        redraw: redraw,
+        cycleTo: cycleTo
     };
 })();

@@ -137,7 +137,26 @@
         });
         return "\n\n<b>Installed now</b>\n" + rows.join("\n");
     }
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var html = "Sabrae on Dhaal can install up to three combat implants and three utility (sex) implants at once." +
+            " Each implant works from any slot. You can't install two of the same one, or both tail implants.";
+        html += MK.check("slots", extraSlots, "Extra slots", "With this off, Sabrae goes back to one of each and swaps like the base game. Implants you already have in slots 2 and 3 keep working until she removes them.");
+        html += MK.text(listHtml());
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "slots") { extraSlots = !!v; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var html = "Sabrae on Dhaal can install up to three combat implants and three utility (sex) implants at once." +
             " Each implant works from any slot. You can't install two of the same one, or both tail implants." +
             "\n\n<b>Extra slots: " + (extraSlots ? "On" : "Off") + "</b>\n" +
@@ -155,6 +174,7 @@
             description: "Three combat and three utility implants at once from Sabrae on Dhaal.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act !== "slots") return false;
                 extraSlots = !extraSlots;

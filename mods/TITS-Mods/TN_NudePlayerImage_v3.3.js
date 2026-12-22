@@ -227,7 +227,26 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var nude = hasCustom("pc_nude"), clothed = hasCustom("pc");
+        var html = "Shows your custom <b>nude</b> image of Steele during sex scenes, and your normal image everywhere else.";
+        html += MK.check("toggle", settings.on, "Show it in sex scenes", "Custom clothed image: " + (clothed ? "set" : "not set") + ". Custom nude image: " + (nude ? "set" : "<b>not set</b>") + ".");
+        html += MK.heading("To add your nude image") + "Tap Steele's portrait to open your Gallery, use the arrows to go to <i>Gallery (Nude)</i>, pick <b>Custom</b> and upload the picture. It's saved in your save file on this device, like the clothed one. Without a nude image you keep seeing your normal image.";
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "toggle") { settings.on = !!v; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var nude = hasCustom("pc_nude"), clothed = hasCustom("pc");
         var html = "Shows your custom <b>nude</b> image of Steele during sex scenes, and your normal image everywhere else.";
         html += "\n\n<b>Showing it in sex scenes: " + (settings.on ? "On" : "Off") + "</b>";
@@ -245,6 +264,7 @@
             description: "Your custom nude image of Steele shows during sex scenes; your normal image shows everywhere else.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act !== "toggle") return false;
                 settings.on = !settings.on;

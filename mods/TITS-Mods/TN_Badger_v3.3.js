@@ -742,7 +742,33 @@
     // Mod menu
     // ---------------------------------------------------------------------------
     var lastCanine = "";
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var pc = window.pc;
+        var race = P(function () { return pc.race(); }, "?");
+        var grit = P(function () { return pc.hasPerk(PERK); }, false);
+        var html = "Jade sells Badger Jerky (" + PRICE.toLocaleString() + " credits, a food item) on Tavros. Eat it from your inventory to become a badger, a few changes at a time: thick grizzled silver-gray fur with white stripes, white-streaked black hair, small black eyes, round badger ears, then a black-and-white badger muzzle, clawed arms, flat-footed badger legs and a short, fluffy tail. With the full look, the game calls you a <b>badger</b>." +
+            " Along the way it turns cocks into knotted, curve-tipped <b>badger cocks</b> and pussies into <b>badger pussies</b>." +
+            "<br><br>Once you have the muzzle, a stick can give you <b>Badger’s Grit</b>, which unlocks <b>Badger Fury</b> in combat (" + ENERGY + " energy): two claw swipes, three when you’re below half health. It needs TN_CombatHooks.mod. Later sticks also shed horns, antennae and gills.";
+        html += MK.check("wings", settings.shedWings, "Shed wings", settings.shedWings ? "Later sticks shed your wings, like a real badger." : "The jerky leaves your wings alone.");
+        html += MK.status("Steele right now: " + race + (grit ? ", has Badger’s Grit." : ".") +
+            "<br>Badger Fury button: " + (abilityDone ? "ready" : "not loaded (TN_CombatHooks.mod missing?)") + ".");
+        var bits = P(function () { return pc.cocks.filter(function (k) { return k.cType === G().TYPE_BADGER; }).length + pc.vaginas.filter(function (v) { return v.type === G().TYPE_BADGER; }).length; }, 0);
+        html += MK.heading("Before removing this mod") + "Turn any badger cocks and pussies into the game’s canine ones, or the game won’t know how to describe them. Steele has " + bits + " badger " + (bits === 1 ? "part" : "parts") + " right now." + (lastCanine ? "<br>" + lastCanine : "");
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "wings") { settings.shedWings = !!v; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var pc = window.pc;
         var race = P(function () { return pc.race(); }, "?");
         var grit = P(function () { return pc.hasPerk(PERK); }, false);
@@ -768,6 +794,7 @@
             description: "Jade's Badger Jerky: a badger transformation using the game's own badger parts, new badger cocks and pussies, plus Badger's Grit and Badger Fury.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "wings") { settings.shedWings = !settings.shedWings; save(); return true; }
                 if (act === "canine") {

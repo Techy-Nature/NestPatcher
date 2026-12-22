@@ -819,9 +819,30 @@
     /* ---------- Settings page ---------- */
     function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
     var SPEED_TEXT = { 1: "Normal (game time)", 12: "Fast (a year passes in a month)", 52: "Fastest (a year passes in a week)" };
+    // Mod libraries: with TN_MenuKit loaded, settings lines become checkbox and dropdown rows.
+    function kitPage(MK, L) {
+        var out = "", buf = [];
+        L.forEach(function (x) {
+            if (x && x.mk != null) { if (buf.length) { out += MK.text(buf.join("\n")); buf = []; } out += x.mk; }
+            else buf.push(x);
+        });
+        if (buf.length) out += MK.text(buf.join("\n"));
+        return MK.page(out);
+    }
+    function pageBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "speed") act("speed:" + v);
+            else if (key === "preview" && !!settings.preview !== !!v) act("preview");
+            MK.redraw(root, pageHtml(), pageBind);
+        });
+    }
     function pageHtml() {
         if (!window.flags || !window.pc) return "Load a save to see Estallia’s court.";
         var L = [];
+        var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
+        if (MK) MK.ensureStyle();
         L.push("Once Queen Estallia’s colony is on Mhen’ga, her Audience Chamber (west of West Esbeth) has Sex and Myr Orgy buttons. The Royal Nursery is north of the chamber and the Brood Fields are south of it.");
         L.push("<b>Colony on Mhen’ga:</b> " + (colonyHere() ? "yes" : "not yet") + (colonyHere() && !met() ? " (talk to Estallia once to unlock the scenes)" : ""));
         L.push("<b>Myr Orgy:</b> " + (daneCrew() ? "Dane is on your crew" : "needs Dane on your crew") + (syriCanJoin() ? "; Syri can come" : syriCrew() ? "; Syri can come once she and Dane are together" : ""));
@@ -830,8 +851,11 @@
         list.forEach(function (x) {
             L.push("&nbsp;&nbsp;" + (x.L > t ? esc(clutchLabel(x, list) + ": " + total(x) + " eggs (" + whose(x) + "), still inside Estallia, laid in " + Math.max(1, Math.ceil((x.L - t) / DAY)) + " days.") : esc(clutchLine(x, list) + " " + STAGES[stageOf(x)].name + ".")));
         });
-        L.push("<b>Growth speed:</b> " + SPEED_TEXT[settings.speed] + " (applies to every clutch, past and future; this device)" + SPEEDS.map(function (s) { return "<button data-mod-act=\"speed:" + s + "\">" + SPEED_TEXT[s].split(" (")[0] + "</button>"; }).join(""));
-        L.push("<b>Show all ages:</b> " + (settings.preview ? "On" : "Off") + " (adds an All Ages button to each clutch, to read the scenes for any age; for testing)<button data-mod-act=\"preview\">" + (settings.preview ? "Turn Off" : "Turn On") + "</button>");
+        if (MK) L.push({ mk: MK.choose("speed", "<b>Growth speed</b>", SPEEDS.map(function (s) { return [String(s), SPEED_TEXT[s]]; }), String(settings.speed), "Applies to every clutch, past and future; this device.") });
+        else L.push("<b>Growth speed:</b> " + SPEED_TEXT[settings.speed] + " (applies to every clutch, past and future; this device)" + SPEEDS.map(function (s) { return "<button data-mod-act=\"speed:" + s + "\">" + SPEED_TEXT[s].split(" (")[0] + "</button>"; }).join(""));
+        if (MK) L.push({ mk: MK.check("preview", settings.preview, "<b>Show all ages</b>", "Adds an All Ages button to each clutch, to read the scenes for any age; for testing.") });
+        else L.push("<b>Show all ages:</b> " + (settings.preview ? "On" : "Off") + " (adds an All Ages button to each clutch, to read the scenes for any age; for testing)<button data-mod-act=\"preview\">" + (settings.preview ? "Turn Off" : "Turn On") + "</button>");
+        if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
     function act(a) {
@@ -850,6 +874,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: act
         });
         return true;

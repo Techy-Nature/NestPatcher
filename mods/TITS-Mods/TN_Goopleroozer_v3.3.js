@@ -851,14 +851,28 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: function () {
+                // Mod libraries: TN_MenuKit checkbox when it is loaded; the older button otherwise.
+                var MK = window.tnMenuKit, kit = !!(MK && typeof MK.redraw === "function");
                 var s = "How: in the Corellah Dova fight, don't break the Goopleroozer open. Beat Corellah while it's still standing.\nWhere: a street encounter in the Gyre on Dhaal (the Mean Streets and the streets around them).";
                 try {
                     if (ready()) {
                         s += "\n\n" + statusText();
-                        s += "\nMeet it more often: " + (flags.TN_GOOP_OFTEN === 1 ? "on" : "off") + ".";
+                        if (!kit) s += "\nMeet it more often: " + (flags.TN_GOOP_OFTEN === 1 ? "on" : "off") + ".";
                     }
                 } catch (err) {}
                 var html = s;
+                if (kit) {
+                    MK.ensureStyle();
+                    html = MK.text(s);
+                    try { if (ready()) html += MK.check("often", flags.TN_GOOP_OFTEN === 1, "Meet it more often"); } catch (err) {}
+                    try {
+                        if (ready() && canLetLoose()) {
+                            if (feruzeFree()) html += '<button type="button" data-mod-act="loose-feruze">Old save: let it loose, with Feruze inside</button>';
+                            html += '<button type="button" data-mod-act="loose-empty">Old save: let it loose, empty</button>';
+                        }
+                    } catch (err) {}
+                    return MK.page(html);
+                }
                 try {
                     if (ready()) {
                         html += '<button type="button" data-mod-act="often">Meet it more often: ' + (flags.TN_GOOP_OFTEN === 1 ? "turn off" : "turn on") + "</button>";
@@ -869,6 +883,14 @@
                     }
                 } catch (err) {}
                 return html;
+            },
+            onBind: function (root, mod) {
+                var MK = window.tnMenuKit;
+                if (!MK || typeof MK.bind !== "function" || !mod) return;
+                MK.bind(root, function (key, v) {
+                    try { if (key === "often" && ready() && (flags.TN_GOOP_OFTEN === 1) !== !!v) mod.onAct("often"); } catch (err) {}
+                    MK.redraw(root, mod.getHtml(), function (r) { mod.onBind(r, mod); });
+                });
             },
             onAct: function (act) {
                 if (!ready()) return false;

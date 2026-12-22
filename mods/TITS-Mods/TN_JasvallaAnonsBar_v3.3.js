@@ -213,7 +213,7 @@
     setInterval(install, 5000);
 
     /* ---------- Mod menu ---------- */
-    function pageHtml() {
+    function pageHtmlButtons() {
         var html = "Jasvalla, the dzaan in the blue-black armor, waits in Anon’s Bar and Board instead of the Tavros lift. Her first scene plays in Anon’s back room; the rest of her story is the game’s own.";
         html += "\n\nShe only waits until you’ve talked to her, so if you already met her this changes nothing.";
         html += "\n\n<b>Where she waits:</b> " + WHERE_NAME[settings.where];
@@ -222,6 +222,24 @@
         }
         if (settings.where === "none") html += "\n\nWith her nowhere, her later scenes on Mhen’ga, Myrellion and Zheng Shi and her apartment don’t happen either.";
         return html;
+    }
+    // Mod libraries: TN_MenuKit dropdown when it is loaded; the older buttons otherwise.
+    function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var html = MK.text("Jasvalla, the dzaan in the blue-black armor, waits in Anon’s Bar and Board instead of the Tavros lift. Her first scene plays in Anon’s back room; the rest of her story is the game’s own.\n\nShe only waits until you’ve talked to her, so if you already met her this changes nothing.");
+        html += MK.choose("where", "<b>Where she waits</b>", WHERE.map(function (w) { return [w, WHERE_NAME[w]]; }), settings.where,
+            settings.where === "none" ? "With her nowhere, her later scenes on Mhen’ga, Myrellion and Zheng Shi and her apartment don’t happen either." : "");
+        return MK.page(html);
+    }
+    function pageBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "where" && WHERE.indexOf(v) >= 0) { settings.where = v; saveSettings(); }
+            MK.redraw(root, pageHtml(), pageBind);
+        });
     }
     function register() {
         if (window.tnModMenuActive !== true || typeof window.registerModMenu !== "function") return false;
@@ -233,6 +251,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: function (act) {
                 var m = /^where:(\w+)$/.exec(act || "");
                 if (m && WHERE.indexOf(m[1]) >= 0) { settings.where = m[1]; saveSettings(); return true; }

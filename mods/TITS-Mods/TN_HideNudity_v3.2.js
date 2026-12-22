@@ -465,7 +465,43 @@
         var e = (byName[low] || [])[0];
         return e && e.title && e.title !== "None" ? e.title : low;
     }
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        findLists();
+        var html = "Hides nude pictures, for playing where other people can see the screen. Off until you turn it on. Saved on this device, so it applies to every save.";
+        html += MK.check("toggle", active(), NAME, "Shortcut on a computer: <b>Ctrl+Shift+H</b>. The switch is also at the top of this menu.");
+        html += MK.choose("level", "<b>What it hides</b>", [["nude", "Nude pictures"], ["all", "Every character picture"]], settings.level === "all" ? "all" : "nude",
+            (settings.level === "all" ? "Every NPC picture shows the game's plain default picture. Steele shows the clothed picture." : "Nude character pictures show the clothed version (the plain default picture where there is none). Steele shows the clothed picture.") +
+            " Scene pictures show the game's plain default picture and scene videos show an empty box. Scene text doesn't change.");
+        if (!lists.images) html += MK.status("<b>The game's picture list wasn't found</b>, so only Steele's picture and mod pictures change. Turn on Debug Mode and send the TN DEBUG log.");
+        else if (active()) html += MK.status("Right now: " + swapped.clothed + " clothed instead, " + swapped.plain + " plain, " + swapped.scenes + " scene pictures, " + swapped.posters + " posters, " + swapped.videos + " videos.");
+        var posterNames = posterList().map(function (e) { return e.name.toLowerCase(); });
+        html += MK.heading("Ship posters") + "The Squirrel Girl and Steele Tech posters keep their own art; the others show the plain default picture. Tick the ones to show while the switch is on. Amber's model of your ship is never hidden.";
+        posterNames.forEach(function (low) { html += MK.check("poster:" + low, posterShown(low), "Show poster: " + esc(titleOf(low))); });
+        html += MK.heading("Recent pictures") + "Newest first. Tick one that is bare even in its normal picture to hide it; it shows the plain default picture while the switch is on.";
+        if (!recent.length) html += "<br>None yet: pictures show up here as the game shows them.";
+        recent.forEach(function (low) { html += MK.check("hide:" + low, !!settings.hidden[low], "Hide: " + esc(titleOf(low))); });
+        Object.keys(settings.hidden).forEach(function (low) {
+            if (recent.indexOf(low) !== -1 || posterNames.indexOf(low) !== -1) return;
+            html += MK.check("hide:" + low, true, "Hide: " + esc(titleOf(low)));
+        });
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "toggle") { if (!!v !== !!active()) toggle(); }
+            else if (key === "level") setLevel(v === "all" ? "all" : "nude");
+            else if (key.indexOf("poster:") === 0) setPoster(key.slice(7), !!v);
+            else if (key.indexOf("hide:") === 0) setHidden(key.slice(5), !!v);
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         findLists();
         var html = "Hides nude pictures, for playing where other people can see the screen. Off until you turn it on. " +
             "Saved on this device, so it applies to every save.";
@@ -518,6 +554,7 @@
             description: "One switch that hides nude pictures (busts, scene pictures and videos). Off until you turn it on.",
             supportsToggle: false,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: onAct
         });
         return true;

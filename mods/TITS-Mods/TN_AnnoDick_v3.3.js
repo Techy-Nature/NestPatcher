@@ -570,7 +570,32 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var f = F(), state;
+        if (!A()) state = "No game loaded.";
+        else if (on()) state = "Anno has her dick right now (grown " + (f.TN_ANNO_DICK_TIMES || 1) + " time" + ((f.TN_ANNO_DICK_TIMES || 1) == 1 ? "" : "s") + "). Her Sex menu has Her Dick; Remove Dick in her crew menu takes it away.";
+        else if (ready()) state = "Ask her about it with Add a Dick? in her crew menu.";
+        else state = "Add a Dick? shows up in Anno's crew menu once she's on your crew and you've had sex with her.";
+        var html = "Ask Anno to grow a dick: a red, knotted ausar cock and balls. Her Sex menu gets Her Dick (Give Bone, a new scene, and Walk Me, the game's petplay where her dick is already written in). Remove Dick in her crew menu undoes it.";
+        html += MK.status("<b>Now:</b> " + state);
+        html += MK.choose("bust", "<b>Pictures while she has it</b>", [["art", "Edited art"], ["game", "Game art"]], settings.bust === "game" ? "game" : "art",
+            settings.bust === "game" ? "Shows the game's own Anno pictures." : "Shows Nest's edited art: her uniform with the bulge, nude with her dick, and a collar-and-leash version in petplay scenes. Her huskar form keeps the game's pictures.");
+        html += MK.heading("Before removing this mod") + "Use Remove Dick first: her body change is saved in your save.";
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "bust") { settings.bust = v === "game" ? "game" : "art"; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var f = F(), state;
         if (!A()) state = "No game loaded.";
         else if (on()) state = "Anno has her dick right now (grown " + (f.TN_ANNO_DICK_TIMES || 1) + " time" + ((f.TN_ANNO_DICK_TIMES || 1) == 1 ? "" : "s") + "). Her Sex menu has Her Dick; Remove Dick in her crew menu takes it away.";
@@ -595,6 +620,7 @@
             description: "Ask Anno to grow a dick (and take it away again). Give Bone scene, Walk Me shortcut, and Nest's edited pictures.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "bust") { settings.bust = settings.bust === "game" ? "art" : "game"; save(); return true; }
                 return false;

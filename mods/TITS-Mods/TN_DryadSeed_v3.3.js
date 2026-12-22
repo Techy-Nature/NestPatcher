@@ -651,7 +651,26 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var html = "Kelly sells the Dryad Seed (" + PRICE.toLocaleString() + " credits) at the Xenogen Biotech outpost on Mhen’ga. Eat it from your inventory to look more and more like the femme Venus Pitchers of the jungle: smooth green skin, leafy hair, green eyes, a fuller figure, and a few seeds in, an orchid in your hair. After that, vines on your arms, a flower pussy, fruity juices and sap-amber eyes make the game call you a dryad, and the seed sheds wings, horns, tails and other non-plant parts along the way (legs, talons, hooves and taur or naga bodies become two human-shaped legs).";
+        html += MK.check("pussy", settings.growPussy, "Grow a pussy", settings.growPussy ? "If you don’t have one, the seed can give you a pussy." : "The seed never gives you a pussy.");
+        html += MK.check("cocks", settings.plantCocks, "Venus Pitcher cocks", settings.plantCocks ? "Once you’re far enough along, the seed turns your cocks into Venus Pitcher cocks, one at a time. It never adds or removes one." : "The seed leaves your cocks as they are.");
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "pussy") { settings.growPussy = !!v; save(); }
+            if (key === "cocks") { settings.plantCocks = !!v; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var html = "Kelly sells the Dryad Seed (" + PRICE.toLocaleString() + " credits) at the Xenogen Biotech outpost on Mhen’ga. Eat it from your inventory to look more and more like the femme Venus Pitchers of the jungle: smooth green skin, leafy hair, green eyes, a fuller figure, and a few seeds in, an orchid in your hair. After that, vines on your arms, a flower pussy, fruity juices and sap-amber eyes make the game call you a dryad, and the seed sheds wings, horns, tails and other non-plant parts along the way (legs, talons, hooves and taur or naga bodies become two human-shaped legs)." +
             "\n\n<b>Grow a pussy: " + (settings.growPussy ? "On" : "Off") + "</b>\n" +
             (settings.growPussy ? "If you don’t have one, the seed can give you a pussy." : "The seed never gives you a pussy.") +
@@ -670,6 +689,7 @@
             description: "A Xenogen transformative that Kelly sells on Mhen'ga. It gives you the look of the femme Venus Pitchers, a stage at a time.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "pussy") { settings.growPussy = !settings.growPussy; save(); return true; }
                 if (act === "cocks") { settings.plantCocks = !settings.plantCocks; save(); return true; }

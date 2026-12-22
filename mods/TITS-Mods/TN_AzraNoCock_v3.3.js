@@ -734,7 +734,32 @@
     // ---------------------------------------------------------------------------
     // Mod menu
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var f = F(), state;
+        if (!A()) state = "No game loaded.";
+        else if (on()) state = "Azra has no cock or balls right now (serum taken " + (f.TN_AZRA_NOCOCK_TIMES || 1) + " time" + ((f.TN_AZRA_NOCOCK_TIMES || 1) === 1 ? "" : "s") + "). Ask her to Regrow It from her crew menu.";
+        else if (studReady()) state = "You're Azra's stud: ask her about it with Her Cock in her crew menu.";
+        else state = "The option shows up in Azra's crew menu once you're her stud and have slept with her.";
+        var html = "Once Steele is Azra's stud, Steele can ask her to give up her cock. She makes a serum in her lab: her cock and balls go, her pussy stays, and she keeps a sample so she can grow them back (Regrow It).";
+        html += MK.status("<b>Now:</b> " + state);
+        html += MK.choose("bust", "<b>Nude pictures while she has no cock</b>", [["art", "Edited art"], ["clothed", "Clothed"]], settings.bust === "clothed" ? "clothed" : "art",
+            settings.bust === "clothed" ? "Shows her clothed picture instead of a nude one." : "Shows Nest's edited nude art of her without a cock, and a pregnant version once she's showing.");
+        html += MK.heading("Before removing this mod") + "Ask her to Regrow It first: her body change is saved in your save.";
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "bust") { settings.bust = v === "clothed" ? "clothed" : "art"; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var f = F(), state;
         if (!A()) state = "No game loaded.";
         else if (on()) state = "Azra has no cock or balls right now (serum taken " + (f.TN_AZRA_NOCOCK_TIMES || 1) + " time" + ((f.TN_AZRA_NOCOCK_TIMES || 1) === 1 ? "" : "s") + "). Ask her to Regrow It from her crew menu.";
@@ -758,6 +783,7 @@
             description: "Once you're Azra's stud, ask her to give up her cock (and grow it back if you like). Her scenes read right without it.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "bust") { settings.bust = settings.bust === "clothed" ? "art" : "clothed"; save(); return true; }
                 return false;

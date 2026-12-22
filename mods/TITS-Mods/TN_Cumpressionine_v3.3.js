@@ -307,7 +307,26 @@
     setInterval(function () { if (window.showShop && !tnWrapped(window.showShop, MARK)) hookShop(); }, 5000);
 
     /* ---------- Settings page ---------- */
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var left = minutesLeft();
+        var html = "Cumpressionine is sold next to Sterilex (Dr. Lash on Tarkus, Narc on Dhaal, XXX adult machines) and in every J’ejune vending machine, " + PRICE.toLocaleString() + " credits a pill. One pill a day keeps Ardia’s and Jasvalla’s dzaan cum from addicting you. It doesn’t cure an addiction you already have.";
+        html += MK.status("<b>Right now:</b> " + (left > 0 ? "a pill is working, about " + Math.ceil(left / 60) + " hour" + (Math.ceil(left / 60) === 1 ? "" : "s") + " left." : "no pill is working."));
+        html += MK.check("log", settings.logLines, "Event log lines", settings.logLines ? "A line in your event log when the pill stops a dose (at most once every 6 hours each)." : "The pill works quietly.");
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "log") { settings.logLines = !!v; saveSettings(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var left = minutesLeft();
         var html = "Cumpressionine is sold next to Sterilex (Dr. Lash on Tarkus, Narc on Dhaal, XXX adult machines) and in every J’ejune vending machine, " + PRICE.toLocaleString() + " credits a pill. One pill a day keeps Ardia’s and Jasvalla’s dzaan cum from addicting you. It doesn’t cure an addiction you already have." +
             "\n\n<b>Right now:</b> " + (left > 0 ? "a pill is working, about " + Math.ceil(left / 60) + " hour" + (Math.ceil(left / 60) === 1 ? "" : "s") + " left." : "no pill is working.") +
@@ -325,6 +344,7 @@
             description: "A once-a-day J'ejune pill (like Sterilex) that keeps addictive dzaan cum from hooking Steele.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "log") { settings.logLines = !settings.logLines; saveSettings(); return true; }
                 return false;

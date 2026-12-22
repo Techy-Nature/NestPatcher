@@ -718,18 +718,42 @@
     });
 
     /* ---------- Settings page ---------- */
+    // Mod libraries: with TN_MenuKit loaded, settings lines become checkbox and dropdown rows.
+    function kitPage(MK, L) {
+        var out = "", buf = [];
+        L.forEach(function (x) {
+            if (x && x.mk != null) { if (buf.length) { out += MK.text(buf.join("\n")); buf = []; } out += x.mk; }
+            else buf.push(x);
+        });
+        if (buf.length) out += MK.text(buf.join("\n"));
+        return MK.page(out);
+    }
+    function pageBind(root, mod) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function" || !mod) return;
+        MK.bind(root, function (key, v) {
+            if (key === "term") MK.cycleTo(function () { mod.onAct("term"); }, function () { return String(settings.termDays); }, String(v), TERMS.length);
+            else if (key === "pics" && !!settings.pics !== !!v) mod.onAct("pics");
+            MK.redraw(root, pageHtml(), function (r) { pageBind(r, mod); });
+        });
+    }
     function pageHtml() {
         if (!window.flags || !window.pc || !window.syri) return "Load a save to see how Syri is doing.";
         var L = [];
+        var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
+        if (MK) MK.ensureStyle();
         L.push("Once Syri is your lover, ask her Pups? in her Talk menu (on your ship or at the Freezer) or her menu at Burt's. I’ll Carry: she stops her Sterilex and can get you pregnant (the game’s own ausar pregnancy). She Carries: her pussy from Syri’s Pussy gets its fertility switched on, and your cock in her pussy (Her First Time, Fuck Her Pussy, She Rides You) can get her pregnant. Her pups are born at the Steele Tech nursery on Tavros.");
         L.push("<b>Lover:</b> " + (lover() ? "Yes" : "Not yet") + " · <b>Her pussy (Syri’s Pussy):</b> " + (hasPussy() ? "Yes" : "No"));
         L.push("<b>You carry:</b> " + (steeleSide() === 1 ? "Yes, she’s off her Sterilex" : steeleSide() === 2 ? "Paused, back on her Sterilex" : "Not agreed") + (pcCarrying() ? " (you’re carrying her pups now)" : ""));
         L.push("<b>She carries:</b> " + (herSide() === 1 ? (today() > num("TN_SF_HER_DAY") ? "Yes, fertility on" : "Yes, ready tomorrow") + (hasPussy() ? "" : " (but she has no pussy right now)") : herSide() === 2 ? "Paused, fertility off" : "Not agreed"));
         L.push("<b>Syri pregnant:</b> " + (pregnant() ? "Yes, day " + pregDay() + " of " + Math.round(term() / DAY) + ", " + numWord(count()) + " pups" + (held() ? " (paused)" : "") + (told() ? "" : " (she hasn’t told you yet)") : "No"));
         L.push("<b>Pups with Syri:</b> " + pups() + (pcPups() ? " (and " + pcPups() + " you carried)" : ""));
-        L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for her next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
-        L.push("<b>Pregnant pictures:</b> " + (settings.pics ? "On" : "Off") + " (Nest’s edits of her Adjatha pictures once her belly shows)<button data-mod-act=\"pics\">" + (settings.pics ? "Turn Off" : "Turn On") + "</button>");
+        if (MK) L.push({ mk: MK.choose("term", "<b>Pregnancy length</b>", TERMS.map(function (d) { return [String(d), d + " days"]; }), String(settings.termDays), "For her next pregnancy.") });
+        else L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for her next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
+        if (MK) L.push({ mk: MK.check("pics", settings.pics, "<b>Pregnant pictures</b>", "Nest’s edits of her Adjatha pictures once her belly shows.") });
+        else L.push("<b>Pregnant pictures:</b> " + (settings.pics ? "On" : "Off") + " (Nest’s edits of her Adjatha pictures once her belly shows)<button data-mod-act=\"pics\">" + (settings.pics ? "Turn Off" : "Turn On") + "</button>");
         L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"agree\">Skip Talk: Both Ways</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Birth Now</button>");
+        if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
     function register() {
@@ -742,6 +766,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: function (act) {
                 if (act === "term") { settings.termDays = TERMS[(TERMS.indexOf(settings.termDays) + 1) % TERMS.length]; saveSettings(); return true; }
                 if (act === "pics") { settings.pics = !settings.pics; saveSettings(); pictureTick(); return true; }

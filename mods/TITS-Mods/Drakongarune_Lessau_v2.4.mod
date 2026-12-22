@@ -226,10 +226,25 @@ Add Javascript:
       supportsToggle: true,
       getHtml: function(){
         var on=nameOn();
+        // Mod libraries: TN_MenuKit checkbox when it is loaded; the older button otherwise.
+        var MK=window.tnMenuKit;
+        if(MK && typeof MK.redraw==="function"){
+          MK.ensureStyle();
+          return MK.page(MK.check("name",on,"<b>Species name \"drakongaru\"</b>","With the pill's form (fur, wolf head and ears, no hair, digitigrade wolf legs, furred wolf arms, draconic wings, a wolf tail and Alpha Scent) the game calls you a <b>drakongaru</b>, a dragon werewolf. Draconic wings are required for the name. When off, the game names you as it would without this mod (usually lupine); the pill still works.")+
+            MK.text("\nDrakongaru is a wolf-dragon transformative sold by Dr. Lessau. Enabling the mod again makes the pill available on your next visit to his shop. Turning it off does not reverse changes already applied to your character."));
+        }
         return "<b>Species name \"drakongaru\":</b> "+(on?"On":"Off")+
           "\nWith the pill's form (fur, wolf head and ears, no hair, digitigrade wolf legs, furred wolf arms, draconic wings, a wolf tail and Alpha Scent) the game calls you a <b>drakongaru</b>, a dragon werewolf. Draconic wings are required for the name. When off, the game names you as it would without this mod (usually lupine); the pill still works." +
           "<button data-mod-act=\"toggle-name\">"+(on?"Turn Off":"Turn On")+"</button>\n\n" +
           "Drakongaru is a wolf-dragon transformative sold by Dr. Lessau. Enabling the mod again makes the pill available on your next visit to his shop. Turning it off does not reverse changes already applied to your character.";
+      },
+      onBind: function(root, mod){
+        var MK=window.tnMenuKit;
+        if(!MK || typeof MK.bind!=="function" || !mod) return;
+        MK.bind(root,function(key,v){
+          if(key==="name" && nameOn()!==!!v) mod.onAct("toggle-name");
+          MK.redraw(root,mod.getHtml(),function(r){ mod.onBind(r,mod); });
+        });
       },
       onAct: function(act){
         if(act==="toggle-name") setNameOn(!nameOn());

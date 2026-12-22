@@ -782,7 +782,33 @@
     // Mod menu
     // ---------------------------------------------------------------------------
     var lastHuman = "";
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var pc = window.pc;
+        var race = P(function () { return pc.race(); }, "?");
+        var allure = P(function () { return pc.hasPerk(PERK); }, false);
+        var html = "Nevrie sells Heloith Honeyfruit (" + PRICE.toLocaleString() + " credits, a food item) at the Xenogen store on Myrellion. Eat it from your inventory to become a dzaan, a few changes at a time: smooth dark skin, colorful hair with matching eyes, long triangular ears and a taller frame, then the dzaan face, arms and tiptoeing legs, no tail and wider hips. With enough of the look, the game calls you a <b>dzaan</b>." +
+            " Along the way it turns cocks into the game’s keratin-nubbed <b>dzaan cocks</b> and pussies into deep <b>dzaan pussies</b>." +
+            "<br><br>Once you have the dzaan face, a fruit can give you <b>Dzaan Allure</b>, which unlocks the <b>Dzaan Allure</b> tease in combat (" + ENERGY + " energy, needs TN_CombatHooks.mod). An alpha (with a cock) grows keratin horns; a beta (no cock) gets spots or stripes instead. Later fruits also shed antennae and gills.";
+        html += MK.check("wings", settings.shedWings, "Shed wings", settings.shedWings ? "Later fruits shed your wings." : "The fruit leaves your wings alone.");
+        html += MK.status("Steele right now: " + race + (allure ? ", has Dzaan Allure" : "") + (allure && hasCock(pc) ? (seedAddictive(pc) ? ", seed addictive." : ", seed suppressed.") : ".") +
+            "<br>Dzaan Allure button: " + (abilityDone ? "ready" : "not loaded (TN_CombatHooks.mod missing?)") + ".");
+        var bits = P(function () { return pc.vaginas.filter(dzaanPussy).length; }, 0);
+        html += MK.heading("Before removing this mod") + "Turn any dzaan pussies into the game’s human ones, or the game won’t know how to describe them. Dzaan cocks are the game’s own and stay. Steele has " + bits + " dzaan " + (bits === 1 ? "pussy" : "pussies") + " right now." + (lastHuman ? "<br>" + lastHuman : "");
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "wings") { settings.shedWings = !!v; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var pc = window.pc;
         var race = P(function () { return pc.race(); }, "?");
         var allure = P(function () { return pc.hasPerk(PERK); }, false);
@@ -808,6 +834,7 @@
             description: "Nevrie's Heloith Honeyfruit: a dzaan transformation using the game's own dzaan parts, new dzaan pussies, plus the Dzaan Allure perk and tease.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "wings") { settings.shedWings = !settings.shedWings; save(); return true; }
                 if (act === "human") {

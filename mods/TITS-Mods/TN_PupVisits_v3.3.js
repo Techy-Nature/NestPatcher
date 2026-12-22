@@ -731,9 +731,29 @@
 
     /* ---------- Settings page ---------- */
     function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    // Mod libraries: with TN_MenuKit loaded, settings lines become checkbox and dropdown rows.
+    function kitPage(MK, L) {
+        var out = "", buf = [];
+        L.forEach(function (x) {
+            if (x && x.mk != null) { if (buf.length) { out += MK.text(buf.join("\n")); buf = []; } out += x.mk; }
+            else buf.push(x);
+        });
+        if (buf.length) out += MK.text(buf.join("\n"));
+        return MK.page(out);
+    }
+    function pageBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "preview" && !!settings.preview !== !!v) { settings.preview = !settings.preview; saveSettings(); }
+            MK.redraw(root, pageHtml(), pageBind);
+        });
+    }
     function pageHtml() {
         if (!window.flags || !window.pc) return "Load a save to see your pups.";
         var L = [];
+        var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
+        if (MK) MK.ensureStyle();
         L.push("Visit the pups you have with Anno, Syri and Dane at the Steele Tech nursery on Tavros: go to the nursery’s Children room and press Pups. Scenes change as they grow, from newborn to five years old.");
         var list = litters();
         L.push("<b>Your litters:</b>" + (list.length ? "" : " none yet"));
@@ -748,7 +768,9 @@
                 L.push("&nbsp;&nbsp;" + x.n + " pups, " + d + " days old" + ORDER.map(function (k) { return "<button data-mod-act=\"claim:" + x.b + ":" + k + "\">" + PARENTS[k].name + "’s</button>"; }).join(""));
             });
         }
-        L.push("<b>Show all ages:</b> " + (settings.preview ? "On" : "Off") + " (adds an All Ages button to each litter, to read the scenes for any age; for testing)<button data-mod-act=\"preview\">" + (settings.preview ? "Turn Off" : "Turn On") + "</button>");
+        if (MK) L.push({ mk: MK.check("preview", settings.preview, "<b>Show all ages</b>", "Adds an All Ages button to each litter, to read the scenes for any age; for testing.") });
+        else L.push("<b>Show all ages:</b> " + (settings.preview ? "On" : "Off") + " (adds an All Ages button to each litter, to read the scenes for any age; for testing)<button data-mod-act=\"preview\">" + (settings.preview ? "Turn Off" : "Turn On") + "</button>");
+        if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
     function register() {
@@ -761,6 +783,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: function (act) {
                 if (act === "preview") { settings.preview = !settings.preview; saveSettings(); return true; }
                 if (!window.flags) return true;

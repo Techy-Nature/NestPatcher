@@ -780,9 +780,30 @@
         return true;
     }
 
+    // Mod libraries: with TN_MenuKit loaded, settings lines become checkbox and dropdown rows.
+    function kitPage(MK, L) {
+        var out = "", buf = [];
+        L.forEach(function (x) {
+            if (x && x.mk != null) { if (buf.length) { out += MK.text(buf.join("\n")); buf = []; } out += x.mk; }
+            else buf.push(x);
+        });
+        if (buf.length) out += MK.text(buf.join("\n"));
+        return MK.page(out);
+    }
+    function pageBind(root, mod) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function" || !mod) return;
+        MK.bind(root, function (key, v) {
+            if (key === "term") MK.cycleTo(function () { mod.onAct("term"); }, function () { return String(settings.termDays); }, String(v), TERMS.length);
+            else if (key === "pics" && !!settings.pics !== !!v) mod.onAct("pics");
+            MK.redraw(root, pageHtml(), function (r) { pageBind(r, mod); });
+        });
+    }
     function pageHtml() {
         if (!window.flags || !window.pc) return "Load a save to see how Reaha is doing.";
         var L = [];
+        var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
+        if (MK) MK.ensureStyle();
         L.push("Once Reaha is cured and free of her debt to you, ask her Children? in her Talk menu. If she agrees, she can get pregnant from your cock in Milk Reaha (when you fit her) and Amazon Reaha’s Plow the Cow. She tells you about two weeks in, gives birth at term in the Tavros nursery, and the kids stay there. The other way round, Amazon Reaha can get you pregnant in Get Fucked (a normal game pregnancy, so your fertility and birth control count).");
         L.push("<b>Cured:</b> " + (cured() ? "Yes" : "Not yet"));
         L.push("<b>Debt freed:</b> " + (debtFree() ? "Yes" : "Not yet (she needs to be free of her debt to you)"));
@@ -791,10 +812,13 @@
         L.push("<b>Pregnant:</b> " + (pregnant() ? "Yes, day " + pregDay() + " of " + Math.round(term() / DAY) + (count() > 1 ? ", twins" : "") + (held() ? " (paused)" : "") + (told() ? "" : " (she hasn’t told you yet)") : "No"));
         L.push("<b>You pregnant with hers:</b> " + (pcPregnant() ? "Yes, " + Math.round(pcProgress() * 100) + "% of the way" + (pcCount() > 1 ? ", twins" : "") + (pcKnows() ? "" : " (you don’t know yet)") : "No") + (pcPregnant() ? "<button data-mod-act=\"pcend\">End Steele’s Pregnancy</button>" : ""));
         L.push("<b>Children with Reaha:</b> " + kids() + (pcKids() ? " (" + pcKids() + " that you carried)" : ""));
-        L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for the next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
-        L.push("<b>Pregnant pictures:</b> " + (settings.pics ? "On" : "Off") + " (Nest’s pregnant pictures once her belly shows: regular Reaha nude and in her suit, Amazon Reaha nude, in her cow bikini and in her suit; regular Reaha’s cow outfit keeps the game’s)<button data-mod-act=\"pics\">" + (settings.pics ? "Turn Off" : "Turn On") + "</button>");
+        if (MK) L.push({ mk: MK.choose("term", "<b>Pregnancy length</b>", TERMS.map(function (d) { return [String(d), d + " days"]; }), String(settings.termDays), "For the next pregnancy.") });
+        else L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for the next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
+        if (MK) L.push({ mk: MK.check("pics", settings.pics, "<b>Pregnant pictures</b>", "Nest’s pregnant pictures once her belly shows: regular Reaha nude and in her suit, Amazon Reaha nude, in her cow bikini and in her suit; regular Reaha’s cow outfit keeps the game’s.") });
+        else L.push("<b>Pregnant pictures:</b> " + (settings.pics ? "On" : "Off") + " (Nest’s pregnant pictures once her belly shows: regular Reaha nude and in her suit, Amazon Reaha nude, in her cow bikini and in her suit; regular Reaha’s cow outfit keeps the game’s)<button data-mod-act=\"pics\">" + (settings.pics ? "Turn Off" : "Turn On") + "</button>");
         L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"agree\">Skip Talk: She Agrees</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Give Birth Now</button><button data-mod-act=\"pcconceive\">Make Steele Pregnant</button><button data-mod-act=\"pcskip\">Steele: Skip 14 Days</button><button data-mod-act=\"pcbirth\">Steele Gives Birth Now</button>");
         L.push("Removing this mod? Use End Steele’s Pregnancy first if you’re carrying Reaha’s children.");
+        if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
     function register() {
@@ -807,6 +831,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: function (act) {
                 if (act === "term") { settings.termDays = TERMS[(TERMS.indexOf(settings.termDays) + 1) % TERMS.length]; saveSettings(); return true; }
                 if (act === "pics") { settings.pics = !settings.pics; saveSettings(); return true; }

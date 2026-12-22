@@ -394,6 +394,55 @@
             "\nLast Auto event: " + state.lastEvent + ".";
     }
 
+    // Mod libraries: TN_MenuKit dropdowns and checkboxes when it is loaded; the older buttons otherwise.
+    // Every change still goes through onAct, so the caps take effect at once as before.
+    function pctList(cur) {
+        var out = [];
+        for (var v = 5; v <= 100; v += 5) out.push([String(v), v + "%"]);
+        if (cur % 5) out.push([String(cur), cur + "%"]);
+        return out;
+    }
+    function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return view === "triggers" ? triggersHtml() : mainHtml();
+        MK.ensureStyle();
+        var html = MK.status(statusLine());
+        if (view === "triggers") {
+            html += "Which game events start the buzz in <b>Auto</b> mode, and how hard. Every level is still held under Auto max (" + pct(cfg.autoCap) + ").";
+            html += MK.heading("1. Nude bust shown") + MK.choose("nude", "Starts the buzz", NUDE_MODES.map(function (m) { return [m, m === "any" ? "Any nude bust" : m === "npc" ? "NPC nude busts only" : "Off"]; }), cfg.nude) +
+                MK.choose("level:nudeLevel", "Level", pctList(cfg.nudeLevel), cfg.nudeLevel, "Game: 50%.");
+            [["sceneOrgasm", "2. Orgasm in a sex scene"], ["otherOrgasm", "3. Orgasm outside a scene (items, transformatives)"], ["fightOrgasm", "4. Orgasm in a fight"]].forEach(function (t) {
+                html += MK.heading(t[1]) + MK.check("flip:" + t[0], cfg[t[0]], "Starts the buzz") + MK.choose("level:" + t[0] + "Level", "Level", pctList(cfg[t[0] + "Level"]), cfg[t[0] + "Level"], "Game: 100%.");
+            });
+            html += "<br>An orgasm counts as \"in a sex scene\" when a nude NPC bust was shown since the last room menu. \"NPC nude busts only\" ignores your own nude bust (the appearance screen, some items).";
+            return MK.page(html);
+        }
+        var gameLevel = 50;
+        try { gameLevel = Math.round(H.intensity * 100); } catch (err) {}
+        html += MK.choose("manualCap", "<b>Max intensity, Manual</b>", pctList(cfg.manualCap), cfg.manualCap,
+            "The game's own Vibration Intensity is " + gameLevel + "%, so the header button buzzes at " + Math.min(gameLevel, cfg.manualCap) + "%.");
+        html += MK.choose("autoCap", "<b>Max intensity, Auto</b>", pctList(cfg.autoCap), cfg.autoCap, "No trigger goes above this.");
+        var ramps = RAMP_STEPS.map(function (v) { return [String(v), secs(v)]; });
+        html += MK.choose("ramp:manual", "<b>Ramp-up, Manual</b>", ramps, cfg.manualRamp);
+        html += MK.choose("ramp:auto", "<b>Ramp-up, Auto</b>", ramps, cfg.autoRamp);
+        html += MK.choose("orgasm", "<b>Orgasm buzz lasts</b>", ORGASM_STEPS.map(function (v) { return [String(v), v > 0 ? v + " s, then back to the level before" : "Until the scene ends (game default)"]; }), cfg.orgasmSecs);
+        html += "<br>Ramp-up climbs smoothly to the level instead of jumping there; going down is always instant. Pick which game events start Auto mode, and how hard, under <b>Triggers</b>.";
+        return MK.page(html);
+    }
+    function pageBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            var p = key.split(":");
+            if (p[0] === "manualCap" || p[0] === "autoCap") onAct(p[0] + ":" + (Number(v) - cfg[p[0]]));
+            else if (p[0] === "level") onAct("level:" + p[1] + ":" + (Number(v) - cfg[p[1]]));
+            else if (p[0] === "ramp") { var k = p[1] === "manual" ? "manualRamp" : "autoRamp"; MK.cycleTo(function () { onAct(key); }, function () { return cfg[k]; }, v, RAMP_STEPS.length); }
+            else if (p[0] === "orgasm") MK.cycleTo(function () { onAct("orgasm"); }, function () { return cfg.orgasmSecs; }, v, ORGASM_STEPS.length);
+            else if (p[0] === "nude") MK.cycleTo(function () { onAct("nude"); }, function () { return cfg.nude; }, v, NUDE_MODES.length);
+            else if (p[0] === "flip") { if (!!cfg[p[1]] !== !!v) onAct(key); }
+            MK.redraw(root, pageHtml(), pageBind);
+        });
+    }
     function mainHtml() {
         var gameLevel = 50;
         try { gameLevel = Math.round(H.intensity * 100); } catch (err) {}
@@ -511,7 +560,8 @@
             author: "TN",
             description: "Intensity caps, ramp-up and trigger choices for the game's buttplug.io haptics (Options > Haptics).",
             supportsToggle: true,
-            getHtml: function () { return view === "triggers" ? triggersHtml() : mainHtml(); },
+            getHtml: pageHtml,
+            onBind: pageBind,
             onAct: onAct
         });
         window.registerModMenu.__tnHapticsPlus = true;

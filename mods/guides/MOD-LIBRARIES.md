@@ -81,6 +81,14 @@ newlines (the page body is `white-space:pre-line`).
 `status(html)`, `heading(text)`, `check(key, on, label, note)`, `choose(key, label, [[value,
 text], ...], current, note)`, `sub(name, on, html)` / `setSub(root, name, on)` (an indented group
 that greys out), `actions(text)`, `bind(root, handlers)`, `esc(text)`.
+Three more for pages that change as you click: `text(html)` (plain page text, `\n` becomes a
+line break), `redraw(root, html, rebind)` (swaps the kit block in `root` for a freshly drawn one,
+so notes and greyed rows update without the menu redrawing; call it from your `bind` handler with
+`getHtml()` and your `onBind`), and `cycleTo(act, get, want, max)` (for a setting that only has a
+"next value" action: calls `act()` until `get()` equals `want`).
+
+Most of our own mods (42 settings pages) use the kit when it is loaded and keep their older
+On/Off buttons when it isn't, so they still work without the libraries.
 
 ```js
 getHtml: function () {

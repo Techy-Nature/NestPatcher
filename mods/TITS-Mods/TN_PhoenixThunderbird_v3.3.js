@@ -134,6 +134,15 @@
       description: "Ember Seed (phoenix) and Storm Seed (thunderbird) transformatives, with the Pyre Veins and Stormborn perks, Phoenix Flare, Thunderclap and Phoenix Rebirth.",
       supportsToggle: true,
       getHtml: function () {
+        // Mod libraries: TN_MenuKit checkboxes when it is loaded; the older buttons otherwise.
+        var MK = window.tnMenuKit;
+        if (MK && typeof MK.redraw === "function") {
+          MK.ensureStyle();
+          return MK.page(MK.text("When disabled: the seeds leave the shops, using one does nothing, and the perks, combat abilities and Rebirth go dormant. Your transformations stay as they are.") +
+            MK.check("chest", CONFIG.flattenChest, "Chest changes", "Flat chest, colored nipples, lactation stops.") +
+            MK.check("rebirth", CONFIG.rebirth, "Phoenix Rebirth", "Once per fight, with explosion.") +
+            MK.check("lessau", lessauSellsEmber(), "Dr. Lessau sells Ember Seed on Uveto"));
+        }
         return "When disabled: the seeds leave the shops, using one does nothing, and the perks, combat abilities and Rebirth go dormant. Your transformations stay as they are." +
           "<br><br>Chest changes (flat chest, colored nipples, lactation stops): " + onOff(CONFIG.flattenChest) +
           "<br>Phoenix Rebirth (once per fight, with explosion): " + onOff(CONFIG.rebirth) +
@@ -141,6 +150,15 @@
           '<br><br><button data-mod-act="chest">Chest Changes</button>' +
           '<button data-mod-act="rebirth">Rebirth</button>' +
           '<button data-mod-act="lessau">Lessau Shop</button>';
+      },
+      onBind: function (root, mod) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function" || !mod) return;
+        MK.bind(root, function (key, v) {
+          var cur = key === "chest" ? CONFIG.flattenChest : key === "rebirth" ? CONFIG.rebirth : lessauSellsEmber();
+          if (!!cur !== !!v) mod.onAct(key);
+          MK.redraw(root, mod.getHtml(), function (r) { mod.onBind(r, mod); });
+        });
       },
       onAct: function (act) {
         if (act === "chest") CONFIG.flattenChest = !CONFIG.flattenChest;

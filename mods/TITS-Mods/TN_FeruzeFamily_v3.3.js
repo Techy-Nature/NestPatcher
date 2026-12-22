@@ -559,16 +559,40 @@
     });
 
     /* ---------- Settings page ---------- */
+    // Mod libraries: with TN_MenuKit loaded, settings lines become checkbox and dropdown rows.
+    function kitPage(MK, L) {
+        var out = "", buf = [];
+        L.forEach(function (x) {
+            if (x && x.mk != null) { if (buf.length) { out += MK.text(buf.join("\n")); buf = []; } out += x.mk; }
+            else buf.push(x);
+        });
+        if (buf.length) out += MK.text(buf.join("\n"));
+        return MK.page(out);
+    }
+    function pageBind(root, mod) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function" || !mod) return;
+        MK.bind(root, function (key, v) {
+            if (key === "term") MK.cycleTo(function () { mod.onAct("term"); }, function () { return String(settings.termDays); }, String(v), TERMS.length);
+            else if (key === "art" && !!settings.art !== !!v) mod.onAct("art");
+            MK.redraw(root, pageHtml(), function (r) { pageBind(r, mod); });
+        });
+    }
     function pageHtml() {
         if (!window.flags || !window.pc) return "Load a save to see how Feruze is doing.";
         var L = [];
+        var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
+        if (MK) MK.ensureStyle();
         L.push("Once Feruze is on your crew (Feruze Crew mod) and you’ve slept with her, ask her Kids? in her menu on your ship. If she agrees, the medbay takes out her implant, and Fuck Her Puss or Double Dick can get her pregnant. Her babies are born at the Steele Tech nursery on Tavros.");
         L.push("<b>Agreed to kids:</b> " + (agreed() ? (paused() ? "Yes, taking a break (implant back in)" : "Yes, implant out") : "Not yet"));
         L.push("<b>Feruze pregnant:</b> " + (pregnant() ? "Yes, day " + pregDay() + " of " + Math.round(term() / DAY) + (count() > 1 ? ", twins" : "") + (held() ? " (paused)" : "") + (told() ? "" : " (she hasn’t told you yet)") : "No"));
         L.push("<b>Kids from her own pregnancies:</b> " + kids() + (maxcorpKid() ? " (plus the daughter Briget carried for her" + (brigetCarrying() ? ", not born yet" : "") + ")" : ""));
-        L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for her next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
-        L.push("<b>Pregnant pictures:</b> " + (settings.art ? "On" : "Off (game pictures)") + " (Techy-Nest’s pregnant Feruze, nude and in her suit, once her belly shows)<button data-mod-act=\"art\">" + (settings.art ? "Use Game Pictures" : "Use Pregnant Pictures") + "</button>");
+        if (MK) L.push({ mk: MK.choose("term", "<b>Pregnancy length</b>", TERMS.map(function (d) { return [String(d), d + " days"]; }), String(settings.termDays), "For her next pregnancy.") });
+        else L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for her next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
+        if (MK) L.push({ mk: MK.check("art", settings.art, "<b>Pregnant pictures</b>", "Techy-Nest’s pregnant Feruze, nude and in her suit, once her belly shows. Off: game pictures.") });
+        else L.push("<b>Pregnant pictures:</b> " + (settings.art ? "On" : "Off (game pictures)") + " (Techy-Nest’s pregnant Feruze, nude and in her suit, once her belly shows)<button data-mod-act=\"art\">" + (settings.art ? "Use Game Pictures" : "Use Pregnant Pictures") + "</button>");
         L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"agree\">Skip Talk: She Agrees</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Birth Now</button>");
+        if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
     function register() {
@@ -581,6 +605,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
+            onBind: pageBind,
             onAct: function (act) {
                 if (act === "term") { settings.termDays = TERMS[(TERMS.indexOf(settings.termDays) + 1) % TERMS.length]; saveSettings(); return true; }
                 if (act === "art") { settings.art = !settings.art; saveSettings(); P(refreshBusts); return true; }

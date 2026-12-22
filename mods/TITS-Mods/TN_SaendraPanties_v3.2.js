@@ -396,7 +396,32 @@
     // ---------------------------------------------------------------------------
     // Settings page
     // ---------------------------------------------------------------------------
+    // Mod libraries: TN_MenuKit rows when it is loaded; the older buttons otherwise.
     function pageHtml() {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.redraw !== "function") return pageHtmlButtons();
+        MK.ensureStyle();
+        var html = "Saendra’s panties without making her a futa. In her Sex menu, <b>Her Pussy</b> unlocks once her affection is high enough. The first time, she tells you why she keeps her pussy to herself and lets you have it, and the morning after she gives you her panties. After that it stays as a normal scene.";
+        if (F()["SAEN MET AT THE BAR"] !== undefined) {
+            html += MK.status("Her affection now: " + Math.floor(affection()) + "% (she can reach " + cap() + "% right now). " +
+                (unlocked() ? "Her Pussy is unlocked." : "Her Pussy needs " + needed() + "%.") +
+                (times() > 0 ? " You’ve had her pussy " + times() + (times() === 1 ? " time." : " times.") : "") +
+                (hasPanties() ? " You have her panties." : ""));
+        }
+        html += MK.choose("unlock", "<b>Unlocks at</b>", [["100", "100% affection"], ["max", "Her max"]], settings.unlock === "max" ? "max" : "100",
+            settings.unlock === "max" ? "As soon as her affection is at her current cap (69% until her ship is sorted out in her quest, 100% after)." :
+                "At 100% affection, which she can only reach after her ship is sorted out in her quest.");
+        return MK.page(html);
+    }
+    function pageHtmlBind(root) {
+        var MK = window.tnMenuKit;
+        if (!MK || typeof MK.bind !== "function") return;
+        MK.bind(root, function (key, v) {
+            if (key === "unlock") { settings.unlock = v === "max" ? "max" : "100"; save(); }
+            MK.redraw(root, pageHtml(), pageHtmlBind);
+        });
+    }
+    function pageHtmlButtons() {
         var html = "Saendra’s panties without making her a futa. In her Sex menu, <b>Her Pussy</b> unlocks once her affection is high enough. The first time, she tells you why she keeps her pussy to herself and lets you have it, and the morning after she gives you her panties. After that it stays as a normal scene.";
         if (F()["SAEN MET AT THE BAR"] !== undefined) {
             html += "\n\nHer affection now: " + Math.floor(affection()) + "% (she can reach " + cap() + "% right now). " +
@@ -419,6 +444,7 @@
             description: "At max affection, Saendra lets Steele have her pussy and gives you her panties. No futa needed.",
             supportsToggle: true,
             getHtml: pageHtml,
+            onBind: pageHtmlBind,
             onAct: function (act) {
                 if (act === "unlock") { settings.unlock = settings.unlock === "max" ? "100" : "max"; save(); return true; }
                 return false;
