@@ -251,6 +251,44 @@ function parseModText(text, modName) {
 
 const parseMod = (p) => parseModText(readText(p, { sig: true }), baseName(p));
 
+// ---------------------------------------------------------------------------------------
+// Core mods: Noah's mod libraries (mods/guides/MOD-LIBRARIES.md) and the TN Mod Settings search
+// bar. Whenever their files are in the mods folder they are always on and always first, in this
+// order, whatever enabled.txt or a selection says: content mods depend on them. The lists show
+// them ticked, greyed out, "Core". Any _vX.Y version counts; with two versions of one, only the
+// newest is core.
+// ---------------------------------------------------------------------------------------
+const CORE_LIBS = ["TN_Events.mod", "TN_Events.js", "TN_MenuKit.js", "TN_Items.js", "TN_BodyTF.js", "TN_Mind.js", "TN_ModSettingsSearch.js"];
+const CORE_NAME = /^(TN_[A-Za-z]+)_v(\d+(?:\.\d+)*)\.(mod|js)$/i;
+function coreRank(name) {
+    const m = CORE_NAME.exec(String(name));
+    if (!m) return -1;
+    const key = (m[1] + "." + m[3]).toLowerCase();
+    return CORE_LIBS.findIndex((c) => c.toLowerCase() === key);
+}
+const versionOf = (name) => CORE_NAME.exec(name)[2].split(".").map(Number);
+function newerVersion(a, b) {
+    const x = versionOf(a), y = versionOf(b);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    return a > b;
+}
+// The core mod files among `files` (names in a mods folder), in load order.
+function coreFiles(files) {
+    const best = [];
+    for (const f of files || []) {
+        const r = coreRank(f);
+        if (r >= 0 && (!best[r] || newerVersion(f, best[r]))) best[r] = f;
+    }
+    return best.filter(Boolean);
+}
+// `names` with every core file of `files` on, as one block at the front in core order.
+function withCore(names, files) {
+    const core = coreFiles(files);
+    if (!core.length) return names.slice();
+    const set = new Set(core);
+    return core.concat(names.filter((n) => !set.has(n)));
+}
+
 // Names in enabled.txt, with Windows-style capitalisation fixed to the real file names.
 function enabledNames(modsDir, caseFixed = {}) {
     const enabled = path.join(modsDir, "enabled.txt");
@@ -269,11 +307,18 @@ function enabledNames(modsDir, caseFixed = {}) {
             const entry = strip(line.split("#")[0]);
             if (entry) names.push(realName(entry));
         }
-        return names;
+        return withCore(names, modFilesIn(modsDir));
     }
-    return fs.readdirSync(modsDir)
+    const all = fs.readdirSync(modsDir)
         .filter((n) => (n.toLowerCase().endsWith(".mod") || n.toLowerCase().endsWith(".js")) && !n.startsWith("._"))
         .sort(byCodePoint);
+    return withCore(all, modFilesIn(modsDir));
+}
+function modFilesIn(dir) {
+    try {
+        return fs.readdirSync(dir).filter((n) => (n.toLowerCase().endsWith(".mod") || n.toLowerCase().endsWith(".js")) &&
+            !n.startsWith("._") && isFile(path.join(dir, n)));
+    } catch (e) { return []; }
 }
 
 // enabledNames() on the text of an enabled.txt (BOM already dropped), for callers without a
@@ -316,8 +361,10 @@ function modRows(enabledText, files) {
             if (name && !listed.includes(name) && (active || files.includes(name))) listed.push(name);
         }
     }
-    const order = listed.concat(files.filter((n) => !listed.includes(n)));
-    return order.map((name) => ({ name, on: on.has(name), missing: !files.includes(name) }));
+    const core = new Set(coreFiles(files));
+    const order = withCore(listed.concat(files.filter((n) => !listed.includes(n))), files);
+    return order.map((name) => ({ name, on: on.has(name) || core.has(name), missing: !files.includes(name),
+        core: core.has(name) }));
 }
 
 // enabled.txt's new text for a set of ticked mods: keeps its order and notes, comments out mods
@@ -360,7 +407,7 @@ function modOrder(files, enabledText) {
         if (real && !seen.has(real)) { seen.add(real); order.push(real); }
     }
     for (const f of sorted) if (!seen.has(f)) order.push(f);
-    return order;
+    return withCore(order, files);
 }
 
 // The game's top-level .js files, taking the clean backup copy where one exists.
@@ -696,8 +743,9 @@ function build(opts) {
         else {
             const files = F.list(mods);
             const enabled = F.join(mods, "enabled.txt");
-            names = F.isFile(enabled) ? enabledNamesFromText(decode(F.read(enabled), { sig: true }), files, caseFixed)
-                : files.filter((n) => /\.(mod|js)$/i.test(n) && !n.startsWith("._")).sort(byCodePoint);
+            const modFiles = files.filter((n) => /\.(mod|js)$/i.test(n) && !n.startsWith("._"));
+            names = withCore(F.isFile(enabled) ? enabledNamesFromText(decode(F.read(enabled), { sig: true }), files, caseFixed)
+                : modFiles.sort(byCodePoint), modFiles);
         }
     }
     const out = buildCore({
@@ -883,6 +931,6 @@ return {
     loadGameFiles, locate,
     needlePattern, needleIn, needleCount, replaceFirst, scan, replaceAt, cleanIndex, makeRuntime, checkJs, basenameKey,
     sameModTwice, decode, copyFile, readText, strip, nodeFs, restoreBackups, modRows, rewriteEnabled, patchedWithoutBackup, gameScriptNames,
-    backupFromOtherGameVersion, setAsideOldBackup, stamp,
+    backupFromOtherGameVersion, setAsideOldBackup, stamp, CORE_LIBS, coreFiles, withCore,
 };
 });

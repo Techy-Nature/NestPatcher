@@ -59,6 +59,8 @@ function modRows() {
 
 // Rewrite enabled.txt (see engine.rewriteEnabled). The old file is kept as enabled.txt.bak.
 function writeEnabled(turnOn) {
+    // Core libraries stay on whatever was sent (engine.coreFiles).
+    turnOn = turnOn.concat(P.E.coreFiles(P.isDir(S.MODS) ? fs.readdirSync(S.MODS) : []).filter((n) => !turnOn.includes(n)));
     const old = enabledText();
     if (old !== null) P.E.copyFile(S.ENABLED, S.ENABLED + ".bak");
     const text = P.E.rewriteEnabled(old, turnOn);

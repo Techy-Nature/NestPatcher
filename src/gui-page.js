@@ -57,6 +57,7 @@ font:.8125rem/1.45 ui-monospace,Consolas,"DejaVu Sans Mono",monospace;white-spac
 .mods li:last-child{border-bottom:0}
 .mods input{width:20px;height:20px;accent-color:var(--accent)}
 .mods .n{flex:1;word-break:break-all}.mods .k{color:var(--dim);font-size:0.8125rem}
+.mods li[hidden]{display:none}.mods li.core input{opacity:.6}.mods .core{font-size:0.75rem;font-weight:700;letter-spacing:.04em;padding:1px 7px;margin-left:6px;border-radius:4px;border:1px solid var(--line);color:var(--dim)}
 .banner{border-left:4px solid var(--warn);background:var(--wbg);color:var(--text);padding:10px 12px;border-radius:6px;margin-bottom:14px}
 .banner.bad{border-color:var(--bad);background:var(--bbg)}
 .banner.good{border-color:var(--ok);background:var(--gbg)}
@@ -127,7 +128,7 @@ font:.8125rem/1.45 ui-monospace,Consolas,"DejaVu Sans Mono",monospace;white-spac
 <section id="mods" hidden>
  <div class="card"><h2>Mods on or off</h2>
   <p class="hint">Tick the mods you want, then Save. This rewrites enabled.txt in the same order (a copy is kept as enabled.txt.bak). Then go to Patch.</p>
-  <div class="row" style="margin-bottom:10px"><button class="b p" id="savemods">Save</button><button class="b" id="allon">All on</button><button class="b" id="reload">Reload</button></div>
+  <div class="row" style="margin-bottom:10px"><button class="b p" id="savemods">Save</button><button class="b" id="allon">All on</button><button class="b" id="unticked" aria-pressed="false">Show unticked</button><button class="b" id="reload">Reload</button></div>
   <ul class="mods" id="modlist"></ul></div>
 </section>
 
@@ -228,15 +229,19 @@ $("restore").onclick=()=>{if(confirm("Put the original game files back? Every mo
 $("find").onclick=()=>{const t=$("terms").value.split("|").map(s=>s.trim()).filter(Boolean);if(t.length)run("find",{terms:t})};
 $("terms").onkeydown=e=>{if(e.key==="Enter")$("find").click()};
 let MODS=[];
-async function loadMods(){const r=await api("/api/mods");MODS=r.mods;drawMods(r.hasList)}
+async function loadMods(){const r=await api("/api/mods");MODS=r.mods;drawMods(r.hasList);showUnticked(false)}
+let ONLYOFF=false;
+function showUnticked(on){ONLYOFF=on;$("unticked").textContent=on?"Show all":"Show unticked";$("unticked").setAttribute("aria-pressed",String(on));
+ MODS.forEach((m,i)=>{const box=$("m"+i);if(box)box.closest("li").hidden=on&&(box.checked||box.disabled)})}
+$("unticked").onclick=()=>showUnticked(!ONLYOFF);
 function drawMods(hasList){const ul=$("modlist");
  if(!MODS.length){ul.innerHTML='<li>No mods found. Check the mods folder on the Setup tab.</li>';return}
- ul.innerHTML=MODS.map((m,i)=>'<li><input type="checkbox" id="m'+i+'" '+(m.on?"checked":"")+'><label for="m'+i+'" class="n" style="margin:0;font-weight:400">'+esc(m.name)+
+ ul.innerHTML=MODS.map((m,i)=>'<li'+(m.core?' class="core" title="Core: always on"':'')+'><input type="checkbox" id="m'+i+'" '+(m.on||m.core?"checked":"")+(m.core?" disabled":"")+'><label for="m'+i+'" class="n" style="margin:0;font-weight:400">'+esc(m.name)+(m.core?'<span class="core">Core</span>':'')+
   (m.missing?' <span class="bad">(file missing; untick it)</span>':'')+'</label><span class="k">'+(m.kind==="script"?"script":"patch")+(m.size?" · "+Math.max(1,Math.round(m.size/1024))+" KB":"")+'</span></li>').join("");
  if(!hasList)banner("There is no enabled.txt yet, so every mod in the folder is used. Saving here creates one.","warn")}
 $("savemods").onclick=async()=>{const on=MODS.filter((m,i)=>$("m"+i).checked).map(m=>m.name);const r=await api("/api/mods",{on});
- if(r.error){banner(r.error,"bad");return}MODS=r.mods;drawMods(true);banner("Saved. Now press Patch the game on the Patch tab.","good")};
-$("allon").onclick=()=>MODS.forEach((m,i)=>{if(!m.missing)$("m"+i).checked=true});
+ if(r.error){banner(r.error,"bad");return}MODS=r.mods;drawMods(true);showUnticked(false);banner("Saved. Now press Patch the game on the Patch tab.","good")};
+$("allon").onclick=()=>MODS.forEach((m,i)=>{if(!m.missing&&!m.core)$("m"+i).checked=true});
 $("reload").onclick=loadMods;
 $("makebug").onclick=async()=>{$("makebug").disabled=true;
  try{const r=await api("/api/bug",{description:$("what").value,steps:$("steps").value,contact:$("contact").value});

@@ -16,8 +16,8 @@ for (const n of top) files[n] = dec(path.join(www, n));
 const index = dec(path.join(www, "index.html"));
 const modFiles = fs.readdirSync(mods).filter((n) => /\.(mod|js)$/i.test(n));
 const enabledText = fs.existsSync(path.join(mods, "enabled.txt")) ? dec(path.join(mods, "enabled.txt"), true) : "";
-// The phone's default ticks: enabled.txt (case-fixed), applied in engine.modOrder order.
-const chosen = new Set(E.enabledNamesFromText(enabledText, modFiles));
+// The phone's default ticks: enabled.txt (case-fixed) plus the core libraries, applied in engine.modOrder order.
+const chosen = new Set(E.withCore(E.enabledNamesFromText(enabledText, modFiles), modFiles));
 const names = E.modOrder(modFiles, enabledText).filter((n) => chosen.has(n));
 const t0 = Date.now();
 const r = E.buildCore({ index: { app: index, backup: index }, loadFiles: () => files, backupNames: [], names,

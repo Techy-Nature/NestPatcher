@@ -143,8 +143,13 @@ function needMods() {
 // Mods tab: tick mods on and off (writes enabled.txt, like the PC GUI)
 // ---------------------------------------------------------------------------------------------
 let rows = [], ticked = new Set(), savedTicked = new Set();
+// "Show unticked": the mods unticked when it was pressed (kept still while you tick them), or null.
+let untickedView = null;
 function loadMods() {
     const mods = modsBase();
+    untickedView = null;
+    $("mods-unticked").textContent = "Show unticked";
+    $("mods-unticked").setAttribute("aria-pressed", "false");
     $("mods-tools").hidden = !mods;
     if (!mods) { $("mods-list").innerHTML = ""; return; }
     const files = F.list(mods).filter((n) => /\.(mod|js)$/i.test(n) && !n.startsWith("._")).sort();
@@ -163,12 +168,14 @@ function drawMods() {
     let shown = 0;
     for (const r of rows) {
         if (filter && !r.name.toLowerCase().includes(filter)) continue;
+        if (untickedView && !untickedView.has(r.name)) continue;
         shown++;
         const label = document.createElement("label");
-        label.className = "mod" + (ticked.has(r.name) ? "" : " off") + (r.missing ? " missing" : "");
+        label.className = "mod" + (ticked.has(r.name) ? "" : " off") + (r.missing ? " missing" : "") + (r.core ? " core" : "");
         const box = document.createElement("input");
         box.type = "checkbox";
-        box.checked = ticked.has(r.name);
+        box.checked = ticked.has(r.name) || r.core;
+        box.disabled = !!r.core;            // core libraries: always on
         box.onchange = () => { if (box.checked) ticked.add(r.name); else ticked.delete(r.name); drawMods(); };
         const name = document.createElement("span");
         name.className = "name";
@@ -176,14 +183,28 @@ function drawMods() {
         const kind = document.createElement("span");
         kind.className = "kind";
         kind.textContent = r.missing ? "missing file" : r.name.toLowerCase().endsWith(".js") ? "script" : "patch";
-        label.append(box, name, kind);
+        label.append(box, name);
+        if (r.core) {
+            const tag = document.createElement("span");
+            tag.className = "core-tag";
+            tag.textContent = "Core";
+            label.title = "Core: always on";
+            label.append(tag);
+        }
+        label.append(kind);
         list.append(label);
     }
-    $("mods-count").textContent = ticked.size + " of " + rows.length + " on" + (filter ? ", " + shown + " shown" : "");
+    $("mods-count").textContent = ticked.size + " of " + rows.length + " on" + (filter || untickedView ? ", " + shown + " shown" : "");
     const changed = ticked.size !== savedTicked.size || [...ticked].some((n) => !savedTicked.has(n));
     $("mods-save").hidden = !changed;
 }
 $("mods-filter").oninput = drawMods;
+$("mods-unticked").onclick = () => {
+    untickedView = untickedView ? null : new Set(rows.filter((r) => !r.core && !ticked.has(r.name)).map((r) => r.name));
+    $("mods-unticked").textContent = untickedView ? "Show all" : "Show unticked";
+    $("mods-unticked").setAttribute("aria-pressed", String(!!untickedView));
+    drawMods();
+};
 $("undo-mods").onclick = () => { ticked = new Set(savedTicked); drawMods(); };
 $("save-mods").onclick = guard(async () => {
     const mods = needMods();
@@ -191,7 +212,7 @@ $("save-mods").onclick = guard(async () => {
     const old = F.isFile(enabled) ? E.decode(F.read(enabled), { sig: true }) : null;
     if (old !== null) F.copy(enabled, enabled + ".bak");
     // enabled.txt order: the list's order (which follows enabled.txt).
-    F.write(enabled, E.rewriteEnabled(old, rows.map((r) => r.name).filter((n) => ticked.has(n))));
+    F.write(enabled, E.rewriteEnabled(old, rows.filter((r) => ticked.has(r.name) || r.core).map((r) => r.name)));
     log("Saved enabled.txt (" + ticked.size + " mods on). Old copy: enabled.txt.bak");
     call("toast", "Saved enabled.txt");
     loadMods();
