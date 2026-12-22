@@ -23,7 +23,7 @@ C:\Games\NestPatcher\
     NestPatcher_v2.6.exe
     nestmods\
         enabled.txt
-        TN_Changelog_v3.3.js
+        TN_Changelog_v3.4.js
         ...
 ```
 

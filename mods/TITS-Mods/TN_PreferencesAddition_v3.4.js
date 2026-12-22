@@ -1,4 +1,4 @@
-/* TN Preferences Addition for Trials in Tainted Space (Modv3.3, checked against 0.9.169 and 0.9.170).
+/* TN Preferences Addition for Trials in Tainted Space (Modv3.4, checked against 0.9.169 and 0.9.170).
    Written by Claude for Neston.
 
    Gives characters sexual preferences that the game leaves open. First one: Dane.
@@ -13,7 +13,7 @@
 
    Where it applies (only while Steele isn't his type):
      - Zheng Shi bar: Flirt / Please Him becomes Dane's friendly no, then Wingman (he talks
-       Steele up to someone in the bar). Patch in TN_PreferencesAddition_v3.3.mod.
+       Steele up to someone in the bar). Patch in TN_PreferencesAddition_v3.4.mod.
      - Dane Crew (TN_DaneCrew_v3.3.mod) on your ship: Sex shows his no the first time, then greys
        out. Talk > Changed Mind gets his no too. Spar > Bet greys out (he'll bet drinks, not that).
      - Dane's Pups (TN_DanePups_v3.3.js): Pups? greys out until he's into you (Pups, once agreed,
@@ -375,7 +375,7 @@
     }
 
     window.tnPrefs = {
-        version: "3.3",
+        version: "3.4",
         daneInto: daneInto,
         daneBlocks: daneBlocks,
         daneMissing: missing,
@@ -388,7 +388,7 @@
         hookMenus();
         if (!registered) registered = register();
         if ((!registered || !hooked) && tries++ < 120) setTimeout(boot, 500);
-        else if (!hooked) dbg("TN_Events not found: crew Sex, Changed Mind, Bet and Pups? stay as they are. Add TN_Events_v3.3.mod and TN_Events_v3.3.js.");
+        else if (!hooked) dbg("TN_Events not found: crew Sex, Changed Mind, Bet and Pups? stay as they are. Add TN_Events_v3.4.mod and TN_Events_v3.4.js.");
     }
     boot();
     setInterval(hookMenus, 1000);

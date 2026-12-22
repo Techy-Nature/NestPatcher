@@ -6,7 +6,7 @@ Checked against TiTS 0.9.169 and 0.9.170.
 ## Files
 
 - Copy `TN_SelfClone_v3.3.mod` and `TN_SelfClone_v3.3.js` into `nestmods`.
-- Copy the updated `TN_NurseryIVF_v3.3.js` (same name), `enabled.txt` and `TN_Changelog_v3.3.js`.
+- Copy the updated `TN_NurseryIVF_v3.3.js` (same name), `enabled.txt` and `TN_Changelog_v3.4.js`.
 - Nothing to delete. Repatch.
 - Needs Nursery IVF (`TN_NurseryIVF_v3.3`). The pregnancy, the birth and the nursery records are
   Nursery IVF's own. Without it the new Masturbate entries don't show.

@@ -1,5 +1,5 @@
-# TN Insanity (Modv3.3, checked against 0.9.169 and 0.9.170)
-# Game hooks for TN_Insanity_v3.3.js (window.tnInsanity). Every hook checks that the .js is loaded,
+# TN Insanity (Modv3.4, checked against 0.9.169 and 0.9.170)
+# Game hooks for TN_Insanity_v3.4.js (window.tnInsanity). Every hook checks that the .js is loaded,
 # so without it the game runs unchanged.
 #  1. Mitch's menu on Canadia Station: a Coping button before Touch Fluffy -> tnInsanityMitch(slot, menuFn)
 #  2. The end of Azra's Myrellion expedition, the captive path            -> tnInsanityEvent("azraCaptive")

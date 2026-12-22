@@ -1,8 +1,8 @@
 Name: Kaede Watches
 Author: Neston
-# TN_KaedeWatches - NestPatcher mod (TiTS 0.9.169 / 0.9.170), Modv3.3
+# TN_KaedeWatches - NestPatcher mod (TiTS 0.9.169 / 0.9.170), Modv3.4
 # "Like to Watch?" (slot 3) in Anno & Kaede's threesome menus, next to Fuck Them, Service Kaede
-# and Watch: Steele fucks Anno while Kaede watches. The scene is in TN_KaedeWatches_v3.3.js.
+# and Watch: Steele fucks Anno while Kaede watches. The scene is in TN_KaedeWatches_v3.4.js.
 #   - Steele Tech on Tarkus (Anno's shop), Anon's bar on Tavros, Kaede's room on Canadia Station.
 # Toggle: Options -> Android Mods -> "Kaede Watches".
 # Minified names are @@wildcards@@, so it doesn't depend on the game version's names.
