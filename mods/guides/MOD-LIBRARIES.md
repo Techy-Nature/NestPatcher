@@ -1,4 +1,4 @@
-# Mod libraries (Modv3.3)
+# Mod libraries (Modv3.4)
 
 Five small library mods that hold machinery several content mods need: game hooks as events,
 save-safe items with a vendor catalog, body transformation, a mind meter with an inner voice, and
@@ -8,23 +8,23 @@ a mod uses it; every name, flag, text and item it works with is passed in by the
 Load them before the mods that use them, in this order (`enabled.txt`):
 
 ```
-TN_Events_v3.3.mod
-TN_Events_v3.3.js
-TN_MenuKit_v3.3.js
-TN_Items_v3.3.js
-TN_BodyTF_v3.3.js
-TN_Mind_v3.3.js
+TN_Events_v3.4.mod
+TN_Events_v3.4.js
+TN_MenuKit_v3.4.js
+TN_Items_v3.4.js
+TN_BodyTF_v3.4.js
+TN_Mind_v3.4.js
 <your mod>.js
 ```
 
 The `.mod` order above is the order the game is patched in. The `.js` files themselves are loaded
-in name order (the loader sorts them), so a mod whose name sorts before `TN_Events_v3.3.js` (for
+in name order (the loader sorts them), so a mod whose name sorts before `TN_Events_v3.4.js` (for
 example `TN_Badger_v3.3.js`) runs before `window.tnEvents` exists. Look for the libraries once the
 game is ready (inside the wait-for-game loop most mods already have), not at the top of the file.
 
 ### Core: always on
 
-The five libraries are **Core**, together with `TN_ModSettingsSearch_v3.3.js` (the search bar on
+The five libraries are **Core**, together with `TN_ModSettingsSearch_v3.4.js` (the search bar on
 TN Mod Settings). Whenever their files are in the mods folder or its `CORE` folder, NestPatcher (PC, Android app and
 Termux) and the mod list when the game starts (desktop and Android loader) always load them, first
 and in the order above, with the search bar after them:
@@ -45,13 +45,13 @@ copies of a Core mod side by side:
 ```
 nestmods/
 ├── CORE/
-│   ├── TN_Events_v3.3.mod
-│   ├── TN_Events_v3.3.js
-│   ├── TN_MenuKit_v3.3.js
-│   ├── TN_Items_v3.3.js
-│   ├── TN_BodyTF_v3.3.js
-│   ├── TN_Mind_v3.3.js
-│   └── TN_ModSettingsSearch_v3.3.js
+│   ├── TN_Events_v3.4.mod
+│   ├── TN_Events_v3.4.js
+│   ├── TN_MenuKit_v3.4.js
+│   ├── TN_Items_v3.4.js
+│   ├── TN_BodyTF_v3.4.js
+│   ├── TN_Mind_v3.4.js
+│   └── TN_ModSettingsSearch_v3.4.js
 ├── enabled.txt
 └── (every other mod)
 ```
@@ -62,7 +62,7 @@ nestmods/
   the log and above the mod list ("the CORE folder has this Core mod, so you can delete this
   copy"). That covers the same name and any other version, like an old `TN_Items_v3.2.js`.
 - A file named like a copy of a Core mod, such as `TN_Events_v3.3 (1).js`, `TN_Mind_v3.3 - Copy.js`
-  or `Copy of TN_Items_v3.3.js`, is always left out with the same kind of note, wherever it is.
+  or `Copy of TN_Items_v3.4.js`, is always left out with the same kind of note, wherever it is.
 - Without a `CORE` folder, Core files in the main folder still load as before.
 - Desktop builds (Mac app, AppImage, Windows zip) carry the folder as `nestmods/CORE`. APK builds
   bundle the Core files with the other mods.
@@ -75,7 +75,7 @@ Every library guards against loading twice and has `version: "3.3"`. BodyTF, Ite
 the libraries never call each other or any content mod directly. The full API is in the header
 comment of each `.js`.
 
-## TN_Events (`TN_Events_v3.3.mod` + `.js`, `window.tnEvents`)
+## TN_Events (`TN_Events_v3.4.mod` + `.js`, `window.tnEvents`)
 
 **Purpose:** owns the game hooks, so content mods listen instead of each patching the game.
 Without the `.js` every hook falls back to the game's own behaviour; without the `.mod` the bus
@@ -118,7 +118,7 @@ both defeat paths; start of `sleepHeal()`; start of `mainGameMenu()`; flight arr
 `ui.addButton`. **Flags:** `TN_EVENTS_WAKE`, `TN_EVENTS_LAST_SLEEP`. **Used by:** TN_Items,
 TN_BodyTF, TN_Mind.
 
-## TN_MenuKit (`TN_MenuKit_v3.3.js`, `window.tnMenuKit`)
+## TN_MenuKit (`TN_MenuKit_v3.4.js`, `window.tnMenuKit`)
 
 **Purpose:** settings pages for TN_Desktop_Menu / AndroidModMenu. Both menus pull every
 `<button data-mod-act>` into one row at the bottom, so settings are checkboxes and dropdowns
@@ -148,7 +148,7 @@ onBind: function (root) { tnMenuKit.bind(root, { on: function (checked) { flags.
 
 **Flags/hooks:** none. Checkbox colours are `!important` (the desktop menu styles inputs by ID).
 
-## TN_Items (`TN_Items_v3.3.js`, `window.tnItems`)
+## TN_Items (`TN_Items_v3.4.js`, `window.tnItems`)
 
 **Purpose:** custom item classes registered with the game's class registry
 (`Serialization.RegisteredClasses`) so saves holding them load, plus a vendor catalog.
@@ -191,7 +191,7 @@ Quadrarm and the three Quad pops use it. Each of those mods waits up to 10 secon
 if it never answers (TN_JadeCatalog, TN_Items or TN_Events missing), puts its item back in Jade's
 Buy list the old way. The items themselves, their effects and their save names are unchanged.
 
-## TN_BodyTF (`TN_BodyTF_v3.3.js`, `window.tnBodyTF`)
+## TN_BodyTF (`TN_BodyTF_v3.4.js`, `window.tnBodyTF`)
 
 **Purpose:** move the body toward a target a few parts at a time, through the game's own
 `...Unlocked()` checks, with a snapshot to revert to and two-tone markings.
@@ -219,7 +219,7 @@ output(r.messages.join("\n\n"));
 **Hooks:** `appearance` (priority 10, the markings line for every owner whose `active()` is
 true).
 
-## TN_Mind (`TN_Mind_v3.3.js`, `window.tnMind`)
+## TN_Mind (`TN_Mind_v3.4.js`, `window.tnMind`)
 
 **Purpose:** the machinery for a second mind growing in Steele's head (a parasite, an implant, an
 imprint, a curse): a meter, a voice that comments, choice locks and end states.

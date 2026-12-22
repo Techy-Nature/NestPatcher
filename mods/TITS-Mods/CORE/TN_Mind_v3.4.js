@@ -1,4 +1,4 @@
-/* TN Mind for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+/* TN Mind for Trials in Tainted Space (Modv3.4, checked against 0.9.169).
    Reusable "mind" machinery: a per-save meter, an inner voice that comments in italic asides,
    choice locks and end states (warning scene, final form, takeover bad end). Library: no menu
    entry, no settings; the owning mod decides when each piece runs and keeps its own flags.
@@ -234,7 +234,7 @@
     }
 
     window.tnMind = {
-        version: "3.3",
+        version: "3.4",
         meter: meter,
         register: register,
         get: function (id) { return minds[id] || null; },

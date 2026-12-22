@@ -8,10 +8,10 @@ Codex. Leave it to climb too far, too often, and it ends the run.
 
 Files, in this order at the end of `enabled.txt`:
 
-- `TN_InsanityNames_v3.3.js` (the headmate name list; swap this one file for a new list)
-- `TN_InsanityText_v3.3.js` (every line of scene text)
-- `TN_Insanity_v3.3.mod`
-- `TN_Insanity_v3.3.js`
+- `TN_InsanityNames_v3.4.js` (the headmate name list; swap this one file for a new list)
+- `TN_InsanityText_v3.4.js` (every line of scene text)
+- `TN_Insanity_v3.4.mod`
+- `TN_Insanity_v3.4.js`
 
 It needs the PR 240 libraries (`TN_Events`, `TN_Mind`, `TN_MenuKit`) and the mod menu. Plurapack
 lives in **Codex > Extras**, which comes from Dane Crew's Codex hook.
@@ -84,7 +84,7 @@ meets them after they've already fronted, so whether they have a name is chance:
 other half ask Steele to pick one. From the second on, Steele knows what to look for and can call
 them out: **Their Name** gets the name they already have, or Steele picks one with them. (The
 **Headmate names** setting can switch to: the first arrives named, Steele names every later one.)
-Names come from Neston's lists in `TN_InsanityNames_v3.3.js`.
+Names come from Neston's lists in `TN_InsanityNames_v3.4.js`.
 
 Each headmate has one role:
 

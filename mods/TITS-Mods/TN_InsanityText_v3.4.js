@@ -1,4 +1,4 @@
-/* TN Insanity text for Trials in Tainted Space (Modv3.3). The words for TN_Insanity_v3.3.js:
+/* TN Insanity text for Trials in Tainted Space (Modv3.4). The words for TN_Insanity_v3.4.js:
    onset notes, flashbacks, the Dark PTSD Brain's voice, crew lines, Mitch's sessions, headmate lines,
    lost time and the bad end. Data only: TN_Insanity reads window.tnInsanityText when it needs a line.
    Inner voices are written as plain text with **bold emphasis**; TN_Insanity wraps them in the
@@ -7,7 +7,7 @@
 (function () {
     "use strict";
     window.tnInsanityText = {
-        version: "3.3",
+        version: "3.4",
 
         /* ---------- Thresholds (shown once per climb, on the next screen) ---------- */
         onset: {
