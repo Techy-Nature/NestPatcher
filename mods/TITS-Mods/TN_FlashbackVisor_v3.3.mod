@@ -1,6 +1,7 @@
 Name: Flashback Visor
 Author: Neston
 # TN_FlashbackVisor - NestPatcher mod (TiTS 0.9.169), Modv3.3
+# Mod libraries: uses TN_Events' "wake" event (start of every mainGameMenu()) when TN_Events is loaded, instead of wrapping mainGameMenu itself.
 # v3.3: sex scenes and loads on a save you just loaded are remembered too (before, only after
 #   a restart or a second load).
 # A VR visor that replays the battles and sex scenes Steele has already been through.
@@ -587,19 +588,28 @@ Add Javascript:
         hooked.combat = true;
         return true;
     }
+    function onMainMenu() {
+        try {
+            prior = [];
+            afterFight = null;
+            if (inGame() && !fighting()) {
+                F.busy = false;
+                if (flags.TN_FBV_SNAP) F.restore();
+            }
+        } catch (err) { console.warn("[TN] Flashback Visor: menu hook", err); }
+    }
     function wrapMainMenu() {
         if (hooked.menu) return true;
+        // TN_Events' "wake" event runs at the start of every mainGameMenu().
+        if (window.tnEvents && typeof window.tnEvents.on === "function") {
+            window.tnEvents.on("wake", onMainMenu, { priority: 0, owner: "TN_FlashbackVisor" });
+            hooked.menu = true;
+            return true;
+        }
         var m = window.mainGameMenu;
         if (typeof m !== "function") return false;
         window.mainGameMenu = marks(m, function () {
-            try {
-                prior = [];
-                afterFight = null;
-                if (inGame() && !fighting()) {
-                    F.busy = false;
-                    if (flags.TN_FBV_SNAP) F.restore();
-                }
-            } catch (err) { console.warn("[TN] Flashback Visor: menu hook", err); }
+            onMainMenu();
             return m.apply(this, arguments);
         });
         hooked.menu = true;
@@ -1578,7 +1588,7 @@ Add Javascript:
         var s = inGame() ? load() : { m: [] };
         return { enabled: on(), visor: inGame() && hasVisor(), sex: s.m.filter(function (m) { return m.k === "s"; }).length, fights: s.m.filter(function (m) { return m.k === "b"; }).length,
             hooks: { clear: !!(window.clearOutput && window.clearOutput.__tnFbv), creature: creatureDone, combat: !!(window.CombatManager && window.CombatManager.beginCombat && window.CombatManager.beginCombat.__tnFbv),
-                attacks: !!hooked.attacks, menu: !!(window.mainGameMenu && window.mainGameMenu.__tnFbv), codex: !!(window.tnCodexExtraAddons && window.tnCodexExtraAddons.__tnFbv), dane: !!(window.tnDaneTalkMenu && window.tnDaneTalkMenu.__tnFbv) } };
+                attacks: !!hooked.attacks, menu: !!hooked.menu, codex: !!(window.tnCodexExtraAddons && window.tnCodexExtraAddons.__tnFbv), dane: !!(window.tnDaneTalkMenu && window.tnDaneTalkMenu.__tnFbv) } };
     };
     var ticks = 0;
     (function tick() {

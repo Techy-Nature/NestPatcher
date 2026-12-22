@@ -1,5 +1,6 @@
 /*
  * TN_SceneText_v3.3.js - "Scene Text Saver" (NestPatcher runtime mod, TiTS 0.9.169), Modv3.3
+ * Mod libraries: uses TN_Events' "wake" event (start of every mainGameMenu()) when TN_Events is loaded, instead of wrapping mainGameMenu itself.
  * v3.3: sex scenes on a save you just loaded are saved too (before, only after a restart or a
  * second load).
  * Author: Neston
@@ -390,6 +391,12 @@
     }
     function wrapMainMenu() {
         if (hooked.menu) return true;
+        // TN_Events' "wake" event runs at the start of every mainGameMenu().
+        if (window.tnEvents && typeof window.tnEvents.on === "function") {
+            window.tnEvents.on("wake", function () { try { onMainMenu(); } catch (err) {} }, { priority: 0, owner: "TN_SceneText" });
+            hooked.menu = true;
+            return true;
+        }
         var m = window.mainGameMenu;
         if (typeof m !== "function") return false;
         window.mainGameMenu = marks(m, function () { try { onMainMenu(); } catch (err) {} return m.apply(this, arguments); });

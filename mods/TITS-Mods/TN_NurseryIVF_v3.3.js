@@ -1,4 +1,5 @@
 /* TN Nursery IVF for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
+   Mod libraries: uses TN_Events' "wake" event (start of every mainGameMenu()) when TN_Events is loaded, instead of wrapping mainGameMenu itself.
    Written by Claude for Neston. Needs TN_NurseryIVF_v3.3.mod (Briget's menu button).
    Works best with Bianca Extras and Bianca's Clinic loaded (the IVF and gene tailoring are at her
    clinic); without them, the nursery side still works.
@@ -1457,8 +1458,12 @@
         };
         var oCrew = window.crew;
         window.crew = function () { inRoster++; try { return oCrew.apply(this, arguments); } finally { inRoster--; } };
-        var oMain = window.mainGameMenu;
-        if (typeof oMain === "function") window.mainGameMenu = function () { curCrew = null; return oMain.apply(this, arguments); };
+        // Back on the map: TN_Events' "wake" event runs at the start of every mainGameMenu().
+        if (window.tnEvents && typeof window.tnEvents.on === "function") window.tnEvents.on("wake", function () { curCrew = null; }, { priority: 0, owner: "TN_NurseryIVF" });
+        else {
+            var oMain = window.mainGameMenu;
+            if (typeof oMain === "function") window.mainGameMenu = function () { curCrew = null; return oMain.apply(this, arguments); };
+        }
     }
     function harvestAsk(k) {
         clearOutput(); clearMenu();

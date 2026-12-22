@@ -1,4 +1,6 @@
-/* TN Goopleroozer v3.2 (Techy-Nest, 2026-12-04)
+/* TN Goopleroozer v3.3 (Techy-Nest, 2026-12-04)
+   v3.3: uses TN_Events' "combatStart" event (TN_Events_v3.3.mod + .js) to catch the Corellah
+   fight, instead of wrapping CombatManager.beginCombat itself (still does that without TN_Events).
    In the Corellah Dova fight at the end of the Farrow job on Dhaal, Corellah balls her leftover
    gooplegangers around Feruze into the "Goopleroozer". In the base game it just disappears when
    Corellah goes down. With this mod, if the Goopleroozer is still in one piece when Corellah falls,
@@ -192,7 +194,17 @@
         };
     }
 
+    var evHooked = false;
     function hookCombat() {
+        // TN_Events' "combatStart" event (round 1 of every fight) wraps the victory in time.
+        if (evHooked) return;
+        if (window.tnEvents && typeof window.tnEvents.on === "function") {
+            window.tnEvents.on("combatStart", function () {
+                try { wrapCeoVictory(); } catch (err) { if (window.console) console.warn("[TN Goopleroozer] fight hook", err); }
+            }, { owner: "TN_Goopleroozer" });
+            evHooked = true;
+            return;
+        }
         var CM = window.CombatManager;
         if (!CM || CM.__tnGoopHooked || typeof CM.beginCombat !== "function") return;
         var orig = CM.beginCombat;

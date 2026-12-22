@@ -17,6 +17,11 @@ TN_Mind_v3.3.js
 <your mod>.js
 ```
 
+The `.mod` order above is the order the game is patched in. The `.js` files themselves are loaded
+in name order (the loader sorts them), so a mod whose name sorts before `TN_Events_v3.3.js` (for
+example `TN_Badger_v3.3.js`) runs before `window.tnEvents` exists. Look for the libraries once the
+game is ready (inside the wait-for-game loop most mods already have), not at the top of the file.
+
 Every library guards against loading twice and has `version: "3.3"`. BodyTF, Items and Mind use
 `window.tnEvents` when it's there (checked with `typeof`) and load without errors when it isn't;
 the libraries never call each other or any content mod directly. The full API is in the header

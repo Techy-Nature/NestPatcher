@@ -3,7 +3,7 @@
 Feruze can carry Steele's kids herself. In the base game she can have one baby with Steele (from
 the Zheng Shi scenes), and MaxCorp's "combat readiness" rules make her hand it to Briget to carry.
 Now that she works for Steele, she can keep the next one. File: `TN_FeruzeFamily_v3.3.js` (goes in
-`enabled.txt`, right after `TN_Goopleroozer_v3.2.js`). No `.mod` file.
+`enabled.txt`, right after `TN_Goopleroozer_v3.3.js`). No `.mod` file.
 
 Needs **Feruze Crew** (`TN_FeruzeCrew_v2.8.mod` and `TN_FeruzeCrew_v3.2.js`).
 
