@@ -1,4 +1,4 @@
-/* TN Fly for Trials in Tainted Space (Modv3.3, checked against 0.9.169 and 0.9.170).
+/* TN Fly for Trials in Tainted Space (Modv3.4, checked against 0.9.169 and 0.9.170).
    Fast travel by air for a Steele with wings and/or any hoverboard (the pink one, Anno's Holoboard or a modded board).
 
    - Whenever Steele has wings (any kind) or carries any hoverboard, a tiny wings button
@@ -21,6 +21,11 @@
    - Greyed out (with the reason as a tooltip, or a note when tapped on Android):
      indoors, caves, in a scene or fight, on a screen other than the main one, too
      tired, and on no-fly planets (Dhaal's air traffic, Phaedra's anti-air guns).
+   - Uveto: no flying while a storm is on (the game's "Uveto Cloudy" storm warning or its
+     "Uveto Blizzard"). The open tundra around Irestead (the game's Icy Tundra and Frozen
+     Tundra squares) counts as outdoors, so you can take off from it and land on it. Caves,
+     camps and other indoor squares out there stay indoors, and the outdoor squares next
+     to town were already outdoors.
 
    Needs TN_Fly_v3.0.mod (it adds the button and the Fly mode to the game's map).
    Toggle: Android Mods / TN Mod Settings > "Fly". */
@@ -31,7 +36,7 @@
     var MOD_ID = "TN_Fly";
     var ENERGY_COST = 5;
     // The game's room flags (0.9.168).
-    var OUTDOOR = 1, CAVE = 19, SHIPINTERIOR = 27, LOW_GRAVITY = 31;
+    var INDOOR = 0, OUTDOOR = 1, CAVE = 19, ICYTUNDRA = 25, FROZENTUNDRA = 26, SHIPINTERIOR = 27, LOW_GRAVITY = 31;
     var MAIN_TEXT = 1;          // ui.state.mainElement on the normal game screen
 
     // Planets you can't fly on. "test" matches the planet name the game shows.
@@ -98,9 +103,14 @@
     function cost() { return mode() === "hoverboard" ? 0 : ENERGY_COST; }
 
     function hasFlag(room, f) { return !!(room && P(function () { return room.hasFlag(f); }, false)); }
+    // Uveto's open tundra has no Outdoor flag in the game, only Icy Tundra or Frozen Tundra,
+    // so those count as outdoors too, unless the square is also marked Indoor.
+    function isTundra(room) {
+        return (hasFlag(room, ICYTUNDRA) || hasFlag(room, FROZENTUNDRA)) && !hasFlag(room, INDOOR);
+    }
     function isOutdoorSpot(room) {
         if (!room) return false;
-        if (!hasFlag(room, OUTDOOR) || hasFlag(room, CAVE) || hasFlag(room, SHIPINTERIOR)) return false;
+        if (!(hasFlag(room, OUTDOOR) || isTundra(room)) || hasFlag(room, CAVE) || hasFlag(room, SHIPINTERIOR)) return false;
         var idx = String(room.index || "");
         if (idx.indexOf("SPACE") !== -1) return false;          // space walks and the like
         if (hasFlag(room, LOW_GRAVITY)) return false;           // the game treats these as space too
@@ -113,6 +123,22 @@
         return "";
     }
     function currentRoom() { return P(function () { return window.getCurrentRoom(); }, null); }
+    // Uveto's surface weather (Uveto VII, not the station): the game's storm warning
+    // ("Uveto Cloudy", a few hours) and its intense blizzard ("Uveto Blizzard").
+    function onUvetoSurface(room) {
+        var name = planetName(room);
+        return /^uveto/i.test(name) && !/station/i.test(name);
+    }
+    function stormReason(room) {
+        if (!onUvetoSurface(room)) return "";
+        var pc = player();
+        if (!pc) return "";
+        if (P(function () { return pc.hasStatusEffect("Uveto Blizzard"); }, false))
+            return "There’s a blizzard raging. You’d never see where you were going, let alone land.";
+        if (P(function () { return pc.hasStatusEffect("Uveto Cloudy"); }, false))
+            return "A storm’s blowing over Uveto. Wait for the skies to clear before you fly.";
+        return "";
+    }
 
     // Why Steele can't take off right now, or "" when they can.
     function blockReason() {
@@ -127,6 +153,8 @@
         if (!isOutdoorSpot(room)) return "You need to be outdoors to take off.";
         var nf = noFly(room);
         if (nf) return nf;
+        var storm = stormReason(room);
+        if (storm) return storm;
         if (P(function () { return pc.hasStatusEffect("Web"); }, false)) return "You’re stuck in a web!";
         if (P(function () { return pc.hasStatusEffect("Endowment Immobilized"); }, false) && mode() !== "hoverboard")
             return "You’re far too heavy to get off the ground.";
