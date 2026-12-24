@@ -103,17 +103,20 @@
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
         AZRA:     { name: "Azra",      careers: ["smug"],         logo: "azra", joinAtSteele: true },
         // Steph Irson (StephIrson mod). Nest's ask: Huntress (her own bow track, given by level) plus Mercenary picks.
-        STEPH:    { name: "Steph",     careers: ["hunt", "merc"], logo: "steph", joinAtSteele: true, built: true }
+        STEPH:    { name: "Steph",     careers: ["hunt", "merc"], logo: "steph", joinAtSteele: true, built: true },
+        // Sophora (Sophora's Voice mod). Nest's ask: Merc/Assassin, keeping the specials she uses on Steele.
+        SOPHORA:  { name: "Sophora",   careers: ["assn", "merc"], logo: "sophora", joinAtSteele: true }
     };
-    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA", "STEPH"];
-    var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer", hunt: "Huntress" };
+    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA", "STEPH", "SOPHORA"];
+    var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer", hunt: "Huntress", assn: "Assassin" };
     var CAREER_CLASS = { smug: 0, merc: 1, tech: 2 };
     // Stat points per level (13 a level, like Steele), weighted by career.
     var STAT_WEIGHTS = {
         merc: { physiqueRaw: 4, reflexesRaw: 3, aimRaw: 3, willpowerRaw: 2, intelligenceRaw: 1 },
         smug: { reflexesRaw: 4, aimRaw: 4, intelligenceRaw: 2, physiqueRaw: 2, willpowerRaw: 1 },
         tech: { intelligenceRaw: 5, aimRaw: 3, reflexesRaw: 2, willpowerRaw: 2, physiqueRaw: 1 },
-        hunt: { aimRaw: 5, reflexesRaw: 4, physiqueRaw: 2, willpowerRaw: 1, intelligenceRaw: 1 }
+        hunt: { aimRaw: 5, reflexesRaw: 4, physiqueRaw: 2, willpowerRaw: 1, intelligenceRaw: 1 },
+        assn: { reflexesRaw: 4, physiqueRaw: 4, aimRaw: 3, willpowerRaw: 1, intelligenceRaw: 1 }
     };
     function statCareers(id) { return ROSTER[id].careers.filter(function (c) { return !!STAT_WEIGHTS[c]; }); }
     function careersText(id) {
@@ -134,6 +137,7 @@
         return P(function () { return window.chars[id]; }, null);
     }
     function onCrew(id) {
+        if (id === "SOPHORA") return P(function () { return !!(window.tnSophora && window.tnSophora.onCrew()); }, false);
         if (id === "OVERQUEEN") return P(function () { return window.flags.YSOLTE_CREWMEMBER === 1 && (typeof window.tnYsolteEnabled !== "function" || window.tnYsolteEnabled()); }, false);
         var c = real(id);
         return !!c && P(function () { return typeof c.isCrew === "function" && c.isCrew(); }, false);
@@ -232,7 +236,7 @@
             return P(function () { return r.classLimit === cls && r.levelLimit === lvl && !!r.autoGained === !!auto; }, false);
         });
     }
-    function autoCareer(id) { return (id === "PENNY" || id === "STEPH") ? "merc" : ROSTER[id].careers[0]; }
+    function autoCareer(id) { return (id === "PENNY" || id === "STEPH" || id === "SOPHORA") ? "merc" : ROSTER[id].careers[0]; }
     function combatCareers(id) { return ROSTER[id].careers.filter(function (c) { return CAREER_CLASS[c] !== undefined; }); }
     // Steele picks one perk a level for a follower, or two when Unlocked Perks' "Both abilities" is on.
     function picksPerLevel() { return P(function () { return !!(window.tnUP && window.tnUP.both()); }, false) ? 2 : 1; }
@@ -327,6 +331,35 @@
     }
     function huntDef(key) { return HUNT.filter(function (h) { return h.key === key; })[0]; }
     function huntHas(me, key) { var h = huntDef(key); return !!h && !!me && ROSTER[me.__tnParty] && ROSTER[me.__tnParty].careers.indexOf("hunt") >= 0 && (Number(me.level) || 1) >= h.lvl; }
+
+    // ---------------------------------------------------------------------------
+    // Assassin track (Sophora). Nest's ask: keep the specials she uses on Steele in her own fight.
+    // Each one is one of her moves from that fight, turned on Steele's foes; they unlock by level.
+    // Battle Fervor is her need for a fight, turned into a passive.
+    // ---------------------------------------------------------------------------
+    var ASSN = [
+        { lvl: 1,  key: "tridart", name: "Tri-Dart",      energy: 10, desc: "Three darts from her wrist launcher: three light hits, and the toxin on them deals 3 poison a turn for 3 turns (+1 damage every 2 levels). Poison doesn’t work on robots." },
+        { lvl: 2,  key: "double",  name: "Double Tap",    energy: 10, ranged: true, desc: "Two quick shots from her pistol at one foe, 70% damage each." },
+        { lvl: 3,  key: "rend",    name: "Rend",          energy: 15, desc: "A tearing cut with her blade for 120% damage that leaves the foe bleeding: 4 damage a turn for 3 turns (+1 a level)." },
+        { lvl: 4,  key: "haymaker", name: "Haymaker",     energy: 15, desc: "A huge swinging punch for 130% damage that knocks the foe off its feet." },
+        { lvl: 5,  key: "cross",   name: "Cross Strike",  energy: 20, desc: "Two crossing blade strikes on one foe, 90% damage each." },
+        { lvl: 6,  key: "sweep",   name: "Leg Sweep",     energy: 15, desc: "She spins low through the enemy line: a light hit on every foe, and each one she connects with is tripped." },
+        { lvl: 7,  key: "charge",  name: "Charge Shot",   energy: 20, ranged: true, desc: "A charged round from her pistol for 160% damage. If it hits, the foe is stunned for a turn." },
+        { lvl: 8,  key: "cracker", name: "Head Cracker",  energy: 20, desc: "She grabs the foe and slams her skull into its face: 110% damage, stunned for a turn and staggered for 2." },
+        { lvl: 9,  key: "grapnel", name: "Grapnel Dart",  energy: 20, desc: "A barbed line fired from her wrist: 80% damage, then she yanks the foe off its feet. Tripped and staggered for 2 turns." },
+        { lvl: 10, key: "flurry",  name: "Flurry",        energy: 25, desc: "Four fast blade strikes on one foe, 55% damage each." },
+        { lvl: 11, key: "flight",  name: "Take Flight",   energy: 15, desc: "Her suit’s jets carry her up out of reach. On her next turn she dives on a foe for 175% damage." },
+        { lvl: 12, key: "magdump", name: "Mag Dump",      energy: 30, ranged: true, desc: "She empties a whole magazine across the field: a 60% shot at every foe, and each one hit is staggered." },
+        { lvl: 13, key: "garrote", name: "Garrote",       energy: 25, desc: "She gets her wire around a foe’s throat: stunned for 2 turns, and it loses 8% of its max HP each of those turns. Doesn’t work on robots." },
+        { lvl: 14, key: "fervor",  name: "Battle Fervor", passive: true, desc: "Combat is where she feels alive. Once she drops below half HP, all her Assassin moves hit 25% harder." },
+        { lvl: 15, key: "subdue",  name: "Subdue",        energy: 35, desc: "Once a fight: she finishes a foe that’s below 35% HP outright. Against a healthier foe it’s a crushing 200% blow." }
+    ];
+    function assnKit(id, lvl) {
+        if (!ROSTER[id] || ROSTER[id].careers.indexOf("assn") < 0) return [];
+        return ASSN.filter(function (h) { return h.lvl <= lvl; });
+    }
+    function assnDef(key) { return ASSN.filter(function (h) { return h.key === key; })[0]; }
+    function assnHas(me, key) { var h = assnDef(key); return !!h && !!me && ROSTER[me.__tnParty] && ROSTER[me.__tnParty].careers.indexOf("assn") >= 0 && (Number(me.level) || 1) >= h.lvl; }
 
     // ---------------------------------------------------------------------------
     // Combat bits shared by Steele's new perks, the followers and the healer track
@@ -916,6 +949,119 @@
         if (opts.length && roll(100) < 60) return pick(opts);
         return null;
     }
+    // ---------------------------------------------------------------------------
+    // Assassin track in action
+    // ---------------------------------------------------------------------------
+    function canAssn(me, key) {
+        var h = assnDef(key);
+        if (!h || h.passive || !assnHas(me, key)) return false;
+        if (h.ranged && !hasRanged(me)) return false;
+        if (key === "subdue" && usedOnce(me, "subdue")) return false;
+        if (me.__tnAloft && key !== "dive") return false;
+        return P(function () { return me.energy() >= h.energy; }, true);
+    }
+    function fervor(me) { return assnHas(me, "fervor") && lowHP(me) < 0.5 ? 1.25 : 1; }
+    function aMelee(me, t, mult) { return meleeOn(me, t, { mult: mult * fervor(me) }); }
+    function aRanged(me, t, mult) { return hasRanged(me) ? rangedOn(me, t, { mult: mult * fervor(me) }) : meleeOn(me, t, { mult: mult * fervor(me) }); }
+    function trip(t) { P(function () { if (CA().applyTrip) CA().applyTrip(t); else CA().applyStagger(t, 1); }); }
+    // Her dive after Take Flight. Runs instead of her turn while she's up in the air.
+    function assnDive(me, live) {
+        me.__tnAloft = false;
+        var t = steeleTarget(live) || weakest(live);
+        outFirst(cap(nameOf(me)) + " cuts her jets and drops out of the air like a black spear, blade first, straight onto " + nameOf(t) + ".", me);
+        aMelee(me, t, 1.75);
+    }
+    function doAssn(me, key, live, target) {
+        var h = assnDef(key), s = Math.max(0, (Number(me.level) || 1) - h.lvl), nm = cap(nameOf(me));
+        if (!target || !alive(target)) target = steeleTarget(live) || weakest(live);
+        P(function () { me.energy(-h.energy); });
+        var T = cap(nameOf(target));
+        switch (key) {
+            case "tridart":
+                outFirst(nm + " flicks her wrist and three thin darts hiss out at " + nameOf(target) + ". <b>Tri-Dart!</b>", me);
+                [0, 1, 2].forEach(function () { if (alive(target)) aRanged(me, target, 0.4); });
+                if (alive(target) && !isRobot(target)) { addDot(target, { kind: "toxin", hp: 3 + Math.floor(s / 2), lust: 0, left: 3 }); out(T + " is poisoned!"); }
+                break;
+            case "double":
+                outFirst(nm + " snaps her pistol up and fires twice before anyone can blink. <b>Double Tap!</b>", me);
+                aRanged(me, target, 0.7); if (alive(target)) aRanged(me, target, 0.7);
+                break;
+            case "rend":
+                outFirst(nm + " drags her frosted blade through " + nameOf(target) + " in one long, ugly cut. <b>Rend!</b>", me);
+                if (aMelee(me, target, 1.2) !== false && alive(target) && !isRobot(target)) { addDot(target, { kind: "bleeding", hp: 4 + s, lust: 0, left: 3 }); out(T + " is bleeding!"); }
+                break;
+            case "haymaker":
+                outFirst(nm + " winds up and throws her whole body behind one huge punch. <b>Haymaker!</b>", me);
+                if (aMelee(me, target, 1.3) !== false && alive(target)) { trip(target); out(T + " is knocked off " + P(function () { return target.mfn("his", "her", "its"); }, "its") + " feet!"); }
+                break;
+            case "cross":
+                outFirst(nm + " crosses her blade back and forth in an X. <b>Cross Strike!</b>", me);
+                aMelee(me, target, 0.9); if (alive(target)) aMelee(me, target, 0.9);
+                break;
+            case "sweep":
+                outFirst(nm + " drops low and spins, one long leg scything through everything in reach. <b>Leg Sweep!</b>", me);
+                live.forEach(function (t) { if (!alive(t)) return; if (aMelee(me, t, 0.5) !== false && alive(t)) { trip(t); out(cap(nameOf(t)) + " goes down!"); } });
+                break;
+            case "charge":
+                outFirst(nm + "’s pistol whines as she holds the trigger, then cracks like thunder. <b>Charge Shot!</b>", me);
+                if (aRanged(me, target, 1.6) !== false && alive(target)) { P(function () { CA().applyStun(target, 1); }); out(T + " is stunned!"); }
+                break;
+            case "cracker":
+                outFirst(nm + " grabs " + nameOf(target) + " by the collar and drives her forehead into its face. <b>Head Cracker!</b>", me);
+                if (aMelee(me, target, 1.1) !== false && alive(target)) { P(function () { CA().applyStun(target, 1); }); P(function () { CA().applyStagger(target, 2); }); out(T + " reels, stunned!"); }
+                break;
+            case "grapnel":
+                outFirst(nm + " fires a barbed line into " + nameOf(target) + " and hauls on it with both hands. <b>Grapnel Dart!</b>", me);
+                if (aRanged(me, target, 0.8) !== false && alive(target)) { trip(target); P(function () { CA().applyStagger(target, 2); }); out(T + " is yanked off balance!"); }
+                break;
+            case "flurry":
+                outFirst(nm + "’s blade becomes a white blur. <b>Flurry!</b>", me);
+                [0, 1, 2, 3].forEach(function () { if (alive(target)) aMelee(me, target, 0.55); });
+                break;
+            case "flight":
+                me.__tnAloft = true;
+                outFirst(nm + "’s suit roars and she rockets up out of reach, circling over the fight. <b>Take Flight!</b> She’ll dive on her next turn.", me);
+                break;
+            case "magdump":
+                outFirst(nm + " holds her pistol sideways and sweeps it across the whole field until the slide locks back. <b>Mag Dump!</b>", me);
+                live.forEach(function (t) { if (!alive(t)) return; if (aRanged(me, t, 0.6) !== false && alive(t)) P(function () { CA().applyStagger(t, 1); }); });
+                break;
+            case "garrote":
+                outFirst(nm + " slips behind " + nameOf(target) + " and loops her wire around its throat. <b>Garrote!</b>", me);
+                if (isRobot(target)) { out("There’s no throat to choke on " + nameOf(target) + ". She lets go with a disgusted grunt."); break; }
+                P(function () { CA().applyStun(target, 2); });
+                addDot(target, { kind: "choking", hp: Math.max(5, Math.round(P(function () { return target.HPMax(); }, 100) * 0.08)), lust: 0, left: 2 });
+                out(T + " is choking!");
+                break;
+            case "subdue":
+                markOnce(me, "subdue");
+                if (lowHP(target) < 0.35) {
+                    outFirst(nm + " closes in on " + nameOf(target) + ", hooks an arm around its neck and squeezes until it stops moving. <b>Subdue!</b>", me);
+                    P(function () { target.HP(-target.HP()); });
+                    out(T + " is out of the fight!");
+                } else {
+                    outFirst(nm + " doesn’t wait for " + nameOf(target) + " to weaken. She hits it with everything she has. <b>Subdue!</b>", me);
+                    aMelee(me, target, 2);
+                }
+                break;
+        }
+    }
+    function assnPick(me, live) {
+        if (me.__tnAloft) return { key: "dive" };
+        var low = live.filter(function (t) { return lowHP(t) < 0.35; });
+        if (low.length && canAssn(me, "subdue")) return { key: "subdue", target: weakest(low) };
+        if (live.length >= 2 && canAssn(me, "magdump") && roll(2) === 0) return { key: "magdump" };
+        if (live.length >= 2 && canAssn(me, "sweep") && roll(3) === 0) return { key: "sweep" };
+        var tgt = steeleTarget(live) || weakest(live);
+        var opts = ["tridart", "double", "rend", "haymaker", "cross", "charge", "cracker", "grapnel", "flurry", "flight", "garrote"].filter(function (k) {
+            if (!canAssn(me, k)) return false;
+            if ((k === "garrote" || k === "rend" || k === "tridart") && isRobot(tgt)) return false;
+            if ((k === "garrote" || k === "rend" || k === "tridart") && dotsOn(tgt).length) return false;
+            return true;
+        });
+        if (opts.length && roll(100) < 65) return { key: pick(opts), target: tgt };
+        return null;
+    }
     // Opening Shot: one free arrow as the fight starts, before anyone moves.
     function openingShots() {
         partyInFight().forEach(function (me) {
@@ -1167,12 +1313,15 @@
             if (o.kind === "tease" && canTease(me)) { crewTease(me, o.target && alive(o.target) ? o.target : (steeleTarget(live) || weakest(live))); return; }
             if (o.kind === "heal" && canHeal(me, o.key)) { doHeal(me, o.key, allies, live, o.target); return; }
             if (o.kind === "hunt" && canHunt(me, o.key)) { doHunt(me, o.key, live, o.target && alive(o.target) ? o.target : null); return; }
+            if (me.__tnAloft) { assnDive(me, live); return; }
+            if (o.kind === "assn" && canAssn(me, o.key)) { doAssn(me, o.key, live, o.target && alive(o.target) ? o.target : null); return; }
             if (o.kind === "special") {
                 var at = specialsFor(me).filter(function (x) { return x.ButtonName === o.name; })[0];
                 if (at) { useSpecial(me, at, allies, live, o.target); return; }
             }
             // The order can't be carried out any more (no energy, target gone): fall through.
         }
+        if (me.__tnAloft) { assnDive(me, live); return; }
         if (r.mode === "orders" && !o) { basicAttack(me, live); return; }
         if (ROSTER[id].careers.indexOf("heal") >= 0) {
             var hp = healerPick(me, allies, live);
@@ -1182,6 +1331,11 @@
             var hu = huntPick(me, live);
             if (hu && hu.key === "shot") { outFirst(cap(nameOf(me)) + " lines up on " + nameOf(hu.target) + " while it can’t see her.", me); huntShot(me, hu.target, 1); return; }
             if (hu) { doHunt(me, hu.key, live, hu.target); return; }
+        }
+        if (ROSTER[id].careers.indexOf("assn") >= 0) {
+            var as = assnPick(me, live);
+            if (as && as.key === "dive") { assnDive(me, live); return; }
+            if (as) { doAssn(me, as.key, live, as.target); return; }
         }
         var sp = specialsFor(me);
         if (sp.length && roll(100) < 35) { useSpecial(me, pick(sp), allies, live); return; }
@@ -1576,6 +1730,26 @@
         return { loc: loc, foe: foe };
     }
     Object.defineProperty(TALK, "STEPH", { get: stephTalk, enumerable: true });
+    // Sophora's voice is new to her, so she keeps it short. Lines are mine; Nest can change them.
+    TALK.SOPHORA = {
+        loc: {
+            tavros: ["Too many people. Too many backs to watch.", "Tavros. Soft station. Soft people."],
+            mhenga: ["Wet. Green. Everything here wants to grab you. Let it try.", "The jungle is loud. I like loud."],
+            tarkus: ["Junk planet. Good place to lose a tail. Or a body.", "Gas and scrap. Breathe through your mouth, {pc}."],
+            myrellion: ["Ants with guns. They fight like they mean it. Good.", "Tunnels are for ambushes. Stay behind me."],
+            uveto: ["Cold. Like home. Almost.", "The snow keeps quiet. So should we."],
+            zhengshi: ["Vanika’s rock. She still can’t look me in the eye.", "Every Jumper here knows my face now. They step aside."],
+            ship: ["Your ship. My blade. That is the deal.", "I don’t sleep much. I’ll keep watch."],
+            any: ["Lead. I’ll follow. Mostly.", "If something bleeds, I can kill it.", "Quiet, {pc}. I’m listening."]
+        },
+        foe: {
+            robot: ["Metal. No fun in breaking metal.", "Aim for the joints. Then the head."],
+            pirate: ["Pirates. I used to own pirates like that.", "That {foe} thinks it’s dangerous. Let’s fix that."],
+            plant: ["A plant. Cut it at the root."],
+            big: ["Big ones fall hardest.", "Good. Finally, a challenge."],
+            any: ["{foe}. Mine.", "Finally. Something to fight.", "Stay out of my way, {pc}. Or don’t. Watch me work."]
+        }
+    };
     function locKey() {
         if (P(function () { return window.InShipInterior(); }, false)) return "ship";
         var p = String(P(function () { return window.rooms[window.currentLocation].planet; }, "") || "").toUpperCase();
@@ -1671,6 +1845,9 @@
         kase: function () { return svg('<g transform="translate(4 3) scale(0.875)">' +
             '<path d="M35.8 62.5L33.6 57.9L30.9 53.8L27.8 50.1L24.7 46.8L21.7 43.7L19.0 40.6L16.8 37.6L15.2 34.5L14.2 31.2L14.1 27.4L14.7 23.9L15.8 20.9L17.2 18.3L18.8 16.3L20.4 14.9L21.9 14.1L23.0 13.9L23.7 14.0L24.2 14.4L24.8 15.6L29.2 14.4L28.0 11.7L25.8 9.7L23.1 9.0L20.3 9.4L17.6 10.6L15.1 12.5L12.7 15.1L10.7 18.3L9.0 22.2L7.9 26.6L7.7 31.9L8.7 36.8L10.6 41.2L13.0 45.2L15.8 48.8L18.6 52.3L21.2 55.6L23.5 58.9L25.2 62.1L26.2 65.5Z"/><circle cx="27.0" cy="15.0" r="2.2"/><path d="M37.8 65.3L38.8 61.6L40.5 58.3L42.6 55.3L45.2 52.5L48.1 49.6L51.0 46.7L53.8 43.6L56.1 40.0L57.7 35.8L58.2 31.0L57.9 27.3L57.3 23.9L56.6 20.8L55.8 18.0L55.1 15.5L54.5 13.3L54.1 11.3L54.1 9.5L54.3 7.8L55.0 6.1L51.0 3.9L49.9 6.4L49.3 9.0L49.2 11.6L49.5 14.2L49.9 16.7L50.5 19.4L51.1 22.0L51.5 24.9L51.8 27.8L51.8 31.0L51.3 34.0L50.1 36.6L48.2 39.0L45.8 41.4L42.9 43.9L39.7 46.5L36.4 49.6L33.2 53.2L30.4 57.6L28.2 62.7Z"/><circle cx="53.0" cy="5.0" r="2.2"/>' +
             '</g>'); },
+        // Sophora: her frosted blade with two lop ears hanging off the guard (my pick).
+        sophora: function () { return svg('<path d="M31 3h2l2 6v33h-6V9z"/><rect x="20" y="42" width="24" height="4" rx="2"/><rect x="30" y="46" width="4" height="12"/><circle cx="32" cy="60" r="3"/>' +
+            '<path d="M21 46c-6 2-10 9-9 15 4-1 8-6 9-15z M43 46c6 2 10 9 9 15-4-1-8-6-9-15z"/>'); },
         letter: function (id) { return svg('<circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="4"/>' +
             '<text x="32" y="43" text-anchor="middle" font-size="30" font-weight="700" font-family="sans-serif">' + esc(ROSTER[id].name.charAt(0)) + "</text>"); },
         empty: function () { return svg('<circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5" opacity="0.6"/>' +
@@ -1711,6 +1888,7 @@
         if (o.kind === "tease") return "teasing " + (o.target ? nameOf(o.target) : "your target");
         if (o.kind === "heal") return healDef(o.key).name + (o.target ? " on " + (isPC(o.target) ? "you" : nameOf(o.target)) : "");
         if (o.kind === "hunt") return huntDef(o.key).name + (o.target ? " on " + nameOf(o.target) : "");
+        if (o.kind === "assn") return assnDef(o.key).name + (o.target ? " on " + nameOf(o.target) : "");
         if (o.kind === "special") return o.name + (o.target ? " on " + nameOf(o.target) : "");
         return "?";
     }
@@ -1802,6 +1980,17 @@
                 else withFoe({ kind: "hunt", key: h.key });
             }, h.name, h.desc + "\n\nCosts " + h.energy + " energy.");
         });
+        assnKit(id, P(function () { return c.level; }, 1)).forEach(function (h) {
+            if (slot > 12 || h.passive) return;
+            if (!canAssn(c, h.key)) {
+                var why = c.__tnAloft ? "She’s in the air and will dive on her next turn." : (h.ranged && !hasRanged(c)) ? "Needs a gun in her Ranged slot." : (h.key === "subdue" && usedOnce(c, "subdue")) ? "Already used this fight." : "Not ready (" + h.energy + " energy).";
+                window.addDisabledButton(slot++, h.name, h.name, h.desc + "\n\n" + why); return;
+            }
+            window.addButton(slot++, h.name, function () {
+                if (h.key === "sweep" || h.key === "magdump" || h.key === "flight") give(c, { kind: "assn", key: h.key });
+                else withFoe({ kind: "assn", key: h.key });
+            }, h.name, h.desc + "\n\nCosts " + h.energy + " energy.");
+        });
         specialsFor(c).forEach(function (at) {
             if (slot > 12) return;
             window.addButton(slot++, at.ButtonName, function () {
@@ -1883,6 +2072,13 @@
             var next = HUNT.filter(function (h) { return h.lvl > level(id); })[0];
             if (next) txt += " Next at level " + next.lvl + ": " + next.name + ".";
             txt += " Her moves need a bow; she brings a primitive bow if you don’t give her one.";
+        }
+        var ak = assnKit(id, level(id));
+        if (ak.length) {
+            txt += "\n\n<b>Assassin track:</b> " + ak.map(function (h) { return h.name; }).join(", ") + ".";
+            var nx = ASSN.filter(function (h) { return h.lvl > level(id); })[0];
+            if (nx) txt += " Next at level " + nx.lvl + ": " + nx.name + ".";
+            txt += " Double Tap, Charge Shot and Mag Dump need a gun in her Ranged slot.";
         }
         var picked = r.perks.slice();
         txt += "\n\n<b>Perks you picked:</b> " + (picked.length ? picked.join(", ") : "none yet") + ".";
@@ -2308,7 +2504,8 @@
         GIANNA: { direct: function () { return window.giannaAppearance; } },
         KASE: { direct: function () { return window.kase && window.kase.kaseAppearance; } },
         RAMIS: { menu: "ramisCrewApproach" },
-        AZRA: { menu: "azraMenu" }
+        AZRA: { menu: "azraMenu" },
+        SOPHORA: { direct: function () { return window.tnSophora && window.tnSophora.appearance; } }
     };
     // Written for the crewmates the game and their mods give no Appearance scene.
     function ownLook(id) {

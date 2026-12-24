@@ -74,9 +74,11 @@ leave the ship, it only shows while someone is in your party. It shows who's wit
 | Ramis | Mercenary | Steele's level when she first comes along |
 | Azra | Smuggler | Steele's level when she first comes along |
 | Steph | Huntress + Mercenary | Steele's level when she first comes along |
+| Sophora | Assassin + Mercenary | Steele's level when she first comes along |
 
 The Overqueen needs Kitty's `OverqueenRecruit` mod and must be on your crew. Steph needs the
-`StephIrson` mod and must be on your crew.
+`StephIrson` mod and must be on your crew. Sophora needs the `TN_Sophora` mod and must be on your
+crew.
 
 ## Steph, the Huntress
 
@@ -105,6 +107,30 @@ brings a primitive bow and a knife.
 Aim from Bow Proficiency stays within the game's usual cap of 5 per level. What she says on
 adventures follows her show: no talk of mutations before her first episode's ending, then her
 ears, lips and eyes, chest and tail as each episode adds them.
+
+## Sophora, the Assassin
+
+Sophora gets the moves she uses on Steele, by level, with no picks; her level-up picks come from
+the Mercenary tree.
+
+| Level | Move | What it does |
+|---|---|---|
+| 1 | Tri-Dart | Three light hits, plus poison for 3 turns (not robots) |
+| 2 | Double Tap | Two pistol shots at one foe, 70% each |
+| 3 | Rend | 120% blade hit that leaves the foe bleeding for 3 turns |
+| 4 | Haymaker | 130% punch that knocks the foe down |
+| 5 | Cross Strike | Two crossing blade strikes, 90% each |
+| 6 | Leg Sweep | A light hit on every foe, tripping each one she connects with |
+| 7 | Charge Shot | 160% pistol round that stuns on a hit |
+| 8 | Head Cracker | 110% headbutt: stunned 1 turn, staggered 2 |
+| 9 | Grapnel Dart | 80% hit, then tripped and staggered for 2 turns |
+| 10 | Flurry | Four blade strikes, 55% each |
+| 11 | Take Flight | Out of reach for a turn, then a 175% dive |
+| 12 | Mag Dump | 60% shot at every foe, each one hit is staggered |
+| 13 | Garrote | Stunned 2 turns, losing 8% of max HP each turn (not robots) |
+| 14 | Battle Fervor | Passive: below half HP her Assassin moves hit 25% harder |
+| 15 | Subdue | Once a fight: finishes a foe under 35% HP, or a 200% blow |
+
 
 ## Tika in your Accessory slot
 
