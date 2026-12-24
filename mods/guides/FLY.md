@@ -1,4 +1,4 @@
-# Fly (Modv3.3)
+# Fly (Modv3.4)
 
 `TN_Fly_v3.0.mod` + `TN_Fly_v3.3.js` let Steele fly to any outdoor spot they've already found
 on the planet they're on, with wings or any hoverboard. Both files have to be in
@@ -59,8 +59,19 @@ it (Android) to see why:
 
 - You're indoors, in a cave, aboard your ship, in a scene or a fight, or on another screen.
 - You're on **Dhaal** (too much air traffic) or **Phaedra** (the Evermind's anti-air guns).
+- You're on **Uveto** and a storm is on (see below).
 - You don't have 5 energy left for wings.
 - You're stuck in a web, or too heavy to get off the ground (the hoverboard still works then).
+
+## Uveto
+
+- **Storms:** while the game's storm is on (your codex warns of a coming storm, and it lasts
+  a few hours) or during a sudden blizzard, you can't fly on Uveto. Fly works again once
+  the skies clear. Uveto Station isn't affected.
+- **The tundra:** the open Icy Tundra and Frozen Tundra squares around Irestead and in the
+  Glacial Rift count as outdoors, so you can take off from them and land on them. Caves,
+  camps and other dark grey squares out there with no stripes stay indoors. The striped grey
+  squares right next to town are outdoors, as before.
 
 ## Turning it off
 
