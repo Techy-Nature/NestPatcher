@@ -31,7 +31,9 @@
  *   the same page ends in her pussy, the paragraph is slipped in right after the entering line, so
  *   the game's own moans and squeaks that follow answer it. A short closing line goes at the end
  *   ("It'll take a while for her to recover from that suula venom."). If the page was cleared in
- *   between, one "looking back" paragraph goes at the end instead.
+ *   between, one "looking back" paragraph goes at the end instead. Once a partner has had her
+ *   paragraph, a later page of the same scene that cums in her again (Azra's "A few hours
+ *   later...") adds nothing until Steele enters someone again (Modv3.4).
  *
  * Toggles: Options -> Android Mods -> "Steele's Body in Sex Scenes" (off = nothing at all) and
  *   "Steele's Body: Game Scenes" (off = only our own mods' scenes).
@@ -325,7 +327,8 @@
     }
 
     var busy = false;
-    var lastHit = { who: null, at: 0 };
+    var lastHit = { who: null, at: 0, entry: -1 };
+    var entries = 0;   // goes up each time Steele enters someone (a new cockChange mark)
     function isPc(c) { return safe(function () { return c === pc || c.getClassName() === "PlayerCharacter"; }, false); }
     function partnerName(c) {
         var short = safe(function () { return String(c.short || ""); }, "");
@@ -351,6 +354,7 @@
         if (txt === null) return;
         if (markValid(mark, txt)) return;                     // keep the first entry on this page
         mark = { len: txt.length, tail: txt.slice(Math.max(0, txt.length - 60)), at: Date.now() };
+        entries++;
     }
     function markValid(m, txt) {
         if (!m || txt === null || txt.length < m.len) return false;
@@ -369,6 +373,10 @@
         var t = Date.now();
         if (t - lastOwn < 10000) return;                                    // one of our mods' scenes already did it
         if (lastHit.who === target && t - lastHit.at < 10000) return;        // the same scene calling it twice
+        // The same partner again with no new entry since our last paragraph: a later page of the
+        // same scene (Azra's "A few hours later..." calls loadInCunt again). Her paragraph was
+        // already on the page where you were inside her, so nothing more goes on this one.
+        if (lastHit.who === target && lastHit.entry === entries && t - lastHit.at < 60 * 60 * 1000) return;
         var ci = safe(function () { return pc.cockThatFits(target.vaginalCapacity(0)); }, 0);
         if (typeof ci !== "number" || ci < 0) ci = 0;
         var o = {
@@ -384,7 +392,7 @@
         var text = API.vag(o);
         if (!text) return;
         var end = m ? API.ending(o) : "";
-        lastHit = { who: target, at: t };
+        lastHit = { who: target, at: t, entry: entries };
         // After the scene function returns, so the ending lands at the end of the page.
         // Never mid-fight: combat text goes to a different panel.
         setTimeout(function () {
