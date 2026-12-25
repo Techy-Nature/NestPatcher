@@ -15,6 +15,8 @@
  *     the tentacles on the cock and at its base pump suula aphrodisiac venom into her, and
  *     her pleasure doubles.
  *   - Tentacle-lined cock with no suula in Steele: the tentacles still wriggle, no doubling.
+ *   - Inorganic partner (robots, companion droids like Gianna and Olympia, gray goo, a synthetic
+ *     pussy): no nerves for venom to reach, so no venom, no sting, no doubling (Modv3.4).
  *   - Biped, taur and naga versions. Steele is always "you", so no pronouns are needed.
  *
  * Other mods call: window.tnSteeleSex.vag({ who, npc, clits, cock, mode, venom })
@@ -106,6 +108,20 @@
         });
         if (cockOk(ci) && cockType(ci) === siren) parts.push("cock");
         return parts;
+    }
+    /* Inorganic partners (robots, the companion droids Gianna and Olympia, gray goo, a synthetic
+       pussy): no nerves in her for venom to reach, so the stings do nothing to her at all.
+       The game's own isRobot() covers automaton, conglomerate, junker, machine, robot and AI;
+       companion droids and gray goo aren't in it, so they're checked by race here. Cyborgs are
+       flesh with implants and still feel it. A mod can pass o.inorganic (true or false) to decide. */
+    function inorganic(o) {
+        if (o && typeof o.inorganic === "boolean") return o.inorganic;
+        var c = o && o.npc;
+        if (!c) return false;
+        if (safe(function () { return c.isRobot(); }, false)) return true;
+        var race = safe(function () { return String(c.originalRace || ""); }, "");
+        if (/droid|android|gynoid|gray goo|nanite|synthetic/i.test(race)) return true;
+        return safe(function () { return c.vaginas[0].type === G("TYPE_SYNTHETIC", 51); }, false);
     }
     function clitCount(o) {
         if (typeof o.clits === "number" && o.clits >= 0) return Math.floor(o.clits);
@@ -204,6 +220,19 @@
         return t;
     }
 
+    // Tentacles on an inorganic partner: they still wriggle, but the venom has nothing to work on.
+    function inorganicText(o, ci, b, tc, hadLead) {
+        var who = o.who || "she";
+        var where = tentacleWhere(tc, ci);
+        if (o.mode === "still") return "Every so often " + where + " ripple against her. Their stings do nothing to her synthetic body; all " + who + " gets is the wriggle.";
+        var opener = hadLead ? "" : lead(b, o.mode, who);
+        return opener + "Meanwhile, " + where + " squirm against her walls with every stroke. Their stingers find nothing to sting: there are no nerves in her synthetic body for venom to reach, so it does nothing to her, and all " + who + " feels is the wriggle.";
+    }
+    function afterInorganic(o, ci, tc) {
+        var who = o.who || "she";
+        return "The whole way through, " + tentacleWhere(tc, ci) + " squirmed against her walls. Their stingers found nothing to sting, since there are no nerves in her synthetic body for venom to reach, so all " + who + " felt was the wriggle.";
+    }
+
     function tentacleOnlyText(o, ci, b, tc, hadLead) {
         var who = o.who || "she";
         var opener = hadLead || o.mode === "still" ? "" : lead(b, o.mode, who);
@@ -256,7 +285,8 @@
             if (o.mode === "after") {
                 if (hasPre) out.push(afterPre(o, ci, b));
                 var tca = tentacles(ci);
-                if (tca && o.venom !== false) {
+                if (tca && o.venom !== false && inorganic(o)) out.push(afterInorganic(o, ci, tca));
+                else if (tca && o.venom !== false) {
                     var pa = suulaParts(ci);
                     if (pa.length) out.push(afterVenom(o, ci, tca, pa, hasPre));
                     else { o.tc = tca; out.push(afterTentacle(o, ci)); }
@@ -265,7 +295,8 @@
             }
             if (hasPre) out.push(prehensileText(o, ci, b));
             var tc = tentacles(ci);
-            if (tc && o.venom !== false) {
+            if (tc && o.venom !== false && inorganic(o)) out.push(inorganicText(o, ci, b, tc, hasPre));
+            else if (tc && o.venom !== false) {
                 var parts = suulaParts(ci);
                 if (parts.length) out.push(venomText(o, ci, b, tc, parts, hasPre));
                 else if (o.venom !== "short") out.push(tentacleOnlyText(o, ci, b, tc, hasPre));
@@ -286,7 +317,7 @@
             var ci = typeof o.cock === "number" && o.cock >= 0 ? o.cock : 0;
             if (!cockOk(ci)) return "";
             var who = o.who || "she", n = clitCount(o);
-            var tc = tentacles(ci), venom = !!(tc && suulaParts(ci).length), out = [];
+            var tc = tentacles(ci), venom = !!(tc && suulaParts(ci).length) && !inorganic(o), out = [];
             if (venom) out.push(pick([
                 "It’ll take a while for " + who + " to recover from that suula venom.",
                 cap(who) + " is going to be feeling that suula venom for a good while yet."
