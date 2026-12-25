@@ -15,6 +15,8 @@
  *     the tentacles on the cock and at its base pump suula aphrodisiac venom into her, and
  *     her pleasure doubles.
  *   - Tentacle-lined cock with no suula in Steele: the tentacles still wriggle, no doubling.
+ *   - Inorganic partner (robots, companion droids like Gianna and Olympia, gray goo, a synthetic
+ *     pussy): no nerves for venom to reach, so no venom, no sting, no doubling (Modv3.4).
  *   - Biped, taur and naga versions. Steele is always "you", so no pronouns are needed.
  *
  * Other mods call: window.tnSteeleSex.vag({ who, npc, clits, cock, mode, venom })
@@ -31,7 +33,9 @@
  *   the same page ends in her pussy, the paragraph is slipped in right after the entering line, so
  *   the game's own moans and squeaks that follow answer it. A short closing line goes at the end
  *   ("It'll take a while for her to recover from that suula venom."). If the page was cleared in
- *   between, one "looking back" paragraph goes at the end instead.
+ *   between, one "looking back" paragraph goes at the end instead. Once a partner has had her
+ *   paragraph, a later page of the same scene that cums in her again (Azra's "A few hours
+ *   later...") adds nothing until Steele enters someone again (Modv3.4).
  *
  * Toggles: Options -> Android Mods -> "Steele's Body in Sex Scenes" (off = nothing at all) and
  *   "Steele's Body: Game Scenes" (off = only our own mods' scenes).
@@ -104,6 +108,20 @@
         });
         if (cockOk(ci) && cockType(ci) === siren) parts.push("cock");
         return parts;
+    }
+    /* Inorganic partners (robots, the companion droids Gianna and Olympia, gray goo, a synthetic
+       pussy): no nerves in her for venom to reach, so the stings do nothing to her at all.
+       The game's own isRobot() covers automaton, conglomerate, junker, machine, robot and AI;
+       companion droids and gray goo aren't in it, so they're checked by race here. Cyborgs are
+       flesh with implants and still feel it. A mod can pass o.inorganic (true or false) to decide. */
+    function inorganic(o) {
+        if (o && typeof o.inorganic === "boolean") return o.inorganic;
+        var c = o && o.npc;
+        if (!c) return false;
+        if (safe(function () { return c.isRobot(); }, false)) return true;
+        var race = safe(function () { return String(c.originalRace || ""); }, "");
+        if (/droid|android|gynoid|gray goo|nanite|synthetic/i.test(race)) return true;
+        return safe(function () { return c.vaginas[0].type === G("TYPE_SYNTHETIC", 51); }, false);
     }
     function clitCount(o) {
         if (typeof o.clits === "number" && o.clits >= 0) return Math.floor(o.clits);
@@ -202,6 +220,19 @@
         return t;
     }
 
+    // Tentacles on an inorganic partner: they still wriggle, but the venom has nothing to work on.
+    function inorganicText(o, ci, b, tc, hadLead) {
+        var who = o.who || "she";
+        var where = tentacleWhere(tc, ci);
+        if (o.mode === "still") return "Every so often " + where + " ripple against her. Their stings do nothing to her synthetic body; all " + who + " gets is the wriggle.";
+        var opener = hadLead ? "" : lead(b, o.mode, who);
+        return opener + "Meanwhile, " + where + " squirm against her walls with every stroke. Their stingers find nothing to sting: there are no nerves in her synthetic body for venom to reach, so it does nothing to her, and all " + who + " feels is the wriggle.";
+    }
+    function afterInorganic(o, ci, tc) {
+        var who = o.who || "she";
+        return "The whole way through, " + tentacleWhere(tc, ci) + " squirmed against her walls. Their stingers found nothing to sting, since there are no nerves in her synthetic body for venom to reach, so all " + who + " felt was the wriggle.";
+    }
+
     function tentacleOnlyText(o, ci, b, tc, hadLead) {
         var who = o.who || "she";
         var opener = hadLead || o.mode === "still" ? "" : lead(b, o.mode, who);
@@ -254,7 +285,8 @@
             if (o.mode === "after") {
                 if (hasPre) out.push(afterPre(o, ci, b));
                 var tca = tentacles(ci);
-                if (tca && o.venom !== false) {
+                if (tca && o.venom !== false && inorganic(o)) out.push(afterInorganic(o, ci, tca));
+                else if (tca && o.venom !== false) {
                     var pa = suulaParts(ci);
                     if (pa.length) out.push(afterVenom(o, ci, tca, pa, hasPre));
                     else { o.tc = tca; out.push(afterTentacle(o, ci)); }
@@ -263,7 +295,8 @@
             }
             if (hasPre) out.push(prehensileText(o, ci, b));
             var tc = tentacles(ci);
-            if (tc && o.venom !== false) {
+            if (tc && o.venom !== false && inorganic(o)) out.push(inorganicText(o, ci, b, tc, hasPre));
+            else if (tc && o.venom !== false) {
                 var parts = suulaParts(ci);
                 if (parts.length) out.push(venomText(o, ci, b, tc, parts, hasPre));
                 else if (o.venom !== "short") out.push(tentacleOnlyText(o, ci, b, tc, hasPre));
@@ -284,7 +317,7 @@
             var ci = typeof o.cock === "number" && o.cock >= 0 ? o.cock : 0;
             if (!cockOk(ci)) return "";
             var who = o.who || "she", n = clitCount(o);
-            var tc = tentacles(ci), venom = !!(tc && suulaParts(ci).length), out = [];
+            var tc = tentacles(ci), venom = !!(tc && suulaParts(ci).length) && !inorganic(o), out = [];
             if (venom) out.push(pick([
                 "It’ll take a while for " + who + " to recover from that suula venom.",
                 cap(who) + " is going to be feeling that suula venom for a good while yet."
@@ -325,7 +358,8 @@
     }
 
     var busy = false;
-    var lastHit = { who: null, at: 0 };
+    var lastHit = { who: null, at: 0, entry: -1 };
+    var entries = 0;   // goes up each time Steele enters someone (a new cockChange mark)
     function isPc(c) { return safe(function () { return c === pc || c.getClassName() === "PlayerCharacter"; }, false); }
     function partnerName(c) {
         var short = safe(function () { return String(c.short || ""); }, "");
@@ -351,6 +385,7 @@
         if (txt === null) return;
         if (markValid(mark, txt)) return;                     // keep the first entry on this page
         mark = { len: txt.length, tail: txt.slice(Math.max(0, txt.length - 60)), at: Date.now() };
+        entries++;
     }
     function markValid(m, txt) {
         if (!m || txt === null || txt.length < m.len) return false;
@@ -369,6 +404,10 @@
         var t = Date.now();
         if (t - lastOwn < 10000) return;                                    // one of our mods' scenes already did it
         if (lastHit.who === target && t - lastHit.at < 10000) return;        // the same scene calling it twice
+        // The same partner again with no new entry since our last paragraph: a later page of the
+        // same scene (Azra's "A few hours later..." calls loadInCunt again). Her paragraph was
+        // already on the page where you were inside her, so nothing more goes on this one.
+        if (lastHit.who === target && lastHit.entry === entries && t - lastHit.at < 60 * 60 * 1000) return;
         var ci = safe(function () { return pc.cockThatFits(target.vaginalCapacity(0)); }, 0);
         if (typeof ci !== "number" || ci < 0) ci = 0;
         var o = {
@@ -384,7 +423,7 @@
         var text = API.vag(o);
         if (!text) return;
         var end = m ? API.ending(o) : "";
-        lastHit = { who: target, at: t };
+        lastHit = { who: target, at: t, entry: entries };
         // After the scene function returns, so the ending lands at the end of the page.
         // Never mid-fight: combat text goes to a different panel.
         setTimeout(function () {
