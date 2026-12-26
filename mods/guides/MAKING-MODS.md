@@ -6,6 +6,8 @@ loader is by **Noah (jfmherokiller)**, NestPatcher PR 135. Players' steps are in
 
 The loader and NestPatcher use the same engine, so a mod that works in one works in the other.
 
+Writing a scene's text? [`SHORTHAND.md`](SHORTHAND.md) is a short way to write it with all the variations (body, genitals, personality, class, pronouns, Hand So's voices) and the game code each tag becomes.
+
 ## 1. Pick the kind of file
 
 | File | What it does |
