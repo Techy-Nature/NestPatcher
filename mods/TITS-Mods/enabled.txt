@@ -191,3 +191,5 @@ TN_Sophora_v3.4.mod
 TN_Sophora_v3.4.js
 TN_KrissyCanadia_v3.4.js
 TN_Reindeer_v3.4.js
+TN_GastigothSires_v3.4.mod
+TN_GastigothSires_v3.4.js
