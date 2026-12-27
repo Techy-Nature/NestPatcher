@@ -76,12 +76,13 @@ check("game-start list has Show unticked and the search box", html.includes('id=
     const src = fs.readFileSync(path.join(__dirname, "..", "mods", "TITS-Mods", "CORE", "TN_ModSettingsSearch_v3.4.js"), "utf8");
     const menus = [];
     const timers = [];
+    const cleared = [];
     const win = {
         tnEvents: { version: "3.4" }, tnMenuKit: { version: "3.4" }, tnItems: { version: "3.4" },
         tnBodyTF: { version: "3.4" }, tnMind: { version: "3.4" },
         registerModMenu: (spec) => menus.push(spec),
-        setInterval: (fn) => { timers.push(fn); return timers.length; },
-        setTimeout: () => 0, clearInterval: () => {}, clearTimeout: () => {},
+        setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+        setTimeout: () => 0, clearInterval: (id) => { cleared.push(id); }, clearTimeout: () => {},
         console: { info() {}, log() {}, warn() {} },
         MutationObserver: function () { this.observe = () => {}; }
     };
@@ -94,9 +95,11 @@ check("game-start list has Show unticked and the search box", html.includes('id=
         ["Core: TN Events", "Core: TN MenuKit", "Core: TN Items", "Core: TN BodyTF", "Core: TN Mind", "Core: Mod Settings Search"].every((n) => names.includes(n)), names.join(","));
     check("Core pages have a page and say they're Core", menus.every((m) => typeof m.getHtml === "function" && /Core library/.test(m.description) && /always on/.test(m.getHtml())));
     check("Core pages show the version that loaded", menus.some((m) => /version 3\.4/.test(m.getHtml())));
-    for (const t of timers) t();
+    let runs = 0;
+    while (runs < 20 && !cleared.includes(1)) { timers[0].fn(); runs++; }
     check("Core pages are added once", menus.length === 6, String(menus.length));
-    check("Mod Settings Search keeps looking for the panel", timers.length > 0);
+    check("Mod Settings Search looks for the panel 10 times, 5 seconds apart, then stops",
+        timers.length === 1 && timers[0].ms === 5000 && runs === 10 && cleared.includes(1), "runs " + runs + ", ms " + (timers[0] && timers[0].ms));
 }
 
 console.log(failed ? `${failed} FAILED, ${passed} passed` : `OK: ${passed} passed, 0 failed`);

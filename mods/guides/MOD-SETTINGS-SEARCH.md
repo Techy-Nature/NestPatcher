@@ -56,4 +56,5 @@ means the search file isn't in the build: copy the `CORE` folder into `nestmods`
 
 Nothing to do: any mod registered with `registerModMenu({ id, name, description, getHtml, ... })` is
 searched automatically. `window.tnModSettingsSearch.refresh()` sets the box up again if a mod builds
-its own list panel later; the search also checks for the panel once a second on its own.
+its own list panel later; the search also looks for the panel 10 times, 5 seconds apart, after it
+loads, then stops.

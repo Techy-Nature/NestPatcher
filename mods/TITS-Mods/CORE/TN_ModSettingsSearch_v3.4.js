@@ -17,9 +17,9 @@
    Needs TN_Desktop_Menu (desktop) or AndroidModMenu (Android). It changes no game file
    and no setting, so it can be added or removed at any time. Colors are the game's own
    (Options > Color Scheme, Custom Theme included).
-   Modv3.4 (3.4.1): Core mod pages; it also keeps looking for the panel once a second, so the
-   search box still shows if the page is rebuilt after this file loads, and the TN DEBUG log
-   says when it loaded and when the box goes in. */
+   Modv3.4 (3.4.1): Core mod pages; it also looks for the panel 10 more times, 5 seconds apart
+   (then stops), so the search box still shows if the page is rebuilt after this file loads, and
+   the TN DEBUG log says when it loaded and when the box goes in. */
 (function () {
     "use strict";
     if (window.tnModSettingsSearch) return; // the file was listed twice
@@ -436,17 +436,19 @@
         log("loaded (version " + VERSION + ")");
         registerCorePages();
         check();
-        // Once a second: Core pages for libraries that load late, and the panel again in case
-        // the page body was replaced after this file loaded (the observer above would miss it).
+        // Ten more looks, 5 seconds apart, then it stops: Core pages for libraries or menus that
+        // load late, and the panel again in case the page body was replaced after this file
+        // loaded (the observer above would miss it). After that the observer alone keeps watch.
         var ticks = 0;
-        setInterval(function () {
+        var timer = setInterval(function () {
             ticks++;
             try {
                 watchBody();
-                if (ticks <= 120) registerCorePages();
+                registerCorePages();
                 check();
             } catch (err) {}
-        }, 1000);
+            if (ticks >= 10) clearInterval(timer);
+        }, 5000);
     }
 
     var VERSION = "3.4.1";
