@@ -14,7 +14,8 @@
      That holds for Sam's pups after she's freed too, since they were bred (and paid for) here.
    - Any other baby on the way that Dr. Lessau could edit: yours (Kaska's, Dr. Badger's and Zaalt's
      from Gastigoth Sires included), a lover's, Briget's, and Nursery IVF babies. 15,000 credits,
-     Lessau's price. Breedwell's rahn eggs can't be changed (the surrogacy contract).
+     Lessau's price, except babies an inmate sired in Steele (Kaska, Dr. Badger, Zaalt, R.K. Lah):
+     10,000 (Nest's discount). Breedwell's rahn eggs can't be changed (the surrogacy contract).
    The edit reaches the babies' nursery records when they're born. Kramer's edit replaces the
    Natural / Safe Edits / Custom Job choice in the pregnancy email (it counts as the Custom Job,
    so the delivery email calls them "genetically superior").
@@ -47,6 +48,12 @@
     function money(n) { return n.toLocaleString() + " credits"; }
     function G() { return window.tnNurseryIVF && window.tnNurseryIVF.gene ? window.tnNurseryIVF.gene : null; }
     function cost() { var g = G(); return g && g.cost ? g.cost : 15000; }
+    // Nest's discount: babies sired by a Gastigoth inmate cost 10,000 instead of 15,000. Kaska and
+    // Dr. Badger (Gastigoth Sires' own types), Zaalt and R.K. Lah (the game's, only bred in their cells).
+    var SIRE_COST = 10000;
+    var SIRE_TYPES = { TnKaskaPregnancy: "Kaska", TnBadgerPregnancy: "Dr. Badger", ZaaltPregnancy: "Zaalt", LahPregnancy: "R.K. Lah" };
+    function isSire(e) { return !!(e && e.type && SIRE_TYPES.hasOwnProperty(e.type)); }
+    function gCost(e) { return isSire(e) ? SIRE_COST : cost(); }
     function pers(kind, mis, hard) { return P(function () { return pc.isNice(); }, true) ? kind : P(function () { return pc.isMischievous(); }, false) ? mis : hard; }
     function lobby() { P(mainGameMenu); }
 
@@ -86,7 +93,7 @@
                 "A guard waves you through a side door off the visitors’ lobby, marked <b>MATERNITY & GENETICS</b> in three languages. The corridor beyond is warmer than the rest of the station, and quieter: no shouting from the cell blocks, just the soft chime of monitors and the hum of a dozen incubators behind a wall of frosted glass.",
                 "The ward’s director meets you at a desk stacked with sequencing slates. Dr. Arno Kramer is tall and spare, in a white coat with the Faangnis Corrections crest at the collar, with neat gray-streaked hair and a pair of old-fashioned spectacles perched on the end of a narrow nose. Kramer offers you a dry, firm handshake.",
                 q("Captain Steele. I’ve written to you, I believe, or to people very like you.") + " A thin smile. " + q("Every child born on this station passes through my ward. Most of the Federation sends its worst here, and we send back something better. That is the whole point of the place, whatever the warden tells her guests."),
-                q("If you have a child on the way, here or anywhere else, I can edit them in utero: sex, whether they take after you, eyes, hair and skin. Anything more is too late to touch safely once they’re growing. For the inmates you’ve bred, the station’s fee already covers it. For anyone else, my rate is ") + money(cost()) + q(".")
+                q("If you have a child on the way, here or anywhere else, I can edit them in utero: sex, whether they take after you, eyes, hair and skin. Anything more is too late to touch safely once they’re growing. For the inmates you’ve bred, the station’s fee already covers it. If one of them bred you, it’s ") + money(SIRE_COST) + q(". For anyone else, my rate is ") + money(cost()) + q(".")
             )));
         } else {
             output(parse(para(
@@ -149,7 +156,7 @@
                 if (!e.baby) out.push({ l: l, fn: null, tip: "There’s no baby there to edit." });
                 else if (e.rahn) out.push({ l: l, fn: rahnRefuse, tip: "Rahn eggs from Breedwell. The surrogacy contract forbids any change to them." });
                 else if (e.done) out.push({ l: l, fn: null, tip: "Already edited: " + g.text(e.done.t) });
-                else out.push({ l: l, fn: function () { pickGame(e); }, tip: whose + " " + money(cost()) + "." });
+                else out.push({ l: l, fn: function () { pickGame(e); }, tip: whose + " " + money(gCost(e)) + (isSire(e) ? ", the inmate rate for " + SIRE_TYPES[e.type] + "’s." : ".") });
             });
         });
         P(function () {
@@ -198,7 +205,7 @@
         }, raceOpts: [["Nature", "natural"], ["Yours", "pc"]], closing: CLOSING });
     }
     function pickGame(e) {
-        edit = { kind: "game", g: e, t: { sex: "natural", race: "natural" }, cost: cost() };
+        edit = { kind: "game", g: e, t: { sex: "natural", race: "natural" }, cost: gCost(e) };
         tailor({ t: edit.t, mom: e.key, dad: e.key === "PC" ? null : "PC", header: header, done: review, intro: null,
             raceOpts: [["Nature", "natural"], ["Yours", "pc"]], closing: CLOSING });
     }
@@ -281,7 +288,7 @@
             id: MOD_ID,
             name: NAME,
             author: "Claude for Neston",
-            description: "Dr. Arno Kramer’s maternity ward at the Penal Station Gastigoth (Genetics in the Visitors Lobby): gene edit babies on the way. Free for the babies Tam-Tam, Khorgan or Sam carry from the station’s breeding program; 15,000 credits for anyone else’s. Needs Nursery IVF.",
+            description: "Dr. Arno Kramer’s maternity ward at the Penal Station Gastigoth (Genetics in the Visitors Lobby): gene edit babies on the way. Free for the babies Tam-Tam, Khorgan or Sam carry from the station’s breeding program; 10,000 credits for babies an inmate sired in you (Kaska, Dr. Badger, Zaalt, R.K. Lah); 15,000 credits for anyone else’s. Needs Nursery IVF.",
             supportsToggle: true,
             defaultEnabled: true
         });

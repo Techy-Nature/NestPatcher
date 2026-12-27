@@ -14,7 +14,8 @@ It shows once you've met Warden Kasmiran.
 | Babies on the way | Cost |
 | --- | --- |
 | Tam-Tam's, Khorgan's or Sam's (the station's own breeding program, Sam's even after she's freed) | Free: the 15,000-credit breeding fee covers it |
-| Steele's own, including Kaska's, Dr. Badger's and Zaalt's from Gastigoth Sires | 15,000 credits |
+| Steele's own by an inmate: Kaska's, Dr. Badger's and Zaalt's (Gastigoth Sires) or R.K. Lah's | 10,000 credits |
+| Steele's own by anyone else | 15,000 credits |
 | A lover's or Briget's, and Nursery IVF babies | 15,000 credits |
 | Rahn eggs from Breedwell | Can't be changed (the surrogacy contract) |
 
