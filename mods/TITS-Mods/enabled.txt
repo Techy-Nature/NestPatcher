@@ -197,3 +197,5 @@ TN_BimboRay_v3.4.mod
 TN_BimboRay_v3.4.js
 TN_GastigothGenetics_v3.4.mod
 TN_GastigothGenetics_v3.4.js
+TN_ZilHunt_v3.4.mod
+TN_ZilHunt_v3.4.js
