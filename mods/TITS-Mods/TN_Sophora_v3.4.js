@@ -310,7 +310,10 @@
     function hqMenu() {
         scene("Jumper HQ", "");
         out("The Jumpers’ headquarters sits behind the flagged door north of Command Access: a converted barracks with bunks along one wall, a wall of stolen screens on the other, and a raised booth at the back where the leadership drinks and argues. Orange-suited bunnies lounge on every flat surface.");
-        if (healed() && paranoid()) para(pick([
+        // Zheng Shi Rematch (TN_ZhengRematch) changes who sits in the booth once L.D.C. leaves.
+        var zrLine = window.tnZhengRematch && typeof window.tnZhengRematch.hqLine === "function" ? window.tnZhengRematch.hqLine() : "";
+        if (zrLine) para(zrLine);
+        else if (healed() && paranoid()) para(pick([
             "Vanika is in the booth with her back to the wall, as she always is now, lightning gun across her lap. Her eyes go to the door each time it opens and stay there a beat too long. Two Jumpers stand watch outside the booth; that never used to happen.",
             "The Shock Hopper is pacing. She stops when she sees you, laughs a little too loud, and sits back down with the booth between her and the door. There’s a new lock on the armory and a new rule that nobody goes in alone.",
             "Vanika’s booth has grown a second exit, cut crudely through the back wall. She notices you looking at it and glares, daring you to say something."]));
@@ -319,11 +322,12 @@
         if (F().TN_SOPH_CREW === 2) para("Sophora sits on an upturned crate by the bunks, sharpening her cryo-foil. Every Jumper in the room gives her a wide berth.");
         window.clearMenu();
         var b = 0;
-        window.addButton(b++, "Vanika", vanikaTalk, "Vanika", "Talk to the Shock Hopper.");
+        if (!F().TN_ZR_VANIKA_GONE) window.addButton(b++, "Vanika", vanikaTalk, "Vanika", "Talk to the Shock Hopper.");
         if (step() === 3 && !healed()) window.addButton(b++, "Call Her Out", callOut, "Call Her Out", "Sophora haunts these halls. Call her out in front of the Jumpers and use the voice restorer on her.");
         else if (step() === 2) window.addDisabledButton(b++, "Call Her Out", "Call Her Out", "Your voice restorer isn’t ready yet. " + docName() + " is still building it.");
         if (healed() && !recruited() && (F().TN_SOPH_INVITE || step() >= 5)) window.addButton(b++, "Sophora", meetAlone, "Sophora", "She asked to meet you here.");
         if (F().TN_SOPH_CREW === 2) window.addButton(b++, "Sophora", crewInHq, "Sophora", "Talk to Sophora.");
+        if (window.tnZhengRematch && typeof window.tnZhengRematch.hqButtons === "function") b = window.tnZhengRematch.hqButtons(b);
         window.addButton(14, "Leave", window.mainGameMenu);
     }
     function vanikaTalk() {
@@ -995,6 +999,7 @@
         P(hookDoctors);
         P(fixEmail);
         P(hookDisabled);
+        P(hookRecheck);
     }
     var tries = 0;
     var t = setInterval(function () {
@@ -1002,7 +1007,28 @@
         installAll();
         if ((evHooked && hqRoom() && soph()) || tries > 600) clearInterval(t);
     }, 500);
-    setInterval(installAll, 5000);
+    // Slow re-check: 10 tries, 5 seconds apart, then it stops (Nest: no endless loops).
+    // After that, it re-checks only when the game draws a menu, at most once every 5 seconds.
+    var slowTries = 0;
+    var slow = setInterval(function () {
+        installAll();
+        if (++slowTries >= 10) clearInterval(slow);
+    }, 5000);
+    var lastCheck = 0;
+    function recheckOnButton() {
+        var t2 = Date.now();
+        if (t2 - lastCheck < 5000) return null;
+        lastCheck = t2;
+        P(installAll);
+        return null;
+    }
+    var recheckHooked = false;
+    function hookRecheck() {
+        if (recheckHooked || !window.tnEvents || typeof window.tnEvents.on !== "function") return recheckHooked;
+        window.tnEvents.on("button", recheckOnButton, { priority: 10, owner: MOD_ID + "_recheck" });
+        recheckHooked = true;
+        return true;
+    }
 
     window.tnSophora = {
         version: "1.0",
