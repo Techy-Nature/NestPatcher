@@ -67,7 +67,7 @@
         { mod: "Mod Settings Search", text: "The Core mods now show up when you search. They have no settings, so they had no card in TN Mod Settings or Android Mods, and the search only looks through cards, so it never found them. Each Core mod that loaded now gets a card named **Core: TN Events**, **Core: TN MenuKit**, **Core: TN Items**, **Core: TN BodyTF**, **Core: TN Mind** or **Core: Mod Settings Search**, with a short page: what it does, that it is always on and loaded first, and the version that loaded. Search **core** to list all six. The search box also shows up more reliably: after it loads it looks for the mod list 10 more times, 5 seconds apart, then stops, so it still gets its box when the game rebuilds the page after the search file loads, and with Debug Mode on the TN DEBUG log says **[Mod Search] loaded** at start and **search ready** when the box goes in (no \"loaded\" line means the `CORE` folder didn't make it into the build). File: `TN_ModSettingsSearch_v3.4.js` (same name): copy it into `nestmods/CORE` and repatch." },
         { mod: "TiTS 0.9.171", text: "The pack now works on TiTS 0.9.171 as well as 0.9.169 and 0.9.170. Saves work as before: 0.9.171 keeps the same save format, and saving to a slot, autosaving and loading were checked with a real save, with and without the mods. Game Fixes, Save Fixer and the Core mods needed no changes. One mod needed a change (Syri's Pussy); everything else applies as it is." },
         { mod: "Syri's Pussy", text: "Her pussy scenes are back at the end of her Sex menu on your ship on TiTS 0.9.171, which changed that menu (her Bubble Buddy button now checks your toy drawer too), so the old patch no longer found its place. Same file name: copy `TN_SyriPussy_v3.2.mod` over." },
-        { mod: "Changelog", text: "Shows Modv3.5 as installed. Now `TN_Changelog_v3.5.js`; delete `TN_Changelog_v3.4.js`. The new mods from Sophora's Voice on are `_v3.5` too: in `nestmods`, delete `TN_Sophora_v3.4.mod`, `TN_Sophora_v3.4.js`, `TN_ZhengRematch_v3.4.mod`, `TN_ZhengRematch_v3.4.js`, `TN_KrissyCanadia_v3.4.js`, `TN_Reindeer_v3.4.js`, `TN_GastigothSires_v3.4.mod`, `TN_GastigothSires_v3.4.js`, `TN_BimboRay_v3.4.mod`, `TN_BimboRay_v3.4.js`, `TN_GastigothGenetics_v3.4.mod`, `TN_GastigothGenetics_v3.4.js`, `TN_SidewinderCloak_v3.4.mod`, `TN_SidewinderCloak_v3.4.js`, `TN_ZilHunt_v3.4.mod` and `TN_ZilHunt_v3.4.js`, then copy their `_v3.5` files and `enabled.txt`. Older mods and the Core files keep their names." }
+        { mod: "Changelog", text: "Shows Modv3.5 as installed. Now `TN_Changelog_v3.5.js`; delete `TN_Changelog_v3.4.js`. The new mods from Sophora's Voice on are `_v3.5` too: in `nestmods`, delete `TN_Sophora_v3.4.mod`, `TN_Sophora_v3.4.js`, `TN_ZhengRematch_v3.4.mod`, `TN_ZhengRematch_v3.4.js`, `TN_KrissyCanadia_v3.4.js`, `TN_Reindeer_v3.4.js`, `TN_GastigothSires_v3.4.mod`, `TN_GastigothSires_v3.4.js`, `TN_BimboRay_v3.4.mod`, `TN_BimboRay_v3.4.js`, `TN_GastigothGenetics_v3.4.mod`, `TN_GastigothGenetics_v3.4.js`, `TN_SidewinderCloak_v3.4.mod`, `TN_SidewinderCloak_v3.4.js`, `TN_ZilHunt_v3.4.mod` and `TN_ZilHunt_v3.4.js`, then copy their `_v3.5` files and `enabled.txt`. Older mods and the Core files keep their names. Shows whichever list is newer, the online one or the one built into the file, so an old saved online copy no longer hides the newest notes." }
       ]
     },
     {
@@ -501,11 +501,27 @@
   }
   function label(v) { return "Modv" + v; }
 
+  // The online list (downloaded or cached) is used only when it is at least as
+  // new as the list built into this file, so an old cached copy never hides a
+  // newer installed build's notes.
+  function remoteNewest() {
+    if (!remote || !Array.isArray(remote.versions) || !remote.versions.length) return "";
+    var a = remote.latest || "", b = (remote.versions[0] && remote.versions[0].version) || "";
+    return compareVersions(a, b) >= 0 ? a : b;
+  }
+  function bundledNewest() {
+    var b = (CHANGELOG[0] && CHANGELOG[0].version) || "";
+    return compareVersions(b, MOD_VERSION) >= 0 ? b : MOD_VERSION;
+  }
+  function useRemote() {
+    var r = remoteNewest();
+    return !!r && compareVersions(r, bundledNewest()) >= 0;
+  }
   function versions() {
-    return remote && Array.isArray(remote.versions) && remote.versions.length ? remote.versions : CHANGELOG;
+    return useRemote() ? remote.versions : CHANGELOG;
   }
   function latestVersion() {
-    var v = remote && remote.latest ? remote.latest : (versions()[0] && versions()[0].version);
+    var v = useRemote() ? remoteNewest() : bundledNewest();
     return v || MOD_VERSION;
   }
   function updateAvailable() {
@@ -622,7 +638,7 @@
   function loadCachedRemote() {
     try {
       var cached = JSON.parse(load(CACHE_KEY) || "null");
-      if (validRemote(cached)) { remote = cached; debug("using cached online changelog"); }
+      if (validRemote(cached)) { remote = cached; debug("using cached online changelog" + (useRemote() ? "" : " (older than this build, showing bundled notes)")); }
     } catch (e) {}
   }
   function fetchRemote() {
