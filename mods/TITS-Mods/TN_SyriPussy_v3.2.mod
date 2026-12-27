@@ -19,7 +19,7 @@ Author: TN
 # Sex (her sex menus on your ship, at Burt's and at the Freezer), from the day after it's fitted:
 #   Eat Her Out (anyone), Her First Time (takes her virginity; needs a cock that fits), then
 #   Fuck Her Pussy and She Rides You, and Scissor (needs a pussy of your own).
-# Written by Claude at TechyNest's behest. Checked against the 0.9.169 desktop files.
+# Written by Claude at TechyNest's behest. Checked against the 0.9.169, 0.9.170 and 0.9.171 desktop files.
 
 # SyriPussy part 1 of 8: the A Pussy? / Her Pussy button in her Talk menu on your ship
 Replace [content_follower.js]:
@@ -58,10 +58,17 @@ With:
 rests between Syri’s legs "+(window.tnSyriPussy?window.tnSyriPussy.burtsCrotch():"where her cunt ought to be, hanging over a pair of cum-filled testicles, surrounded by a nicely trimmed bush of downy pubes.")+"
 
 # SyriPussy part 7 of 8: her pussy scenes at the end of her sex menu on your ship
+# Two blocks: 0.9.171 changed the middle of this line (the Bubble Buddy check now looks in the
+# toy drawer), so the first block notes the next free button and the second adds her scenes.
 Replace [content_follower.js]:
-addGatedButton(@@e@@++,"Milk (Tentacles)",@@c@@,"Milk For Tentacles","Help Syri fill up a ".concat(pc.inventory.hasItem(@@g@@.@@s@@)?"Bubble Buddy bubble":"condom"," to toss to Azra’s tentacles."),!pc.hasStatusEffect("Syri Tenta Milk Cooldown"),"","Syri just filled one for the tentacles. Give her a little while to recharge.")}function
+addGatedButton(@@e@@++,"Milk (Tentacles)",@@c@@,"Milk For Tentacles","Help Syri fill up a ".concat(
 With:
-addGatedButton(@@e@@++,"Milk (Tentacles)",@@c@@,"Milk For Tentacles","Help Syri fill up a ".concat(pc.inventory.hasItem(@@g@@.@@s@@)?"Bubble Buddy bubble":"condom"," to toss to Azra’s tentacles."),!pc.hasStatusEffect("Syri Tenta Milk Cooldown"),"","Syri just filled one for the tentacles. Give her a little while to recharge."),window.tnSyriPussy&&window.tnSyriPussy.crewSex(@@e@@)}function
+addGatedButton((window.tnSyriCrewSlot=@@e@@+1,@@e@@++),"Milk (Tentacles)",@@c@@,"Milk For Tentacles","Help Syri fill up a ".concat(
+
+Replace [content_follower.js]:
+," to toss to Azra’s tentacles."),!pc.hasStatusEffect("Syri Tenta Milk Cooldown"),"","Syri just filled one for the tentacles. Give her a little while to recharge.")}function
+With:
+," to toss to Azra’s tentacles."),!pc.hasStatusEffect("Syri Tenta Milk Cooldown"),"","Syri just filled one for the tentacles. Give her a little while to recharge."),window.tnSyriPussy&&window.tnSyriPussy.crewSex(window.tnSyriCrewSlot)}function
 
 # SyriPussy part 8 of 8: her pussy scenes at the end of her sex menu at Burt's and the Freezer
 # (@@b@@ is the game's wake-up scene that follows her other scenes there)
