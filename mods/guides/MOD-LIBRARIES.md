@@ -2,7 +2,8 @@
 
 Five small library mods that hold machinery several content mods need: game hooks as events,
 save-safe items with a vendor catalog, body transformation, a mind meter with an inner voice, and
-settings-page rows. A library has no menu entry and no settings of its own and does nothing until
+settings-page rows. A library has no settings of its own (just a short **Core:** info page in the mod
+list) and does nothing until
 a mod uses it; every name, flag, text and item it works with is passed in by the mod using it.
 
 Load them before the mods that use them, in this order (`enabled.txt`):
@@ -34,7 +35,9 @@ and in the order above, with the search bar after them:
 - An `enabled.txt` that leaves one out, or puts `#` in front of it, still loads it, and saving
   the list writes them back in.
 - Any `_vX.Y` version counts. With two versions of one in the folder, only the newest loads.
-- They have no pages in TN Mod Settings; a library has no settings of its own.
+- Each has a short **Core:** page in TN Mod Settings / Android Mods (added by Mod Settings Search),
+  so searching finds them: what it does, that it is always on, and the version that loaded. A
+  library has no settings of its own, so the page has nothing to change.
 
 ### The CORE folder
 

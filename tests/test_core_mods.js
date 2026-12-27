@@ -70,5 +70,34 @@ check("game-start list shows the Core tag", html.includes("core-tag"));
 check("game-start list sends core even though the box is disabled", (html.match(/type="hidden" name="m"/g) || []).length === core.length);
 check("game-start list has Show unticked and the search box", html.includes('id="tn-unticked"') && html.includes('id="tn-q"'));
 
+// Mod Settings Search gives each loaded Core mod a "Core: ..." page, so searching finds them.
+{
+    const vm = require("vm");
+    const src = fs.readFileSync(path.join(__dirname, "..", "mods", "TITS-Mods", "CORE", "TN_ModSettingsSearch_v3.4.js"), "utf8");
+    const menus = [];
+    const timers = [];
+    const win = {
+        tnEvents: { version: "3.4" }, tnMenuKit: { version: "3.4" }, tnItems: { version: "3.4" },
+        tnBodyTF: { version: "3.4" }, tnMind: { version: "3.4" },
+        registerModMenu: (spec) => menus.push(spec),
+        setInterval: (fn) => { timers.push(fn); return timers.length; },
+        setTimeout: () => 0, clearInterval: () => {}, clearTimeout: () => {},
+        console: { info() {}, log() {}, warn() {} },
+        MutationObserver: function () { this.observe = () => {}; }
+    };
+    win.window = win;
+    win.document = { readyState: "complete", body: {}, getElementById: () => null, querySelector: () => null,
+        querySelectorAll: () => [], addEventListener() {}, createElement: () => ({ style: {}, appendChild() {}, setAttribute() {} }), head: { appendChild() {} } };
+    try { vm.runInNewContext(src, win); } catch (err) { check("Mod Settings Search runs on its own", false, String(err)); }
+    const names = menus.map((m) => m.name);
+    check("Mod Settings Search adds a Core page for each loaded Core mod",
+        ["Core: TN Events", "Core: TN MenuKit", "Core: TN Items", "Core: TN BodyTF", "Core: TN Mind", "Core: Mod Settings Search"].every((n) => names.includes(n)), names.join(","));
+    check("Core pages have a page and say they're Core", menus.every((m) => typeof m.getHtml === "function" && /Core library/.test(m.description) && /always on/.test(m.getHtml())));
+    check("Core pages show the version that loaded", menus.some((m) => /version 3\.4/.test(m.getHtml())));
+    for (const t of timers) t();
+    check("Core pages are added once", menus.length === 6, String(menus.length));
+    check("Mod Settings Search keeps looking for the panel", timers.length > 0);
+}
+
 console.log(failed ? `${failed} FAILED, ${passed} passed` : `OK: ${passed} passed, 0 failed`);
 process.exit(failed ? 1 : 0);
