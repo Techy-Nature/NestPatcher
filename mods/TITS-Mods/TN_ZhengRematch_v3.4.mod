@@ -4,6 +4,7 @@ Author: Neston
 # L.D.C. and the Forgehound come back for revenge on Zheng Shi after you beat them the first time.
 # The fights and scenes are in TN_ZhengRematch_v3.4.js; this file only adds them to the foundry
 # scaffold's and the mines' random encounter lists, and adds "Collar Work" to Urbolg's menu.
+# It also counts the collared pair as crew aboard your ship and puts their buttons in the crew list.
 # Toggle: Options -> Android Mods / TN Mod Settings -> "Zheng Shi Rematch".
 # Minified names are @@wildcards@@, so it doesn't depend on the game version's names.
 
@@ -24,3 +25,15 @@ Replace [content_zhengshi.js]:
 it’s probably not ready yet.")),
 With:
 it’s probably not ready yet.")),window.tnZhengRematch&&window.tnZhengRematch.urbolgButton(11),
+
+# --- Crew count: collared L.D.C. and the Forgehound count as two crew aboard
+Replace [main.js]:
+@@h@@.freeRent?@@r@@++:@@s@@++,@@u@@.push(@@l@@))}
+With:
+@@h@@.freeRent?@@r@@++:@@s@@++,@@u@@.push(@@l@@))}window.tnZhengRematch&&(@@s@@+=window.tnZhengRematch.crewCount());
+
+# --- Crew list: their buttons in the ship's crew list
+Replace [main.js]:
+@@i@@+=@@r@@.crewBlurb(@@o@@++,@@n@@.includes(@@s@@))}}catch(@@e@@){@@a@@.e(@@e@@)}finally{@@a@@.f()}
+With:
+@@i@@+=@@r@@.crewBlurb(@@o@@++,@@n@@.includes(@@s@@))}}catch(@@e@@){@@a@@.e(@@e@@)}finally{@@a@@.f()}@@o@@<14&&window.tnZhengRematch&&window.tnZhengRematch.crewCount()&&(@@i@@+=window.tnZhengRematch.crewBlurb(@@o@@),@@o@@+=window.tnZhengRematch.crewSlots());

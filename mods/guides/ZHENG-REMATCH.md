@@ -2,7 +2,7 @@
 
 L.D.C. lost the Jumpers' prize ship to Steele, and the Forgehound lost his foundry. In the base game you fight each of them once and they're gone. With this mod they team up and come after you, and the story goes on from there.
 
-Files: `TN_ZhengRematch_v3.4.mod` + `TN_ZhengRematch_v3.4.js`, plus `enabled.txt`. Vanika's part also needs **Sophora's Voice** (`TN_Sophora_v3.4.mod` + `.js`, updated with this mod), and Sophora fights beside you through **Crew Party**.
+Files: `TN_ZhengRematch_v3.4.mod` + `TN_ZhengRematch_v3.4.js`, plus `enabled.txt`. The `.mod` adds the encounters, Urbolg's button, and the crew count and crew list entries for the collared pair. Vanika's part also needs **Sophora's Voice** (`TN_Sophora_v3.4.mod` + `.js`, updated with this mod), and Sophora fights beside you through **Crew Party**.
 
 ## Who's who
 
@@ -21,7 +21,7 @@ Starts once you've beaten both of them the first time (the Shock Hopper fight an
 - The Forgehound remembers what you did to him the first time and says so.
 - Both scale to your level (at least 12). Crew Party followers fight beside you.
 
-**Winning:** the usual loot and XP, then **Fuck L.D.C.** (needs a cock), **Ride L.D.C.**, **Forgehound** (his tailhole with a cock, or a face-sit without one), or **Leave**. Sex options need some lust.
+**Winning:** the usual loot and XP, then (every scene 10+ paragraphs, and different on the scaffold and in the mines) **Fuck L.D.C.** (needs a cock), **Ride L.D.C.**, **Forgehound** (his tailhole with a cock, or a face-sit without one), or **Leave**. Sex options need some lust.
 
 After 3 wins (setting) they fall back to the mines.
 
@@ -39,7 +39,14 @@ After 3 wins (setting) they fall back to the mines.
 
 **Whip and net:** with a whip or lash as your melee weapon and a net launcher as your ranged weapon, you get the capture scene: the whip knots up the Forgehound's legs and the net pins L.D.C. to the ground.
 
-Once collared, they wait in **the Foundry**: **Your Pets** there lets you visit them (a talk, not a sex scene), and **Free Them** lets them go for good.
+## 3b. Your pets
+
+Once collared, they wait in **the Foundry**. **Your Pets** there opens their menu:
+
+- **Fuck L.D.C.** (needs a cock), **Ride L.D.C.**, **Mount Hound** (needs a cock), **Under Hound** and **Both** (all three of you). Sex needs 33+ lust. Every scene runs 10+ paragraphs, changes with your body (biped, taur, naga, goo), your genitals and your personality, and reads differently in their Foundry corner and aboard your ship. Crew Party followers watch in the Foundry; aboard, a crewmate walks in on you.
+- **Come Aboard** brings both onto your ship as crew. They take two crew places; the button stays grey if your ship has no room for two.
+- Aboard, each has a button in your ship's crew list (**L.D.C.** and **Forgehound**). **Send Back** sends them both back to the Foundry.
+- **Free Them** takes their collars off. They leave Zhèng Shi for good.
 
 ## 4. Losing
 
@@ -71,8 +78,8 @@ The settings page also shows where your story stands.
 
 ## Saved flags
 
-`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`.
+`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`.
 
 ## Removing the mod
 
-Use or sell the collars first; they're the mod's own items. Vanika comes back to the HQ if you remove the mod after her fight.
+Use or sell the collars first; they're the mod's own items. Send the pets back to the Foundry first too, so your crew count is right. Vanika comes back to the HQ if you remove the mod after her fight.

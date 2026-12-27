@@ -999,6 +999,7 @@
         P(hookDoctors);
         P(fixEmail);
         P(hookDisabled);
+        P(hookRecheck);
     }
     var tries = 0;
     var t = setInterval(function () {
@@ -1006,7 +1007,28 @@
         installAll();
         if ((evHooked && hqRoom() && soph()) || tries > 600) clearInterval(t);
     }, 500);
-    setInterval(installAll, 5000);
+    // Slow re-check: 10 tries, 5 seconds apart, then it stops (Nest: no endless loops).
+    // After that, it re-checks only when the game draws a menu, at most once every 5 seconds.
+    var slowTries = 0;
+    var slow = setInterval(function () {
+        installAll();
+        if (++slowTries >= 10) clearInterval(slow);
+    }, 5000);
+    var lastCheck = 0;
+    function recheckOnButton() {
+        var t2 = Date.now();
+        if (t2 - lastCheck < 5000) return null;
+        lastCheck = t2;
+        P(installAll);
+        return null;
+    }
+    var recheckHooked = false;
+    function hookRecheck() {
+        if (recheckHooked || !window.tnEvents || typeof window.tnEvents.on !== "function") return recheckHooked;
+        window.tnEvents.on("button", recheckOnButton, { priority: 10, owner: MOD_ID + "_recheck" });
+        recheckHooked = true;
+        return true;
+    }
 
     window.tnSophora = {
         version: "1.0",

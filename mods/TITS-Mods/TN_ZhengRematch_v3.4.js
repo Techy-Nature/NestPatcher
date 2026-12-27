@@ -528,6 +528,11 @@
             q("You lost,") + " you tell him. " + q("Losers bend.") + " He bares his teeth over his shoulder at you, but his tail flicks up and out of your way all the same."));
         T.push("You spit into your hand, slick yourself, and push into him. He’s tight, a hot, clenching ring that grips your [pc.cockHead] and then gives all at once, and L.D.C. lets out a long, shaky groan that echoes off " + (st.kind === "mines" ? "the stone" : "the steel") + ". Under him, his own enormous horsecock is swinging free, half-hard and growing with every inch you feed him.");
         T.push("You find a rhythm, slow at first, then faster as his body learns yours. Every thrust makes his huge cock slap against his belly. The little gasps he makes don’t fit the swagger at all, and you start chasing them deliberately, angling your hips until you find the spot that makes his ears jerk straight up and his toes curl in his boots.");
+        T.push("He stops talking after that, which might be a first. His fingers curl white around " + (st.kind === "mines" ? "the cart’s rusted lip" : "the railing") + ", his long ears flop forward over his face, and every breath comes out of him as a soft, broken little " + q("hah") + ". When you slow down to tease him, he pushes back onto you, impatient, chasing it. " + q("Don’t you dare stop, babe. Don’t you fuckin’ dare."));
+        T.push(byGen("You reach around and wrap a hand around his cock, and it’s so thick your fingers barely meet. You stroke him in time with your hips, and he swears at you, high and desperate, in three different languages.",
+            "",
+            "You reach around and wrap a hand around his cock, and it’s so thick your fingers barely meet. You stroke him in time with your hips, and he swears at you, high and desperate, in three different languages.",
+            "").replace(/^$/, "You grab a fistful of the gold chains around his neck and pull, just enough to arch his back, and he swears at you, high and desperate, in three different languages.") + " " + q("Fuck, fuck, okay, I get it,") + " he gasps. " + q("I get why they all keep comin’ back for this."));
         T.push(crew.length
             ? listNames(crew) + (crew.length > 1 ? " watch" : " watches") + " from a few paces away, keeping one eye on the Forgehound, who watches too, his tail lashing. " + q("Enjoying the show, big guy?") + " L.D.C. pants at him, and the leithan only growls."
             : "The Forgehound watches from where he slumped, saying nothing, tail lashing. " + q("Enjoying the show, big guy?") + " L.D.C. pants at him, and the leithan only growls.");
@@ -555,6 +560,8 @@
             "Your [pc.clits] grinds against the root of his cock on every downstroke, sending sparks up your spine.",
             "Your [pc.cocks] slaps his chest and your [pc.clits] grinds against his root on every downstroke.",
             "Every downstroke drives a gasp out of you.") + " " + (crew.length ? "Off to the side, " + listNames(crew) + (crew.length > 1 ? " are" : " is") + " watching the Forgehound, and the Forgehound is watching you." : "The Forgehound, still sprawled where he fell, watches with an unreadable look."));
+        T.push("You lean down over him as you ride, close enough to smell the expensive cologne he wears over the musk, and he reaches up and catches one of " + byBody("your thighs", "your forelegs", "your coils", "your arms") + " to steady you. For a laquine who brags this much, he’s strangely careful with his hands. " + q("Easy, easy,") + " he murmurs, half to you and half to himself. " + q("Don’t wanna break the rusher. Then who’d I fight?"));
+        T.push("It builds slowly and then all at once. His hips start to stutter, his big ears flatten back, and you can feel the flare starting to swell at the end of every stroke, catching on the way out. " + byPers("You tell him it’s okay, he can let go.", "You grin down at him and tell him he’d better not finish first.", "You tell him he comes when you say so, and he whines.") + " " + q("Babe,") + " he gasps. " + q("Babe, babe, I’m—"));
         T.push("L.D.C. goes over the edge with a strangled sound, his flare blooming wide inside you and pinning you in place as he floods your " + hole + " with hot laquine cum. You come with him, " + byGen("[pc.eachCock] spraying across his chest", "your [pc.vagina 0] clenching around him", "your [pc.cocks] spraying his chest as your [pc.vagina 0] clenches around him", "your whole body shaking") + ".");
         T.push("You climb off when his flare finally softens, and a flood of white runs down the inside of your " + byBody("thighs", "hind legs", "coils", "body") + ". L.D.C. lies there with his arms thrown out and his ears splayed. " + q("Fuck. Okay. Remind me why we’re fightin’ again?") + " You leave him to work it out.");
         out(paras(T));
@@ -575,6 +582,9 @@
             T.push("He’s tight as a vise, and he grunts like you’ve punched him when you push in. But then his whole body shudders, and his front legs fold so that his head goes down and his ass comes up, and the noise he makes next is not anger at all.");
             T.push(byPers("You stroke his flank and tell him he’s doing fine, and he growls at you for it, but he pushes back onto you.", "You slap his armored rump just to hear it ring, and he snarls something filthy in reply and pushes back onto you.", "You grab the base of his tail like a handle and use it, and he takes every thrust with his claws gouging the deck."));
             T.push("Under him, his own massive leithan cock has slid out of its slit and is drooling a puddle onto the " + (st.kind === "mines" ? "stone" : "deck") + ". " + (crew.length ? listNames(crew) + (crew.length > 1 ? " have" : " has") + " gone quiet, watching. " : "") + "L.D.C. whistles. " + q("Damn, big guy. You never take it like that for me."));
+            T.push("It takes a while for him to stop fighting it. Every few strokes his pride comes back and he tries to stand, and every time you sink in to the hilt and grind, and his legs fold again. By the fifth or sixth time he’s stopped trying, and he just rocks back onto you with a low, steady rumble deep in his chest that you can feel through your " + byBody("hips", "forelegs", "coils", "whole body") + ".");
+            T.push("You run a hand down the ridge of his spine, over the hot plates of his armor and the soot-streaked scales between them. He’s burning up under your palm, a living forge. " + q("Faster,") + " he grunts, and then, like it costs him something, " + q("...please.") + " You give him faster.");
+            T.push(byGen("Your [pc.cocks] are slick with his heat now, and every thrust drags a fresh shudder out of all six of his legs.", "", "Your [pc.cocks] are slick with his heat now, and your [pc.vagina 0] drips down your thighs every time your hips slap against him.", "").replace(/^$/, "You can feel your own peak building, low and heavy, every time your hips slap against his scales.") + " The deck rings under his claws. His tail has wrapped itself around your " + byBody("waist", "barrel", "coils", "middle") + " without either of you noticing, holding you to him.");
             T.push("You come buried to the hilt, flooding him, and the clench of his ass around you is so strong it nearly hurts. The Forgehound bellows and spills too, a hot, heavy gush that soaks the ground under his belly. He stays down for a long time after you pull out, head on his forelegs, tail lying limp and crooked to one side.");
             T.push(q("Next time,") + " he says finally, without lifting his head, " + q("I win.") + " It doesn’t sound like a threat anymore. It sounds like he’s thinking about what he’d do with you.");
         } else {
@@ -587,6 +597,9 @@
             T.push(byGen("", "His tongue is long, hot and rough, and the first stroke of it up your [pc.vagina 0] makes your knees go weak.", "His tongue is long, hot and rough. It drags up your [pc.vagina 0], then curls around [pc.eachCock] like a hand.", "His tongue is long, hot and rough, and it drags slowly over your [pc.asshole] and up your taint in a way that makes you shiver.").replace(/^$/, "His tongue is long, hot and rough."));
             T.push(byPers("You stroke the plates of his skull as he works, telling him he’s good at this, and his ears flick in embarrassment.", "You hum and squirm and give him directions like a nav-computer: left, harder, no, other left. He growls into you, and you laugh.", "You grind down on his face and keep him there, and every time he slows you press down harder."));
             T.push((crew.length ? listNames(crew) + (crew.length > 1 ? " stand guard" : " stands guard") + " over L.D.C., who watches with his ears perked. " : "L.D.C. watches from where he sits, ears perked. ") + q("Damn, big guy,") + " he says. " + q("Didn’t know you could do that with your mouth."));
+            T.push("He learns fast. Within a minute he’s stopped licking like he’s being punished and started licking like he means it: slow, wide strokes from bottom to top, then the very tip of his tongue flicking in quick, maddening circles. " + byGen("", "He finds your [pc.clit] and stays there.", "He finds your [pc.clit] and stays there, while his tongue keeps coiling around your [pc.cockBiggest].", "He finds the spot that makes you jump and stays there.").replace(/^$/, "He finds the spot that makes you jump and stays there."));
+            T.push("You can feel his breath, hot as an open furnace, washing over you with every exhale. His huge forefoot comes up and settles against your " + byBody("back", "flank", "coils", "back") + ", not pinning you, just holding you there, as if he’s worried you’ll leave before he’s done. You aren’t going anywhere.");
+            T.push(q("Look at you, big guy,") + " L.D.C. calls from the side. " + q("You’re purrin’. Are leithans s’posed to purr?") + " The Forgehound lifts his muzzle just long enough to growl " + q("Shut up,") + " and then goes straight back to work, deeper and harder than before, as if to prove something.");
             T.push("You come hard against his muzzle, " + byGen("", "your [pc.vagina 0] gushing over his scales", "your [pc.cocks] spraying his plates while your pussy gushes", "shaking from head to tail") + ". When you step away, he licks his lips once, slowly, and won’t meet your eyes. " + q("Next time,") + " he mutters, " + q("you’re on your back."));
         }
         out(paras(T));
@@ -645,6 +658,9 @@
             "He drags your coils straight and finds your " + (v ? "slit" : "[pc.asshole]") + " by feel, and the flared head of his huge cock pushes against it.",
             "He sinks his hands into your goo and pulls you into shape, and the flared head of his huge cock pushes against your " + hole + "."));
         T.push("He doesn’t rush, and he doesn’t need to. He fucks you with long, lazy strokes, his heavy balls slapping against you, talking the whole time about how good you’ll look in that collar. " + (v ? "[pc.cuntChange 0 600]" : "[pc.buttChange 600]") + " The worst part is that some of it gets through, and " + byGen("your [pc.cocks] throbs against the ground every time he says <i>pet</i>.", "your pussy clenches every time he says <i>pet</i>.", "both your cock and your pussy throb every time he says <i>pet</i>.", "your whole body shivers every time he says <i>pet</i>."));
+        T.push("When you try to crawl away, he just catches you by the " + byBody("hips", "base of your tail", "coils", "middle") + " and drags you back onto his cock, and the long slide back in knocks every thought out of your head. " + q("Nah, nah,") + " he says, almost kindly. " + q("We ain’t done. You don’t get to leave till I say.") + " You stop trying to crawl after that.");
+        T.push("He changes his pace whenever he feels like it: slow and deep until you’re squirming, then hard and fast until you can’t breathe, then slow again, laughing every time you whimper at the change. Every so often he leans down and bites the back of your neck, just hard enough to sting, right where a collar would sit.");
+        T.push(q("You feel that, babe?") + " he whispers. " + q("That’s where it’s gonna go. Right there. And then you ain’t never gonna have to think again. No probes, no cousin, no company. Just this.") + " His flare is swelling now, stretching you wider with every stroke, and you hate how good it sounds.");
         T.push("The Forgehound doesn’t join in. He just watches, a dark shape at the edge of your vision, working something small and metal between his huge fingers with a tiny hand torch. Every so often you hear it hiss.");
         T.push("L.D.C. flares inside you and floods you with cum, and you come with him, helplessly. He pats your head when he’s done. " + q("Good. See you real soon.") + " When you finally get up, they’re gone, and you’re dripping, and your neck feels strangely bare.");
         out(paras(T));
@@ -696,7 +712,7 @@
         var w = function () {
             var r = typeof orig === "function" ? orig.apply(this, arguments) : false;
             if (r) return r;
-            if (!modOn() || stage() < 3 || f("TN_ZR_FREED")) return r;
+            if (!modOn() || stage() < 3 || f("TN_ZR_FREED") || aboardPets()) return r;
             output("\n\nL.D.C. and the Forgehound are here, waiting for you as you told them to. The blue lights on their collars glow softly in the foundry’s gloom.");
             var slot = freeSlot(0, 13);
             if (slot >= 0) addButton(slot, "Your Pets", petsMenu, "Your Pets", "Check on L.D.C. and the Forgehound.");
@@ -706,11 +722,21 @@
         room.runOnEnter = w;
         return true;
     }
-    function petsMenu() {
-        clearOutput(); P(function () { showBust("LDC", "FORGEHOUND"); showName("YOUR\nPETS"); author("Claude for Neston"); });
+    function petsMenu(who) {
+        clearOutput(); petBust(who);
         bump("TN_ZR_PET_VISITS");
         var n = num("TN_ZR_PET_VISITS");
         var T = [];
+        if (aboardPets()) {
+            T.push(who === "hound" ? "You find the Forgehound at his scrap-built forge in the cargo hold, with L.D.C. perched on a crate nearby, handing him the wrong tools." : who === "ldc" ? "You find L.D.C. sprawled on his bunk, admiring his reflection in a stolen gold plate. The Forgehound is lying on the floor beside the bunk, half asleep." : "You find them both in the cargo hold, by the Forgehound’s little forge.");
+            T.push(pick([q("Hey, babe!") + " L.D.C. says, brightening. " + q("This ship’s great. Your galley’s got real coffee. Do you know how long it’s been since I had real coffee?"),
+                q("Babe,") + " L.D.C. says, " + q("I counted. You got eleven kinds of hot sauce in the galley. Eleven. I’m gonna try every one.") + " The Forgehound groans like a man who has already tasted several.",
+                "L.D.C. waves. The Forgehound nods to you and goes back to his work: he’s been quietly fixing things all over the ship that you didn’t even know were broken."]));
+            T.push(q("Boss,") + " the Forgehound rumbles, and this time there’s no doubt who he means.");
+            out(paras(T));
+            petButtons();
+            return;
+        }
         T.push(n === 1
             ? "They’ve made themselves a corner of the Foundry, beside the cracked cauldron where the Forgehound used to stand guard: two bedrolls, a crate for a table, a hot plate, and a deck of cards so worn the faces have rubbed off. They both stand up when you come in."
             : pick(["They’re playing cards on the crate when you come in. The Forgehound is losing, and isn’t happy about it.",
@@ -725,16 +751,280 @@
             ? q("Heard Sophora’s runnin’ things now,") + " L.D.C. adds. " + q("Heard she said nobody touches you.") + " He laughs a little. " + q("Kinda wish I’d had her voice back when she was mine to boss around. Would’ve been a lot quieter around here.")
             : q("Vanika took the gang,") + " L.D.C. adds, ears drooping. " + q("All of it. Every Jumper on the station’s hers now, and she’s pissed at you, babe. Real pissed. Watch your back up there."));
         out(paras(T));
-        clearMenu();
-        addButton(0, "Free Them", freeAsk, "Free Them", "Take their collars off. They’ll leave Zhèng Shi for good.");
-        addButton(14, "Leave", window.mainGameMenu);
+        petButtons();
     }
+    /* ---------- The pets: sex, and coming aboard ---------- */
+    function aboardPets() { return modOn() && stage() >= 3 && !f("TN_ZR_FREED") && num("TN_ZR_ABOARD") === 1; }
+    var probe = false;
+    function crewCount() { if (!aboardPets()) return 0; return probe ? 1 : 2; }
+    var lastSlots = 0;
+    function crewBlurb(slot) {
+        lastSlots = 0;
+        if (!aboardPets() || slot > 13) return "";
+        addButton(slot, "L.D.C.", function () { petsMenu("ldc"); }, "L.D.C.", "Your collared laquine.");
+        lastSlots = 1;
+        if (slot + 1 <= 13) { addButton(slot + 1, "Forgehound", function () { petsMenu("hound"); }, "The Forgehound", "Your collared leithan smith."); lastSlots = 2; }
+        return "\n\n" + pick([
+            "The Forgehound has claimed a corner of the cargo hold and built himself a little forge out of scrap and a portable heater. The ring of his hammer carries all through the ship, and L.D.C. sits on a crate nearby, feet swinging, collar glowing blue, handing him the wrong tools.",
+            "L.D.C. has taken over a bunk in the crew quarters and decorated it with every shiny thing he could find. The Forgehound sleeps on the floor beside it, because no bunk aboard will hold him, and doesn’t seem to mind.",
+            "You can hear L.D.C. somewhere aboard, telling a long story that is probably a lie, and the Forgehound’s low rumble answering him now and then. Their collars glow blue in the dim corridors."]);
+    }
+    function crewSlots() { return lastSlots; }
+    function shipRoomFor2() {
+        if (P(function () { return flags.INFINITE_CREW; }, false)) return true;
+        var was = num("TN_ZR_ABOARD");
+        setF("TN_ZR_ABOARD", 1); probe = true;
+        var full = P(function () { return window.fullCrew(); }, true);
+        probe = false; setF("TN_ZR_ABOARD", was || undefined);
+        return !full;
+    }
+    function at(foundry, ship) { return aboardPets() ? ship : foundry; }
+    function shipMate() {
+        if (!aboardPets()) return "";
+        var ids = P(function () { return window.crewOnboard(); }, []) || [];
+        var names = ids.map(function (k) { return P(function () { return window.chars[k].short; }, ""); }).filter(Boolean);
+        return names.length ? pick(names) : "";
+    }
+    function watchers() {
+        if (aboardPets()) { var m = shipMate(); return m ? [m] : []; }
+        return partyNames();
+    }
+    function lustOk() { return P(function () { return pc.lust(); }, 50) >= 33; }
+    function petBust(who) {
+        P(function () {
+            if (who === "ldc") { showBust("LDC"); showName("L.D.C."); }
+            else if (who === "hound") { showBust("FORGEHOUND"); showName("THE\nFORGEHOUND"); }
+            else { showBust("LDC", "FORGEHOUND"); showName("YOUR\nPETS"); }
+            author("Claude for Neston");
+        });
+    }
+    function petCreature(which) { return P(function () { return which === "ldc" ? makeLdc("pet") : makeHound("pet"); }, null); }
+    function petAfter(mins, load) {
+        P(function () { processTime(mins); });
+        P(load);
+        P(function () { pc.orgasm(); });
+        clearMenu();
+        addButton(0, "Next", function () { petsMenu(); });
+    }
+    function petButtons() {
+        clearMenu();
+        var lo = lustOk(), why = "You aren’t in the mood right now.";
+        addGatedButton(0, "Fuck L.D.C.", petFuckLdc, "Fuck L.D.C.", "Bend your laquine over and take him.", lo && hasCock(), 0, hasCock() ? why : "You need a cock for this.");
+        addGatedButton(1, "Ride L.D.C.", petRideLdc, "Ride L.D.C.", "Climb on top of that big laquine horsecock.", lo, 0, why);
+        addGatedButton(2, "Mount Hound", petMountHound, "Mount the Forgehound", "Take the Forgehound from behind.", lo && hasCock(), 0, hasCock() ? why : "You need a cock for this.");
+        addGatedButton(3, "Under Hound", petUnderHound, "Under the Forgehound", "Let the Forgehound finally get you on your back.", lo, 0, why);
+        addGatedButton(4, "Both", petBoth, "Both of Them", "Have both of them at once.", lo, 0, why);
+        if (aboardPets()) addButton(5, "Send Back", petSendBack, "Send Them Back", "Send them back to their corner of the Foundry on Zhèng Shi. They’ll wait there.");
+        else if (shipRoomFor2()) addButton(5, "Come Aboard", petComeAboard, "Come Aboard", "Bring them both onto your ship as crew.");
+        else addDisabledButton(5, "Come Aboard", "Come Aboard", "Your ship needs room for two more crew.");
+        addButton(6, "Free Them", freeAsk, "Free Them", "Take their collars off. They’ll leave Zhèng Shi for good.");
+        addButton(14, aboardPets() ? "Back" : "Leave", window.mainGameMenu);
+    }
+    function petComeAboard() {
+        clearOutput(); petBust();
+        var T = [];
+        T.push("You tell them to pack up. They’re coming with you. L.D.C. stares at you for a full second before it lands, and then his ears shoot straight up. " + q("On your ship? Like, crew? For real?"));
+        T.push("The Forgehound doesn’t say anything. He just looks around their corner of the Foundry, the bedrolls and the crate and the cold cauldron where he stood guard for years, and then he starts rolling up his tools. It takes him less than five minutes. He doesn’t own much.");
+        T.push("L.D.C. owns a great deal, and all of it is shiny. You end up compromising on two bags and one very ugly gold statuette he swears is lucky.");
+        T.push("Getting the Forgehound through your airlock is an adventure. He has to duck, then turn sideways, then back up and try again with his tail tucked. Once he’s in, he stands in your corridor for a long moment, looking at the bulkheads with a smith’s eye. " + q("Good welds,") + " he decides. " + q("I can make them better."));
+        T.push(byPers("You tell them both to make themselves at home.", "You tell L.D.C. that if anything goes missing from the galley, you’ll know who.", "You tell them where they sleep and what they don’t touch.") + " <b>L.D.C. and the Forgehound have joined your crew.</b>");
+        setF("TN_ZR_ABOARD", 1);
+        out(paras(T));
+        P(function () { processTime(30); });
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+    }
+    function petSendBack() {
+        clearOutput(); petBust();
+        out("You tell them you need the space for a while. L.D.C. sighs dramatically and starts packing. " + q("Back to the old corner, big guy. Guess we’ll keep the bedrolls warm.") + " The Forgehound only nods and unbolts his little forge from your cargo deck.");
+        out("\n\nThey’ll be waiting in the Foundry on Zhèng Shi when you want them back.");
+        setF("TN_ZR_ABOARD", undefined);
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+    }
+
+    function petFuckLdc() {
+        clearOutput(); petBust("ldc");
+        var W = watchers(), T = [];
+        T.push(at("You catch L.D.C. by the wrist as he’s dealing out another hand of cards on the crate and tug him to his feet. He goes easily. The Forgehound doesn’t even look up from his cards; he just sighs and gathers the deck.",
+            "You find L.D.C. sprawled on his bunk in the crew quarters, polishing one of his ear rings and humming to himself. When you lean in the doorway he looks up, and the ring goes very still in his fingers."));
+        T.push(q("Oh,") + " he says, and the collar at his throat pulses a soft, warm blue. " + q("Oh, it’s that kinda visit. Hi, babe.") + " He’s already reaching for the zip of his suit. He never did bother zipping it more than halfway, and it doesn’t take much to peel the rest of it down off his lean black-furred body.");
+        T.push(at("You bend him over the crate, scattering the cards. The cold, rough edge of the cauldron is right in front of him, and he grabs its lip with both hands. The Foundry’s distant machinery thumps away below the floor like a heartbeat, and somewhere far off a pour of molten metal hisses.",
+            "You push him down onto his own bunk, face-first into a pile of pillows he’s stolen from all over the ship, and he laughs into them. The hum of your ship’s engines thrums up through the mattress, and his shiny treasures jingle on the shelf above him every time the bunk rocks."));
+        T.push(byBody("You step in behind him, [pc.eachCock] stiff and throbbing as you drag it up through the cleft of his ass.",
+            at("You rear up over him and plant your forelegs on the cauldron’s lip, caging him in under your tauric body, and the weight of your [pc.cocks] settles between his cheeks.",
+                "There’s no fitting a taur onto a bunk with him, so you haul him off it onto the deck and rear up over him, forelegs braced against the bulkhead, and the weight of your [pc.cocks] settles between his cheeks."),
+            "You wind your coils around his legs and lift his rump where you want it, drawing [pc.eachCock] up along the cleft of his ass.",
+            "You flow over his back and hips, wrapping him in warm goo, and press [pc.eachCock] against the cleft of his ass."));
+        T.push(byPers(q("Still good?") + " you ask, and he nods quickly. " + q("Better than good, babe. I been thinkin’ about this since last time."),
+            q("Look at you,") + " you tease him. " + q("Biggest mouth on Zhèng Shi, and you’re wagging your tail.") + " He flicks it at you. " + q("It’s a cottontail, babe. It don’t wag. It <i>bounces</i>."),
+            q("You used to make people beg for this,") + " you tell him. " + q("Your turn.") + " He shivers, and the collar flickers. " + q("...Please, babe. C’mon. Please.")));
+        T.push("You slick yourself up and push into him. He opens up for you so much easier than he did in the field. The collar has taken the fight out of his body as well as his mouth, and he melts back onto your [pc.cockBiggest] with a long, happy groan, ears flopping forward over his eyes. Under him, his own huge horsecock swells and drips onto " + at("the scattered cards", "his blanket") + ".");
+        T.push("You take your time. Long, deep strokes, all the way out and all the way back in, until he’s shaking and gripping " + at("the cauldron", "the pillows") + " so hard his knuckles stand out under his fur. Every time you bottom out, he lets out the same small, broken sound, and every time it’s a little higher.");
+        T.push(W.length
+            ? at(listNames(W) + (W.length > 1 ? " have" : " has") + " wandered over from the far side of the Foundry, drawn by the noise, and " + (W.length > 1 ? "are" : "is") + " watching with open interest. L.D.C. notices, and instead of being embarrassed, he arches his back and shows off.",
+                W[0] + " walks past the open door of the crew quarters, stops, backs up, and looks in. L.D.C. waves at them with one hand, still bent over, and they walk away shaking their head.")
+            : at("The Forgehound has given up on pretending to play cards. He’s watching over his shoulder, tail lashing slow, and when L.D.C. catches his eye, the laquine grins at him, wrecked and shameless.",
+                "From somewhere down the corridor you can hear the Forgehound’s hammer stop, then start again, much harder."));
+        T.push(byGen("You reach around and wrap your fingers around his cock. You can barely close them. You stroke him to your rhythm and he loses all his words at once.",
+            "", "You reach around and wrap your fingers around his cock. You can barely close them. You stroke him to your rhythm, while your own [pc.vagina 0] drips down your thighs, and he loses all his words at once.", "")
+            .replace(/^$/, "You grab the gold chains at his throat, right above the collar, and pull until he arches, and he loses all his words at once."));
+        T.push("He comes first, completely untouched or nearly so, his whole body seizing around you, rope after rope of thick laquine seed " + at("splashing the side of the cold cauldron", "soaking his own blankets") + ". His ass squeezes you so hard and so rhythmically that you can’t hold back. You bury yourself to the hilt and flood him, " + (P(function () { return pc.cockTotal() > 1; }, false) ? "your other [pc.cocksLight] painting his back," : "") + " groaning into the back of his neck.");
+        T.push("Afterward he lies there in the mess with his ears splayed, panting, and reaches back to pat your " + byBody("hip", "foreleg", "coils", "side") + " clumsily. " + q("Good,") + " he says, and then, sounding faintly surprised at himself, " + q("I mean it. That was good. You’re good to me, babe.") + " The collar glows steady and blue under your hand.");
+        T.push(at("When you leave, the Forgehound is quietly picking up the cards.", "When you leave, he’s already asleep, curled around his favorite pillow, a little smile on his face."));
+        out(paras(T));
+        petAfter(40, function () { pc.orgasm(); });
+    }
+
+    function petRideLdc() {
+        clearOutput(); petBust("ldc");
+        var W = watchers(), T = [];
+        var v = hasVag();
+        var hole = v ? "[pc.vagina 0]" : "[pc.asshole]";
+        T.push(at("L.D.C. is lying on his bedroll with his hands behind his head, staring up at the Foundry’s soot-black ceiling, when you stand over him. He looks up at you, upside down, and grins. " + q("Hey, babe. Come to sit on me?"),
+            "L.D.C. is lounging in the ship’s galley with his boots up on the table and a stolen snack in his hand when you walk in. He looks up at you, takes one look at your face, and grins. " + q("Hey, babe. You come to sit on me?")));
+        T.push(byPers("You tell him that’s exactly what you came for.", "You tell him he’s a mind reader.", "You don’t answer. You just point at the floor, and he lies down.") + " " + at("You push him flat on the bedroll", "You clear the table with one sweep of your arm and push him flat on his back across it") + ", and his suit is already open. His long black horsecock is stiffening before you even touch it.");
+        T.push(byBody((nude() ? "" : "You strip off what you need to and ") + "straddle his hips, lining his flared head up with your " + hole + ".",
+            at("A taur needs room, so you back over him there on the Foundry floor and have him hold his cock straight up while you lower your hindquarters onto it, guiding by feel.",
+                "A taur on a galley table isn’t happening, so you drag him down onto the deck and back over him, having him hold his cock straight up while you lower your hindquarters onto it."),
+            "You coil up over him, lift your lower body and lower your " + (v ? "slit" : "[pc.asshole]") + " onto the flared tip, your coils tightening around his legs.",
+            "You settle your gooey body down over his hips and let your " + hole + " swallow the head of his cock."));
+        T.push("He’s just as big as you remember. You sink down slowly, and the flare spreads you wide on the way in, then the long veined shaft behind it fills you inch by inch. " + (v ? "[pc.cuntChange 0 600]" : "[pc.buttChange 600]") + " L.D.C. doesn’t hiss or grab this time. He just lies there with his eyes half shut, breathing through his mouth, letting you take every inch at whatever pace you like.");
+        T.push(q("Fuck, babe,") + " he breathes. " + q("I used to make people do this for me. Never felt like this.") + " The collar at his throat glows warm and steady. " + q("Feels like... like I’m doin’ somethin’ right, for once."));
+        T.push(byPers("You lace your fingers through his and start to rock, slow and gentle, and he follows your lead.",
+            "You start bouncing on him like it’s a game, and he laughs, breathless, and tries to keep up.",
+            "You set the pace and keep it. When he tries to buck up into you, you sit down hard and he whimpers and stays still."));
+        T.push(at("The Foundry’s heat makes it worse and better at once. Sweat runs down your back, and the distant glow of the pour lines turns his black fur bronze. Every slap of skin echoes off the old iron walls and comes back to you twice.",
+            "The galley table creaks under you with every downstroke, and somewhere behind you the coffee machine finishes a cycle and beeps, ignored. The ship’s quiet hum makes every sound you two make seem much too loud."));
+        T.push(byGen("Your [pc.cocks] bob against his belly as you ride, leaking all over his fur.",
+            "Your [pc.clits] grinds against the root of his cock on every downstroke.",
+            "Your [pc.cocks] slaps his belly and your [pc.clits] grinds his root on every downstroke.",
+            "Every downstroke drives a gasp out of you.") + " " + (W.length
+            ? at(listNames(W) + (W.length > 1 ? " are" : " is") + " watching from the shadows by the old crucibles, and L.D.C. waves lazily at them without stopping.",
+                W[0] + " walks into the galley, freezes, and walks right back out again. L.D.C. calls " + q("Sorry!") + " after them, not sorry at all.")
+            : at("The Forgehound watches from his bedroll, saying nothing, his eyes glowing in the dark.", "Through the deck, you can feel the Forgehound’s hammer working away in the cargo hold, as steady as a metronome.")));
+        T.push("His flare starts to bloom at the end of each stroke, catching and tugging on the way up, and you know he’s close. " + q("Can I?") + " he asks. He actually asks. " + byPers("You tell him yes.", "You make him wait two more strokes, just to hear him whine, and then tell him yes.", "You tell him to hold it. He shakes. Then you tell him yes."));
+        T.push("He floods you with a groan that comes all the way up from his toes, his flare swelling wide and locking him inside you, pumping hot laquine cum deep into your " + hole + ". You come with him, " + byGen("[pc.eachCock] spraying across his chest", "your [pc.vagina 0] squeezing him through every pulse", "your [pc.cocks] spraying his chest while your [pc.vagina 0] squeezes him", "your whole body shaking") + ".");
+        T.push("You stay on him until the flare goes down enough to let you go, and when you finally climb off, a river of white runs down " + byBody("your thighs", "your hind legs", "your coils", "you") + " " + at("onto his bedroll", "onto your galley floor") + ". L.D.C. doesn’t move. He just looks up at you with a lazy, sated smile. " + q("Come back soon, yeah?") + " he says. " + q("I’ll be right here."));
+        out(paras(T));
+        petAfter(40, function () { var c = petCreature("ldc"); if (v) pc.loadInCunt(c, 0); else pc.loadInAss(c); });
+    }
+
+    function petMountHound() {
+        clearOutput(); petBust("hound");
+        var W = watchers(), T = [];
+        T.push(at("The Forgehound is standing at the cold cauldron, hammering a dent out of a scrap of plate, when you walk up behind him and lay a hand on the base of his tail. The hammer stops in mid-air.",
+            "The Forgehound is at his little scrap-built forge in your cargo hold, working a glowing bar of metal on an anvil he made out of a spare hull plate, when you walk up behind him and lay a hand on the base of his tail. The hammer stops in mid-air."));
+        T.push(q("Boss,") + " he rumbles. He sets the hammer down very carefully. The collar on his thick neck pulses blue, and you watch the fight go out of his shoulders. When it’s gone, what’s left looks a lot like relief. " + q("...Yes."));
+        T.push(at("He folds his front legs down, there in the dust and soot of his old post, and lifts his tail without being asked.",
+            "He sets the hot bar back in the coals so it won’t cool wrong, then folds his front legs down on your cargo deck and lifts his tail without being asked.") + " His armored hindquarters stand as tall as your chest, and under that thick, heavy tail his hole is a tight, dark, muscled pucker, already twitching.");
+        T.push(byBody(at("You drag an empty ingot crate over to stand on and line [pc.eachCock] up with him.", "You stand on a cargo crate to reach, and line [pc.eachCock] up with him."),
+            "You’re a taur too, and for once you’re built just right. You rear up and plant your forelegs on his armored rump, and your [pc.cocks] drag up between his hind legs to that tight pucker.",
+            "You coil up one of his hind legs to lift yourself and draw [pc.eachCock] up to that tight pucker.",
+            "You flow up his hind legs and settle across his rump, pressing [pc.eachCock] to that tight pucker."));
+        T.push("He’s still tight, but he doesn’t grunt like you’ve hit him this time. He groans, long and low, and pushes back to meet you, and you sink all the way in on the first stroke. His insides are scorching hot. Even the leithan’s blood runs like it came out of a furnace.");
+        T.push(byPers("You run a hand down the long ridge of his spine and tell him he’s doing well. His ears flick, and he groans again.",
+            "You slap his armored rump just to hear it ring like a bell, and he snorts something that might be a laugh.",
+            "You grab the base of his tail like a handle and start to use him, and he takes every stroke with his claws " + at("gouging the old stone floor", "scraping your deck plates") + "."));
+        T.push(at("The noise carries in the Foundry. Every thrust slaps against his hide, and every slap rings off the iron walls and the hanging chains and comes back from three directions at once. Somewhere far below, the pour lines roar and glow, and the heat rises up through the floor into both of you.",
+            "His little forge glows next to you, filling the cargo hold with heat and the smell of hot iron, and sweat runs down your back as you work. The coals pop and spit. Every time your hips slap against him, his anvil rings faintly in sympathy."));
+        T.push("Under him, his own cock has slid out of its slit and hangs heavy and dripping, a thick, ridged leithan shaft as long as your forearm, leaving a growing puddle " + at("in the soot", "on your deck") + ". He doesn’t touch it. He doesn’t need to.");
+        T.push(W.length
+            ? at(listNames(W) + (W.length > 1 ? " have" : " has") + " come to watch. L.D.C. too, sitting cross-legged on his bedroll, chin in his hand. " + q("Damn, big guy,") + " he says. " + q("You never take it like that for me."),
+                W[0] + " pokes their head into the cargo hold, takes one look and says, " + q("I’ll come back later.") + " L.D.C., perched on a crate nearby, says, " + q("Stay! He likes an audience!") + " The Forgehound growls at both of them.")
+            : at("L.D.C. watches from his bedroll, chin in his hand. " + q("Damn, big guy,") + " he says. " + q("You never take it like that for me."),
+                "L.D.C. is perched on a crate nearby, swinging his feet and offering commentary. " + q("Harder, babe. He likes it harder. He told me.") + " The Forgehound growls, but doesn’t deny it."));
+        T.push(byGen("Your [pc.cocks] are slick with his heat, and you can feel yourself getting close.",
+            "", "Your [pc.cocks] are slick with his heat, your [pc.vagina 0] drips down your thighs, and you can feel yourself getting close.", "").replace(/^$/, "You can feel yourself getting close.") + " His tail wraps around your " + byBody("waist", "barrel", "coils", "middle") + ", pulling you into him, holding you there. " + q("Boss,") + " he grunts. " + q("Boss. Don’t pull out."));
+        T.push("You don’t. You come buried to the root, flooding his scorching insides, and his whole huge body clenches around you so hard it almost hurts. He bellows, a sound that " + at("echoes through the whole Foundry", "makes your ship’s bulkheads hum") + ", and spills all over the floor in thick, heavy gushes.");
+        T.push("Afterward he stays down for a long time, head on his forelegs, tail lying limp. When he finally speaks, it’s barely a rumble. " + q("I hated you, before.") + " A pause. " + q("I don’t remember why.") + " He touches his collar, then lets his hand fall. " + q("I don’t think I want to."));
+        out(paras(T));
+        petAfter(40, function () { });
+    }
+
+    function petUnderHound() {
+        clearOutput(); petBust("hound");
+        var W = watchers(), T = [];
+        var v = hasVag();
+        var hole = v ? "[pc.vagina 0]" : "[pc.asshole]";
+        T.push(at("You find the Forgehound sitting by the cold cauldron, his six legs folded under him, eyes half closed in the heat. You walk up and stand right in front of his muzzle until he opens them.",
+            "You find the Forgehound in the cargo hold, banking his forge for the night. You walk up and stand right in front of his muzzle until he looks at you."));
+        T.push(q("Last time you said I’d be on my back,") + " you remind him. The collar at his throat flares a little brighter. Slowly, his lips pull back from his teeth, and it isn’t quite a snarl. " + q("I remember,") + " he rumbles. " + q("Boss.") + " His cock is already sliding out of its slit, heavy and ridged and hot.");
+        T.push(at("He spreads his old work apron over the bedrolls so you won’t lie in the soot, and", "He drags a couple of moving blankets off the cargo racks and spreads them on the deck so you won’t lie on cold metal, and") + " " + byBody("you lie back on it, " + (nude() ? "" : "stripping as you go, ") + "and spread your legs for him.",
+            "because there’s no putting a taur on their back, you lie down on your side with your hind legs parted for him instead.",
+            "you sprawl out on it, your coils loose and your " + (v ? "slit" : "[pc.asshole]") + " lifted for him.",
+            "you spread out across it in a gleaming puddle, shaping your " + hole + " just for him."));
+        T.push(byBody("He steps over you, all six legs and all that weight, and lowers himself until his armored belly is a hand’s width above you, like a roof of hot scales.",
+            "He steps over your tauric body, his front legs on one side and his middle and hind legs on the other, and lowers his armored belly until it’s just above your flank.",
+            "He steps over your coils, careful where he puts his claws, and lowers himself until his armored belly is a hand’s width above you.",
+            "He steps over you and lowers himself until his armored belly is a hand’s width above you, like a roof of hot scales.") + " The thick head of his cock finds your " + hole + " and presses. It is much, much bigger than L.D.C.’s.");
+        T.push("He goes so slowly it’s almost torture: an inch, a pause while you breathe, another inch. Each ridge on his shaft pops past your entrance one by one, and each one makes you gasp. " + (v ? "[pc.cuntChange 0 900]" : "[pc.buttChange 900]") + " By the time his hips meet yours, you feel full all the way up to your ribs.");
+        T.push(byPers(q("Okay?") + " he asks, gruff. You nod, and he lets out a breath like a bellows.",
+            "You crack a joke about him needing a bigger warning label, and he snorts so hard he almost slips out.",
+            "You tell him to move, and he moves."));
+        T.push("He starts to fuck you, slow and heavy and relentless, the way he used to work his hammer: the same steady rhythm, over and over, never faster and never slower, until the rhythm is the only thing in the world. " + byGen("Your [pc.cocks] are trapped between you and his belly plates, rubbed raw and wonderful with every stroke.",
+            "Your [pc.vagina 0] clenches and flutters around every ridge.", "Your [pc.cocks] are trapped against his belly plates while your [pc.vagina 0] flutters around every ridge.", "Every stroke presses a breathless sound out of you."));
+        T.push(at("The Foundry is roaring below you somewhere, and the heat of it soaks up through the floor and the apron and into your back while the heat of him bears down from above. You’re sandwiched between two furnaces. Sweat beads all over your " + "[pc.skinFurScales]" + ".",
+            "The forge is still glowing beside you, and the heat of it and the heat of him wrap around you like a blanket. The cargo hold smells like iron and sweat and leithan musk, and the blankets under you are soaked through."));
+        T.push(W.length
+            ? at(listNames(W) + (W.length > 1 ? " stand" : " stands") + " guard at the edge of the light with L.D.C., who has a hand stuffed down his suit and isn’t even pretending not to.",
+                W[0] + " comes down the ladder into the cargo hold looking for a spare part, sees the Forgehound’s huge tail lashing, and decides the part can wait. L.D.C., watching from the top of a crate stack, gives them a thumbs up.")
+            : at("L.D.C. watches from his bedroll with a hand stuffed down his suit, not even pretending not to.", "L.D.C. has climbed up onto a stack of crates to watch, chin on his knees, and every so often he whistles."));
+        T.push("When the Forgehound finally comes, the knotty base of his cock swells inside you and he lets out a low, shaking roar " + at("that sends dust sifting down from the rafters", "that rattles the tools on their hooks") + ". The heat of it floods you, more and more of it, until your belly is round and tight with leithan seed. You come apart underneath him, " + byGen("[pc.eachCock] spurting between you", "your [pc.vagina 0] squeezing every ridge", "cock and pussy both", "shaking all over") + ".");
+        T.push("He stays over you for a long time, careful not to let his weight down, until his cock finally softens and slides free. Then he lies down next to you and, after a moment’s hesitation, curls his long tail over your " + byBody("legs", "flank", "coils", "body") + ". " + q("Told you,") + " he rumbles. " + q("On your back.") + " There’s something almost like a smile on his scarred face.");
+        out(paras(T));
+        petAfter(50, function () { var c = petCreature("hound"); if (v) pc.loadInCunt(c, 0); else pc.loadInAss(c); });
+    }
+
+    function petBoth() {
+        clearOutput(); petBust();
+        var W = watchers(), T = [];
+        var v = hasVag(), ck = hasCock();
+        var hole = v ? "[pc.vagina 0]" : "[pc.asshole]";
+        T.push(at("You call them both over to the bedrolls. L.D.C. drops his cards; the Forgehound sets down his hammer. They exchange a look, the kind of look you only get from two people who have been through a lot together, and then they both look at you.",
+            "You call them both down to the cargo hold, where the Forgehound’s forge keeps it warm and the blankets are already spread out on the deck. They exchange a look, the kind of look you only get from two people who have been through a lot together, and then they both look at you."));
+        T.push(q("Both of us?") + " L.D.C. says. His collar flickers. " + q("Oh, babe. You sure you can handle that?") + " The Forgehound only rumbles low in his chest, and his cock is already sliding out of its slit.");
+        var mode = ck ? "cock" : v ? "dp" : "roast";
+        T.push(mode === "cock"
+            ? "You put L.D.C. down on his hands and knees in front of you, and the Forgehound plants himself behind you. You can feel the leithan’s heat on your back like an open oven door."
+            : mode === "dp"
+            ? "You put L.D.C. on his back in front of you, and the Forgehound plants himself behind you. You can feel the leithan’s heat on your back like an open oven door."
+            : "You have L.D.C. kneel in front of you with his suit open and his horsecock jutting at your face, while the Forgehound plants himself behind you. You can feel the leithan’s heat on your back like an open oven door.");
+        T.push(mode === "cock"
+            ? byBody("You push into L.D.C. first, and he moans and pushes back.", "You rear up over L.D.C. and slide into him, and he moans and pushes back, while the Forgehound rears up over your own hindquarters.", "You wind your coils around L.D.C.’s waist and slide into him, and he moans and pushes back.", "You flow over L.D.C. and slide into him, and he moans and pushes back.") + " Then the Forgehound’s cock finds your " + hole + " and pushes, and you’re caught between them."
+            : mode === "dp"
+            ? byBody("You lower yourself onto L.D.C.’s horsecock, and he moans and grabs your hips.", "You back your hindquarters down onto L.D.C.’s horsecock, and he moans and grabs your flanks, while the Forgehound rears up behind you.", "You coil down onto L.D.C.’s horsecock, and he moans and grabs your coils.", "You settle down onto L.D.C.’s horsecock, and he moans and grabs handfuls of your goo.") + " Then you lean forward over him, and the Forgehound’s cock finds your [pc.asshole] and pushes, and you’re caught between them."
+            : byBody("You lean down and take L.D.C.’s flared head into your mouth, and he groans and cups the back of your head.", "You lower your human half and take L.D.C.’s flared head into your mouth, and he groans and cups the back of your head, while the Forgehound rears up over your hindquarters.", "You bend your upper body down and take L.D.C.’s flared head into your mouth, and he groans and cups the back of your head.", "You lean down and take L.D.C.’s flared head into your mouth, and he groans and sinks his fingers into your goo.") + " Then the Forgehound’s cock finds your [pc.asshole] and pushes, and you’re caught between them.");
+        T.push((mode === "cock" ? (v ? "[pc.cuntChange 0 900]" : "[pc.buttChange 900]") : mode === "dp" ? "[pc.cuntChange 0 600] [pc.buttChange 900]" : "[pc.buttChange 900]") + " For a moment it’s too much: too hot, too big, too full, the leithan’s ridges dragging inside you while " + (mode === "cock" ? "L.D.C. clenches around you" : mode === "dp" ? "L.D.C.’s flare presses up against him through the thin wall between them" : "L.D.C.’s flare fills your mouth") + ". You can’t do anything but breathe and hold on. Then your body gives, and it isn’t too much anymore. It’s exactly enough.");
+        T.push("They find a rhythm together faster than you’d expect. L.D.C. talks the whole time, a stream of breathless filth and praise, while the Forgehound says nothing at all, just works you with his steady hammer-stroke pace. Every thrust from behind drives you forward " + (ck ? "into L.D.C." : "down onto L.D.C.") + ", and every time you move, all three of you move.");
+        T.push(byPers("You reach out and find L.D.C.’s hand, and he squeezes yours tight.", "You laugh breathlessly at how ridiculous this is, and L.D.C. laughs too, and the Forgehound growls at you both to concentrate.", "You tell them both to keep going, and they do."));
+        T.push(at("The Foundry’s heat rises around the three of you. The cold cauldron looms over the bedrolls like a watching idol, and every sound you make bounces off it. Somewhere below, the pour lines roar, and the light of them turns all three of you gold.",
+            "The forge crackles and pops beside you, and its orange light flickers over all three of you. The ship’s deck hums under the blankets, and somewhere above, the life support kicks on and off, and you lose all sense of time."));
+        T.push(W.length
+            ? at(listNames(W) + (W.length > 1 ? " watch" : " watches") + " the whole thing from the edge of the firelight, and nobody minds.",
+                W[0] + " finds out exactly what’s going on in the cargo hold, from the noise alone, and the ship’s intercom stays tactfully silent for the rest of the hour.")
+            : at("Nobody comes. The Foundry is yours.", "The rest of the ship stays tactfully quiet."));
+        T.push(mode === "cock"
+            ? "L.D.C. goes first, spilling all over the blankets under him with a yelp. That squeeze takes you over the edge, and you flood him, and that sets the Forgehound off. He roars, and his knot swells, and he fills you so full your belly swells against L.D.C.’s back."
+            : mode === "dp"
+            ? "L.D.C. goes first, his flare locking inside you and pumping you full. That sets you off, and your clench sets the Forgehound off. He roars, and his knot swells, and he fills you so full your belly swells round between you and L.D.C."
+            : "L.D.C. goes first, his flare swelling on your tongue as he floods your mouth and you swallow and swallow. The Forgehound follows him with a roar, his knot swelling, filling you from behind until your belly is round and tight. You come with them, shaking all over.");
+        T.push("The three of you end up in a heap: L.D.C. on the bottom, you in the middle, and the Forgehound curled around you both like a scaled, burning wall. Nobody moves for a long time. Eventually L.D.C. says, muffled, " + q("We should do that again.") + " The Forgehound grunts. You decide that’s a yes.");
+        out(paras(T));
+        petAfter(60, function () {
+            var l = petCreature("ldc"), h = petCreature("hound");
+            if (!ck && v) { pc.loadInCunt(l, 0); pc.loadInAss(h); }
+            else if (!ck) { pc.loadInMouth(l); pc.loadInAss(h); }
+            else if (v) pc.loadInCunt(h, 0); else pc.loadInAss(h);
+        });
+    }
+
     function freeAsk() {
         clearOutput();
         out("Take the collars off them? They’ll leave Zhèng Shi for good, and you won’t see them again. You can’t undo this.");
         clearMenu();
         addButton(0, "Free Them", freeThem);
-        addButton(1, "Not Now", petsMenu);
+        addButton(1, "Not Now", function () { petsMenu(); });
     }
     function freeThem() {
         clearOutput(); P(function () { showBust("LDC", "FORGEHOUND"); showName("FREE"); author("Claude for Neston"); });
@@ -747,6 +1037,7 @@
         T.push(q("A deckhand?") + " L.D.C. says, outraged, then laughs. It’s a real laugh, the first one you’ve heard from him in a while. " + q("Fine. Fine! Gotta start somewhere.") + " He looks at you. " + q("We’re square, babe. Don’t come looking for us."));
         T.push("They’re gone by the next shift. You never see either of them on Zhèng Shi again.");
         setF("TN_ZR_FREED", 1);
+        setF("TN_ZR_ABOARD", undefined);
         out(paras(T));
         clearMenu();
         addButton(0, "Next", window.mainGameMenu);
@@ -1010,8 +1301,13 @@
         urbolgButton: function (slot) { P(function () { installAll(); urbolgButton(slot); }); },
         hqButtons: function (b) { return P(function () { return hqButtons(b); }, b); },
         hqLine: function () { return P(ldcHqLine, ""); },
+        crewCount: function () { return P(crewCount, 0); },
+        crewBlurb: function (slot) { return P(function () { return crewBlurb(slot); }, ""); },
+        crewSlots: function () { return lastSlots; },
         _test: { foundryEncounter: foundryEncounter, minesEncounter: minesEncounter, startFight: startFight, victory: victory, loss: loss, badEnd: badEnd,
-            fuckLdc: fuckLdc, rideLdc: rideLdc, useHound: useHound, collarThem: collarThem, petsMenu: petsMenu, freeThem: freeThem,
+            fuckLdc: fuckLdc, rideLdc: rideLdc, useHound: useHound,
+            petFuckLdc: petFuckLdc, petRideLdc: petRideLdc, petMountHound: petMountHound, petUnderHound: petUnderHound, petBoth: petBoth,
+            petComeAboard: petComeAboard, petSendBack: petSendBack, aboardPets: aboardPets, crewCount: crewCount, crewBlurb: crewBlurb, shipRoomFor2: shipRoomFor2, collarThem: collarThem, petsMenu: petsMenu, freeThem: freeThem,
             vanikaChallenge: vanikaChallenge, startVanika: startVanika, vanikaWin: vanikaWin, vanikaLoss: vanikaLoss,
             urbolgCollar: urbolgCollar, urbolgPay: urbolgPay, eligible: eligible, installAll: installAll, done: done, qty: qty, give: give,
             hasWhip: hasWhip, hasNet: hasNet, settings: settings, state: function () { return st; }, makeLdc: makeLdc, ldcAI: ldcAI,
