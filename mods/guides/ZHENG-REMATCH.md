@@ -48,6 +48,17 @@ Once collared, they wait in **the Foundry**. **Your Pets** there opens their men
 - Aboard, each has a button in your ship's crew list (**L.D.C.** and **Forgehound**). **Send Back** sends them both back to the Foundry.
 - **Free Them** takes their collars off. They leave Zhèng Shi for good.
 
+## 3c. Bizzy's shows
+
+Once Bizzy is yours (bought from Busky, or on the gymnast route) and L.D.C. and the Forgehound are collared, Bizzy's menu gets a **Pet Show** button in its first free slot.
+
+- **L.D.C.**, **Forgehound** or **Both**: Bizzy services them live on her stream while you direct from behind the camera. Each show runs 12 to 13 paragraphs and changes with how far along Bizzy is (fresh camgirl, after one or two Tittyblossoms, huge, her own studio, hyper, or the gymnast route), with where your pets came from (the Foundry, your ship, or already living with her), with your body, genitals and personality, and with your Crew Party followers watching. The viewer count climbs with her stage, up to billions at the end.
+- One show every 2 in-game hours.
+- After a show you choose: **Let Them Stay** with Bizzy, or **Take Home**. While they stay, **Bizzy's monthly pay to you triples**. They leave your ship and the Foundry while they live with her.
+- **Take Back** (in the Pet Show menu, or after any show while they stay) brings them home whenever you like: **To Ship** (needs room for two crew) or **To Foundry**. Bizzy's pay goes back to normal.
+
+Bizzy only sends you money from her second Tittyblossom (or the gymnast route's third stage), so tripling does nothing before then.
+
 ## 4. Losing
 
 Each loss, L.D.C. shows you the collar he's building for you, one link at a time. After 3 losses (setting), the next loss is a **bad end**: they collar Steele and every companion fighting beside you. It mirrors the base game's bad end for losing to the Shock Hopper, with L.D.C. holding the leash this time.
@@ -78,8 +89,8 @@ The settings page also shows where your story stands.
 
 ## Saved flags
 
-`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`.
+`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`.
 
 ## Removing the mod
 
-Use or sell the collars first; they're the mod's own items. Send the pets back to the Foundry first too, so your crew count is right. Vanika comes back to the HQ if you remove the mod after her fight.
+Use or sell the collars first; they're the mod's own items. Send the pets back to the Foundry first too (and take them back from Bizzy), so your crew count and Bizzy's pay are right. Vanika comes back to the HQ if you remove the mod after her fight.

@@ -713,6 +713,7 @@
             var r = typeof orig === "function" ? orig.apply(this, arguments) : false;
             if (r) return r;
             if (!modOn() || stage() < 3 || f("TN_ZR_FREED") || aboardPets()) return r;
+            if (num("TN_ZR_WITH_BIZZY") === 1) { output("\n\nL.D.C. and the Forgehound’s corner of the Foundry is empty. They’re on Tavros, living with Bizzy."); return r; }
             output("\n\nL.D.C. and the Forgehound are here, waiting for you as you told them to. The blue lights on their collars glow softly in the foundry’s gloom.");
             var slot = freeSlot(0, 13);
             if (slot >= 0) addButton(slot, "Your Pets", petsMenu, "Your Pets", "Check on L.D.C. and the Forgehound.");
@@ -1217,6 +1218,328 @@
         return true;
     }
 
+    /* ---------- Bizzy's shows: your pets on her stream ---------- */
+    function bizzyOwned() { return num("BIZZY_PORN_STUDIO") >= 1 || num("BIZZY_FLAT") >= 2; }
+    function petsCollared() { return modOn() && stage() >= 3 && !f("TN_ZR_FREED"); }
+    function withBizzy() { return petsCollared() && num("TN_ZR_WITH_BIZZY") === 1; }
+    function bizTier() {
+        if (num("BIZZY_FLAT") >= 2) return "flat";
+        var s = num("BIZZY_PORN_STUDIO");
+        return s >= 6 ? "hyper" : s === 5 ? "studio" : s === 4 ? "huge" : s >= 2 ? "growing" : "fresh";
+    }
+    function byTier(o) { var t = bizTier(); return o[t] !== undefined ? o[t] : o.other; }
+    function inStudio() { var t = bizTier(); return t === "studio" || t === "hyper"; }
+    function studioName() { return P(function () { return flags.BIZZY_PORN_STUDIO_NAME; }, "") || "Smutosaur.us"; }
+    function channel() { return inStudio() ? studioName() : "Bitch.tv"; }
+    function bizMark() {
+        var c = num("BIZZY_SLAVER_CHOICE");
+        return c === 3 ? "the collar and the tattoo you gave her" : c === 2 ? "the collar you put on her" : c === 1 ? "the tattoo you gave her" : "";
+    }
+    function doses() { var s = num("BIZZY_PORN_STUDIO"); return s <= 1 ? 0 : s === 2 ? 1 : s === 3 ? 2 : s === 4 ? 3 : 4; }
+    function bizBust(who) {
+        P(function () {
+            var b = window.bizzyBustDisplay ? window.bizzyBustDisplay(true) : "BIZZY";
+            if (who === "ldc") showBust(b, "LDC"); else if (who === "hound") showBust(b, "FORGEHOUND"); else showBust(b, "LDC", "FORGEHOUND");
+            showName(who === "ldc" ? "BIZZY &\nL.D.C." : who === "hound" ? "BIZZY &\nFORGEHOUND" : "BIZZY &\nYOUR PETS");
+            author("Claude for Neston");
+        });
+    }
+    function bizSource() { return withBizzy() ? "stay" : aboardPets() ? "ship" : "foundry"; }
+    function bySource(foundry, ship, stay) { var s = bizSource(); return s === "stay" ? stay : s === "ship" ? ship : foundry; }
+    function bizWatchers() {
+        if (inStudio()) return [];
+        var p = partyNames();
+        if (p.length) return p;
+        if (bizSource() === "ship") { var m = shipMate(); return m ? [m] : []; }
+        return [];
+    }
+    function viewers(peak) {
+        var t = bizTier(), s = num("BIZZY_PORN_STUDIO");
+        if (!peak) return byTier({ fresh: "a few thousand", growing: s === 2 ? "about twenty thousand" : "a few hundred thousand", huge: "a couple of million", studio: "tens of millions", hyper: "nearly twenty billion", flat: num("BIZZY_FLAT") >= 5 ? "a couple of million" : "a few hundred thousand" });
+        return byTier({ fresh: "a hundred and forty thousand", growing: s === 2 ? "nearly a million" : "four million", huge: "forty million", studio: "half a billion", hyper: "over thirty billion", flat: num("BIZZY_FLAT") >= 5 ? "thirty million" : "five million" });
+    }
+    function chatLines() {
+        return pick(["“IS THAT L.D.C.???”", "“the Shock Hopper got COLLARED lmaooo”", "“wait Steele did that??”", "“no way thats the real Forgehound”", "“my cousin got jumped by that rabbit, this is justice”", "“BIZZY YOU ABSOLUTE LEGEND”", "“tipping 500 for the collar alone”"]) + " " +
+            pick(["“first time i ever subbed”", "“somebody clip this”", "“the leithan is BIG big”", "“that collar glow tho”", "“Zheng Shi is in SHAMBLES rn”", "“i owe Steele money now apparently”"]);
+    }
+    var bizMenuSaved = null, bizCap = null, bizCapOpen = false, bizLast0 = null;
+    function bizButtonEvent(slot, caption, fn) {
+        if (bizCapOpen) { if (slot >= 0 && slot <= 14) bizCap[slot] = { caption: caption, fn: fn }; return null; }
+        if (slot === 0) { bizLast0 = { caption: caption, fn: fn }; return null; }
+        if (slot === 1 && caption === "Camshow" && bizLast0 && bizLast0.caption === "Appearance") {
+            bizCap = {}; bizCap[0] = bizLast0; bizCap[1] = { caption: caption, fn: fn };
+            bizCapOpen = true;
+            Promise.resolve().then(function () { P(bizCapDone); });
+        }
+        return null;
+    }
+    function bizCapDone() {
+        bizCapOpen = false;
+        if (!petsCollared() || !bizzyOwned()) return;
+        bizMenuSaved = bizCap;
+        var slot = freeSlot(2, 13);
+        if (slot < 0) return;
+        addButton(slot, "Pet Show", bizzyShowMenu, "Pet Show", withBizzy() ? "L.D.C. and the Forgehound are staying here with Bizzy. Put on another show, or take them back." : "Put L.D.C., the Forgehound or both of them on Bizzy’s stream, with Bizzy doing the work.");
+    }
+    function bizzyBack() {
+        clearOutput(); P(function () { showBust(window.bizzyBustDisplay ? window.bizzyBustDisplay() : "BIZZY"); showName("Bizzy"); author("Nonesuch"); });
+        out("Bizzy stretches, both tails curling, and looks to you to see what you want next.");
+        var m = bizMenuSaved;
+        if (!m) { clearMenu(); addButton(0, "Next", window.mainGameMenu); return; }
+        clearMenu();
+        Object.keys(m).forEach(function (k) { var b = m[k]; P(function () { addButton(Number(k), b.caption, b.fn); }); });
+        if (!m[14]) addButton(14, "Leave", window.mainGameMenu);
+    }
+    function bizzyShowMenu() {
+        clearOutput(); bizBust("both");
+        var T = [];
+        if (withBizzy()) {
+            T.push(byTier({ studio: "L.D.C. and the Forgehound are in the studio’s green room, where they’ve been living since you left them with Bizzy.", hyper: "L.D.C. and the Forgehound are in the studio’s green room, where they’ve been living since you left them with Bizzy.", other: "L.D.C. and the Forgehound have taken over the far end of Bizzy’s apartment since you left them here." }) + " L.D.C. has a cot covered in gold junk. The Forgehound sleeps on the floor, because nothing here will hold him, and has already fixed the shower, the door and the grav-lift.");
+            T.push("Their collars glow blue. " + q("Hey, babe,") + " L.D.C. calls. " + q("Your girl’s makin’ us famous. We gonna do another one?"));
+        } else {
+            T.push("You tell Bizzy you have an idea for a show, and who you’d put in it. " + byTier({ fresh: "Her ears shoot straight up. " + q("The Shock Hopper? <i>The</i> Shock Hopper? [pc.Mr] Steele, he’s on, like, three wanted lists. He’s on the news.") + " She chews her lip. " + q("...That’s why it would work, isn’t it?"),
+                growing: "Bizzy’s eyes go wide, and then sharp. " + q("L.D.C.? From Zhèng Shi? Everyone on the extranet knows who he is. And the leithan... oh, the viewers would go <i>insane</i>."),
+                huge: "Bizzy leans forward, her enormous chest heaving on the table. " + q("L.D.C. and the Forgehound. On my stream. Collared.") + " A slow, wicked grin. " + q("[pc.Mr] Steele, you spoil me."),
+                studio: "Bizzy is already pulling up the studio schedule on her codex. " + q("A Zhèng Shi special. Collared pirates. We’d bump everything else for that."),
+                hyper: "From where she lies cradled on her colossal breasts, Bizzy laughs, a bright, delighted sound. " + q("Twenty billion people watch me, [pc.Mr] Steele. Let’s show them what you caught."),
+                flat: "Bizzy, halfway through a stretch, freezes in a perfect split. " + q("The Shock Hopper and the Forgehound? Oh, I could do <i>things</i> with a leithan. The angles!") }));
+            T.push(bySource("Your pets are back on Zhèng Shi, in their corner of the Foundry, so you’ll have to send for them and pay their passage. They’ll come; the collars see to that.", "Your pets are aboard your ship. It won’t take long to fetch them.", ""));
+        }
+        var cool = num("TN_ZR_BIZZY_NEXT") > now();
+        T.push(cool ? "<b>Bizzy needs a rest before another show.</b>" : "Who goes on camera?");
+        out(paras(T));
+        clearMenu();
+        var why = "Bizzy needs a rest before another show.";
+        addGatedButton(0, "L.D.C.", function () { bizShow("ldc"); }, "L.D.C. Show", "Put L.D.C. on Bizzy’s stream.", !cool, 0, why);
+        addGatedButton(1, "Forgehound", function () { bizShow("hound"); }, "Forgehound Show", "Put the Forgehound on Bizzy’s stream.", !cool, 0, why);
+        addGatedButton(2, "Both", function () { bizShow("both"); }, "Both of Them", "Put both of your pets on Bizzy’s stream at once.", !cool, 0, why);
+        if (withBizzy()) addButton(5, "Take Back", bizTakeBackMenu, "Take Them Back", "Take L.D.C. and the Forgehound away from Bizzy’s. Bizzy’s pay goes back to normal.");
+        addButton(14, "Back", bizzyBack);
+    }
+    function bizShow(who) {
+        P(function () { setF("TN_ZR_BIZZY_NEXT", now() + 120); });
+        bump("TN_ZR_BIZZY_SHOWS");
+        if (who === "ldc") bizShowLdc(); else if (who === "hound") bizShowHound(); else bizShowBoth();
+    }
+    function bizSteele() {
+        var g = byGen(nude() ? "Your [pc.cocks] stand hard and bare" : "Your [pc.cocks] strain against your [pc.lowerGarments]", "Your [pc.vaginas] are slick and aching", "Your [pc.cocks] strain and your [pc.vaginas] drip", "Heat pools low in your belly");
+        return byBody("You watch from behind the camera, leaning against the wall. " + g + ", and you don’t bother to hide it.",
+            "You’ve folded your legs under you behind the camera, your tauric body taking up a good part of the " + (inStudio() ? "studio floor" : "room") + ". " + g + ", and every shift of your flanks gives you away.",
+            "You’re coiled up behind the camera, your tail wound in slow, restless loops. " + g + ", and your coils won’t keep still.",
+            "You’ve settled into a soft heap behind the camera, your goo shivering in waves. " + g + ", and your whole body pulses with it.");
+    }
+    function bizSteeleEnd(what) {
+        if (!lustOk()) { P(function () { pc.changeLust(20); }); return "You don’t touch yourself. You just watch, and the heat of it stays with you long after the camera light goes dark."; }
+        P(function () { pc.orgasm(); });
+        return byGen("You don’t last. You get a hand around [pc.oneCock] and stroke in time with " + what + ", and you come with them, off camera, splattering the floor.",
+            "You don’t last. You slip your fingers into your [pc.vagina 0] and work yourself in time with " + what + ", and you come with them, off camera, biting your lip to keep quiet.",
+            "You don’t last. One hand on [pc.oneCock], the other buried in your [pc.vagina 0], you come with them, off camera, shaking.",
+            "You don’t last. You rub yourself through it until you shudder and come with them, off camera, quiet and hard.");
+    }
+    function bizArrive(who) {
+        var whoName = who === "ldc" ? "L.D.C." : who === "hound" ? "The Forgehound" : "Your pets";
+        return bySource(
+            "You call Zhèng Shi on your codex and send for them. A few hours later there’s a knock at Bizzy’s door: " + (who === "hound" ? "the Forgehound, alone, ducking under the frame" : who === "ldc" ? "L.D.C. in a borrowed coat, with the Forgehound filling the corridor behind him" : "L.D.C. in a borrowed coat, and the Forgehound filling the corridor behind him") + ". The whole trip, Tavros security never once looked twice at the two most wanted pirates on Zhèng Shi.",
+            "You fetch them from your ship. " + whoName + (who === "both" ? " follow" : " follows") + " you down the docks and through the station, collars glowing, and people get out of the way without knowing why.",
+            whoName + (who === "both" ? " are" : " is") + " already here, of course. " + (who === "hound" ? "The Forgehound comes out of the back with a wrench still in his hand." : "L.D.C. comes out of the back eating Bizzy’s cereal straight from the box."));
+    }
+    function bizSet() {
+        return byTier({
+            fresh: "Bizzy’s apartment isn’t built for this. You shove the couch against the wall and hang a sheet over the window, and Bizzy sets her little camera drone hovering over the rug. It’s the same rug she’s done every show on. " + q("It’s lucky,") + " she says.",
+            growing: "Bizzy has upgraded since the early days: two camera drones now, a ring light and a bed bought just for the stream. You push the rest of the furniture into the kitchen to make room.",
+            huge: "Bizzy’s apartment has more lights than furniture these days. The camera drones circle the bed, and she arranges herself on it with some care, because her enormous breasts have to be arranged too.",
+            studio: "The " + studioName() + " studio hums around you: a lighting rig, half a dozen camera drones, a crew of two who get one look at the leithan and go very quiet. The set is a huge round bed under a hard white light.",
+            hyper: "The " + studioName() + " studio has been rebuilt around Bizzy and her breasts. She lies propped on them in the middle of the set like a queen on a throne made of herself, with the drones circling and the counter over the stage already ticking past twenty billion.",
+            flat: "Bizzy clears the floor of her apartment down to the mats. Her gymnast’s rings hang from the ceiling, and the camera drones are set low to catch every angle of her lean, flexible body."
+        });
+    }
+    function bizTitle(who) {
+        var n = who === "ldc" ? "THE SHOCK HOPPER, COLLARED" : who === "hound" ? "THE FORGEHOUND, COLLARED" : "ZHÈNG SHI’S WORST, COLLARED";
+        return "The stream title goes up on " + channel() + ": <b>" + n + " - LIVE WITH BIZZY</b>. Before she even turns the camera on, " + viewers(false) + " people are waiting.";
+    }
+    function bizDirect() {
+        return byPers("You tell everyone the same thing before the light goes on: anybody can stop whenever they want. Bizzy rolls her eyes fondly. L.D.C. looks at you like you’ve grown another head.",
+            "You announce that you’re the director, and that the director’s word is law. Bizzy salutes. L.D.C. salutes. The Forgehound does not salute, but he does sit up straighter.",
+            "You tell them what you want and how you want it. Nobody argues. Two of them are wearing your collars, and the third " + (bizMark() ? "wears " + bizMark() : "owes you everything she has") + ".");
+    }
+    function bizShowLdc() {
+        clearOutput(); bizBust("ldc");
+        var W = bizWatchers(), T = [];
+        T.push(bizArrive("ldc"));
+        T.push(bizSet());
+        T.push(bizTitle("ldc") + " " + bizDirect());
+        T.push("L.D.C. struts out under the lights like he owns them, suit already unzipped to the navel, gold glinting in his ears. Then he sees the counter and stops. " + q("That many?") + " The collar pulses at his throat, and the strut softens into something more honest. He looks back at you once, and you nod. He peels the suit the rest of the way off, and his laquine horsecock swings free, black and thick and already half hard.");
+        T.push(byTier({
+            fresh: "Bizzy is nervous. You can see it in the twitch of her tails. But the moment the light goes red, she changes. " + q("Hi everyone,") + " she purrs to the drone. " + q("Look who [pc.Mr] Steele brought me.") + " She sinks to her knees on her lucky rug, small breasts bare, and takes him in both hands like a prize.",
+            growing: "Bizzy kneels on the stream bed, her new breasts full and bouncing, the Tittyblossom still taking hold in her. " + q("You know him,") + " she tells the camera. " + q("Everyone knows him. He used to put collars on girls like me.") + " She runs a finger along L.D.C.’s collar. " + q("Not anymore.") + " Then she wraps her hands around his cock.",
+            huge: "Bizzy doesn’t kneel. She can’t, not easily, not with breasts that size. She lies back on the bed instead, lifts those enormous tits in both hands and lets them fall apart, and L.D.C. stares at the valley between them like a man finding water.",
+            studio: "Bizzy works the set like the professional she’s become. She circles L.D.C. slowly, letting the drones catch her from every side, talking to the viewers the whole time. " + q("The Shock Hopper. The big, bad laquine of Zhèng Shi.") + " She cups his heavy balls, and his knees nearly give. " + q("Doesn’t look so scary now, does he?"),
+            hyper: "Bizzy can barely move, and doesn’t need to. L.D.C. climbs up onto her colossal breasts like a man climbing a hill, and sinks into them up to his waist. His cock vanishes into the softest, warmest place he’s ever been, and he lets out a sound you didn’t know he could make.",
+            flat: "Bizzy grabs the gymnast’s rings and lifts herself off the floor, then opens her legs in a perfect, impossible split, held in the air right at the height of L.D.C.’s hips. " + q("Come here, Shock Hopper,") + " she says, and he does."
+        }));
+        T.push(byTier({
+            fresh: "She sucks him like she’s trying to prove something, sloppy and eager, gagging on the flared head and coming back for more. L.D.C. holds very still, ears back, hands hovering near her head and not daring to land.",
+            growing: "She works him with her mouth and her new chest together, his length sliding between her breasts and into her lips, over and over. He groans, and the chat goes wild.",
+            huge: "He kneels over her and pushes his cock into her cleavage, and it disappears completely. Even a laquine’s horsecock is nothing next to those tits. Bizzy squeezes them together around him and grins up at the camera as he starts to thrust.",
+            studio: "She bends him over the edge of the round bed, which he plainly didn’t expect, and works his cock from behind with one hand while she spreads him with the other. The drones swoop in close. The Shock Hopper, getting milked like a prize stud, on " + studioName() + ".",
+            hyper: "Bizzy’s breasts swallow him to the chest, and she rocks them, slowly, with her whole body. Each roll drags L.D.C. along in the soft heat, his cock buried in a valley of flesh as wide as a bed. He clings on with both arms.",
+            flat: "He takes her there, in the air, her body hanging from the rings and his hands on her hips, and she uses the swing of the rings to fuck herself back onto him, her flexibility putting her at angles no one else could manage."
+        }));
+        T.push("The chat scrolls so fast it’s a blur. " + chatLines() + " The tip alerts chime one on top of another, until Bizzy mutes them just to hear herself think.");
+        T.push(bizSteele());
+        T.push(W.length ? listNames(W) + (W.length > 1 ? " are" : " is") + " watching from the kitchen doorway, well out of the camera’s view, and nobody says a word." : bySource("The Forgehound watches from the corridor, a looming shadow just out of frame, arms folded.", "The Forgehound watches from out of frame, arms folded.", "The Forgehound watches from out of frame, arms folded, wearing an apron Bizzy bought him."));
+        T.push("L.D.C. lasts longer than you’d bet on, but not by much. " + byTier({
+            fresh: "He pulls out of her mouth with a gasp and comes across her face and her small breasts in long, thick ropes, and Bizzy holds still for the camera, licking her lips.",
+            growing: "He comes between her breasts, painting her neck and chin, and she laughs and rubs it into her skin for the viewers.",
+            huge: "He comes buried in her cleavage, and for a moment nothing shows. Then it wells up between her breasts in a white pool, and Bizzy lets it run down for the drones.",
+            studio: "She turns him around at the last moment and takes it on her tongue, then turns to the nearest drone and shows them all.",
+            hyper: "He comes somewhere deep in her breasts, and Bizzy moans like she felt every drop. When he finally climbs down, he leaves a white trail behind him.",
+            flat: "He comes inside her, still holding her in the air, and she hangs there from the rings afterward, legs still split, dripping for the camera."
+        }));
+        T.push(bizSteeleEnd("the laquine’s thrusts"));
+        T.push("The counter peaks at " + viewers(true) + ". It’s the biggest show Bizzy has ever had, and she stares at the number for a long moment before she remembers to sign off. " + q("Thank you, [pc.Mr] Steele,") + " she says after, softly, when the light is dark. L.D.C., sprawled on the bed, only asks, " + q("Babe. How many people saw my dick?"));
+        out(paras(T));
+        bizAfter(60);
+    }
+    function bizShowHound() {
+        clearOutput(); bizBust("hound");
+        var W = bizWatchers(), T = [];
+        T.push(bizArrive("hound"));
+        T.push(inStudio() ? bizSet() + " For once, there’s room for him." : bizSet() + " The Forgehound still barely fits. He has to tuck his tail in and fold all six legs to get through to the bedroom, and when he stands up again, his armored back scrapes the ceiling.");
+        T.push(bizTitle("hound") + " " + bizDirect());
+        T.push("He doesn’t strut like L.D.C. He just walks under the lights and stands there, huge, armored, soot still in the cracks of his plates, and the counter jumps by a hundred thousand in a second. People know what a leithan is. Most of them have never seen one this big up close.");
+        T.push("Bizzy walks all the way around him once, very slowly, one hand trailing along his flank. Under his belly, his slit has already begun to part, and his cock slides free: a thick, ridged leithan shaft as long as her forearm, so hot it steams faintly in the cool " + (inStudio() ? "studio" : "apartment") + " air.");
+        T.push(byTier({
+            fresh: "Bizzy swallows. " + q("Okay,") + " she whispers, off-mic. " + q("Okay. I can do this.") + " She lies down on her rug under him, between his six legs, and takes that burning shaft in both hands. It’s too big for her mouth, so she worships it instead, licking up the ridges, kissing the hot, blunt tip.",
+            growing: "Bizzy slides under him on her back, between his forelegs, and wraps her growing breasts around his cock. They aren’t big enough to hold all of it, not yet, so she licks what sticks out, and the Forgehound’s claws dig into the floor.",
+            huge: "Bizzy lies under him and lifts her enormous breasts up around his shaft, and they finally meet their match: her tits swallow nearly all of him, ridges and all. He shudders from his shoulders all the way back to his tail.",
+            studio: "Bizzy has him stand over the round bed and slides beneath him with a practiced roll. She takes the tip in her mouth and both hands on the shaft, and as the drones sweep under his belly, she starts to suck.",
+            hyper: "The Forgehound has to climb onto the set, all six legs, and lower himself over her. His cock disappears into Bizzy’s breasts, all of it, every hot ridged inch, and she sighs like she just sank into a warm bath. The leithan’s whole body shakes.",
+            flat: "Bizzy bends backward into a bridge, belly up, beneath him, then lifts one leg straight up past her head. She’s just the right height. When he sinks his hips down, she’s waiting for him, and his cock slides into her inch by burning inch."
+        }));
+        T.push(byTier({
+            fresh: "She ends up taking just the head of him inside her, on her back on her rug under his belly with her tails thrashing, as much as she can and no more, and the chat counts every inch.",
+            growing: "He fucks her breasts and her mouth together, slow and careful, his huge body moving over her like a machine. Bizzy moans around him and the chat screams.",
+            huge: "He fucks her tits like he’s working a bellows, slow and heavy and strong, and her whole body rocks with each thrust. Every time he pushes through, the tip of him pops out against her chin, and she catches it with her tongue.",
+            studio: "Then she has him crouch over the round bed, and she wraps her legs around his foreleg and takes him inside, as much as she can fit, and rides the heat of it, crying out every time a ridge goes in. The crew doesn’t breathe.",
+            hyper: "He fucks her breasts the only way a leithan can, with his whole body. The set creaks. The drones have to pull back to fit them both in frame. Bizzy coos at him the whole time, stroking his armored chest.",
+            flat: "He fucks her bent in that bridge, her body bowed under him like a bow string, and she holds the pose through every thrust. The viewers who came for the leithan stay for the gymnast."
+        }));
+        T.push("The chat is pure noise. " + chatLines() + " Someone sends a tip big enough that Bizzy stops for a second and reads it twice.");
+        T.push(bizSteele());
+        T.push(W.length ? listNames(W) + (W.length > 1 ? " watch" : " watches") + " from the far wall, out of the camera’s view." : "L.D.C. watches from out of frame, sitting on the floor with his knees pulled up. " + q("Show-off,") + " he mutters, but he doesn’t look away once.");
+        T.push("The Forgehound comes with a bellow that rattles the " + (inStudio() ? "lighting rig" : "windows") + ". " + byTier({
+            fresh: "He floods over Bizzy in thick, scalding ropes, and she squeals and laughs at the heat of it, soaked from her face to her knees.",
+            growing: "He erupts between her breasts and over her face, and there’s so much of it that it runs off the bed onto the floor.",
+            huge: "He comes inside her cleavage, and it gushes out of her tits like a hot spring. Bizzy throws her head back and lets it pour.",
+            studio: "He comes inside her, and her belly swells with it, and when he finally pulls free it floods out over the round bed.",
+            hyper: "He comes deep in her breasts, so much that it bubbles up between them in a white, steaming fountain, and Bizzy giggles and lets the drones zoom in.",
+            flat: "He comes inside her as she holds the bridge, and her arms finally give out. She collapses onto the mats laughing, dripping, completely spent."
+        }));
+        T.push(bizSteeleEnd("the leithan’s slow, heavy rhythm"));
+        T.push("The counter peaks at " + viewers(true) + ". Bizzy has to lie still for a long time afterward, catching her breath. The Forgehound lowers his head and nudges her, very gently, to see if she’s all right. " + q("Good,") + " Bizzy murmurs. " + q("So good, big guy.") + " He rumbles, and you’re almost sure it’s pride.");
+        out(paras(T));
+        bizAfter(60);
+    }
+    function bizShowBoth() {
+        clearOutput(); bizBust("both");
+        var W = bizWatchers(), T = [];
+        T.push(bizArrive("both"));
+        T.push(bizSet());
+        T.push(bizTitle("both") + " " + bizDirect());
+        T.push("They walk out under the lights together: the laquine who ran the Jumpers and the leithan who guarded the Foundry, both wearing your collars, both naked. The counter doesn’t climb. It jumps. By the time Bizzy says hello, it’s doubled.");
+        T.push(byTier({
+            fresh: "Bizzy is shaking a little, and she grins at the camera to hide it. " + q("This is the biggest thing I’ve ever done,") + " she tells the viewers. " + q("In every way.") + " She takes L.D.C. in her mouth first, kneeling on her lucky rug, with the Forgehound standing over her like a wall.",
+            growing: "Bizzy kneels between them, one hand on each cock, her new breasts heaving. " + q("Who wants to see me take both?") + " The answer comes in so many tips the alerts can’t keep up.",
+            huge: "Bizzy lies back on the bed and pushes her enormous breasts together, and L.D.C. straddles her chest to slide into her cleavage while the Forgehound lowers himself over her legs.",
+            studio: "Bizzy directs them herself, like the star she is: L.D.C. on his back on the round bed, the Forgehound behind, and Bizzy between them. " + q("Lights. Drones. Go.") + " The crew obeys.",
+            hyper: "Bizzy lies on her colossal breasts in the middle of the set, and they each take one: L.D.C. sinks into the left, the Forgehound mounts the right, and between them Bizzy laughs and laughs.",
+            flat: "Bizzy goes up into the rings, legs split, and they take her from both ends: L.D.C. in her mouth, the Forgehound beneath her, his heat rising into her from below."
+        }));
+        T.push(byTier({
+            fresh: "Then she sinks down onto L.D.C.’s cock on the rug, and the Forgehound lays the hot tip of his against her lips, and she does her best with both. Her best is very good.",
+            growing: "She rides L.D.C. and sucks the Forgehound, and when she can’t fit the leithan’s shaft in her mouth anymore she rubs it against her new breasts instead, smearing herself with his heat.",
+            huge: "L.D.C. fucks her tits and the Forgehound fucks her pussy, slow and enormous, and Bizzy lies between them like a ship in a storm, rocked by both, her breasts rolling in waves.",
+            studio: "She takes L.D.C. in her pussy and the Forgehound’s tip in her ass, a little at a time, crying out at the heat, and the drones circle like they can’t get enough.",
+            hyper: "They fuck her breasts in rhythm, one side then the other, and she sways between them like a hammock. Every thrust sends a ripple through her body all the way to her toes.",
+            flat: "She hangs between them on the rings, spitroasted in the air, and every time they thrust she swings, and the swing drives her back onto both of them at once."
+        }));
+        T.push("L.D.C. and the Forgehound look at each other across her, and for a moment there’s something old in it: the boss and the muscle. Then L.D.C. grins, and the Forgehound snorts, and they find a rhythm together, as if they’d practiced. Maybe they have.");
+        T.push("The chat can’t keep up with itself. " + chatLines() + " " + chatLines());
+        T.push(bizSteele());
+        T.push(W.length ? listNames(W) + (W.length > 1 ? " have" : " has") + " given up pretending not to watch and " + (W.length > 1 ? "are" : "is") + " sitting on the kitchen counter, out of frame, staring." : "With both of them on camera, you’re the only audience in the room. That makes it feel like the show is for you.");
+        T.push("They come almost together. L.D.C. first, with a yelp, " + byTier({ huge: "into her cleavage", hyper: "deep in her breast", other: "inside her" }) + "; then the Forgehound, with a bellow that rattles the " + (inStudio() ? "lighting rig" : "walls") + ", flooding her with so much scalding heat that she " + byTier({ hyper: "giggles helplessly into the white steam rising off her breasts", other: "screams, and then laughs, and then can’t stop shaking" }) + ".");
+        T.push(bizSteeleEnd("the three of them"));
+        T.push("The counter peaks at " + viewers(true) + ", and then the number does something Bizzy has never seen it do: it keeps going after the stream ends, as the clips spread. Bizzy lies between your two pets, soaked and glowing, and holds up her codex so you can see. " + q("[pc.Mr] Steele,") + " she says. " + q("I think they could stay. I think they <i>should</i> stay."));
+        out(paras(T));
+        bizAfter(90);
+    }
+    function bizAfter(mins) {
+        P(function () { processTime(mins); });
+        clearMenu();
+        addButton(0, "Next", bizStayChoice);
+    }
+    function bizStayChoice() {
+        clearOutput(); bizBust("both");
+        if (withBizzy()) {
+            out("L.D.C. and the Forgehound head back to their corner of " + (inStudio() ? "the studio" : "Bizzy’s apartment") + " to clean up. They live here now, and Bizzy’s channel has never earned more.");
+            clearMenu();
+            addButton(0, "Keep Them", bizzyBack, "Keep Them Here", "Leave them where they are.");
+            addButton(1, "Take Back", bizTakeBackMenu, "Take Them Back", "Take them away from Bizzy’s. Bizzy’s pay goes back to normal.");
+            return;
+        }
+        var T = [];
+        T.push("Afterward, Bizzy runs the numbers, and then runs them again. " + q("[pc.Mr] Steele, if they stayed here with me, if we did this every week...") + " She shows you. With L.D.C. and the Forgehound on the channel, she could bring in three times what she does now.");
+        T.push("L.D.C. shrugs. " + q("Beats the Foundry, babe. Her shower’s got hot water.") + " The Forgehound only looks at you, waiting. Whatever you decide, the collars will make them do it.");
+        T.push("<b>If they stay, your monthly pay from Bizzy triples.</b> You can take them back whenever you like.");
+        out(paras(T));
+        clearMenu();
+        addButton(0, "Let Them Stay", bizLetStay, "Let Them Stay", "Leave L.D.C. and the Forgehound with Bizzy. Her monthly pay to you triples while they’re here.");
+        addButton(1, "Take Home", bizTakeHome, "Take Them Home", bizSource() === "ship" ? "Bring them back to your ship." : "Send them back to their corner of the Foundry on Zhèng Shi.");
+    }
+    function bizLetStay() {
+        clearOutput(); bizBust("both");
+        setF("TN_ZR_WITH_BIZZY", 1);
+        setF("TN_ZR_ABOARD", undefined);
+        out(paras([
+            "You tell them they’re staying. Bizzy squeals and throws her arms around you. L.D.C. starts claiming furniture immediately. The Forgehound looks around " + (inStudio() ? "the studio" : "the apartment") + ", sighs, and goes to find out what’s wrong with the plumbing.",
+            "<b>L.D.C. and the Forgehound now live with Bizzy. Her monthly pay to you triples while they stay. Take them back any time from Bizzy’s Pet Show menu.</b>"]));
+        clearMenu();
+        addButton(0, "Next", bizzyBack);
+    }
+    function bizTakeHome() {
+        clearOutput(); bizBust("both");
+        out(bizSource() === "ship"
+            ? "You tell them to get dressed; they’re coming home with you. L.D.C. steals a box of Bizzy’s cereal on the way out. The Forgehound fixes her door hinge first."
+            : "You send them back to Zhèng Shi. L.D.C. steals a box of Bizzy’s cereal on the way out. The Forgehound fixes her door hinge first. They’ll be in their corner of the Foundry when you want them.");
+        clearMenu();
+        addButton(0, "Next", bizzyBack);
+    }
+    function bizTakeBackMenu() {
+        clearOutput(); bizBust("both");
+        out("Take L.D.C. and the Forgehound away from Bizzy’s? Her pay goes back to normal, and you can bring them back for another show any time.");
+        clearMenu();
+        if (shipRoomFor2()) addButton(0, "To Ship", function () { bizTakeBack(true); }, "To Your Ship", "Bring them aboard as crew.");
+        else addDisabledButton(0, "To Ship", "To Your Ship", "Your ship needs room for two more crew.");
+        addButton(1, "To Foundry", function () { bizTakeBack(false); }, "To the Foundry", "Send them back to their corner of the Foundry on Zhèng Shi.");
+        addButton(14, "Back", bizzyShowMenu);
+    }
+    function bizTakeBack(ship) {
+        clearOutput(); bizBust("both");
+        setF("TN_ZR_WITH_BIZZY", undefined);
+        setF("TN_ZR_ABOARD", ship ? 1 : undefined);
+        out(paras([
+            "Bizzy pouts, but she doesn’t argue. " + q("Come back and do another show sometime,") + " she tells them. L.D.C. kisses her cheek. The Forgehound leaves her a toolbox.",
+            ship ? "<b>L.D.C. and the Forgehound are back aboard your ship.</b>" : "<b>L.D.C. and the Forgehound are back in their corner of the Foundry on Zhèng Shi.</b>"]));
+        clearMenu();
+        addButton(0, "Next", bizzyBack);
+    }
+    function bizzyPay(r) {
+        if (!withBizzy() || !bizzyOwned()) return r;
+        var n = Number(r);
+        return isNaN(n) ? r : n * 3;
+    }
+
     /* ---------- Install (bounded boot, then on button events, no polling) ---------- */
     var done = {};
     function installAll() {
@@ -1229,9 +1552,13 @@
             window.tnEvents.on("button", function () { if (!allDone()) P(installAll); return null; }, { owner: MOD_ID });
             done.ev = true;
         }
+        if (!done.bizEv && window.tnEvents && typeof window.tnEvents.on === "function") {
+            window.tnEvents.on("button", function (slot, caption, fn) { return P(function () { return bizButtonEvent(slot, caption, fn); }, null); }, { owner: MOD_ID + "_bizzy" });
+            done.bizEv = true;
+        }
         return allDone();
     }
-    function allDone() { return !!(done.items && done.shop && done.foundry && done.procs && done.icpt && done.ev); }
+    function allDone() { return !!(done.items && done.shop && done.foundry && done.procs && done.icpt && done.ev && done.bizEv); }
 
     /* ---------- Settings page ---------- */
     function kitPage(MK, L) {
@@ -1249,7 +1576,8 @@
         if (MK) MK.ensureStyle();
         var L = [];
         L.push("After you’ve beaten them once, L.D.C. and the Forgehound team up and hunt you on Zhèng Shi’s foundry scaffold. Beat them enough times and they fall back to the mines, where 2 to 4 Jumpers help them. Beat them there with two of Urbolg’s programmed collars (blank ones from Inessa’s shop on Tavros) and you can collar them both. Lose to them enough times and they collar you and your party: a bad end. Then Vanika takes the gang, and only Sophora (Sophora’s Voice, in your party) can take it back.");
-        if (window.flags && window.pc) L.push("<b>This save:</b> " + (STAGES[stage()] || "?") + ". Won upstairs " + num("TN_ZR_WON_UP") + ", in the mines " + num("TN_ZR_WON_MINES") + ", lost " + num("TN_ZR_LOST") + ". Programmed collars: " + qty("ob") + ", blank: " + qty("blank") + ".");
+        L.push("Once they’re collared, Bizzy (if she’s yours) gets a <b>Pet Show</b> button: put L.D.C., the Forgehound or both on her stream. After a show you can let them stay with her, which triples Bizzy’s monthly pay to you, and take them back whenever you like.");
+        if (window.flags && window.pc) L.push("<b>This save:</b> " + (STAGES[stage()] || "?") + ". Won upstairs " + num("TN_ZR_WON_UP") + ", in the mines " + num("TN_ZR_WON_MINES") + ", lost " + num("TN_ZR_LOST") + ". Programmed collars: " + qty("ob") + ", blank: " + qty("blank") + "." + (num("TN_ZR_BIZZY_SHOWS") ? " Bizzy shows: " + num("TN_ZR_BIZZY_SHOWS") + (num("TN_ZR_WITH_BIZZY") === 1 ? "; they live with Bizzy now." : ".") : ""));
         if (MK) {
             L.push({ mk: MK.choose("freq", "<b>How often</b>", [["rare", "Rare"], ["normal", "Normal"], ["common", "Common"]], settings.freq, "How often they show up on the scaffold or in the mines.") });
             L.push({ mk: MK.choose("wins", "<b>Wins before the mines</b>", WINS.map(function (n) { return [String(n), String(n)]; }), String(settings.wins), "How many times you beat them on the scaffold before they fall back.") });
@@ -1285,7 +1613,7 @@
             id: MOD_ID,
             name: NAME,
             author: "Claude for Neston",
-            description: "L.D.C. and the Forgehound come back for revenge on Zhèng Shi: scaffold and mine fights, Urbolg’s collars to end it, a bad end if you keep losing, and Vanika’s fight for the Jumpers with Sophora. Off = they never come back.",
+            description: "L.D.C. and the Forgehound come back for revenge on Zhèng Shi: scaffold and mine fights, Urbolg’s collars to end it, a bad end if you keep losing, Vanika’s fight for the Jumpers with Sophora, and shows on Bizzy’s stream once they’re collared. Off = they never come back.",
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
@@ -1304,9 +1632,11 @@
         crewCount: function () { return P(crewCount, 0); },
         crewBlurb: function (slot) { return P(function () { return crewBlurb(slot); }, ""); },
         crewSlots: function () { return lastSlots; },
+        bizzyPay: function (r) { return P(function () { return bizzyPay(r); }, r); },
         _test: { foundryEncounter: foundryEncounter, minesEncounter: minesEncounter, startFight: startFight, victory: victory, loss: loss, badEnd: badEnd,
             fuckLdc: fuckLdc, rideLdc: rideLdc, useHound: useHound,
             petFuckLdc: petFuckLdc, petRideLdc: petRideLdc, petMountHound: petMountHound, petUnderHound: petUnderHound, petBoth: petBoth,
+            bizzyShowMenu: bizzyShowMenu, bizShow: bizShow, bizStayChoice: bizStayChoice, bizLetStay: bizLetStay, bizTakeHome: bizTakeHome, bizTakeBack: bizTakeBack, bizzyPay: bizzyPay, bizTier: bizTier, withBizzy: withBizzy, bizButtonEvent: bizButtonEvent, bizzyBack: bizzyBack,
             petComeAboard: petComeAboard, petSendBack: petSendBack, aboardPets: aboardPets, crewCount: crewCount, crewBlurb: crewBlurb, shipRoomFor2: shipRoomFor2, collarThem: collarThem, petsMenu: petsMenu, freeThem: freeThem,
             vanikaChallenge: vanikaChallenge, startVanika: startVanika, vanikaWin: vanikaWin, vanikaLoss: vanikaLoss,
             urbolgCollar: urbolgCollar, urbolgPay: urbolgPay, eligible: eligible, installAll: installAll, done: done, qty: qty, give: give,
