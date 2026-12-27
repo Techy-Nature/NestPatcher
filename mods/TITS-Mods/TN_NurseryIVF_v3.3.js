@@ -1577,7 +1577,8 @@
     }
     // "ZilPregnancy" reads "Zil", "RahnPregnancyBreedwell" reads "Rahn Breedwell".
     function typeLabel(type) {
-        return String(type).replace(/Pregnancy|Eggnancy|Carrier/g, "").replace(/([a-z])([A-Z])/g, "$1 $2").trim() || "Baby";
+        // A mod's own types start "Tn" ("TnKaskaPregnancy" reads "Kaska").
+        return String(type).replace(/^Tn(?=[A-Z])/, "").replace(/Pregnancy|Eggnancy|Carrier/g, "").replace(/([a-z])([A-Z])/g, "$1 $2").trim() || "Baby";
     }
     function pregSlots(key) {
         var c = ch(key), out = [];
@@ -1715,6 +1716,7 @@
     // for up to 30 days (eggs can hatch later); any child within a day matches if it's the only edit.
     var GEDIT_RACE_KEEP = 30 * DAY, GEDIT_ANY = DAY;
     function gEnded(e) {
+        if (e.kind === "flag") return f(e.nb) === undefined; // a flag-tracked pregnancy (Gastigoth's prisoners) ends when its baby count is cleared
         var c = ch(e.who);
         if (!c) return true;
         var p = P(function () { return c.pregnancyData[e.slot]; }, null);
@@ -1724,6 +1726,8 @@
         var a = gedits(); if (!a.length) return;
         var t = now(), changed = false;
         a = a.filter(function (e) {
+            // A flag-tracked edit is used at the birth itself; once its pregnancy is gone it has nothing left to edit.
+            if (e.kind === "flag") { if (gEnded(e)) { changed = true; dbg("gene edit for " + e.who + " dropped: that pregnancy is over."); return false; } return true; }
             if (e.end === undefined) { if (gEnded(e)) { e.end = t; changed = true; } return true; }
             if (t - e.end > GEDIT_RACE_KEEP) { changed = true; dbg("gene edit for " + e.who + " expired unused."); return false; }
             return true;
@@ -1762,8 +1766,8 @@
         // A plain child record has no colours, so each baby gets a record of its own, as this mod's IVF babies do.
         var out = [];
         // Steele's own: the other parent is whoever sired them, known only by the pregnancy ("Zil").
-        var parent = e.who === "PC" ? typeLabel(e.type) : nameOf(e.who);
-        var orig = t.race === "pc" ? raceOf("PC") : e.who === "PC" ? typeLabel(e.type).toLowerCase() : raceOf(e.who);
+        var parent = e.who === "PC" ? typeLabel(e.type || "Baby") : nameOf(e.who);
+        var orig = t.race === "pc" ? raceOf("PC") : e.who === "PC" ? typeLabel(e.type || "Baby").toLowerCase() : raceOf(e.who);
         sx.forEach(function (s) {
             var k = new uc.I();
             k.RaceType = rt;
@@ -1787,9 +1791,18 @@
         var a = gedits(); if (!a.length) return null;
         if (P(function () { return c.RaceType === (window.GLOBAL || {}).TYPE_RAHN; }, false)) return null; // never a rahn
         var t = now(), rt = P(function () { return c.RaceType; }, undefined);
-        var cand = a.filter(function (e) { return e.end !== undefined || gEnded(e); });
+        // Flag-tracked pregnancies first: still running, the right race, and at term (the game files the
+        // babies before it clears its flags). Never matched any other way.
+        var e = a.filter(function (x) { return x.kind === "flag" && !gEnded(x) && x.race === rt && num(x.timer) >= (Number(x.due) || 0) - 1; })[0];
+        if (e) {
+            a.splice(a.indexOf(e), 1);
+            saveGedits(a);
+            dbg("gene edit applied to " + e.who + "’s babies (" + (e.src || "flags") + ").");
+            return editChild(c, e);
+        }
+        var cand = a.filter(function (e) { return e.kind !== "flag" && (e.end !== undefined || gEnded(e)); });
         if (!cand.length) return null;
-        var e = cand.filter(function (x) { return x.race === rt; })[0];
+        e = cand.filter(function (x) { return x.race === rt; })[0];
         if (!e && cand.length === 1 && t - (cand[0].end === undefined ? t : cand[0].end) <= GEDIT_ANY) e = cand[0];
         if (!e) return null;
         var q = Math.max(1, Number(P(function () { return c.Quantity; }, 1)) || 1);
@@ -2066,7 +2079,30 @@
             if (!on() || pcPregnant()) return false;
             return pcImplant(n || 1, { mom: "PC", dad: "PC", carrier: "PC", how: "self", sex: cloneSex() });
         },
-        pcCanCarry: function () { return pcSlotFree() >= 0; }
+        pcCanCarry: function () { return pcSlotFree() >= 0; },
+        // For TN_GastigothGenetics (and any other clinic): the same gene editing Lessau does, so the
+        // edits, their rules (no rahn eggs) and how they reach the nursery stay in one place.
+        gene: {
+            cost: LESSAU_COST,
+            ivf: function () { return editable(); },              // this mod's IVF babies on the way: { key, info, n }
+            game: function () { return gameEditable(); },         // the game's own pregnancies: { game, key, slot, type, n, rahn, baby, done }
+            tailor: function (ctx) { tailorMenu(ctx); },          // the Sex/Race/Eyes/Hair/Skin menu; ctx as tctx above
+            text: tailorText, label: gLabel, count: gCount, typeLabel: typeLabel, nameOf: nameOf, isRahnType: isRahnType,
+            saveIvf: function (key, t) { return saveEdit(key, t); },
+            saveGame: function (g, t) { return saveGameEdit(g, t); },
+            // A pregnancy the game keeps only in flags (Gastigoth's prisoners): o = { who, nb (baby-count flag),
+            // timer (days flag), due (birth day), race (nursery race number), n, src }. Applied to the babies the
+            // game files at term, then dropped.
+            saveFlag: function (o, t) {
+                if (!o || !o.who || !o.nb || f(o.nb) === undefined || typeof o.race !== "number") return false;
+                var a = gedits();
+                if (a.some(function (x) { return x.kind === "flag" && x.who === o.who; })) return false;
+                a.push({ kind: "flag", who: o.who, nb: o.nb, timer: o.timer, due: Number(o.due) || 0, race: o.race, n: Number(o.n) || num(o.nb) || 1, src: o.src || "", t: t, ts: now() });
+                saveGedits(a);
+                return true;
+            },
+            flagEdit: function (who) { return gedits().filter(function (x) { return x.kind === "flag" && x.who === who; })[0] || null; }
+        }
     };
 
     var tries = 0;
