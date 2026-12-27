@@ -61,6 +61,15 @@ Once Bizzy is yours (bought from Busky, or on the gymnast route) and L.D.C. and 
 
 Bizzy only sends you money from her second Tittyblossom (or the gymnast route's third stage), so tripling does nothing before then.
 
+## 3d. Crew toys
+
+The game's own **Crew Toy** option (in your ship's menu) lets the crew use Steele. Once L.D.C. and the Forgehound are aboard, it can let the crew use them too:
+
+- **Share Pets** in the Crew Toy menu (or **Crew Toys** in the pets' own menu) turns it on; **Stop Sharing** / **No Sharing** turns it off. It's separate from Steele's own Crew Toy choice, so the pets can be shared whether or not Steele is a toy. The button is grey while the pets are in the Foundry.
+- The crewmates who'd use Steele as a toy use them: Eitan, Paige, Ramis, Dizzy, Anno, Olympia, Syri, Pippa, Kiro, Zero Plus, Siegwulfe (when dominant), Paulette (with her belt), Reaha (Amazon) and Shekka (with a cock).
+- Now and then, walking around your ship, you walk in on one of them at it, in the galley, L.D.C.'s bunk, the shower or the Forgehound's corner of the cargo hold. **Watch** (10+ paragraphs, about half an hour) or **Leave Them**. A crewmate with a cock takes L.D.C., the Forgehound, or L.D.C. while he sucks the Forgehound; one with a pussy rides L.D.C., takes the Forgehound, or takes both at once. Herms go either way. Taurs (Siegwulfe) get their own positions.
+- **Crew toys: how often** in the settings: rare (at least a day apart), normal (half a day) or often (6 hours), all in game time. The first one comes after that long once you turn sharing on.
+
 ## 4. Losing
 
 Each loss, L.D.C. shows you the collar he's building for you, one link at a time. After 3 losses (setting), the next loss is a **bad end**: they collar Steele and every companion fighting beside you. It mirrors the base game's bad end for losing to the Shock Hopper, with L.D.C. holding the leash this time.
@@ -87,12 +96,13 @@ Options > **TN Mod Settings** / **Android Mods** > **Zheng Shi Rematch**:
 | Wins before the mines | 2, 3, 5 | 3 |
 | Losses before the bad end | 2, 3, 5, never | 3 |
 | Collared pictures | Nest's art, game art | Nest's art |
+| Crew toys: how often | rare, normal, often | normal |
 
 The settings page also shows where your story stands.
 
 ## Saved flags
 
-`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_STEWING` (1 = left stewing), `TN_ZR_PETS_TOGETHER`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`.
+`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_STEWING` (1 = left stewing), `TN_ZR_PETS_TOGETHER`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`, `TN_ZR_PET_TOY` (1 = shared with the crew), `TN_ZR_PET_TOY_LAST`, `TN_ZR_PET_TOY_N`, `TN_ZR_PT_<crewmate>` (how often each crewmate has used them).
 
 ## Removing the mod
 
