@@ -2,7 +2,7 @@
 
 L.D.C. lost the Jumpers' prize ship to Steele, and the Forgehound lost his foundry. In the base game you fight each of them once and they're gone. With this mod they team up and come after you, and the story goes on from there.
 
-Files: `TN_ZhengRematch_v3.4.mod` + `TN_ZhengRematch_v3.4.js`, plus `enabled.txt`. The `.mod` adds the encounters, Urbolg's button, and the crew count and crew list entries for the collared pair. Vanika's part also needs **Sophora's Voice** (`TN_Sophora_v3.4.mod` + `.js`, updated with this mod), and Sophora fights beside you through **Crew Party**.
+Files: `TN_ZhengRematch_v3.5.mod` + `TN_ZhengRematch_v3.5.js`, plus `enabled.txt`. The `.mod` adds the encounters, Urbolg's button, and the crew count and crew list entries for the collared pair. Vanika's part also needs **Sophora's Voice** (`TN_Sophora_v3.5.mod` + `.js`, updated with this mod), and Sophora fights beside you through **Crew Party**.
 
 ## Who's who
 

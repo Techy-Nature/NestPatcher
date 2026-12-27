@@ -4,7 +4,7 @@ From a player's suggestion ("a reindeer morph mod, because somehow that's not al
 The **Reindeer Gingersnap** turns Steele into a fluffy, antlered reindeer-morph, a few cookies at a
 time. The first of our mods built on TN_BodyTF.
 
-File: `TN_Reindeer_v3.4.js` (one line in `enabled.txt`). Checked against TiTS 0.9.169.
+File: `TN_Reindeer_v3.5.js` (one line in `enabled.txt`). Checked against TiTS 0.9.169.
 
 ## Where to get it
 

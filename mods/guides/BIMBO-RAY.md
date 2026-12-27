@@ -39,8 +39,8 @@ Options > **Android Mods** / **TN Mod Settings** > **Bimbo Ray**: the on/off swi
 
 ## Files
 
-- `TN_BimboRay_v3.4.mod`: hooks in Dr. Badger's lab scenes and the Gastigoth prisoner file.
-- `TN_BimboRay_v3.4.js`: everything else.
+- `TN_BimboRay_v3.5.mod`: hooks in Dr. Badger's lab scenes and the Gastigoth prisoner file.
+- `TN_BimboRay_v3.5.js`: everything else.
 - `enabled.txt`: both lines, after Gastigoth Sires.
 
 Tested headless on 0.9.169 and 0.9.170 with a save (93 checks each), not in the game itself.

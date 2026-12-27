@@ -44,4 +44,4 @@ Options > **Android Mods** / **TN Mod Settings** > **Zil Hunting Party**:
 
 ## Files
 
-`TN_ZilHunt_v3.4.mod` + `TN_ZilHunt_v3.4.js`, plus `enabled.txt`.
+`TN_ZilHunt_v3.5.mod` + `TN_ZilHunt_v3.5.js`, plus `enabled.txt`.

@@ -1,6 +1,6 @@
 Name: Gastigoth Sires
 Author: Neston
-# TN_GastigothSires - NestPatcher mod (TiTS 0.9.169 / 0.9.170), Modv3.4
+# TN_GastigothSires - NestPatcher mod (TiTS 0.9.169 / 0.9.170 / 0.9.171), Modv3.5
 # Prisoners at the Penal Station Gastigoth who have a cock can get Steele pregnant.
 #   - Kaska: "Take Her Cock" (slot 2) in her visit menu. Her own pregnancy (dzaan kids).
 #   - Dr. Badger: the terminal's Visit button works (1,000 credits), "Get Bred". Her own
@@ -8,7 +8,7 @@ Author: Neston
 #   - Zaalt: the terminal's Visit button works (1,000 credits), "Get Bred". The game's own
 #     milodan pregnancy (ZaaltPregnancy).
 #   - R.K. Lah already could (game's Ride Him / Power Bottom), so he's left alone.
-# The scenes and pregnancies are in TN_GastigothSires_v3.4.js.
+# The scenes and pregnancies are in TN_GastigothSires_v3.5.js.
 # Toggle: Options -> Android Mods / TN Mod Settings -> "Gastigoth Sires".
 # Minified names are @@wildcards@@, so it doesn't depend on the game version's names.
 

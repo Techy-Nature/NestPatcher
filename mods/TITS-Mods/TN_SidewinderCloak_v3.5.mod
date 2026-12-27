@@ -1,6 +1,6 @@
 Name: Sidewinder Cloak
 Author: Claude for Neston
-# v3.4 (2026-12-27): hooks for TN_SidewinderCloak_v3.4.js. A Cloak button in the ship's Fly menu
+# v3.4 (2026-12-27): hooks for TN_SidewinderCloak_v3.5.js. A Cloak button in the ship's Fly menu
 #   (Choose Destination, slot 6) while Steele flies the Sidewinder, and a cloak check on the
 #   game's 1-in-10 random space encounter. Rescue and distress messages (tryProcTravelEvent) are
 #   rolled after this and are left alone. Hunt is left alone. @@x@@ names stand for minified names.

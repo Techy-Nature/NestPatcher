@@ -1,9 +1,9 @@
 Name: Bimbo Ray
 Author: Neston
-# TN_BimboRay - NestPatcher mod (TiTS 0.9.169 / 0.9.170), Modv3.4
+# TN_BimboRay - NestPatcher mod (TiTS 0.9.169 / 0.9.170 / 0.9.171), Modv3.5
 # Rewire Dr. Badger's Bimbo Raygun (Tech Specialist, or Smuggler/Kineticist with 30 INT) so it
 # zaps both Penny and Dr. Badger, and turn bimbo Dr. Badger in to the Penal Station Gastigoth.
-# These are the hooks in the game's own scenes; everything else is in TN_BimboRay_v3.4.js.
+# These are the hooks in the game's own scenes; everything else is in TN_BimboRay_v3.5.js.
 # Toggle: Options -> Android Mods / TN Mod Settings -> "Bimbo Ray".
 
 # --- Dr. Badger's lab: "Zap Her!" also shows with the rewired gun (slot 6, where the greyed

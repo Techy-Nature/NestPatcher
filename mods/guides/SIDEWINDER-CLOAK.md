@@ -2,7 +2,7 @@
 
 A **Cloak** button for the Sidewinder's Fly menu. Cloaked, most ships can't find you on the way; ships with high sensors and high systems still can. Rescue requests and distress calls still come in exactly as before.
 
-Files: `TN_SidewinderCloak_v3.4.mod` + `TN_SidewinderCloak_v3.4.js` (both in `nestmods`), and their two lines at the end of `enabled.txt`.
+Files: `TN_SidewinderCloak_v3.5.mod` + `TN_SidewinderCloak_v3.5.js` (both in `nestmods`), and their two lines at the end of `enabled.txt`.
 
 ## Using it
 

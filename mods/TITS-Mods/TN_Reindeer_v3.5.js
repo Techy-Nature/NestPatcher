@@ -1,4 +1,4 @@
-/* TN Reindeer for Trials in Tainted Space (Modv3.4, checked against 0.9.169).
+/* TN Reindeer for Trials in Tainted Space (Modv3.5, checked against 0.9.169, 0.9.170 and 0.9.171).
    Written by Claude for Neston, from a player's suggestion ("a reindeer morph mod, because
    somehow that's not already a thing"). The first mod built on TN_BodyTF.
 

@@ -5,7 +5,7 @@ Vanika is afraid of her, a doctor builds a portable voice restorer, and you beat
 Jumpers' own quarters and give her voice back. Then she tells her story, can join your crew, and
 Crew Party can take her into fights as an Assassin or Mercenary with her moves against Steele.
 
-Files: `TN_Sophora_v3.4.mod` + `TN_Sophora_v3.4.js` (both lines in `enabled.txt`), plus
+Files: `TN_Sophora_v3.5.mod` + `TN_Sophora_v3.5.js` (both lines in `enabled.txt`), plus
 `TN_CrewParty_v3.3.js` (same name) for her party moves. Checked headless on TiTS 0.9.169 only.
 
 ## What it needs

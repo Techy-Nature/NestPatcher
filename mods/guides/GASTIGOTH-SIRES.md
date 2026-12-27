@@ -38,4 +38,4 @@ Options > **Android Mods** / **TN Mod Settings** > **Gastigoth Sires**:
 
 ## Files
 
-`TN_GastigothSires_v3.4.mod` + `TN_GastigothSires_v3.4.js`, plus `enabled.txt`.
+`TN_GastigothSires_v3.5.mod` + `TN_GastigothSires_v3.5.js`, plus `enabled.txt`.

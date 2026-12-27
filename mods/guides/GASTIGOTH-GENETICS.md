@@ -39,8 +39,8 @@ nursery. If the pregnancy ends without a birth, the edit is dropped. Credits are
 
 ## Files
 
-`TN_GastigothGenetics_v3.4.mod`, `TN_GastigothGenetics_v3.4.js`, `TN_NurseryIVF_v3.3.js`,
-`enabled.txt`, `TN_Changelog_v3.4.js`.
+`TN_GastigothGenetics_v3.5.mod`, `TN_GastigothGenetics_v3.5.js`, `TN_NurseryIVF_v3.3.js`,
+`enabled.txt`, `TN_Changelog_v3.5.js`.
 
 ## Settings
 

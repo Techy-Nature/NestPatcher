@@ -1,5 +1,5 @@
-/* TN Sidewinder Cloak for Trials in Tainted Space (Modv3.4, checked against 0.9.169).
-   Written by Claude for Neston. Needs TN_SidewinderCloak_v3.4.mod (the hooks in the Fly menu and
+/* TN Sidewinder Cloak for Trials in Tainted Space (Modv3.5, checked against 0.9.169, 0.9.170 and 0.9.171).
+   Written by Claude for Neston. Needs TN_SidewinderCloak_v3.5.mod (the hooks in the Fly menu and
    in the flight itself).
 
    While Steele flies the Sidewinder, the ship's Fly menu (Choose Destination) has a Cloak button
@@ -232,7 +232,7 @@
     window.tnCloakRoll = function (list) { return P(function () { return cloakRoll(list); }, null); };
     window.tnCloakTravel = function () { P(travelLine); };
     window.tnSidewinderCloak = {
-        version: "3.4",
+        version: "3.5",
         cloaked: cloaked,
         setCloak: setCloak,
         _test: { settings: settings, SHIPS: SHIPS, shipStats: shipStats, seesThrough: seesThrough, shipFor: shipFor, cloakRoll: cloakRoll, pageHtml: pageHtml, onAct: onAct, stats: stats, toggle: toggle, register: register, saveSettings: saveSettings }

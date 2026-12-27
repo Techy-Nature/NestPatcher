@@ -1,5 +1,5 @@
-/* TN Zheng Shi Rematch for Trials in Tainted Space (Modv3.4, checked against 0.9.169 and 0.9.170).
-   Written by Claude for Neston. Needs TN_ZhengRematch_v3.4.mod (the hooks in Zheng Shi's foundry
+/* TN Zheng Shi Rematch for Trials in Tainted Space (Modv3.5, checked against 0.9.169, 0.9.170 and 0.9.171).
+   Written by Claude for Neston. Needs TN_ZhengRematch_v3.5.mod (the hooks in Zheng Shi's foundry
    scaffold and mine encounter lists, and the slot in Urbolg's menu).
 
    L.D.C. lost the Jumpers' prize ship to Steele, and the Forgehound lost his foundry. Once you've
@@ -1785,7 +1785,7 @@
     }
 
     window.tnZhengRematch = {
-        version: "3.4",
+        version: "3.5",
         push: function (list, where) { P(function () { installAll(); push(list, where); }); },
         urbolgButton: function (slot) { P(function () { installAll(); urbolgButton(slot); }); },
         hqButtons: function (b) { return P(function () { return hqButtons(b); }, b); },
