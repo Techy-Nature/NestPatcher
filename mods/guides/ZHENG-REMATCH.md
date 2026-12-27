@@ -47,6 +47,7 @@ Once collared, they wait in **the Foundry**. **Your Pets** there opens their men
 - **Come Aboard** brings both onto your ship as crew. They take two crew places; the button stays grey if your ship has no room for two.
 - Aboard, each has a button in your ship's crew list (**L.D.C.** and **Forgehound**). **Send Back** sends them both back to the Foundry.
 - **Free Them** takes their collars off. They leave Zhèng Shi for good.
+- Once collared, they show **Nest's collared pictures** everywhere as pets: their menu, pet scenes, your ship and Bizzy's shows. **Collared pictures** in the settings switches back to game art. A custom picture you set yourself for `tn_zr_ldc_pet` or `tn_zr_hound_pet` wins. Both are nude, and Hide Nudity doesn't cover them.
 
 ## 3c. Bizzy's shows
 
@@ -84,6 +85,7 @@ Options > **TN Mod Settings** / **Android Mods** > **Zheng Shi Rematch**:
 | How often | rare, normal, common | normal |
 | Wins before the mines | 2, 3, 5 | 3 |
 | Losses before the bad end | 2, 3, 5, never | 3 |
+| Collared pictures | Nest's art, game art | Nest's art |
 
 The settings page also shows where your story stands.
 
