@@ -193,5 +193,7 @@ TN_KrissyCanadia_v3.4.js
 TN_Reindeer_v3.4.js
 TN_GastigothSires_v3.4.mod
 TN_GastigothSires_v3.4.js
+TN_BimboRay_v3.4.mod
+TN_BimboRay_v3.4.js
 TN_GastigothGenetics_v3.4.mod
 TN_GastigothGenetics_v3.4.js
