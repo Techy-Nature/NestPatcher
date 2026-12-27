@@ -11,9 +11,15 @@
      first line there that matches gets an outline and scrolls into view.
    - ← All mods brings the list back with your search still in it. Closing the panel
      clears it.
+   - The Core mods (Noah's five libraries and this search) get a page each, named
+     "Core: ...", so the search finds them too: what each one does, that it is always on,
+     and its version. They have no settings to change.
    Needs TN_Desktop_Menu (desktop) or AndroidModMenu (Android). It changes no game file
    and no setting, so it can be added or removed at any time. Colors are the game's own
-   (Options > Color Scheme, Custom Theme included). */
+   (Options > Color Scheme, Custom Theme included).
+   Modv3.4 (3.4.1): Core mod pages; it also looks for the panel 10 more times, 5 seconds apart
+   (then stops), so the search box still shows if the page is rebuilt after this file loads, and
+   the TN DEBUG log says when it loaded and when the box goes in. */
 (function () {
     "use strict";
     if (window.tnModSettingsSearch) return; // the file was listed twice
@@ -358,14 +364,95 @@
         }
     }
 
-    function start() {
-        if (!document.body) return;
-        // The menus add their panel straight to the page body.
-        new MutationObserver(check).observe(document.body, { childList: true });
-        check();
+    // ---- Core mod pages ------------------------------------------------------------------
+    // The Core mods have no settings, so they never registered with the menus, and the list
+    // (and so the search) had nothing of theirs. Each one that is loaded gets a short page.
+    var CORE_PAGES = [
+        { id: "tnCoreEvents", lib: "tnEvents", name: "Core: TN Events", author: "Noah", file: "TN_Events_v3.4.mod + TN_Events_v3.4.js",
+          about: "Shared game hooks as events (library). Mods listen for Appearance text, combat start, win and loss, " +
+            "sleep, wake-up scenes, flight, Jade's Buy list and vendor buttons instead of each patching the same spots of the game.",
+          more: "The .mod holds the game hooks; the .js is the event bus. Without the .mod the bus still loads, but nothing sends the game events." },
+        { id: "tnCoreMenuKit", lib: "tnMenuKit", name: "Core: TN MenuKit", author: "Noah", file: "TN_MenuKit_v3.4.js",
+          about: "Settings-page helpers (library): the checkboxes, drop-downs, headings and status boxes that mods' settings pages here are built from.",
+          more: "It keeps each checkbox and drop-down next to its label on both TN Mod Settings and Android Mods." },
+        { id: "tnCoreItems", lib: "tnItems", name: "Core: TN Items", author: "Noah", file: "TN_Items_v3.4.js",
+          about: "Save-safe custom items and a vendor catalog (library). Consumables and wearables from mods, and Jade's Specials: series, then item, then a small shop.",
+          more: "Items it makes stay in saves even if a mod that sold them is taken out later." },
+        { id: "tnCoreBodyTF", lib: "tnBodyTF", name: "Core: TN BodyTF", author: "Noah", file: "TN_BodyTF_v3.4.js",
+          about: "Body transformation from data (library): moves Steele's body toward a target a few parts at a time, through the game's own transformation checks.",
+          more: "It can take a snapshot to change back to, and adds fur and scale markings the game itself doesn't have." },
+        { id: "tnCoreMind", lib: "tnMind", name: "Core: TN Mind", author: "Noah", file: "TN_Mind_v3.4.js",
+          about: "Mind meter machinery (library): a per-save meter with milestones, an inner voice that comments by stage, choice locks and end states.",
+          more: "Insanity & Plurapack's INS bar is the kind of thing it is for. Choice locks never block a way out of a scene." },
+        { id: "tnCoreModSettingsSearch", lib: "tnModSettingsSearch", name: "Core: Mod Settings Search", author: "Claude for Neston", file: "TN_ModSettingsSearch_v3.4.js",
+          about: "The search box at the top of this list. Every word you type has to match a mod's name, author, description or the words on its settings page.",
+          more: "Settings \u2192 (or Enter for the top match) opens that mod's page and outlines the first line that matches. \u2190 All mods brings your search back." }
+    ];
+    var coreDone = {};
+
+    function corePage(page) {
+        var lib = window[page.lib];
+        var version = lib && lib.version ? String(lib.version) : "";
+        function esc(text) { return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+        return "<p><b>Core mod:</b> always on, and loaded before every other mod. It can't be unticked in the mod lists, " +
+            "and it has no settings of its own; the mods that use it pass in everything it needs.</p>" +
+            "<p>" + esc(page.more) + "</p>" +
+            "<p><b>Loaded:</b> " + (version ? "version " + esc(version) : "yes") + "<br><b>File:</b> " + esc(page.file) +
+            " (in the CORE folder of nestmods)</p>";
     }
 
-    window.tnModSettingsSearch = { version: "3.4", refresh: check, settingsLines: settingsLines };
+    function registerCorePages() {
+        if (typeof window.registerModMenu !== "function") return false;
+        var all = true;
+        CORE_PAGES.forEach(function (page) {
+            if (coreDone[page.id]) return;
+            if (!window[page.lib]) { all = false; return; }
+            try {
+                window.registerModMenu({
+                    id: page.id,
+                    name: page.name,
+                    author: page.author,
+                    description: "Core library, always on. " + page.about,
+                    getHtml: function () { return corePage(page); }
+                });
+                coreDone[page.id] = true;
+                log("added the page " + page.name);
+            } catch (err) { all = false; }
+        });
+        return all;
+    }
+
+    var observed = null;
+    function watchBody() {
+        if (!document.body || observed === document.body) return;
+        observed = document.body;
+        // The menus add their panel straight to the page body.
+        new MutationObserver(check).observe(document.body, { childList: true });
+    }
+
+    function start() {
+        if (!document.body) return;
+        watchBody();
+        log("loaded (version " + VERSION + ")");
+        registerCorePages();
+        check();
+        // Ten more looks, 5 seconds apart, then it stops: Core pages for libraries or menus that
+        // load late, and the panel again in case the page body was replaced after this file
+        // loaded (the observer above would miss it). After that the observer alone keeps watch.
+        var ticks = 0;
+        var timer = setInterval(function () {
+            ticks++;
+            try {
+                watchBody();
+                registerCorePages();
+                check();
+            } catch (err) {}
+            if (ticks >= 10) clearInterval(timer);
+        }, 5000);
+    }
+
+    var VERSION = "3.4.1";
+    window.tnModSettingsSearch = { version: VERSION, refresh: check, settingsLines: settingsLines, corePages: CORE_PAGES.slice() };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
     else start();
     console.info("[TN Mod Settings Search] Ready: search box in Options > TN Mod Settings / Android Mods");
