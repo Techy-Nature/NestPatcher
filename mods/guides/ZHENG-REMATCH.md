@@ -44,6 +44,7 @@ After 3 wins (setting) they fall back to the mines.
 Once collared, they wait in **the Foundry**. **Your Pets** there opens their menu:
 
 - **Fuck L.D.C.** (needs a cock), **Ride L.D.C.**, **Mount Hound** (needs a cock), **Under Hound** and **Both** (all three of you). Sex needs 33+ lust. Every scene runs 10+ paragraphs, changes with your body (biped, taur, naga, goo), your genitals and your personality, and reads differently in their Foundry corner and aboard your ship. Crew Party followers watch in the Foundry; aboard, a crewmate walks in on you.
+- **Worship** (33+ lust): both worship you at once, 10+ paragraphs. The Forgehound sucks your cock, or, without one, loves your tits (your nipples if you're flat). L.D.C. eats you out or worships your balls; with both he takes turns visit to visit, and with neither he rims you. Then pick: **Watch Them** (they fuck each other while you watch, 10+ paragraphs), **Let Them** (they fuck, you leave) or **Make Them Stew** (no relief; they're desperate next visit, and the next pet scene clears it).
 - **Come Aboard** brings both onto your ship as crew. They take two crew places; the button stays grey if your ship has no room for two.
 - Aboard, each has a button in your ship's crew list (**L.D.C.** and **Forgehound**). **Send Back** sends them both back to the Foundry.
 - **Free Them** takes their collars off. They leave Zhèng Shi for good.
@@ -91,7 +92,7 @@ The settings page also shows where your story stands.
 
 ## Saved flags
 
-`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`.
+`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_STEWING` (1 = left stewing), `TN_ZR_PETS_TOGETHER`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`.
 
 ## Removing the mod
 
