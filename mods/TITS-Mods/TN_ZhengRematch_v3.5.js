@@ -25,11 +25,15 @@
      (or "Crew Toys" in the pets' menu) lets the crewmates who'd use Steele as their toy use L.D.C.
      and the Forgehound instead. Now and then, moving around the ship, you walk in on one of them
      at it: Watch or Leave Them.
+     Nest's second ask: the same menu shares the two slyverens too (the Blue Viper from Snake
+     Collars, "Share Viper", and the game's slavebreaker, "Share Slave"), and Reaha for as long as
+     she still owes you her debt ("Share Reaha"; sharing ends once she's paid it off).
    Settings: Options > TN Mod Settings > "Zheng Shi Rematch": on/off, how often, wins before the
    mines, losses before the bad end, how often the crew play with the pets.
    Flags (saved): TN_ZR_STAGE (1 foundry, 2 mines, 3 collared, 4 truce), TN_ZR_MET, TN_ZR_WON_UP,
    TN_ZR_WON_MINES, TN_ZR_LOST, TN_ZR_LAST, TN_ZR_CAPTURE, TN_ZR_PET_VISITS, TN_ZR_VANIKA,
-   TN_ZR_PET_TOY, TN_ZR_PET_TOY_LAST, TN_ZR_PET_TOY_N, TN_ZR_PT_<crewmate>. */
+   TN_ZR_PET_TOY, TN_ZR_PET_TOY_LAST, TN_ZR_PET_TOY_N, TN_ZR_PT_<crewmate>, TN_ZR_TOY_BV, TN_ZR_TOY_SLYV,
+   TN_ZR_TOY_REAHA. */
 (function () {
     "use strict";
     if (window.tnZhengRematch) return;
@@ -1744,25 +1748,99 @@
     function toyTip() {
         var s = toyStatus();
         if (s === "away") return "L.D.C. and the Forgehound have to be aboard your ship before the crew can play with them.";
-        if (s === "on") return "Your crew are allowed to use L.D.C. and the Forgehound. Stop that.";
+        if (s === "on") return "Your crew are allowed to use L.D.C. and the Forgehound. Keep them to yourself again.";
         return "Let your crew use L.D.C. and the Forgehound whenever they like, the same crewmates who would use you as their toy.";
     }
-    // Extra line and button in the game's Crew Toy menu.
+
+    // Nest's second ask: the two slyverens (the Blue Viper from Snake Collars and the game's
+    // slavebreaker) and Reaha, while she still owes you her debt, can be shared the same way.
+    // Saved per save: TN_ZR_TOY_BV, TN_ZR_TOY_SLYV, TN_ZR_TOY_REAHA (1 = shared).
+    var OTHER_TOYS = {
+        BV: {
+            flag: "TN_ZR_TOY_BV", btn: "Viper", name: "the Blue Viper", Name: "The Blue Viper", tag: "BLUE\nVIPER",
+            owned: function () { var S = window.tnSnakeCollar; return !!S && P(function () { return S.on(); }, false) && num("TN_VIPER_BOUGHT") === 1; },
+            aboard: function () { var S = window.tnSnakeCollar; return !!S && P(function () { return S.crewCount() === 1; }, false); },
+            bust: function () { return "WALL_SLYVEREN"; },
+            cock: function () { return false; }, vag: function () { return true; }
+        },
+        SLYV: {
+            flag: "TN_ZR_TOY_SLYV", btn: "Slave", name: "your slavebreaker", Name: "Your slavebreaker", tag: "SLYVEREN\nSLAVE",
+            owned: function () { return f("SLAVEBREAKER_CREW") !== undefined && !!P(function () { return window.chars.SLYV; }, null); },
+            aboard: function () { return P(function () { return window.chars.SLYV.isCrew(); }, num("SLAVEBREAKER_CREW") === 1); },
+            bust: function () { return P(function () { var c = window.chars.SLYV; return typeof c.bustString === "function" ? c.bustString() : c.bustDisplay; }, "SLAVEBREAKER_CREW"); },
+            cock: function () { return P(function () { return window.chars.SLYV.hasCock(); }, false); },
+            vag: function () { return P(function () { return window.chars.SLYV.hasVagina(); }, true); }
+        },
+        REAHA: {
+            flag: "TN_ZR_TOY_REAHA", btn: "Reaha", name: "Reaha", Name: "Reaha", tag: "REAHA",
+            // Before she pays it all off: the game sets REAHA_DEBT_FREED to 1 once she's free.
+            owned: function () {
+                var c = P(function () { return window.chars.REAHA; }, null);
+                if (!c || num("REAHA_DEBT_FREED") === 1) return false;
+                return P(function () { return c.recruited(); }, f("REAHA_IS_CREW") !== undefined);
+            },
+            aboard: function () { return P(function () { return window.chars.REAHA.isCrew(); }, num("REAHA_IS_CREW") === 1); },
+            bust: function () { return P(function () { return window.chars.REAHA.bustDisplay; }, "REAHA"); },
+            cock: function () { return P(function () { return window.chars.REAHA.hasCock(); }, false); },
+            vag: function () { return P(function () { return window.chars.REAHA.hasVagina(); }, true); }
+        }
+    };
+    var OTHER_KEYS = ["BV", "SLYV", "REAHA"];
+    function otherOn(k) { return num(OTHER_TOYS[k].flag) === 1; }
+    function otherStatus(k) {
+        var T = OTHER_TOYS[k];
+        if (!modOn() || !P(T.owned, false)) return "none";
+        if (!P(T.aboard, false)) return "away";
+        return otherOn(k) ? "on" : "off";
+    }
+    function otherToggle(k) {
+        var T = OTHER_TOYS[k];
+        if (otherOn(k)) setF(T.flag, undefined);
+        else { setF(T.flag, 1); if (!anyToyOn(k)) setF("TN_ZR_PET_TOY_LAST", now()); }
+    }
+    function otherTip(k) {
+        var T = OTHER_TOYS[k], s = otherStatus(k);
+        if (s === "away") return T.Name + " has to be aboard your ship before the crew can play with her.";
+        if (s === "on") return "Your crew are allowed to use " + T.name + ". Keep her to yourself again.";
+        return "Let your crew use " + T.name + " whenever they like, the same crewmates who would use you as their toy.";
+    }
+    function anyToyOn(except) {
+        if (except !== "PETS" && petToyOn() && toyStatus() === "on") return true;
+        return OTHER_KEYS.some(function (k) { return k !== except && otherStatus(k) === "on"; });
+    }
+    function anyToyTarget() { return toyStatus() !== "none" || OTHER_KEYS.some(function (k) { return otherStatus(k) !== "none"; }); }
+
+    // Extra lines and buttons in the game's Crew Toy menu.
     function crewToyMenuExtra(orig) {
         P(orig);
         var s = toyStatus();
-        if (s === "none") return;
-        var slot = freeSlot(2, 13);
-        if (slot < 0) return;
-        out("\n\n" + (s === "on" ? "Your crew are allowed to use L.D.C. and the Forgehound, too. Their collars glow a little brighter whenever somebody walks past their corner."
-            : s === "away" ? "If L.D.C. and the Forgehound were aboard, you could share them with the crew, too."
-            : "You could share L.D.C. and the Forgehound with the crew, too. They’re collared, after all, and your crew have needs."));
-        if (s === "away") addDisabledButton(slot, "Share Pets", "Share Pets", toyTip());
-        else addButton(slot, s === "on" ? "Stop Sharing" : "Share Pets", function () { toyToggle(); crewToyMenuExtra(orig); }, s === "on" ? "Stop Sharing" : "Share Pets", toyTip());
+        if (s !== "none") {
+            var slot = freeSlot(2, 13);
+            if (slot >= 0) {
+                out("\n\n" + (s === "on" ? "Your crew are allowed to use L.D.C. and the Forgehound, too. Their collars glow a little brighter whenever somebody walks past their corner."
+                    : s === "away" ? "If L.D.C. and the Forgehound were aboard, you could share them with the crew, too."
+                    : "You could share L.D.C. and the Forgehound with the crew, too. They’re collared, after all, and your crew have needs."));
+                if (s === "away") addDisabledButton(slot, "Share Pets", "Share Pets", toyTip());
+                else addButton(slot, s === "on" ? "Keep Pets" : "Share Pets", function () { toyToggle(); crewToyMenuExtra(orig); }, s === "on" ? "Keep Pets" : "Share Pets", toyTip());
+            }
+        }
+        OTHER_KEYS.forEach(function (k) {
+            var T = OTHER_TOYS[k], st = otherStatus(k);
+            if (st === "none") return;
+            var sl = freeSlot(2, 13);
+            if (sl < 0) return;
+            out("\n\n" + {
+                BV: { on: "The Blue Viper is shared with the crew, too. She seems to think it’s her due.", away: "If the Blue Viper were aboard, you could share her with the crew, too.", off: "You could share the Blue Viper with the crew, too. She’d probably take it as a compliment." },
+                SLYV: { on: "Your slavebreaker is shared with the crew, too, and she knows it.", away: "If your slavebreaker were aboard, you could share her with the crew, too.", off: "You could share your slavebreaker with the crew, too. She wears your collar, after all." },
+                REAHA: { on: "Reaha is shared with the crew, too, for as long as she owes you.", away: "If Reaha were aboard, you could share her with the crew, too.", off: "You could share Reaha with the crew, too, while she’s still working off her debt. She’s never once complained about being popular." }
+            }[k][st]);
+            if (st === "away") addDisabledButton(sl, "Share " + T.btn, "Share " + T.btn, otherTip(k));
+            else addButton(sl, (st === "on" ? "Keep " : "Share ") + T.btn, function () { otherToggle(k); crewToyMenuExtra(orig); }, (st === "on" ? "Keep " : "Share ") + T.btn, otherTip(k));
+        });
     }
     function toyButtonEvent(slot, caption, fn) {
         if (caption !== "Crew Toy" || typeof fn !== "function" || fn.__tnZRToy) return null;
-        if (toyStatus() === "none") return null;
+        if (!anyToyTarget()) return null;
         var w = function () { return crewToyMenuExtra(fn); };
         w.__tnZRToy = true;
         return { caption: caption, fn: w };
@@ -1781,16 +1859,23 @@
     }
 
     // The trigger: moving around the ship while sharing is on.
+    function toyTargets() {
+        var L = [];
+        if (modOn() && petToyOn() && aboardPets() && toyUsers().length) L.push("PETS");
+        OTHER_KEYS.forEach(function (k) { if (otherStatus(k) === "on" && otherUsers(k).length) L.push(k); });
+        return L;
+    }
     function toyWake() {
-        if (!modOn() || !petToyOn() || !aboardPets()) return false;
+        if (!modOn()) return false;
         if (!P(function () { return window.InPCShipInterior(); }, false)) return false;
         if (P(function () { return window.inCombat(); }, false)) return false;
+        var targets = toyTargets();
+        if (!targets.length) return false;
         var fq = TOY_FREQ[settings.toy] || TOY_FREQ.normal;
         if (now() - num("TN_ZR_PET_TOY_LAST") < fq[0]) return false;
         if (R(fq[1]) !== 0) return false;
-        var users = toyUsers();
-        if (!users.length) return false;
-        P(function () { toyEvent(); });
+        var k = pick(targets);
+        P(function () { if (k === "PETS") toyEvent(); else otherEvent(k); });
         return true;
     }
 
@@ -2008,6 +2093,231 @@
         return T;
     }
 
+    /* ---------- Crew toys: the slyverens and Reaha (Nest's second ask) ---------- */
+    function otherUsers(k) { return toyUsers().filter(function (u) { return u !== k; }); }
+    var OTHER_PLACES = { room: 1, galley: 1, shower: 1 };
+    // Toy-specific words for the scenes.
+    var OF = {
+        BV: {
+            n: "the Blue Viper", N: "The Blue Viper", naga: true,
+            bed: "her nest of cushions", head: "the Blue Viper’s hood", loop: "a stray cushion",
+            roomFind: "The heat lamp in the Blue Viper’s corner is on, and from the nest of cushions under it comes a low, musical purr that isn’t quite a hiss.",
+            pos: { room: "sprawled on her back across her nest of cushions", galley: "bent forward over the galley table with her coils spilling off the end of it", shower: "pressed against the tiles with her coils looped around the grab rail" },
+            hold: function (t) { return "Her long sapphire coils have wound themselves around " + t.n + "’s " + (t.taur ? "hind legs" : "legs") + ", loosely, the way she might hold onto something she liked."; },
+            first: function (t) { return "The Blue Viper arches under " + t.n + " with a purr that has a hum buried in it, and for a moment " + t.n + "’s eyes go a little glassy. " + q("Oh, yes. Deeper, darling. I’m not made of glass.") + " " + t.n + " blinks, shakes it off and grins down at her."; },
+            ripple: "Every thrust ripples down the length of her tail, scale by scale, all the way to the tip.",
+            seeTop: function (t) { return "The Blue Viper spots you over " + t.n + "’s shoulder, and her hood flares in delight. " + q("Master! Have you come to watch? I’m being ever so good for them.") + " " + t.n + (t.taur ? " settles more of " + t.p.his + " weight onto her" : " pins her wrists to the " + { room: "cushions", galley: "table", shower: "tiles" }[t.place]) + ", and she laughs, low and musical."; },
+            seeOral: "The Blue Viper rolls her eyes toward you without stopping, and her hood fans out in greeting. Somehow she manages to look smug with her mouth full.",
+            climax: "Her coils clench and ripple from her hips all the way to the tip of her tail, her hood flares wide, and she cries out in a voice so rich and sweet that the hair on your arms stands up",
+            tongueCock: function (t) { return "Her long, forked tongue is wrapped around " + t.n + "’s " + t.cock + ", coiling and squeezing along the shaft while her lips work the head."; },
+            tonguePussy: function (t) { return "Her long, forked tongue is buried deep in " + t.n + "’s " + t.vag + ", and whatever its two tips are doing in there makes " + t.n + " gasp every few seconds."; },
+            pet: "rests a hand on her hood",
+            work: "Her tail tip curls up and around " + "%N%" + "’s ankle and squeezes in time with her mouth.",
+            clean: "She licks " + "%N%" + " clean with long, slow, thorough strokes of that forked tongue, and takes her time about it.",
+            after: function () { return "She stretches out across her cushions afterwards, coils loose and glittering, your collar warm at her throat, and gives you a slow, satisfied smile. " + q("Your crew are very sweet, Master. Do tell them to come back."); }
+        },
+        SLYV: {
+            n: "your slavebreaker", N: "Your slavebreaker", naga: true,
+            bed: "her bunk", head: "your slavebreaker’s head", loop: "the bunk’s leg",
+            roomFind: "The door to your slavebreaker’s cabin is open a hand’s width, and through it you can hear her bunk creaking and a low, breathless hiss.",
+            pos: { room: "on her back on her own bunk", galley: "bent over the galley table, her black coils trailing across the deck", shower: "pinned against the tiles under the spray" },
+            hold: function (t) { return "Her black tail is curled around " + t.n + "’s " + (t.taur ? "hind leg" : "ankle") + ", the tip flicking against " + t.p.his + " skin."; },
+            first: function (t) { return "Your slavebreaker hisses through her teeth, and her claws scrape the " + { room: "bunk’s frame", galley: "table", shower: "tiles" }[t.place] + ". " + q("More. Please. I can take more.") + " " + t.n + " gives her exactly that."; },
+            ripple: "Every thrust ripples down her black coils like a wave, all the way to the tip of her tail.",
+            seeTop: function (t) { return "Your slavebreaker’s eyes find you in the doorway, and for a second she looks almost proud. " + q("[slyv.pcTitle]. They said you allowed it. I’m being good.") + " Then " + t.n + " thrusts again, and whatever she meant to say next is lost in a hiss."; },
+            seeOral: "Your slavebreaker’s eyes flick to you and stay there, as if she wants to be sure you’re watching her do it well.",
+            climax: "Her whole length shudders, her tail lashes against the deck hard enough to leave a mark, and she hisses out something that might have been your title",
+            tongueCock: function (t) { return "Her long, forked tongue is wrapped around " + t.n + "’s " + t.cock + " like one of her own coils, squeezing and stroking, while she takes the head between her lips."; },
+            tonguePussy: function (t) { return "Her long, forked tongue is buried in " + t.n + "’s " + t.vag + ", and she works it in and out with the kind of patience that only comes from practice."; },
+            pet: "wraps a hand around her collar",
+            work: "Her tail tip finds %N%’s ankle, winds around it and pulls, gently, as if she could drag more out of %HIM% that way.",
+            clean: "She cleans %N% with her tongue, carefully, every last drop, the way she might clean her own claws after a meal.",
+            after: function () { return "She curls up where she lies afterwards, coils piled around her and your collar glinting at her throat, and looks up at you to make sure you saw. " + q("Was I good, [slyv.pcTitle]?"); }
+        },
+        REAHA: {
+            n: "Reaha", N: "Reaha", naga: false,
+            bed: "her bed", head: "her head, between her horns",
+            roomFind: "Reaha’s cabin smells like milk and sweat, and from inside you can hear the soft clank of a cowbell keeping time.",
+            pos: { room: "on her back on her bed, her thick thighs spread wide", galley: "bent over the galley table, her huge breasts squashed flat against it", shower: "braced against the tiles with one foot up on the bench" },
+            hold: function (t) { return "Her cowbell clanks with every thrust, and her heavy breasts sway and leak milk in thin white streams."; },
+            first: function (t) { return "Reaha moos, a long, happy, rumbling sound that comes right up from her belly. " + q("Oh, that’s so good. Don’t stop, don’t stop, don’t stop.") + " " + t.n + " doesn’t."; },
+            ripple: "Every thrust shakes her whole body, and milk dribbles from both of her nipples and runs down her sides.",
+            seeTop: function (t) { return "Reaha spots you and waves, beaming, her whole body still rocking. " + q("Hi! Don’t mind us! Your crew’s so, mmh, so nice!") + " She giggles, and the giggle turns into a moo."; },
+            seeOral: "Reaha waves at you without stopping, a little milk-wet waggle of her fingers, and her tail swishes happily behind her.",
+            climax: "She moos, loud and long and completely unembarrassed, and her breasts squirt milk in thick, hot streams",
+            tongueCock: function (t) { return "Reaha has her lips stretched around " + t.n + "’s " + t.cock + ", bobbing slowly, with both of her hands busy squeezing her own breasts so they leak all over her belly."; },
+            tonguePussy: function (t) { return "Reaha is licking " + t.n + "’s " + t.vag + " in long, slow, broad strokes, humming happily, like she has all the time in the world."; },
+            pet: "scratches her between the horns",
+            work: "Milk keeps running from her nipples the whole time, until there’s a little white puddle on the deck under her knees.",
+            clean: "She licks %N% clean, slowly and contentedly, and sighs like she’s just had a really good meal.",
+            after: function () { return "She flops back afterwards, glowing and dripping milk in two slow rivers down her belly. " + q("Best. Shift. Ever,") + " she sighs, and her tail thumps the deck."; }
+        }
+    };
+    function otherPick(k, forced) {
+        forced = forced || {};
+        var users = otherUsers(k);
+        var key = forced.who && window.chars && window.chars[forced.who] && forced.who !== k ? forced.who : pick(users);
+        var c = window.chars[key];
+        var ck = P(function () { return c.hasCock(); }, false), vg = P(function () { return c.hasVagina(); }, false);
+        var T = OTHER_TOYS[k], tck = P(T.cock, false), tvg = P(T.vag, true);
+        var roles = [];
+        if (ck) roles.push("top");
+        roles.push("oral");
+        if (vg && tck) roles.push("ride");
+        var role = roles.indexOf(forced.role) >= 0 ? forced.role : pick(roles);
+        var place = OTHER_PLACES[forced.place] ? forced.place : pick(["room", "room", "galley", "shower"]);
+        var hole = k === "BV" ? "slit" : tvg ? P(function () { return window.chars[k].vaginaDescript(0); }, "pussy") : "ass";
+        return { key: key, c: c, n: P(function () { return c.short; }, "Your crewmate"), p: pro(c), role: role, toy: k, place: place, F: OF[k], T: T,
+            taur: P(function () { return c.isTaur(); }, false), uck: ck, uvg: vg,
+            cock: P(function () { return c.cockDescript(0); }, "cock"), vag: P(function () { return c.vaginaDescript(0); }, "pussy"),
+            hole: hole, tcock: tck ? P(function () { return window.chars[k].cockDescript(0); }, "cock") : "",
+            again: num("TN_ZR_PT_" + key) > 0 };
+    }
+    function otherBust(t) {
+        var bust = P(function () { return t.c.bustDisplay; }, "");
+        P(function () {
+            var tb = P(t.T.bust, "");
+            if (bust) showBust(tb, bust); else showBust(tb);
+            showName(t.T.tag);
+            author("Claude for Neston");
+        });
+    }
+    var otherCur = null;
+    function otherEvent(k, forced) {
+        var t = otherPick(k, forced);
+        otherCur = t;
+        setF("TN_ZR_PET_TOY_LAST", now());
+        bump("TN_ZR_PET_TOY_N"); bump("TN_ZR_PT_" + t.key);
+        clearOutput(); otherBust(t);
+        out(paras(otherFind(t)));
+        clearMenu();
+        addButton(0, "Watch", function () { otherWatch(t); }, "Watch", "Stay and watch " + t.n + " with " + t.F.n + ".");
+        addButton(1, "Leave Them", function () { otherLeave(t); }, "Leave Them", "Let them get on with it.");
+    }
+    function qc(s) { return q(s.replace(/\.$/, ",")); }
+    function sub(s, t) { return s.replace(/%N%/g, t.n).replace(/%HIM%/g, t.p.him); }
+    function otherFind(t) {
+        var T = [], N = t.n, p = t.p, F = t.F;
+        T.push({
+            room: F.roomFind,
+            galley: "You’re on your way to the galley for a snack when you hear the table creaking, steady and insistent, and a breathless voice you know.",
+            shower: "Steam rolls out to meet you when you open the door to the shower, along with wet, eager noises and a voice you know."
+        }[t.place]);
+        var what;
+        if (t.role === "top") what = N + " has " + F.n + " " + F.pos[t.place] + ", and " + p.he + " is " + (t.taur ? "mounted over her, forelegs braced on either side of her, " : "") + "buried in her " + t.hole + " with " + p.his + " " + t.cock + ".";
+        else if (t.role === "oral") what = (t.taur
+            ? N + " is standing with " + p.his + " legs spread, and " + F.n + " is " + (t.uck ? "under " + p.his + " belly" : "behind " + p.his + " hindquarters") + " with her face buried in " + p.his + " " + (t.uck ? t.cock : t.vag) + "."
+            : N + " is " + { room: "sitting on the edge of " + F.bed, galley: "sitting on the galley table", shower: "leaning back against the tiles" }[t.place] + ", and " + F.n + " is " + (F.naga ? "coiled up between " + p.his + " knees" : "kneeling between " + p.his + " knees") + " with her face buried in " + p.his + " " + (t.uck ? t.cock : t.vag) + ".");
+        else what = (t.taur
+            ? "Reaha is standing behind " + N + "’s hindquarters with her hands sunk into " + p.his + " flanks, and " + N + " is backing onto her " + t.tcock + "."
+            : "Reaha is on her back " + { room: "on her bed", galley: "on the galley table", shower: "on the shower floor" }[t.place] + ", and " + N + " is straddling her hips, riding her " + t.tcock + ".");
+        T.push(what + " " + (F.naga ? "The collar at her throat glows a soft, steady blue." : "Her cowbell clanks in time."));
+        T.push(t.role === "top" || t.role === "ride"
+            ? N + " spots you and doesn’t stop for a second. " + q(pick(t.again ? ["Oh, hey, Captain. Back for another look?", "Captain. Pull up a crate, we’re not done.", "Don’t mind us, Captain. Just borrowing her again."] : ["Oh, hey, Captain. Hope you don’t mind. You did say we could borrow her.", "Captain! Best crew perk on the ship.", "Don’t mind us, Captain. Just enjoying the perks."]))
+            : N + " spots you and grins, " + (t.taur ? "glancing back over " + p.his + " shoulder" : p.his + " fingers " + (F.naga ? "resting on " + F.head : "buried in Reaha’s hair")) + ". " + q(pick(t.again ? ["Captain. You keep showing up at the best part.", "Hey, Captain. Don’t mind us. Again."] : ["Hey, Captain. You did say we could borrow her.", "Captain! Your crew perks are amazing."])));
+        return T;
+    }
+    function otherLeave(t) {
+        clearOutput(); otherBust(t);
+        out(paras([
+            "You leave them to it. They don’t need you for this, and from the sound of things, nobody in there is complaining.",
+            "The noises follow you a long way down the corridor anyway: " + (t.toy === "REAHA" ? "the clank of Reaha’s cowbell, a happy moo and " + t.n + " laughing." : t.toy === "BV" ? "the Blue Viper’s low, musical purring and " + t.n + " swearing happily." : "your slavebreaker’s breathless hissing and " + t.n + " groaning her name.") + " You aren’t sure whether you feel proud or a little jealous."
+        ]));
+        P(function () { pc.lust(5); });
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+    }
+    function otherWatch(t) {
+        clearOutput(); otherBust(t);
+        out(paras(t.role === "top" ? otherTopText(t) : t.role === "oral" ? otherOralText(t) : otherRideText(t)));
+        P(function () { processTime(25 + R(15)); });
+        P(function () { pc.lust(20); });
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+    }
+    function otherAmbient(t) {
+        if (t.place === "galley") return "The galley table was never built for this. It creaks and shudders on its bolts, and a stack of plates rattles itself slowly toward the edge until you reach out and save it.";
+        if (t.place === "shower") return "The shower is still running, hot water drumming over both of them and steam curling up around the light. Every wet sound echoes off the tiles, twice as loud as it should be.";
+        return {
+            BV: "The heat lamp over the Blue Viper’s nest hums away, and the cushions slide off one at a time as they move, until there’s barely any nest left at all.",
+            SLYV: "Your slavebreaker’s bunk was built for one, and it complains about it with every movement, creaking and knocking against the bulkhead.",
+            REAHA: "The milking machine beside Reaha’s bed hums quietly to itself, forgotten, and the whole cabin smells sweet and warm, like fresh cream."
+        }[t.toy];
+    }
+    function otherWatchLine(t) {
+        return "You lean against the doorframe and watch. " + byGen(
+            "Your [pc.cocks] stiffen" + (P(function () { return pc.cockTotal(); }, 1) > 1 ? "" : "s") + (nude() ? "" : " in your [pc.lowerGarments]") + " without asking your permission.",
+            "Heat pools between your legs, and you have to press your thighs together.",
+            "Your [pc.cocks] stiffen and your [pc.vagina 0] grows slick at the sight of it.",
+            "A warm flush crawls over your [pc.skinFurScales], and you can’t look away.") + " This is your crew, and " + t.F.n + " is yours, and it’s hard not to feel a certain pride in how well they all get along.";
+    }
+    function otherUserLine(t, role) {
+        var L = {
+            EITAN: { top: "Hold still.", oral: "Good. Like that.", ride: "Good. Like that." },
+            KIRO: { top: "Relax, sweetie. I’ve got you.", oral: "Ooh, that tongue. Steele, you lucky bastard.", ride: "Oh, wow. Okay, you can keep me." },
+            SYRI: { top: "Damn, Steele. Where do you even find these girls?", oral: "Hell yes. Don’t you dare slow down.", ride: "Hell yes. Don’t you dare slow down." },
+            ANNO: { top: "Hold still, I’m running an experiment.", oral: "Oh, wow. Okay. That is a talented mouth.", ride: "Oh, wow. Okay. That is a lot of cow." },
+            RAMIS: { top: "Aw, look at you squirm! You’re adorable.", oral: "C’mon, gorgeous, don’t stop now!", ride: "C’mon, gorgeous, give it to me!" },
+            WULFE: { top: "You will hold still for me.", oral: "Deeper. You may go deeper.", ride: "Harder. You may go harder." },
+            PAIGE: { top: "Easy. I’ve got you. Breathe.", oral: "Mm. Just like that, nice and slow.", ride: "Mm. You’re doing so well, sweetheart." }
+        }[t.key];
+        if (L) return L[role];
+        return pick(role === "top" ? ["You’re a lot quieter with something in you, you know that?", "Good girl. Just take it.", "Steele said we could borrow you. Didn’t say we had to be gentle."]
+            : ["Oh, that’s the stuff.", "Don’t you dare stop before I do.", "Steele really does collect the nicest things."]);
+    }
+    function otherTopText(t) {
+        var T = [], N = t.n, p = t.p, F = t.F, C = t.cock;
+        T.push(N + " has " + F.n + " " + F.pos[t.place] + ", " + (t.taur ? "and " + p.he + " is mounted over her, " + p.his + " forelegs braced on either side of her and " + p.his + " body a warm roof above her." : "and " + p.he + " is right up against her, " + p.his + " " + C + " buried in her " + t.hole + ".") + " " + F.hold(t));
+        T.push(N + " pulls almost all the way out, so you can see every inch of " + p.his + " " + C + " shining wet, then sinks back in, slow and deep. " + F.first(t));
+        T.push(qc(otherUserLine(t, "top")) + " " + N + " tells her, and picks up the pace. " + F.ripple);
+        T.push(otherAmbient(t));
+        T.push(otherWatchLine(t));
+        T.push(F.seeTop(t));
+        T.push(N + " leans in harder, " + (t.taur ? "rocking " + p.his + " whole weight down into every stroke" : "both hands on her hips now, pulling her back onto " + p.his + " " + C + " as hard as " + p.he + " pushes forward") + ". The slap of it fills the room. " + F.N + " stops talking altogether. Her hands scrabble for something to hold onto, and her breath comes in short, sharp gasps.");
+        T.push(F.N + " comes first. " + F.climax + ", clenching down so hard around " + N + " that " + p.he + " has to stop moving and just hold on.");
+        T.push("That’s all it takes. " + N + " " + (t.key === "EITAN" ? "lets out a low, rough growl" : "gasps") + " and hilts " + p.him + "self one last time, and you watch " + p.him + " shudder as " + p.he + " empties " + p.him + "self into her. When " + p.he + " finally pulls out, a thick trickle of cum follows " + p.him + ".");
+        T.push(F.after());
+        T.push(N + " gives her a friendly pat on the way past you. " + q(pick(["Thanks for sharing, Captain.", "Same time tomorrow, Captain?", "You should keep her forever."])) + " Then " + p.he + " is gone, and it’s just you and one very satisfied " + (F.naga ? "slyveren" : "cow-girl") + ".");
+        return T;
+    }
+    function otherOralText(t) {
+        var T = [], N = t.n, p = t.p, F = t.F;
+        T.push(t.taur
+            ? N + " is standing with " + p.his + " legs braced wide, and " + F.n + " is " + (t.uck ? (F.naga ? "coiled up under " + p.his + " belly, reaching up" : "on her knees under " + p.his + " belly") : (F.naga ? "coiled up behind " + p.his + " hindquarters" : "kneeling behind " + p.his + " hindquarters")) + ", where " + p.he + " can’t see her but can very much feel her."
+            : N + " is " + { room: "sitting on the edge of " + F.bed, galley: "sitting on the galley table with " + p.his + " legs spread", shower: "leaning back against the tiles under the spray" }[t.place] + ", and " + F.n + " is " + (F.naga ? "coiled up between " + p.his + " knees, her tail looped around " + { room: F.loop, galley: "a table leg", shower: "the drain grate" }[t.place] : "kneeling between " + p.his + " knees, her big breasts resting heavy on " + p.his + " thighs") + ".");
+        T.push(t.uck ? F.tongueCock(t) : F.tonguePussy(t));
+        T.push(qc(otherUserLine(t, "oral")) + " " + N + " sighs, and " + (t.taur ? "shifts " + p.his + " weight from leg to leg" : F.pet) + ". " + F.N + " only hums in answer, and goes on.");
+        T.push(otherAmbient(t));
+        T.push(otherWatchLine(t));
+        T.push(F.seeOral);
+        T.push(N + "’s breathing gets ragged. " + p.His + " hips start to rock on their own, chasing her mouth, and " + p.he + " has to grab " + { room: F.bed === "her bed" ? "the bedsheets" : "the edge of " + F.bed, galley: "the edge of the table", shower: "the grab rail" }[t.place] + " to keep " + p.his + " balance. " + sub(F.work, t));
+        T.push(t.uck
+            ? N + " comes with a groan that starts somewhere around " + p.his + " knees, " + p.his + " " + t.cock + " pulsing in " + F.n + "’s mouth, and she takes every drop of it without spilling any, her throat working as she swallows."
+            : N + " comes with a cry, " + (t.taur ? "every one of " + p.his + " legs trembling" : p.his + " thighs clamping tight around " + F.n + "’s head") + ", and " + F.n + " keeps right on licking through it until " + p.he + " has to push her away.");
+        T.push(sub(F.clean, t));
+        T.push(F.after());
+        T.push(N + " " + (t.taur ? "steps away on shaky legs" : "gets up on shaky legs") + " and heads for the door. " + q(pick(["Thanks for sharing, Captain.", "Captain, never get rid of her.", "I need a nap. And maybe another turn later."])) + " " + p.he.charAt(0).toUpperCase() + p.he.slice(1) + " gives " + F.n + " one last look on the way out, and grins.");
+        return T;
+    }
+    function otherRideText(t) {
+        var T = [], N = t.n, p = t.p, V = t.vag, RC = t.tcock;
+        T.push(t.taur
+            ? "Reaha is standing behind " + N + "’s hindquarters, both hands sunk into " + p.his + " flanks, and " + N + " is backing onto her " + RC + " one slow inch at a time while she bites her lip and tries very hard to hold still."
+            : "Reaha is on her back " + { room: "on her bed", galley: "across the galley table", shower: "on the shower floor" }[t.place] + ", and " + N + " is sitting astride her hips with both hands planted on her soft belly and her " + RC + " buried deep in " + p.his + " " + V + ".");
+        T.push(N + " lifts up until only the head of it is still inside " + p.him + ", holds there for a long, mean second while Reaha whines, and then sinks all the way back down. Reaha moos, long and helpless. " + q("Oh, you feel so good. Is this okay? Is this okay?"));
+        T.push(qc(otherUserLine(t, "ride")) + " " + N + " tells her, and starts to really ride her, hard and fast. Reaha’s huge breasts bounce with every stroke, spraying thin white arcs of milk across " + (t.taur ? p.his + " flanks" : p.his + " belly") + ".");
+        T.push(otherAmbient(t));
+        T.push(otherWatchLine(t));
+        T.push(OF.REAHA.seeTop(t));
+        T.push(N + " is getting close. You can tell from the way " + p.his + " rhythm breaks up and " + p.his + " " + V + " starts to clench around Reaha’s cock, and from the way Reaha’s eyes go wide and her hands tighten on " + p.his + (t.taur ? " flanks." : " hips."));
+        T.push(N + " comes with a cry, grinding down hard, " + p.his + " whole body shaking, and the squeeze of it is more than Reaha can take.");
+        T.push("Reaha moos, loud and long and completely unembarrassed, and floods " + N + " with cum so thick and so much of it that it spills back out around her shaft. Her breasts let go at the same time, squirting milk all over both of them.");
+        T.push(N + " stays put for a while, catching " + p.his + " breath, before " + p.he + " finally climbs off. A thick rope of cum follows " + p.him + ", and Reaha watches it go with a dazed, happy smile.");
+        T.push(OF.REAHA.after());
+        T.push(N + " pats Reaha’s cheek on the way past and gives you a satisfied little wave. " + q(pick(["Thanks for sharing, Captain.", "Seriously, Captain, never let her pay that off.", "I’m going to be walking funny all shift. Worth it."])));
+        return T;
+    }
+
     /* ---------- Install (bounded boot, then on button events, no polling) ---------- */
     var done = {};
     function installAll() {
@@ -2050,14 +2360,14 @@
         var L = [];
         L.push("After you’ve beaten them once, L.D.C. and the Forgehound team up and hunt you on Zhèng Shi’s foundry scaffold. Beat them enough times and they fall back to the mines, where 2 to 4 Jumpers help them. Beat them there with two of Urbolg’s programmed collars (blank ones from Inessa’s shop on Tavros) and you can collar them both. Lose to them enough times and they collar you and your party: a bad end. Then Vanika takes the gang, and only Sophora (Sophora’s Voice, in your party) can take it back.");
         L.push("Once they’re collared, Bizzy (if she’s yours) gets a <b>Pet Show</b> button: put L.D.C., the Forgehound or both on her stream. After a show you can let them stay with her, which triples Bizzy’s monthly pay to you, and take them back whenever you like.");
-        L.push("Once they’re aboard your ship, <b>Share Pets</b> in the game’s Crew Toy menu (or <b>Crew Toys</b> in their own menu) lets the crewmates who would use you as their toy use L.D.C. and the Forgehound instead. Now and then you’ll walk in on one of them at it, and can watch or leave them to it.");
+        L.push("Once they’re aboard your ship, <b>Share Pets</b> in the game’s Crew Toy menu (or <b>Crew Toys</b> in their own menu) lets the crewmates who would use you as their toy use L.D.C. and the Forgehound instead. The same menu can share the Blue Viper (<b>Share Viper</b>, with Snake Collars), your slavebreaker (<b>Share Slave</b>) and Reaha while she still owes you her debt (<b>Share Reaha</b>). Now and then you’ll walk in on one of them at it, and can watch or leave them to it.");
         if (window.flags && window.pc) L.push("<b>This save:</b> " + (STAGES[stage()] || "?") + ". Won upstairs " + num("TN_ZR_WON_UP") + ", in the mines " + num("TN_ZR_WON_MINES") + ", lost " + num("TN_ZR_LOST") + ". Programmed collars: " + qty("ob") + ", blank: " + qty("blank") + "." + (num("TN_ZR_BIZZY_SHOWS") ? " Bizzy shows: " + num("TN_ZR_BIZZY_SHOWS") + (num("TN_ZR_WITH_BIZZY") === 1 ? "; they live with Bizzy now." : ".") : ""));
         if (MK) {
             L.push({ mk: MK.choose("freq", "<b>How often</b>", [["rare", "Rare"], ["normal", "Normal"], ["common", "Common"]], settings.freq, "How often they show up on the scaffold or in the mines.") });
             L.push({ mk: MK.choose("wins", "<b>Wins before the mines</b>", WINS.map(function (n) { return [String(n), String(n)]; }), String(settings.wins), "How many times you beat them on the scaffold before they fall back.") });
             L.push({ mk: MK.choose("losses", "<b>Losses before the bad end</b>", LOSSES.map(function (n) { return [String(n), n ? String(n) : "Never"]; }), String(settings.losses), "Counted across all your fights with them. Never = they never finish the collar.") });
             L.push({ mk: MK.choose("art", "<b>Collared pictures</b>", [["nest", "Nest’s art"], ["game", "Game art"]], settings.art, "Pictures of L.D.C. and the Forgehound once they’re collared.") });
-            L.push({ mk: MK.choose("toy", "<b>Crew toys: how often</b>", [["rare", "Rare (a day apart)"], ["normal", "Normal (half a day apart)"], ["often", "Often (6 hours apart)"]], settings.toy, "Once you share your pets with the crew, how often you catch a crewmate using them on the ship.") });
+            L.push({ mk: MK.choose("toy", "<b>Crew toys: how often</b>", [["rare", "Rare (a day apart)"], ["normal", "Normal (half a day apart)"], ["often", "Often (6 hours apart)"]], settings.toy, "Once you share your pets, the slyverens or Reaha with the crew, how often you catch a crewmate using them on the ship.") });
         } else {
             L.push("<b>How often:</b> " + cap(settings.freq) + "<button data-mod-act=\"freq\">Change</button>");
             L.push("<b>Wins before the mines:</b> " + settings.wins + "<button data-mod-act=\"wins\">Change</button>");
@@ -2125,7 +2435,8 @@
             hasWhip: hasWhip, hasNet: hasNet, settings: settings, state: function () { return st; }, makeLdc: makeLdc, ldcAI: ldcAI,
             pageHtml: pageHtml, onAct: onAct, register: register, classes: classes,
             toyUsers: toyUsers, toyStatus: toyStatus, toyToggle: toyToggle, toyWake: toyWake, toyEvent: toyEvent, toyWatch: toyWatch, toyLeave: toyLeave, toyPick: toyPick,
-            toyButtonEvent: toyButtonEvent, crewToyMenuExtra: crewToyMenuExtra, petButtons: petButtons, toyCur: function () { return toyCur; } }
+            toyButtonEvent: toyButtonEvent, crewToyMenuExtra: crewToyMenuExtra, petButtons: petButtons, toyCur: function () { return toyCur; },
+            otherStatus: otherStatus, otherToggle: otherToggle, otherEvent: otherEvent, otherWatch: otherWatch, otherLeave: otherLeave, otherPick: otherPick, otherUsers: otherUsers, toyTargets: toyTargets, otherCur: function () { return otherCur; } }
     };
 
     var tries = 0, regDone = false;
