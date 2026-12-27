@@ -1,0 +1,34 @@
+# Crew Toys (Modv3.5)
+
+File: `TN_CrewToys_v3.5.js` (runtime only). Needs the Core files (TN_Events). Nest asked for it as its own mod; it started inside Zheng Shi Rematch (PR 267).
+
+The game's own **Crew Toy** option (in your ship's menu) lets the crew use Steele. This mod lets the same crewmates use others aboard too.
+
+## The pets
+
+Needs **Zheng Shi Rematch**, with L.D.C. and the Forgehound collared and aboard.
+
+- **Share Pets** in the Crew Toy menu (or **Crew Toys** in the pets' own menu) turns it on; **Keep Pets** / **No Sharing** turns it off. It's separate from Steele's own Crew Toy choice, so the pets can be shared whether or not Steele is a toy. The button is grey while the pets are in the Foundry.
+- The crewmates who'd use Steele as a toy use them: Eitan, Paige, Ramis, Dizzy, Anno, Olympia, Syri, Pippa, Kiro, Zero Plus, Siegwulfe (when dominant), Paulette (with her belt), Reaha (Amazon) and Shekka (with a cock).
+- Now and then, walking around your ship, you walk in on one of them at it, in the galley, L.D.C.'s bunk, the shower or the Forgehound's corner of the cargo hold. **Watch** (10+ paragraphs, about half an hour) or **Leave Them**. A crewmate with a cock takes L.D.C., the Forgehound, or L.D.C. while he sucks the Forgehound; one with a pussy rides L.D.C., takes the Forgehound, or takes both at once. Herms go either way. Taurs (Siegwulfe) get their own positions.
+
+## The slyverens and Reaha
+
+- The same Crew Toy menu has **Share Viper** for the Blue Viper (needs Snake Collars, once you've bought her contract), **Share Slave** for your slavebreaker and **Share Reaha** for Reaha while she still owes you her debt (**Keep ...** turns each off). Each button is grey while she's off the ship, and Reaha's goes away once she's paid it all off. The same crewmates use them (Amazon Reaha never uses herself): a crewmate with a cock takes her, anyone can get her mouth (the slyverens' forked tongues, Reaha's lips), and with Amazon Reaha a crewmate with a pussy can ride her cock. Places: her own corner or cabin, the galley or the shower. **Watch** is 11 paragraphs, with taur positions.
+
+## Settings
+
+Options > **TN Mod Settings** / **Android Mods** > **Crew Toys**:
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| On/off | on, off | on |
+| How often | rare, normal, often | normal |
+
+How often: rare (at least a day apart), normal (half a day) or often (6 hours), all in game time. The first one comes after that long once you turn sharing on.
+
+Off turns off every Share button and the walk-in scenes; your choices stay saved for when you turn it back on. If you used crew toys while they were part of Zheng Shi Rematch, your choices and your how-often setting carry over.
+
+## Saved flags
+
+`TN_ZR_PET_TOY`, `TN_ZR_TOY_BV`, `TN_ZR_TOY_SLYV`, `TN_ZR_TOY_REAHA` (1 = shared with the crew), `TN_ZR_PET_TOY_LAST` (game time of the last scene), `TN_ZR_PET_TOY_N` (scenes seen), `TN_ZR_PT_<crewmate>` (how often each crewmate has used them). They keep their `TN_ZR_` names so saves from before the split keep working.

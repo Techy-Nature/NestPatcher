@@ -63,13 +63,7 @@ Bizzy only sends you money from her second Tittyblossom (or the gymnast route's 
 
 ## 3d. Crew toys
 
-The game's own **Crew Toy** option (in your ship's menu) lets the crew use Steele. Once L.D.C. and the Forgehound are aboard, it can let the crew use them too:
-
-- **Share Pets** in the Crew Toy menu (or **Crew Toys** in the pets' own menu) turns it on; **Keep Pets** / **No Sharing** turns it off. It's separate from Steele's own Crew Toy choice, so the pets can be shared whether or not Steele is a toy. The button is grey while the pets are in the Foundry.
-- The crewmates who'd use Steele as a toy use them: Eitan, Paige, Ramis, Dizzy, Anno, Olympia, Syri, Pippa, Kiro, Zero Plus, Siegwulfe (when dominant), Paulette (with her belt), Reaha (Amazon) and Shekka (with a cock).
-- Now and then, walking around your ship, you walk in on one of them at it, in the galley, L.D.C.'s bunk, the shower or the Forgehound's corner of the cargo hold. **Watch** (10+ paragraphs, about half an hour) or **Leave Them**. A crewmate with a cock takes L.D.C., the Forgehound, or L.D.C. while he sucks the Forgehound; one with a pussy rides L.D.C., takes the Forgehound, or takes both at once. Herms go either way. Taurs (Siegwulfe) get their own positions.
-- **The slyverens and Reaha** (Nest's second ask): the same Crew Toy menu has **Share Viper** for the Blue Viper (needs Snake Collars, once you've bought her contract), **Share Slave** for your slavebreaker and **Share Reaha** for Reaha while she still owes you her debt (**Keep ...** turns each off). Each button is grey while she's off the ship, and Reaha's goes away once she's paid it all off. The same crewmates use them (Amazon Reaha never uses herself): a crewmate with a cock takes her, anyone can get her mouth (the slyverens' forked tongues, Reaha's lips), and with Amazon Reaha a crewmate with a pussy can ride her cock. Places: her own corner or cabin, the galley or the shower. **Watch** is 11 paragraphs, with taur positions.
-- **Crew toys: how often** in the settings: rare (at least a day apart), normal (half a day) or often (6 hours), all in game time. The first one comes after that long once you turn sharing on.
+Sharing the pets with your crew is its own mod now, **Crew Toys** (`TN_CrewToys_v3.5.js`). See `CREW-TOYS.md`. With it on, the pets' menu has a **Crew Toys** button.
 
 ## 4. Losing
 
@@ -97,13 +91,12 @@ Options > **TN Mod Settings** / **Android Mods** > **Zheng Shi Rematch**:
 | Wins before the mines | 2, 3, 5 | 3 |
 | Losses before the bad end | 2, 3, 5, never | 3 |
 | Collared pictures | Nest's art, game art | Nest's art |
-| Crew toys: how often | rare, normal, often | normal |
 
 The settings page also shows where your story stands.
 
 ## Saved flags
 
-`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_STEWING` (1 = left stewing), `TN_ZR_PETS_TOGETHER`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`, `TN_ZR_PET_TOY` (1 = shared with the crew), `TN_ZR_PET_TOY_LAST`, `TN_ZR_PET_TOY_N`, `TN_ZR_PT_<crewmate>` (how often each crewmate has used them), `TN_ZR_TOY_BV`, `TN_ZR_TOY_SLYV`, `TN_ZR_TOY_REAHA` (1 = shared with the crew).
+`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_STEWING` (1 = left stewing), `TN_ZR_PETS_TOGETHER`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`. The crew toy flags (`TN_ZR_PET_TOY`, `TN_ZR_TOY_...`) belong to Crew Toys now; see `CREW-TOYS.md`.
 
 ## Removing the mod
 
