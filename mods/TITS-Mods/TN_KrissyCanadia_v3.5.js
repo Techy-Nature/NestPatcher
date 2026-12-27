@@ -1,4 +1,4 @@
-/* TN Krissy on Canadia for Trials in Tainted Space (Modv3.4, checked against 0.9.169).
+/* TN Krissy on Canadia for Trials in Tainted Space (Modv3.5, checked against 0.9.169, 0.9.170 and 0.9.171).
    Written by Claude for Neston, from a player's suggestion: meet Krissy again on Canadia Station
    after giving her a ride there in her holiday event. Runtime only, no .mod file.
 

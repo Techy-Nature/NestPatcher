@@ -1,4 +1,4 @@
-/* TN Sophora's Voice for Trials in Tainted Space (Modv3.4, checked against 0.9.169).
+/* TN Sophora's Voice for Trials in Tainted Space (Modv3.5, checked against 0.9.169, 0.9.170 and 0.9.171).
    Built on William's Sophora docs ("Sophora, Evilbun General Scenes" and "Sex Scenes") and his
    forum post about how her story was meant to end in the Jumper expansion.
 
@@ -31,7 +31,7 @@
    Flags (in your save): TN_SOPH_STEP, TN_SOPH_DOC, TN_SOPH_READY_TS, TN_SOPH_HEALED_TS,
    TN_SOPH_INVITE, TN_SOPH_TALKS, TN_SOPH_CREW, TN_SOPH_SPAR_TS, TN_SOPH_SAMPLE,
    TN_SOPH_CURE_AROUSAL, TN_SOPH_CURE_CUM, TN_SOPH_PARANOID, TN_SOPH_SEX.
-   Needs TN_Sophora_v3.4.mod (crew count, crew list, Dr. McAllister's button) and the Core
+   Needs TN_Sophora_v3.5.mod (crew count, crew list, Dr. McAllister's button) and the Core
    libraries (TN_Events for the Bubble Buddy button and the invitation).
    Toggle: TN Mod Settings > "Sophora's Voice".
 

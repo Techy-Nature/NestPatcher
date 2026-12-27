@@ -1,8 +1,8 @@
 Name: Zheng Shi Rematch
 Author: Neston
-# TN_ZhengRematch - NestPatcher mod (TiTS 0.9.169 / 0.9.170), Modv3.4
+# TN_ZhengRematch - NestPatcher mod (TiTS 0.9.169 / 0.9.170 / 0.9.171), Modv3.5
 # L.D.C. and the Forgehound come back for revenge on Zheng Shi after you beat them the first time.
-# The fights and scenes are in TN_ZhengRematch_v3.4.js; this file only adds them to the foundry
+# The fights and scenes are in TN_ZhengRematch_v3.5.js; this file only adds them to the foundry
 # scaffold's and the mines' random encounter lists, and adds "Collar Work" to Urbolg's menu.
 # It also counts the collared pair as crew aboard your ship and puts their buttons in the crew list,
 # and triples Bizzy's monthly pay while the pair stay with her.

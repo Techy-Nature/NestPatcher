@@ -1,5 +1,5 @@
-/* TN Bimbo Ray for Trials in Tainted Space (Modv3.4, checked against 0.9.169 and 0.9.170).
-   Written by Claude for Neston. Needs TN_BimboRay_v3.4.mod (the hooks in Dr. Badger's lab,
+/* TN Bimbo Ray for Trials in Tainted Space (Modv3.5, checked against 0.9.169, 0.9.170 and 0.9.171).
+   Written by Claude for Neston. Needs TN_BimboRay_v3.5.mod (the hooks in Dr. Badger's lab,
    her reward scene and the Gastigoth prisoner file).
 
    In the game, Dr. Badger's Bimbo Raygun only ever hits one of them: Penny (Badger's job) or

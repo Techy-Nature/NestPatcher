@@ -3,7 +3,7 @@
 From a player's suggestion: after you give Krissy a ride to Canadia Station in her holiday event,
 you can meet her again there. Talk, hang out, and, if you want, pick things back up with her.
 
-File: `TN_KrissyCanadia_v3.4.js` (one line in `enabled.txt`). Runtime only, no `.mod` file.
+File: `TN_KrissyCanadia_v3.5.js` (one line in `enabled.txt`). Runtime only, no `.mod` file.
 Checked against TiTS 0.9.169.
 
 ## When she shows up

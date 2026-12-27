@@ -1,10 +1,10 @@
 Name: Sophora's Voice
 Author: TN
-# TN_Sophora (Modv3.4) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
+# TN_Sophora (Modv3.5) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
 # Sophora's story, from William's Sophora docs and his forum post about the Jumper expansion:
 # heal her voice in front of Vanika and the Jumpers, hear her story, take her onto your crew,
 # and (optional) cure what Vanika did to her body with a Bubble Buddy sample.
-# Needs TN_Sophora_v3.4.js (scenes, menus, settings). Without the .js file the blocks below
+# Needs TN_Sophora_v3.5.js (scenes, menus, settings). Without the .js file the blocks below
 # do nothing, so the game plays as usual.
 # The Jumper HQ button, Bianca's and Dr. Rewell's buttons, running from Sophora, her third
 # email and the Bubble Buddy button are all added at runtime by the .js file.

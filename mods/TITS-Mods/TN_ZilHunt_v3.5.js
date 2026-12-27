@@ -1,5 +1,5 @@
-/* TN Zil Hunting Party for Trials in Tainted Space (Modv3.4, checked against 0.9.169 and 0.9.170).
-   Written by Claude for Neston. Needs TN_ZilHunt_v3.4.mod (the hooks in Mhen'ga's jungle encounter lists).
+/* TN Zil Hunting Party for Trials in Tainted Space (Modv3.5, checked against 0.9.169, 0.9.170 and 0.9.171).
+   Written by Claude for Neston. Needs TN_ZilHunt_v3.5.mod (the hooks in Mhen'ga's jungle encounter lists).
 
    From level 9 on, a male zil hunting party can find Steele in Mhen'ga's deep jungle (the rooms south
    of the middle jungle: Deep Jungle, Vined Jungle, Overgrown Rock, Giant Leaves, Purple Flowers).
@@ -494,7 +494,7 @@
     }
 
     window.tnZilHunt = {
-        version: "3.4",
+        version: "3.5",
         push: function (list, where) { P(function () { push(list, where); }); },
         _test: { encounter: encounter, startFight: startFight, makeZil: makeZil, ai: ai, gourd: gourd, musk: musk, whistle: whistle, victory: victory,
             fuckLeader: fuckLeader, rideLeader: rideLeader, honeyLine: honeyLine, loss: loss, eligible: eligible, settings: settings, state: function () { return st; },

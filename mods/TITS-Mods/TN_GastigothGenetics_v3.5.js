@@ -1,5 +1,5 @@
-/* TN Gastigoth Genetics for Trials in Tainted Space (Modv3.4, checked against 0.9.169).
-   Written by Claude for Neston. Needs TN_GastigothGenetics_v3.4.mod (the lobby button) and
+/* TN Gastigoth Genetics for Trials in Tainted Space (Modv3.5, checked against 0.9.169, 0.9.170 and 0.9.171).
+   Written by Claude for Neston. Needs TN_GastigothGenetics_v3.5.mod (the lobby button) and
    TN_NurseryIVF_v3.3.js (the gene editing itself, shared with Dr. Lessau on Uveto).
 
    Nest's ask: a way to gene edit your children at the Penal Station Gastigoth, since that is the
@@ -296,7 +296,7 @@
     }
 
     window.tnGastGenetics = {
-        version: "3.4",
+        version: "3.5",
         lobbyButton: lobbyButton,
         _test: { entries: entries, start: start, editList: editList, pickPrisoner: pickPrisoner, pickGame: pickGame, pickIvf: pickIvf, review: review, doEdit: doEdit, edit: function () { return edit; }, PRISONERS: PRISONERS, rahnRefuse: rahnRefuse }
     };

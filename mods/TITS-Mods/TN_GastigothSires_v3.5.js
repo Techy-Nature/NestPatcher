@@ -1,5 +1,5 @@
-/* TN Gastigoth Sires for Trials in Tainted Space (Modv3.4, checked against 0.9.169 and 0.9.170).
-   Written by Claude for Neston. Needs TN_GastigothSires_v3.4.mod (the hooks in the prison's scenes).
+/* TN Gastigoth Sires for Trials in Tainted Space (Modv3.5, checked against 0.9.169, 0.9.170 and 0.9.171).
+   Written by Claude for Neston. Needs TN_GastigothSires_v3.5.mod (the hooks in the prison's scenes).
 
    Prisoners at the Penal Station Gastigoth with a cock can get Steele pregnant.
    - Kaska: "Take Her Cock" (slot 2) in her cell, next to Dick Fuck and Cunnilingus. Needs a
@@ -811,7 +811,7 @@
     }
 
     window.tnGastSires = {
-        version: "3.4",
+        version: "3.5",
         kaskaIntro: function () { P(kaskaIntro); },
         kaskaButton: function () { P(kaskaButton); },
         visitButton: function (who) { return P(function () { return visitButton(who); }, false); },
