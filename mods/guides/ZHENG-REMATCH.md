@@ -17,6 +17,7 @@ Starts once you've beaten both of them the first time (the Shock Hopper fight an
 
 - The pair joins the random encounter list on the foundry scaffold, the catwalks around the Sidewinder's berth.
 - They wait at least 12 in-game hours between fights.
+- Until the first rematch, the settings page says **Ready** once both first fights are done (it names the missing fight if one isn't). Saves that beat them long before this mod start at Ready too; go up to the scaffold to meet them.
 - L.D.C. fights with his shock prod, kicks that can stun, teasing, and a once-a-fight stim. He can set up the Forgehound for a burning burst.
 - The Forgehound remembers what you did to him the first time and says so.
 - Both scale to your level (at least 12). Crew Party followers fight beside you.

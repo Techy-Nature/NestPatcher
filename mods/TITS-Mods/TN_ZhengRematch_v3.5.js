@@ -1731,7 +1731,22 @@
         if (buf.length) o += MK.text(buf.join("\n"));
         return MK.page(o);
     }
-    var STAGES = ["Not started (beat L.D.C. aboard the Sidewinder and the Forgehound in the Foundry first)", "Hunting you on the foundry scaffold", "Hiding in the mines with Jumper help", "Collared; Vanika holds the gang", "Sophora holds the gang; Jumpers leave you alone"];
+    var STAGES = ["Not started", "Hunting you on the foundry scaffold", "Hiding in the mines with Jumper help", "Collared; Vanika holds the gang", "Sophora holds the gang; Jumpers leave you alone"];
+    // Stage 0 covers two cases: the first fights aren't done yet, or they are and the pair simply
+    // hasn't caught up with you yet. Saves that beat L.D.C. and the Forgehound long before this mod
+    // are in the second case, so say so (and where to find them) instead of "Not started".
+    function stageText() {
+        if (stage() > 0) return STAGES[stage()] || "?";
+        var hopper = f("SHOCK_HOPPER_DEFEATED") !== undefined, hound = f("FORGEHOUND_WREKT") !== undefined;
+        if (!hopper || !hound) {
+            var need = [];
+            if (!hopper) need.push("beat L.D.C. and the Shock Hopper aboard the Sidewinder");
+            if (!hound) need.push("beat the Forgehound in the Foundry");
+            return "Not started yet: " + listNames(need) + " first";
+        }
+        if (!modOn()) return "Ready, but the mod is off, so they won’t come";
+        return "Ready: you’ve beaten them both, so they’re out looking for you. They find you on the foundry scaffold (the upper catwalks around the Sidewinder’s old berth), not on the foundry floor";
+    }
     function pageHtml() {
         var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
         if (MK) MK.ensureStyle();
@@ -1739,7 +1754,7 @@
         L.push("After you’ve beaten them once, L.D.C. and the Forgehound team up and hunt you on Zhèng Shi’s foundry scaffold. Beat them enough times and they fall back to the mines, where 2 to 4 Jumpers help them. Beat them there with two of Urbolg’s programmed collars (blank ones from Inessa’s shop on Tavros) and you can collar them both. Lose to them enough times and they collar you and your party: a bad end. Then Vanika takes the gang, and only Sophora (Sophora’s Voice, in your party) can take it back.");
         L.push("Once they’re collared, Bizzy (if she’s yours) gets a <b>Pet Show</b> button: put L.D.C., the Forgehound or both on her stream. After a show you can let them stay with her, which triples Bizzy’s monthly pay to you, and take them back whenever you like.");
         L.push("To share L.D.C. and the Forgehound with your crew once they’re aboard, turn on the <b>Crew Toys</b> mod.");
-        if (window.flags && window.pc) L.push("<b>This save:</b> " + (STAGES[stage()] || "?") + ". Won upstairs " + num("TN_ZR_WON_UP") + ", in the mines " + num("TN_ZR_WON_MINES") + ", lost " + num("TN_ZR_LOST") + ". Programmed collars: " + qty("ob") + ", blank: " + qty("blank") + "." + (num("TN_ZR_BIZZY_SHOWS") ? " Bizzy shows: " + num("TN_ZR_BIZZY_SHOWS") + (num("TN_ZR_WITH_BIZZY") === 1 ? "; they live with Bizzy now." : ".") : ""));
+        if (window.flags && window.pc) L.push("<b>This save:</b> " + stageText() + ". Won upstairs " + num("TN_ZR_WON_UP") + ", in the mines " + num("TN_ZR_WON_MINES") + ", lost " + num("TN_ZR_LOST") + ". Programmed collars: " + qty("ob") + ", blank: " + qty("blank") + "." + (num("TN_ZR_BIZZY_SHOWS") ? " Bizzy shows: " + num("TN_ZR_BIZZY_SHOWS") + (num("TN_ZR_WITH_BIZZY") === 1 ? "; they live with Bizzy now." : ".") : ""));
         if (MK) {
             L.push({ mk: MK.choose("freq", "<b>How often</b>", [["rare", "Rare"], ["normal", "Normal"], ["common", "Common"]], settings.freq, "How often they show up on the scaffold or in the mines.") });
             L.push({ mk: MK.choose("wins", "<b>Wins before the mines</b>", WINS.map(function (n) { return [String(n), String(n)]; }), String(settings.wins), "How many times you beat them on the scaffold before they fall back.") });
@@ -1816,7 +1831,7 @@
             vanikaChallenge: vanikaChallenge, startVanika: startVanika, vanikaWin: vanikaWin, vanikaLoss: vanikaLoss,
             urbolgCollar: urbolgCollar, urbolgPay: urbolgPay, eligible: eligible, installAll: installAll, done: done, qty: qty, give: give,
             hasWhip: hasWhip, hasNet: hasNet, settings: settings, state: function () { return st; }, makeLdc: makeLdc, ldcAI: ldcAI,
-            pageHtml: pageHtml, onAct: onAct, register: register, classes: classes,
+            pageHtml: pageHtml, stageText: stageText, onAct: onAct, register: register, classes: classes,
             petButtons: petButtons }
     };
 
