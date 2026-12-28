@@ -42,7 +42,8 @@ optional threesomes; exact mode shows her current trust and your level), **Reaha
 doesn't join your crew, but her questline is Korg'ii Hold's war on Uveto, from finding her freezing
 in a cave to the siege and, if you pick the middle road for the prisoners, winning over Eitan
 (exact mode shows how long she'll wait in her cave, your korgonne data %, the battle influence and
-which of Eitan's requests is next). Every other crew
+which of Eitan's requests is next). **Sophora** too, from Sophora's Voice (`TN_Sophora_v3.5.js`): her
+whole voice quest and the optional cure, once you've fought her. Every other crew
 member (Celise, Ardia, Bess, Sera, Pexiga, Yammi, Zero Plus, ...) shows met/crew status and where
 to find them; their steps follow in later versions. Other mods can add their
 own companions with `window.tnQuestHelper.addCompanion(entry)` (same shape as the built-in data).
