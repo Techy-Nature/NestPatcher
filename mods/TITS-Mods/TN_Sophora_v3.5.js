@@ -25,6 +25,8 @@
    - Crew Party: she joins fights as a Mercenary / Assassin with the moves she uses on Steele
      (TN_CrewParty_v3.3.js).
    - Once her voice is back she stops hunting you: no more ambushes, stalking or threat emails.
+   - Quest Helper: her questline shows on Codex > Log > Companions (and Next Steps and Search),
+     step by step, when TN_QuestHelper_v3.2.js is on.
 
    If you killed Sophora, none of this appears. If you told yourself she was just crazy (the game's
    choice that stops her hunting you), the quest still opens, since you have to go looking for it.
@@ -890,6 +892,101 @@
     }
 
     // ---------------------------------------------------------------------------
+    // Quest Helper: Sophora's questline on Codex > Log > Companions (and Next Steps, Search)
+    // TN_QuestHelper_v3.2.js reads window.tnQuestHelper.addCompanion(entry); same shape as its
+    // own companions. Nothing here changes the save. Turned off or killed: every step is skipped
+    // and she only shows (in exact mode) as someone you haven't met.
+    // ---------------------------------------------------------------------------
+    function qhLive() { return on() && !gameOff(); }
+    function hoursLeft() { return Math.max(0, Math.ceil((num(F().TN_SOPH_READY_TS) - now()) / 60)); }
+    var QH_ENTRY = {
+        id: "sophora",
+        name: "Sophora",
+        where: "Zheng Shi",
+        recruit: "The voiceless black laquine who hunts you on Zhèng Shi. Give her voice back and she can join your crew (Sophora’s Voice).",
+        met: function () { return qhLive() && (foughtHer() || step() > 0); },
+        crew: function () { return qhLive() && recruited(); },
+        steps: [
+            { title: "Beat the Shock Hopper",
+              done: function () { return !!F().SHOCK_HOPPER_DEFEATED; },
+              skip: function () { return !qhLive(); },
+              vague: "The Jumpers’ leader on Zhèng Shi has to fall before anything else here moves.",
+              exact: "flags.SHOCK_HOPPER_DEFEATED (the game’s Vanika fight)." },
+            { title: "Open the Operations Deck",
+              done: function () { return F().ZHENG_OP_DECK !== undefined; },
+              skip: function () { return !qhLive(); },
+              vague: "Get onto Zhèng Shi’s Ops Deck, where the gangs keep their headquarters.",
+              exact: "flags.ZHENG_OP_DECK set by the game." },
+            { title: "Fight Sophora at least once",
+              done: function () { return foughtHer(); },
+              skip: function () { return !qhLive(); },
+              vague: "She’ll come for you sooner or later. Win or lose, you need to have faced her.",
+              exact: "Any of flags.SOPHORA_MET, SOPHORA_VICTORY or SOPHORA_DEFEAT. Choosing She’s Crazy afterwards doesn’t block this quest." },
+            { title: "Talk to Vanika at the Jumper HQ",
+              done: function () { return step() >= 1; },
+              skip: function () { return !qhLive(); },
+              gate: function () { return questOpen(); },
+              vague: "A new door north of Command Access on the Ops Deck leads into the Jumpers’ headquarters. Ask the Shock Hopper about the bunny in black.",
+              exact: "Jumper HQ button at Command Access (ZSO G19) once the three steps above are done. Talking to Vanika sets flags.TN_SOPH_STEP = 1." },
+            { title: "Order a voice restorer",
+              done: function () { return step() >= 2; },
+              skip: function () { return !qhLive(); },
+              vague: "Someone has to rebuild what that scar took. Ask a doctor you trust about Sophora’s voice.",
+              exact: function () { return "Sophora button with Dr. McAllister (Xenogen lab, Myrellion, " + docCost("byron") + " credits), Bianca (clinic or the wilds, " + docCost("ketria") + ") or Dr. Rewell (Ketria Clinic, Tavros, " + docCost("rewell") + "). Build It pays and sets flags.TN_SOPH_STEP = 2. You have " + credits() + " credits."; } },
+            { title: "Pick up the voice restorer",
+              done: function () { return step() >= 3; },
+              skip: function () { return !qhLive(); },
+              gate: function () { return step() < 2 || hoursLeft() <= 0; },
+              vague: "The doctor needs two days to build it. Go back for it once it’s ready.",
+              exact: function () { return step() === 2 ? (hoursLeft() > 0 ? "Ready in about " + hoursLeft() + " hour" + (hoursLeft() === 1 ? "" : "s") + "." : "Ready now.") + " Restorer button with " + docName() + "; sets flags.TN_SOPH_STEP = 3." : "Ready 48 hours after ordering (flags.TN_SOPH_READY_TS); the Restorer button sets flags.TN_SOPH_STEP = 3."; } },
+            { title: "Call her out and give her voice back",
+              done: function () { return step() >= 4; },
+              skip: function () { return !qhLive(); },
+              vague: "Back at the Jumper HQ, call Sophora out in front of Vanika and her gang. Beat her, then use the restorer on the spot.",
+              exact: "Call Her Out at the Jumper HQ with the restorer in hand. Losing lets Vanika stop it; try again any time. Winning sets flags.TN_SOPH_STEP = 4 and flags.TN_SOPH_HEALED_TS, and she stops hunting you." },
+            { title: "Meet her alone",
+              done: function () { return step() >= 5; },
+              skip: function () { return !qhLive(); },
+              gate: function () { return !healed() || inviteReady(); },
+              vague: "She walks out after the showdown. Give her half a day, then look for her at the Jumper HQ again.",
+              exact: function () {
+                  var left = healed() ? Math.max(0, Math.ceil((num(F().TN_SOPH_HEALED_TS) + 720 - now()) / 60)) : 12;
+                  return (healed() && !inviteReady() ? "About " + left + " hour" + (left === 1 ? "" : "s") + " to go. " : "") +
+                      "Her Sophora button at the Jumper HQ opens 12 hours after the showdown, slept or not (a night’s sleep after that also sends her codex message). Meeting her sets flags.TN_SOPH_STEP = 5.";
+              } },
+            { title: "Hear her story and ask her to join you",
+              done: function () { return recruited(); },
+              skip: function () { return !qhLive(); },
+              vague: "Ask her about herself and what happened to her ship. Then ask her to fly with you.",
+              exact: function () { return "Talk > The Fleet opens Join Me" + (talked(16) ? " (you’ve heard it)" : " (not heard yet)") + ". With a full ship she waits at the Jumper HQ (flags.TN_SOPH_CREW = 2) until you have a bunk; Come Aboard there brings her on (1)."; } },
+            { title: "(optional) Learn what Vanika did to her body",
+              done: function () { return talked(128); },
+              skip: function () { return !qhLive() || step() < 5; },
+              vague: "Ask her why Vanika’s changes mattered so much to her.",
+              exact: "Talk > Her Body (flags.TN_SOPH_TALKS bit 128). Opens the cure." },
+            { title: "(optional) Catch a Jumper’s load in a Bubble Buddy",
+              done: function () { return !!F().TN_SOPH_SAMPLE || (curedArousal() && curedCum()); },
+              skip: function () { return !qhLive() || !talked(128); },
+              vague: "The doctor needs a clean sample from an ordinary Jumper. Bring a Bubble Buddy, beat a bored Jumper on the Ops Deck and use it on her.",
+              exact: function () { return "Bubble Her sits next to Blow Her on a bored Jumper’s victory menu and uses one Bubble Buddy (you have " + bubbles() + "). Sets flags.TN_SOPH_SAMPLE."; } },
+            { title: "(optional) Cure her",
+              done: function () { return curedArousal() || curedCum(); },
+              skip: function () { return !qhLive() || !talked(128); },
+              vague: "With Sophora aboard, take the sample to the doctor who built the restorer. You choose with her what to undo.",
+              exact: function () { return "Soph’s Cure with " + docName() + ", Sophora aboard: Both, Arousal or Her Cum, " + CURE_COST + " credits a visit. Arousal " + (curedArousal() ? "cured" : "not cured") + ", cum " + (curedCum() ? "cured" : "not cured") + ". Her Cum opens Take Me on the ship."; } }
+        ]
+    };
+    var qhDone = false;
+    function hookQuestHelper() {
+        if (qhDone) return true;
+        var qh = window.tnQuestHelper;
+        if (!qh || typeof qh.addCompanion !== "function") return false;
+        qhDone = !!P(function () { return qh.addCompanion(QH_ENTRY); }, false);
+        if (qhDone) dbg("Quest Helper: Sophora added to Companions");
+        return qhDone;
+    }
+
+    // ---------------------------------------------------------------------------
     // Hooks: Jumper HQ button, doctors' menus, settings page
     // ---------------------------------------------------------------------------
     function hqRoom() { return P(function () { return window.findRoomByName ? window.findRoomByName(HQ_ROOM) : null; }, null) || P(function () { return window.rooms[HQ_IDX]; }, null); }
@@ -1006,6 +1103,7 @@
         P(fixEmail);
         P(hookDisabled);
         P(hookRecheck);
+        P(hookQuestHelper);
     }
     var tries = 0;
     var t = setInterval(function () {
@@ -1050,7 +1148,7 @@
         _meet: meetAlone, _talk: talkTopic, _recruit: recruit, _crewApproach: crewApproach, _crewMenu: crewMenu,
         _spar: spar, _ride: rideHer, _take: takeMe, _bubble: bubbleHer, _onButton: onButton, _onSleep: onSleep,
         _run: sophoraRun, _escapes: ESCAPES, _planet: planetKey, _fixEmail: fixEmail, _hookRun: hookRun,
-        _hookRoom: hookRoom, _hqRoom: hqRoom, _page: pageHtml, _sendAway: sendAway, _walkedAway: walkedAway, _gameOff: gameOff
+        _hookRoom: hookRoom, _hqRoom: hqRoom, _qhEntry: QH_ENTRY, _hookQuestHelper: hookQuestHelper, _page: pageHtml, _sendAway: sendAway, _walkedAway: walkedAway, _gameOff: gameOff
     };
     dbg("loaded");
 })();

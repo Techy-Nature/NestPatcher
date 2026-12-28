@@ -36,6 +36,13 @@ Files: `TN_Sophora_v3.5.mod` + `TN_Sophora_v3.5.js` (both lines in `enabled.txt`
    covers Herself, Zheng Shi, Why Me, The Emails, The Fleet, The Five Gangs, Vanika Now and Her
    Body. **Join Me** opens once you've heard about the fleet.
 
+## Quest Helper
+
+With Quest Helper on, Sophora has her own block on **Codex > Log > Companions** once you've
+fought her: each step above with a hint, then the optional cure. She's on **Next Steps** and in
+**Search** too. **Hints: Exact** adds the doctors and prices, the hours left on the restorer and
+until she'll meet you, and which cures are done.
+
 ## On your crew
 
 Her crew menu: **Talk**, **Spar** (once a day), **Ride Her**, **Take Me** (after the cum cure),
