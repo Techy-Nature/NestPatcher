@@ -325,7 +325,12 @@
         if (!F().TN_ZR_VANIKA_GONE) window.addButton(b++, "Vanika", vanikaTalk, "Vanika", "Talk to the Shock Hopper.");
         if (step() === 3 && !healed()) window.addButton(b++, "Call Her Out", callOut, "Call Her Out", "Sophora haunts these halls. Call her out in front of the Jumpers and use the voice restorer on her.");
         else if (step() === 2) window.addDisabledButton(b++, "Call Her Out", "Call Her Out", "Your voice restorer isn’t ready yet. " + docName() + " is still building it.");
-        if (healed() && !recruited() && (F().TN_SOPH_INVITE || step() >= 5)) window.addButton(b++, "Sophora", meetAlone, "Sophora", "She asked to meet you here.");
+        // The meeting opens half a day after her voice comes back, whether or not you've slept since
+        // (the codex invitation only comes with a night's sleep, and some players never got it).
+        if (healed() && !recruited()) {
+            if (inviteReady()) window.addButton(b++, "Sophora", meetAlone, "Sophora", "She asked to meet you here.");
+            else window.addDisabledButton(b++, "Sophora", "Sophora", "She walked out after you gave her voice back and hasn’t been seen since. Give her half a day; she’ll be back.");
+        }
         if (F().TN_SOPH_CREW === 2) window.addButton(b++, "Sophora", crewInHq, "Sophora", "Talk to Sophora.");
         if (window.tnZhengRematch && typeof window.tnZhengRematch.hqButtons === "function") b = window.tnZhengRematch.hqButtons(b);
         window.addButton(14, "Leave", window.mainGameMenu);
@@ -535,10 +540,11 @@
         F().TN_SOPH_INVITE = 1;
         P(function () { window.tnEvents.queueWake(INVITE_TEXT); });
     }
-    function inviteReady() { return !!F().TN_SOPH_INVITE || (healed() && now() - num(F().TN_SOPH_HEALED_TS) >= 1440); }
+    function inviteReady() { return !!F().TN_SOPH_INVITE || step() >= 5 || (healed() && now() - num(F().TN_SOPH_HEALED_TS) >= 720); }
 
     function meetAlone() {
         sophScene();
+        if (!F().TN_SOPH_INVITE) F().TN_SOPH_INVITE = 1;
         if (step() < 5) {
             out("She’s waiting in the armory at the back of the HQ, the one room with a door that locks. The Jumpers outside find reasons to be elsewhere. Sophora sits on a weapons crate with her foil across her knees and her pistol beside her, and she doesn’t get up when you come in.");
             para("Up close, in the light, she looks worse and better at once. The scar across her throat is angry and pink where the nanites rebuilt it. Her eyes are the same dark pink coals as ever, but there’s something behind them that wasn’t there before. Not calm. Something nearer to it.");
@@ -945,7 +951,7 @@
         if (s === 1) return "Ask Dr. McAllister (Myrellion), Bianca or Dr. Rewell (Tavros) about Sophora’s voice.";
         if (s === 2) return docName() + " is building the voice restorer." + (now() < num(F().TN_SOPH_READY_TS) ? "" : " It’s ready to pick up.");
         if (s === 3) return "You have the voice restorer. Call Sophora out at the Jumper HQ.";
-        if (s === 4) return inviteReady() ? "Sophora wants to meet you at the Jumper HQ." : "Her voice is back. Give it a day; she’ll be in touch.";
+        if (s === 4) return inviteReady() ? "Sophora wants to meet you at the Jumper HQ." : "Her voice is back. Give her half a day, then look for her at the Jumper HQ.";
         if (!recruited()) return "Talk to Sophora at the Jumper HQ. Ask about the fleet, then ask her to join you.";
         var t = F().TN_SOPH_CREW === 1 ? "She’s on your crew and aboard." : "She’s on your crew, waiting at the Jumper HQ.";
         if (curedArousal() && curedCum()) t += " Both cures done.";
