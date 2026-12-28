@@ -39,7 +39,8 @@ The cafeteria is decked out for an old Earth Christmas, with a simulated firepla
 
 - **When:** November 29 to December 5 (Thanksgiving time), once per year.
 - **Needs:** Estallia's Court, with its doors open and at least one clutch of your eggs or kids in the Royal Nursery or the Brood Fields.
-- **How it starts:** the first time each day that you walk into the Royal Nursery, Nursery Stores, Brood Fields or Field Farmhouse, a 75% chance the myr pull you into their harvest feast. No fallback button.
+- **How it starts:** the first time each day that you walk into the Royal Nursery, Nursery Stores, Brood Fields or Field Farmhouse, a 75% chance the myr pull you into their harvest feast.
+- **Missed it?** From November 30 to December 3, until you've had the feast that year, a **Harvest Party!** button shows in the Brood Fields. It goes away once the feast has happened.
 - **Menu:** **Harvest**, **Feast**, **Pie Contest** (anyone can enter; same 60/40 rule as the stuffing contest), **Give Thanks** (ends it).
 
 ## Settings
@@ -51,7 +52,7 @@ Options > **TN Mod Settings** / **Android Mods** > **Nursery Holidays**:
 | Christmas party | on, off | on |
 | Harvest feast | on, off | on |
 | Chance | 25%, 50%, 75%, 100% | 75% |
-| Christmas Party! button | on, off | on |
+| Party buttons (Christmas Party! and Harvest Party!) | on, off | on |
 
 The page also shows whether this save has had each party this year.
 

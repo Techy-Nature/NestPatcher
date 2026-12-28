@@ -22,9 +22,11 @@
      myr kids laid). Nov 29 to Dec 5 (real date), same 75% chance once a day on walking into the
      nursery, the stores, the Brood Fields or the farmhouse. Harvest with the kids, a
      Thanksgiving-style feast, a pie-eating contest (same 60/40 rule) and giving thanks.
+     On Nov 30 to Dec 3, until you've had the feast that year, a "Harvest Party!" button waits in
+     the Brood Fields.
 
    Settings: Options > TN Mod Settings > "Nursery Holidays": each holiday on/off, the chance, and the
-   Christmas Party! button.
+   two party buttons.
    Flags (saved): TN_NH_XMAS_SEEN / TN_NH_HARV_SEEN (year last seen), TN_NH_XMAS_ROLL /
    TN_NH_HARV_ROLL (real day last rolled), TN_NH_GIFTS (JSON: gifts given, by person),
    TN_NH_STUFF_WINS, TN_NH_CAROL_WINS, TN_NH_PIE_WINS. */
@@ -112,6 +114,7 @@
     function xmasYear() { var t = md(); return t.m === 1 ? t.y - 1 : t.y; }
     function buttonDays() { var t = md(); return t.m === 12 && t.d >= 25 && t.d <= 28; }
     function harvestSeason() { var t = md(); return (t.m === 11 && t.d >= 29) || (t.m === 12 && t.d <= 5); }
+    function harvestButtonDays() { var t = md(); return (t.m === 11 && t.d >= 30) || (t.m === 12 && t.d <= 3); }
     function harvestYear() { return md().y; }
     function xmasSeen() { return num("TN_NH_XMAS_SEEN") === xmasYear(); }
     function harvestSeen() { return num("TN_NH_HARV_SEEN") === harvestYear(); }
@@ -707,8 +710,8 @@
             return "One of the nursemaids is waiting for you with a toddler on her hip, one of your daughters, who sees you, squeals, and reaches out with all four little arms until you take her. " + q("The queen asks for you, " + T + ",") + " the nursemaid says with a smile. " + q("It is the feast. The little ones have been waiting all morning.") + there;
         return "One of Estallia’s handmaidens finds you and bows. " + q("Her Majesty asks that you join the colony, " + T + ". It is the feast, and you are family.") + there;
     }
-    function harvestStart() {
-        newParty("harvest", "proc");
+    function harvestStart(how) {
+        newParty("harvest", how || "proc");
         setF("TN_NH_HARV_SEEN", harvestYear());
         clear(); harvestHeader();
         var g = party.g, b = myrBreakdown(), T = kidTitle();
@@ -820,6 +823,7 @@
     function xmasCan() { return modOn() && !!window.flags && settings.xmas && xmasSeason() && !xmasSeen() && tavrosKids() > 0; }
     function xmasButtonShows() { return modOn() && !!window.flags && settings.xmas && settings.button && buttonDays() && !xmasSeen() && tavrosKids() > 0; }
     function harvestCan() { return modOn() && !!window.flags && settings.harvest && harvestSeason() && !harvestSeen() && myrOpen() && myrClutches().length > 0; }
+    function harvestButtonShows() { return modOn() && !!window.flags && settings.harvest && settings.button && harvestButtonDays() && !harvestSeen() && myrOpen() && myrClutches().length > 0; }
 
     var TAVROS = ["NURSERYC6", "NURSERYE4", "NURSERYE6", "NURSERYE8", "NURSERYE12", "NURSERYE14", "NURSERYG4", "NURSERYG6", "NURSERYG8", "NURSERYG12", "NURSERYG14",
         "NURSERYG16", "NURSERYG18", "NURSERYI6", "NURSERYI14", "NURSERYI16", "NURSERYI18", "NURSERYI20", "NURSERYK14", "NURSERYK16", "NURSERYK18"];
@@ -842,8 +846,16 @@
         }
         return false;
     }
-    function myrEnter() {
-        if (harvestCan() && rollToday("TN_NH_HARV_ROLL")) { harvestStart(); return true; }
+    function myrEnter(idx) {
+        if (harvestCan() && rollToday("TN_NH_HARV_ROLL")) { harvestStart("proc"); return true; }
+        // Nov 30 to Dec 3: a button in the Brood Fields for anyone who missed it.
+        if (idx === "GOLD MYR FIELDS" && harvestButtonShows()) {
+            var s = freeSlot();
+            if (s >= 0) {
+                out("\n\nThe far end of the fields is strung with garlands of dried peppers and grain, and someone has stood a hand-painted board at the end of the nearest row: <b>HARVEST PARTY!</b> in bright, careful letters, with a little myr handprint pressed in paint beneath it.");
+                btn(s, "Harvest Party!", function () { harvestStart("button"); }, "Harvest Party!", "The colony’s harvest feast is waiting for you.");
+            }
+        }
         return false;
     }
     function findRoom(idx, names) {
@@ -910,13 +922,13 @@
             L.push({ mk: MK.choose("xmas", "<b>Christmas party</b>", [["on", "On"], ["off", "Off"]], onOff(settings.xmas), "The Tavros nursery party.") });
             L.push({ mk: MK.choose("harvest", "<b>Harvest feast</b>", [["on", "On"], ["off", "Off"]], onOff(settings.harvest), "The Mhen’ga Royal Nursery feast.") });
             L.push({ mk: MK.choose("chance", "<b>Chance</b>", CHANCES.map(function (c) { return [String(c), c + "% a day"]; }), String(settings.chance), "The chance of the party when you walk into the nursery, once a day.") });
-            L.push({ mk: MK.choose("button", "<b>Christmas Party! button</b>", [["on", "On"], ["off", "Off"]], onOff(settings.button), "Dec 25 to 28, until you’ve seen the party.") });
+            L.push({ mk: MK.choose("button", "<b>Party buttons</b>", [["on", "On"], ["off", "Off"]], onOff(settings.button), "Christmas Party! in the nursery Dec 25 to 28, Harvest Party! in the Brood Fields Nov 30 to Dec 3, until you’ve had that party.") });
             return kitPage(MK, L);
         }
         L.push("<b>Christmas party:</b> " + onOff(settings.xmas) + " <button data-mod-act=\"xmas\">Change</button>");
         L.push("<b>Harvest feast:</b> " + onOff(settings.harvest) + " <button data-mod-act=\"harvest\">Change</button>");
         L.push("<b>Chance:</b> " + settings.chance + "% <button data-mod-act=\"chance\">Change</button>");
-        L.push("<b>Christmas Party! button:</b> " + onOff(settings.button) + " <button data-mod-act=\"button\">Change</button>");
+        L.push("<b>Party buttons:</b> " + onOff(settings.button) + " <button data-mod-act=\"button\">Change</button>");
         return L.join("\n");
     }
     function pageBind(root) {
@@ -960,7 +972,7 @@
             stuffers: stuffers, carolers: carolers, steeleCarols: steeleCarols, stuffChance: stuffChance, stuffed: stuffed, giftsFor: giftsFor, giftTypes: giftTypes, giftLog: giftLog,
             xmasStart: xmasStart, xmasMenu: xmasMenu, xmasDinner: xmasDinner, xmasPresents: xmasPresents, xmasStuffing: xmasStuffing, stuffRun: stuffRun, xmasCarols: xmasCarols, carolRun: carolRun,
             giftMenu: giftMenu, itemMenu: itemMenu, giveGift: giveGift, xmasEnd: xmasEnd,
-            harvestStart: harvestStart, harvestMenu: harvestMenu, harvestPick: harvestPick, harvestFeast: harvestFeast, harvestPie: harvestPie, pieRun: pieRun, harvestEnd: harvestEnd,
+            harvestStart: harvestStart, harvestButtonDays: harvestButtonDays, harvestButtonShows: harvestButtonShows, harvestMenu: harvestMenu, harvestPick: harvestPick, harvestFeast: harvestFeast, harvestPie: harvestPie, pieRun: pieRun, harvestEnd: harvestEnd,
             party: function () { return party; }, hookRooms: hookRooms, hooked: hooked, pageHtml: pageHtml, onAct: onAct, register: register, modOn: modOn
         }
     };
