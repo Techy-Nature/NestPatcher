@@ -21,7 +21,9 @@
    - The harvest feast at the Royal Nursery on Mhen'ga (needs Estallia's Court and some of your
      myr kids laid). Nov 29 to Dec 5 (real date), same 75% chance once a day on walking into the
      nursery, the stores, the Brood Fields or the farmhouse. Harvest with the kids, a
-     Thanksgiving-style feast, a pie-eating contest (same 60/40 rule) and giving thanks.
+     Thanksgiving-style feast, a pie-eating contest (same 60/40 rule), a corn
+     shucking contest (60/40, then 50, 40 or 30% when Steele is Sore, Very Sore or Worn Out) and
+     giving thanks.
      On Nov 30 to Dec 3, until you've had the feast that year, a "Harvest Party!" button waits in
      the Brood Fields.
 
@@ -29,7 +31,7 @@
    two party buttons.
    Flags (saved): TN_NH_XMAS_SEEN / TN_NH_HARV_SEEN (year last seen), TN_NH_XMAS_ROLL /
    TN_NH_HARV_ROLL (real day last rolled), TN_NH_GIFTS (JSON: gifts given, by person),
-   TN_NH_STUFF_WINS, TN_NH_CAROL_WINS, TN_NH_PIE_WINS. */
+   TN_NH_STUFF_WINS, TN_NH_CAROL_WINS, TN_NH_PIE_WINS, TN_NH_CORN_WINS. */
 (function () {
     "use strict";
     if (window.tnNurseryHolidays) return;
@@ -488,6 +490,16 @@
     function carolers() { return everyone().filter(function (id) { return carolGen(genderOf(id)); }); }
     function steeleCarols() { return hasVag() && fem() > 61; }
     function stuffChance() { return stuffed() ? 40 : 60; }
+    // How tired Steele is, from the game's own soreness: Sore 1, Very Sore 2, Worn Out 3.
+    function tiredLevel() {
+        return P(function () {
+            if (pc.hasStatusEffect("Worn Out")) return 3;
+            if (pc.hasStatusEffect("Very Sore")) return 2;
+            if (pc.hasStatusEffect("Sore")) return 1;
+            return 0;
+        }, 0);
+    }
+    function cornChance() { return [60, 50, 40, 30][tiredLevel()]; }
 
     // One contest, two hours. o: { flag, header, join, others, chance, fill, intro(names), steeleWin(o), steeleLose(w), plain(w), done }
     function runContest(o) {
@@ -735,6 +747,8 @@
         var d = party.done;
         if (d.harvest) dis(0, "Harvest", "Harvest", "The last baskets are in."); else btn(0, "Harvest", harvestPick, "Bring in the Harvest", "Help the kids bring in the last of the harvest.");
         if (d.feast) dis(1, "Feast", "Feast", "You couldn’t eat another bite."); else btn(1, "Feast", harvestFeast, "Harvest Feast", "Sit down to the feast.");
+        if (d.corn) dis(3, "Corn Shucking", "Corn Shucking Contest", "The corn shucking is over.");
+        else btn(3, "Corn Shucking", harvestCorn, "Corn Shucking Contest", "Two hours at the corn piles. Whoever has the most shucked ears at the end wins. Anyone can enter.");
         if (d.pie) dis(2, "Pie Contest", "Pie-Eating Contest", "The pie contest is over."); else btn(2, "Pie Contest", harvestPie, "Pie-Eating Contest", "Two hours of honey-berry pie. Anyone can enter.");
         btn(14, "Give Thanks", harvestEnd, "Give Thanks", "Join the thanks circle as the sun goes down. This ends the feast.");
     }
@@ -789,10 +803,40 @@
                 return "When the last call comes, you’re the one still going, face buried in your last honey-berry pie while everyone else has given up. " + (kt ? "Your daughters scream themselves hoarse." : "The whole hive roars.") + " Estallia herself sets a crown of woven wheat on your sticky head, laughing. " + q("The champion of the harvest!");
             },
             steeleLose: function (w) {
-                return (stuffed() ? "All the home cooking from earlier catches up with you halfway through, and " : "You give it everything, but ") + w + " just keeps going, steady and unstoppable, until you have to come up for air and concede. " + w + " gets the crown of woven wheat, and " + (kt ? "your kids wipe your face with a napkin and tell you that you were the best one anyway." : "a nursemaid hands you a napkin and tells you, very kindly, that you were the best one anyway.");
+                return (stuffed() ? "All the home cooking from earlier catches up with you halfway through, and " : "You give it everything, but ") + w + " just keeps going, steady and unstoppable, until you have to come up for air and concede. " + cap(w) + " gets the crown of woven wheat, and " + (kt ? "your kids wipe your face with a napkin and tell you that you were the best one anyway." : "a nursemaid hands you a napkin and tells you, very kindly, that you were the best one anyway.");
             },
             plain: function (w) {
-                return "You cheer from the sidelines with a little one on your hip. " + w + " takes it in the end, the last face still in a pie, and Estallia crowns them with woven wheat to roaring applause.";
+                return "You cheer from the sidelines with a little one on your hip. " + cap(w) + " takes it in the end, the last face still in a pie, and Estallia crowns them with woven wheat to roaring applause.";
+            },
+            done: harvestMenu
+        });
+    }
+    var TIRED_LINES = ["", "Your muscles are still a little sore from earlier. You might be slower than usual.", "You’re very sore from earlier, and your hands already ache just looking at the pile. You’ll be slow.", "You’re worn out from earlier. Your hands feel like lead, and you’ll be lucky to keep up at all."];
+    function harvestCorn() {
+        var pitch = "Down at the end of the fields, the farm hands have dumped the last of the corn harvest into a row of tall, rustling piles, one for each contestant, each with an empty basket beside it. A farm hand climbs up on a crate. " + q("Corn shucking contest! Two hours! Strip the husks and the silk clean, and whoever has the most ears in their basket at the end wins!") +
+            "\n\n" + (everyone().length ? list(everyone().map(nameOf)) + (everyone().length === 1 ? " is" : " are") + " already picking out a pile." : "A handful of farm hands are already picking out their piles.") +
+            (tiredLevel() ? "\n\n" + TIRED_LINES[tiredLevel()] : "");
+        joinOrWatch("Corn Shucking Contest", pitch, "Join In", "Cheer", cornRun);
+    }
+    function cornRun(join) {
+        party.done.corn = 1;
+        var b = myrBreakdown(), kt = b.talking > 0, tl = tiredLevel();
+        runContest({
+            flag: "TN_NH_CORN_WINS", header: harvestHeader, join: join, others: everyone(), chance: cornChance(),
+            fill: ["two farm hands who have clearly done this every year of their lives", "a nursemaid with very fast hands"], fillWinner: "one of the farm hands",
+            intro: function (field, j) {
+                return "Everyone takes a pile" + (j ? ", you included" : "") + ": " + list(field) + ". " + (kt ? "Your kids are the counters, one to a basket, slates in hand and deadly serious about it." : "The hive’s older children are the counters, one to a basket, with slates and chalk.") + " " + q("Ready... SHUCK!") +
+                    "\n\nThe first hour is a blizzard of green husks and golden silk. Everyone gets the knack at a different speed: grab the ear, snap the stalk end, peel the husk back in two big pulls and strip the silk with your thumb. Corn silk ends up in everyone’s hair. " + (b.any && !kt ? "The littlest ones sit in a basket of loose husks nearby, happily throwing silk in the air." : "") +
+                    "\n\nThe second hour is slower and quieter, hands sticky and aching, the piles shrinking and the baskets filling. The counters run up and down the line calling out numbers, and the crowd cheers every time a basket fills and a fresh one gets swapped in.";
+            },
+            steeleWin: function () {
+                return (tl ? "You start slow, " + ["", "stiff and sore,", "aching all over,", "so tired your fingers barely want to close,"][tl] + " but you settle into a rhythm and just keep going. " : "You find a rhythm early and never lose it. ") + "When the farm hand bangs the pot to call time, the counters tally up, argue, and tally up again, and then " + (kt ? "your daughters scream your name: " : "the head counter shouts it out: ") + "you have the most ears in your basket by a clear margin. Estallia hangs a braided string of golden corn around your neck like a medal. " + q("The fastest hands in the hive!");
+            },
+            steeleLose: function (w) {
+                return (tl ? ["", "Your sore arms slow you down in the second hour, and ", "Your aching hands slow you down more and more, and ", "You’re just too worn out to keep pace, and "][tl] : "You keep a good pace the whole way, but ") + w + " is faster, a steady blur of husks. When the counters tally up, " + w + " has the most ears in their basket and gets the braided string of golden corn, and " + (kt ? "your kids pick the silk out of your hair and tell you your basket was the prettiest one." : "a nursemaid hands you a cup of cool water and tells you it was a very respectable basket.");
+            },
+            plain: function (w) {
+                return "You cheer from the sidelines, picking corn silk out of " + (b.any ? "a little one’s hair" : "your own hair") + ". When time is called and the counters tally up, " + w + " has the most ears in their basket, and Estallia hangs a braided string of golden corn around their neck to roaring applause.";
             },
             done: harvestMenu
         });
@@ -972,7 +1016,7 @@
             stuffers: stuffers, carolers: carolers, steeleCarols: steeleCarols, stuffChance: stuffChance, stuffed: stuffed, giftsFor: giftsFor, giftTypes: giftTypes, giftLog: giftLog,
             xmasStart: xmasStart, xmasMenu: xmasMenu, xmasDinner: xmasDinner, xmasPresents: xmasPresents, xmasStuffing: xmasStuffing, stuffRun: stuffRun, xmasCarols: xmasCarols, carolRun: carolRun,
             giftMenu: giftMenu, itemMenu: itemMenu, giveGift: giveGift, xmasEnd: xmasEnd,
-            harvestStart: harvestStart, harvestButtonDays: harvestButtonDays, harvestButtonShows: harvestButtonShows, harvestMenu: harvestMenu, harvestPick: harvestPick, harvestFeast: harvestFeast, harvestPie: harvestPie, pieRun: pieRun, harvestEnd: harvestEnd,
+            harvestStart: harvestStart, harvestButtonDays: harvestButtonDays, harvestButtonShows: harvestButtonShows, harvestMenu: harvestMenu, harvestPick: harvestPick, harvestFeast: harvestFeast, harvestPie: harvestPie, pieRun: pieRun, harvestCorn: harvestCorn, cornRun: cornRun, tiredLevel: tiredLevel, cornChance: cornChance, harvestEnd: harvestEnd,
             party: function () { return party; }, hookRooms: hookRooms, hooked: hooked, pageHtml: pageHtml, onAct: onAct, register: register, modOn: modOn
         }
     };

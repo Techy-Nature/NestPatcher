@@ -41,7 +41,15 @@ The cafeteria is decked out for an old Earth Christmas, with a simulated firepla
 - **Needs:** Estallia's Court, with its doors open and at least one clutch of your eggs or kids in the Royal Nursery or the Brood Fields.
 - **How it starts:** the first time each day that you walk into the Royal Nursery, Nursery Stores, Brood Fields or Field Farmhouse, a 75% chance the myr pull you into their harvest feast.
 - **Missed it?** From November 30 to December 3, until you've had the feast that year, a **Harvest Party!** button shows in the Brood Fields. It goes away once the feast has happened.
-- **Menu:** **Harvest**, **Feast**, **Pie Contest** (anyone can enter; same 60/40 rule as the stuffing contest), **Give Thanks** (ends it).
+- **Menu:** **Harvest**, **Feast**, **Pie Contest** (anyone can enter; same 60/40 rule as the stuffing contest), **Corn Shucking**, **Give Thanks** (ends it).
+- **Corn Shucking:** two hours at the corn piles, anyone can enter, and whoever has the most shucked ears in their basket wins. Steele's chance follows how tired they are, using the game's own soreness:
+
+| Steele is | Chance to win |
+| --- | --- |
+| Rested | 60% |
+| Sore | 50% |
+| Very Sore | 40% |
+| Worn Out | 30% |
 
 ## Settings
 
@@ -58,4 +66,4 @@ The page also shows whether this save has had each party this year.
 
 ## Saved flags
 
-`TN_NH_XMAS_SEEN` / `TN_NH_HARV_SEEN` (year last held), `TN_NH_XMAS_ROLL` / `TN_NH_HARV_ROLL` (day of the last roll), `TN_NH_STUFF_WINS`, `TN_NH_CAROL_WINS`, `TN_NH_PIE_WINS`, `TN_NH_GIFTS` (who got what).
+`TN_NH_XMAS_SEEN` / `TN_NH_HARV_SEEN` (year last held), `TN_NH_XMAS_ROLL` / `TN_NH_HARV_ROLL` (day of the last roll), `TN_NH_STUFF_WINS`, `TN_NH_CAROL_WINS`, `TN_NH_PIE_WINS`, `TN_NH_CORN_WINS`, `TN_NH_GIFTS` (who got what).
