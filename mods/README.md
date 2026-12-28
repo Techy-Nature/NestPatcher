@@ -6,7 +6,7 @@ Neston's mods for **Trials in Tainted Space 0.9.169**. Play them with **Noah's m
 |---|---|
 | [`TITS-Mods/`](TITS-Mods/) | Every mod in the pack, plus `enabled.txt` (the load list). Copy everything in this folder into your `nestmods` folder. |
 | [`guides/`](guides/) | Install guides and notes. Start with [`INSTALL-Modv3.2.md`](guides/INSTALL-Modv3.2.md) to play, or [`MAKING-MODS.md`](guides/MAKING-MODS.md) to write a mod and make a new build. |
-| [`tools/`](tools/) | `taur_gate_scan.js`, which writes `TN_taur-naga_gates.mod` for the Taur/Naga Scene Bypass mod, and `sex_scene_scan_v2.9.js`, which writes `TN_SexGalleryScenes_v2.9.js` (the Sex Scene Gallery's scene list). Only needed after a game update. |
+| [`tools/`](tools/) | `taur_gate_scan.js`, which writes `TN_taur-naga_gates.mod` for the Taur/Naga Scene Bypass mod, `sex_scene_scan_v2.9.js`, which writes `TN_SexGalleryScenes_v2.9.js` (the Sex Scene Gallery's scene list), and `build_save_editor_page.js`, which builds start-5's save editor into `TN_SaveEditorPage_v3.5.js` (the Save Editor's offline copy). The scans are only needed after a game update; the editor page after start-5 updates the editor. |
 
 The notes for every version are in [`changelog.md`](../changelog.md) at the top of the repo. That's also the file the in-game Changelog downloads.
 
