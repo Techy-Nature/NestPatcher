@@ -18,6 +18,14 @@
 // Save Fixer still guards it). "Undo Apply" restores the game as it was just before
 // the last apply. Live editing needs the editor loaded as the game's own page; in the
 // plain-site fallback only file editing works.
+//
+// Offline copy (v3.5): with TN_SaveEditorPage_v3.5.js installed, the editor no longer
+// needs start-5's site. The mod still tries the site first (it has start-5's newest
+// version), but if the site can't be reached in 10 seconds, or its page doesn't start,
+// it opens the copy built into that file instead, with live editing and Save File
+// working as before. Once the site has failed, it goes straight to the built-in copy
+// until the game restarts; Reload tries the site again. Without the page file it
+// falls back to the plain site, as before.
 (function () {
   'use strict';
   if (window.__tnSaveEditorV3Installed) return;
@@ -26,8 +34,11 @@
   var EDITOR_URL = 'https://start-5.github.io/tits.js-save-editor/';
   var STORAGE_PREFIX = 'tnSaveEditor:';
   var LOAD_TIMEOUT_MS = 15000;
+  var SITE_TIMEOUT_MS = 10000; // how long to wait for start-5's site before using the built-in copy
   var panel = null, frame = null, help = null, status = null;
   var frameMode = '';          // 'local' (the game's own page, Save works) or 'remote'
+  var frameSource = '';        // with 'local': 'site' (start-5's page) or 'builtin' (TN_SaveEditorPage)
+  var siteFailed = '';         // why start-5's site failed this session ('' = not yet)
   var loadToken = 0;
   var MOD_ID = 'tn-save-editor';
   var MOD_NAME = 'TiTS Save Editor';
@@ -471,7 +482,17 @@
         link.parentNode ? link.parentNode.insertBefore(s, link.nextSibling) : doc.head.appendChild(s);
       }).catch(function () {});
     }
-    function scan() { Array.prototype.forEach.call(doc.querySelectorAll('link[rel~="stylesheet"]'), handle); }
+    // The built-in copy has its styles in the page itself, not in a linked file.
+    function handleStyle(el) {
+      var css = el.textContent || '';
+      if (!css || done.indexOf(el) >= 0) return;
+      done.push(el);
+      if (/@layer|oklch\(/.test(css)) el.textContent = fix(css);
+    }
+    function scan() {
+      Array.prototype.forEach.call(doc.querySelectorAll('link[rel~="stylesheet"]'), handle);
+      Array.prototype.forEach.call(doc.querySelectorAll('style'), handleStyle);
+    }
     new win.MutationObserver(scan).observe(doc.documentElement, { childList: true, subtree: true });
     doc.addEventListener('DOMContentLoaded', scan);
     scan();
@@ -496,11 +517,19 @@
     '})(' + JSON.stringify(STORAGE_PREFIX) + ');';
   }
 
-  function buildLocalPage(html) {
-    var inject = '<base href="' + EDITOR_URL + '"><script>' + bridgeSource().replace(/<\/script/gi, '<\\/script') + '<\/script>';
+  // base: the address the page's own links are read from (start-5's site), or '' for
+  // the built-in copy, which has nothing to fetch.
+  function buildLocalPage(html, base) {
+    var inject = (base ? '<base href="' + base + '">' : '') + '<script>' + bridgeSource().replace(/<\/script/gi, '<\\/script') + '<\/script>';
     if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, function (m) { return m + inject; });
     if (/<html[^>]*>/i.test(html)) return html.replace(/<html[^>]*>/i, function (m) { return m + '<head>' + inject + '</head>'; });
     return '<head>' + inject + '</head>' + html;
+  }
+
+  // The editor built into the game (TN_SaveEditorPage_v3.5.js), or null.
+  function builtinPage() {
+    var p = window.TN_SAVE_EDITOR_PAGE;
+    return p && typeof p.html === 'string' && p.html.length > 1000 ? p : null;
   }
 
   // Backup: if the page's own bridge script was blocked, hook it from here.
@@ -522,15 +551,85 @@
 
   function useRemote(reason) {
     frameMode = 'remote';
+    frameSource = '';
     updateLiveButtons();
     frame.removeAttribute('srcdoc');
     frame.src = EDITOR_URL;
     if (help) help.textContent = REMOTE_HELP + ' The editor couldn’t load inside the game (' + reason + '), so live editing is off and its Save File button may not work here: if nothing happens, tap Open in Browser and edit there.';
   }
 
-  function loadFrame() {
+  // Puts an editor page into the frame as the game's own page and waits for it to start.
+  // source: 'site' (start-5's page, read through base) or 'builtin'.
+  function startLocal(token, html, base, source) {
+    frameMode = 'local';
+    frameSource = source;
+    updateLiveButtons();
+    frame.removeAttribute('src');
+    frame.srcdoc = buildLocalPage(html, base);
+    if (help) {
+      if (source === 'builtin') {
+        var p = builtinPage();
+        help.textContent = HELP_TEXT + ' This is the copy of the editor built into the game' +
+          (p && p.version ? ' (version ' + p.version + (p.commitDate ? ', ' + p.commitDate : '') + ')' : '') +
+          ', because start-5’s site couldn’t be reached (' + (siteFailed || 'no connection') + '). Tap Reload to try the site again.';
+      } else {
+        help.textContent = HELP_TEXT;
+      }
+    }
+    var started = Date.now();
+    (function check() {
+      if (token !== loadToken || frameMode !== 'local' || frameSource !== source) return;
+      if (editorStarted()) {
+        hookWindow();
+        setStatus('');
+        if (!autoPulled) { autoPulled = true; pullFromGame(true); }
+        return;
+      }
+      if (Date.now() - started > LOAD_TIMEOUT_MS) {
+        setStatus('');
+        if (source === 'site' && builtinPage()) {
+          siteFailed = 'its page didn’t start';
+          startLocal(token, builtinPage().html, '', 'builtin');
+        } else {
+          useRemote('it didn’t start');
+        }
+        return;
+      }
+      setTimeout(check, 250);
+    })();
+  }
+
+  // fetch() with a time limit, so a site that never answers doesn't hold the editor up.
+  function fetchSite(url) {
+    var controller = null;
+    try { if (typeof window.AbortController === 'function') controller = new window.AbortController(); } catch (err) {}
+    var timer = null;
+    var timeout = new Promise(function (resolve, reject) {
+      timer = setTimeout(function () {
+        try { if (controller) controller.abort(); } catch (err) {}
+        reject(new Error('no answer in ' + Math.round(SITE_TIMEOUT_MS / 1000) + ' seconds'));
+      }, SITE_TIMEOUT_MS);
+    });
+    var request = fetch(url, controller ? { cache: 'no-cache', signal: controller.signal } : { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    });
+    return Promise.race([request, timeout]).then(function (html) {
+      clearTimeout(timer);
+      if (!/id=["']?app\b/.test(html)) throw new Error('the site sent a page that isn’t the editor');
+      return html;
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  // trySite: false goes straight to the built-in copy if the site already failed this
+  // session; Reload passes true to try the site again.
+  function loadFrame(trySite) {
     var token = ++loadToken;
     frameMode = 'loading';
+    frameSource = '';
     autoPulled = false;
     pulledStamp = null;
     updateLiveButtons();
@@ -539,32 +638,25 @@
     if (help) help.textContent = HELP_TEXT;
     frame.removeAttribute('src');
     frame.removeAttribute('srcdoc');
-    if (typeof window.fetch !== 'function' || !('srcdoc' in frame)) { useRemote('old WebView'); return; }
+    if (!('srcdoc' in frame)) { useRemote('old WebView'); return; }
+    var builtin = builtinPage();
+    if (trySite) siteFailed = '';
+    if (typeof window.fetch !== 'function' && !siteFailed) siteFailed = 'old WebView';
+    if (siteFailed && builtin) { startLocal(token, builtin.html, '', 'builtin'); return; }
+    if (typeof window.fetch !== 'function') { useRemote('old WebView'); return; }
     setStatus('Loading the editor…');
-    fetch(EDITOR_URL, { cache: 'no-cache' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.text();
-    }).then(function (html) {
+    fetchSite(EDITOR_URL).then(function (html) {
       if (token !== loadToken) return;
-      frameMode = 'local';
-      updateLiveButtons();
-      frame.srcdoc = buildLocalPage(html);
-      var started = Date.now();
-      (function check() {
-        if (token !== loadToken || frameMode !== 'local') return;
-        if (editorStarted()) {
-          hookWindow();
-          setStatus('');
-          if (!autoPulled) { autoPulled = true; pullFromGame(true); }
-          return;
-        }
-        if (Date.now() - started > LOAD_TIMEOUT_MS) { setStatus(''); useRemote('it didn’t start'); return; }
-        setTimeout(check, 250);
-      })();
+      siteFailed = '';
+      startLocal(token, html, EDITOR_URL, 'site');
     }).catch(function (err) {
       if (token !== loadToken) return;
       setStatus('');
-      useRemote(String(err && err.message || err || 'no connection'));
+      var reason = String(err && err.message || err || 'no connection');
+      if (/failed to fetch|networkerror|load failed|network request failed/i.test(reason)) reason = 'no connection to it from here';
+      siteFailed = reason;
+      if (builtin) startLocal(token, builtin.html, '', 'builtin');
+      else useRemote(reason);
     });
   }
 
@@ -627,7 +719,7 @@
       external.rel = 'noopener noreferrer';
       external.textContent = 'Open in Browser ↗';
       toolbar.appendChild(external);
-      button('Reload', function () { if (frame) loadFrame(); });
+      button('Reload', function () { if (frame) loadFrame(true); });
       button('Close', closeEditor);
       panel.appendChild(toolbar);
 
@@ -650,7 +742,7 @@
       document.body.appendChild(panel);
     }
     panel.style.display = 'flex';
-    if (!frameMode) loadFrame();
+    if (!frameMode) loadFrame(false);
     else if (frameMode === 'local' && gameRunning() && gameStamp() !== pulledStamp) {
       setStatus(pulledStamp
         ? 'The game has moved on since the editor loaded it. Tap Load from Game to edit the current state.'

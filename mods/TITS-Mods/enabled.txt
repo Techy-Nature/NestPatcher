@@ -5,7 +5,8 @@ TN_Desktop_Menu_v2.9.js
 # first, so they aren't listed here.
 TN_JadeCatalog_v3.3.js
 ShellyRecruit.mod
-TN_Save_Editor_v3.2.js
+TN_Save_Editor_v3.5.js
+TN_SaveEditorPage_v3.5.js
 Shelly-Custom-Talk-Menu_v2.4.js
 CrewSize_v3.2.js
 Drakongarune_Lessau_v2.4.mod
