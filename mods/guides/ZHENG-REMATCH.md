@@ -92,6 +92,8 @@ Exiling her doesn't stop her, so you can collar her too.
 
 **Collared Vanika** waits in her own corner of the Foundry (a **Vanika** button next to the pets):
 
+- Her picture is Nest's collared art while she's collared (the **Collared pictures** setting switches it back to game art).
+
 - **Fuck Her** (needs a cock), **Ride Her** (her horsecock in your pussy, or your ass), **Her Mouth**: each 10 or more paragraphs.
 - **Talk**: Sophora, L.D.C., the collar, the gang.
 - **Come Aboard** (needs a free bunk; she counts as crew) / **Send Back**.

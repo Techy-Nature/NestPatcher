@@ -163,7 +163,7 @@
             flag: "TN_ZR_TOY_VANIKA", btn: "Vanika", name: "Vanika", Name: "Vanika", tag: "VANIKA",
             owned: function () { var V = ZV(); return !!V && P(V.collared, false); },
             aboard: function () { var V = ZV(); return !!V && P(V.aboard, false); },
-            bust: function () { return "SHOCK_HOPPER"; },
+            bust: function () { var V = ZV(); return V && V.pic ? P(V.pic, "SHOCK_HOPPER") : "SHOCK_HOPPER"; },
             cock: function () { return true; }, vag: function () { return true; },
             cockDescript: function () { var V = ZV(); return V ? P(V.cockDescript, "horsecock") : "horsecock"; },
             vaginaDescript: function () { var V = ZV(); return V ? P(V.vaginaDescript, "pussy") : "pussy"; }
