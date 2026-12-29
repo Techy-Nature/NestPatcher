@@ -1950,6 +1950,9 @@
         var orig = window[name];
         if (typeof orig !== "function" || orig[MARK]) return !!orig;
         var w = function () {
+            // Sophora's Voice "Bored Jumpers don't fight" (Nest's ask): during the truce a bored
+            // Jumper still comes by, but only to offer sex. Sophora's own hook turns the fight off.
+            if (modOn() && truce() && name === "boredJumperAttackProc" && P(function () { return window.tnSophora.friendlyJumpers(); }, false)) return orig.apply(this, arguments);
             if (modOn() && truce()) {
                 if (R(3) === 0) output("\n\n" + pick([
                     "A pair of Jumpers bounce past you on the far side of the passage. One of them starts toward you, and the other grabs her arm and hisses something. They both give you a little wave and keep going.",
