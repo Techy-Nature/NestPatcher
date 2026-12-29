@@ -126,6 +126,38 @@
     function showingBelly() { return told() && progress() >= 0.33; }
     function canConceive() { return on() && collared() && agreed() && !paused() && !pregnant() && sinceBirth() >= 30 * DAY; }
 
+    /* ---------- Steele carrying Vanika's kits ---------- */
+    // That pregnancy is the game's own: Ride Her (Zheng Shi Rematch) loads her cum with the game's
+    // "LDCShockHopperPregnancy", 182 days, 2 to 8 kits, born at the nursery by the game's own scene.
+    // The L.D.C. shares that type; the game's LDC_SHOCKHOPPER_PREGBY is 2 when the L.D.C. alone is
+    // the father, so those don't count as hers. This mod only adds her lines.
+    var ST_TYPE = "LDCShockHopperPregnancy", ST_BASE = 262080;
+    function stData() {
+        return P(function () {
+            var d = pc.pregnancyData || [];
+            for (var i = 0; i < d.length; i++) if (d[i] && d[i].pregnancyType === ST_TYPE) return d[i];
+            return null;
+        }, null);
+    }
+    function stCarrying() { return on() && !!stData() && num("LDC_SHOCKHOPPER_PREGBY") !== 2; }
+    function stProgress() {
+        var d = stData(); if (!d) return 0;
+        var left = Math.max(0, Number(d.pregnancyIncubation) || 0);
+        return Math.max(0, Math.min(1, 1 - left / ST_BASE));
+    }
+    function stCount() { var d = stData(); return d ? (Number(d.pregnancyQuantity) || 2) : 0; }
+    function stKnows() { return stCarrying() && stProgress() * 182 >= 14; }
+    function stTold() { return stCarrying() && num("TN_VP_ST_TOLD") === 1; }
+    function stShowing() { return stTold() && stProgress() >= 0.33; }
+    function stKids() { return num("SHOCKHOPPER_TOTAL_KIDS"); }
+    function allKits() { return kits() + stKids(); }
+    // Keeps count of the kits Steele has had with her, so she hears of each litter once.
+    function stWatch() {
+        if (!on()) return;
+        if (f("TN_VP_ST_SEEN") === undefined) setF("TN_VP_ST_SEEN", stKids());
+        if (!stData() && num("TN_VP_ST_TOLD") === 1 && stKids() <= num("TN_VP_ST_SEEN")) setF("TN_VP_ST_TOLD", undefined);
+    }
+
     // 2 to 8 like the game's laquine litters, usually 3 to 5.
     function litter() {
         var n = 2 + rnd(3) + rnd(3);   // 2-6, mostly 3-5
@@ -251,6 +283,7 @@
 
     function tick() {
         try {
+            P(stWatch);
             if (!on() || !pregnant() || held()) return;
             if (P(function () { return inCombat(); }, false)) return;
             if (now() >= num("TN_VP_PREG_START") + term()) giveBirth();
@@ -278,6 +311,7 @@
                 + " She searches your face for the lie for a long moment. The collar sits cool and quiet against her throat, for once.",
             q("Jumpers get a shot,") + " she says at last, and taps the inside of her elbow. " + q("Every three months. Slow-release, keeps you empty. My rule. No kits on the job, ‘cause the job was boardin’ freighters with a lightning cannon, and you can’t do that with a belly.") + " Her mouth twists. " + q("I came outta a litter of seven on a mining hauler. Nobody knew which of us was which half the time. Swore I’d never do that to anybody."),
             q("But I ain’t got a job no more, do I?") + " She stares at the " + where("cold cauldron", "bulkhead", "window") + " instead of at you. " + q("And you got that nursery on Tavros. Clean. Staff. No gang, no mines, nobody stickin’ a gun in a kit’s hand when they’re twelve.") + " Her tail thumps, once. " + q("If I had ‘em, they go there. Not here. Not with the Jumpers. They don’t grow up anywhere near this rock. That’s the deal."),
+            stCarrying() ? "Her eyes drop to your belly. " + q("And don’t think I forgot you’re already carryin’ a litter of mine,") + " she mutters. " + q("Shot never did nothin’ about </i>my<i> end. Just didn’t figure it’d be both of us.") : stKids() ? "Her eyes drop to your belly. " + q("You already had a litter of mine,") + " she mutters. " + q("Shot never did nothin’ about </i>my<i> end. This’d be the other way round, is all.") : "",
             q("Next shot’s due in a couple days.") + " She finally looks at you, ears half up, daring you to make it into something. " + q("So. I skip it, or not?")
         );
     }
@@ -325,7 +359,11 @@
     }
     // A paragraph for her sex scenes once her belly shows.
     function sexLine(kind) {
-        if (!on() || !collared() || !showingBelly()) return "";
+        if (!on() || !collared()) return "";
+        return para(herSexLine(kind), P(function () { return stSexLine(kind); }, ""));
+    }
+    function herSexLine(kind) {
+        if (!showingBelly()) return "";
         var p = progress();
         var size = p < 0.6 ? "rounded" : p < 0.85 ? "big, heavy" : "huge, drum-tight";
         if (kind === "fuck") return "Her " + size + " belly rises between you, full of your kits, and you have to " + P(function () { return pc.isTaur() ? "keep your weight up on your forelegs" : "brace your hands either side of her"; }, "brace your hands either side of her") + " so you don’t lean on it. Vanika notices, and glares. " + q("I ain’t made of glass, Steele. Bunnies breed. It’s what we </i>do<i>.") + " But she guides your hand onto the curve of it anyway, and keeps it there.";
@@ -335,8 +373,48 @@
         if (kind === "mouth") return "Kneeling isn’t easy with her " + size + " belly full of your kits, and she does it slowly, one hand on your " + P(function () { return pc.isTaur() ? "flank" : "knee"; }, "knee") + " for balance, grumbling the whole way down. " + q("If I can’t get back up, this is your fault.");
         return "";
     }
+    // Steele tells her: once, about two weeks in.
+    function stAnnounceText() {
+        var n = stCount();
+        return para(
+            "You tell Vanika you have news, and that she should probably sit down. She doesn’t. She folds her arms and waits, ears twitching, until you show her your Codex: a scan of your womb, and the little cluster of bright shapes packed into it.",
+            "It takes her a second. Then her ears go straight up. " + q("That’s... those are mine?") + " She grabs the Codex out of your hand and holds it right up to her nose. " + q("" + (n <= 3 ? "Few" : n <= 5 ? "Bunch" : "Whole litter") + " of ‘em. That’s mine. That’s from when you rode me.") + " She looks at you, and back at the screen, and back at you. " + q("I didn’t think... Steele, I ain’t never knocked anybody up. I didn’t even think about it. You </i>let<i> me?"),
+            byPers("You tell her you’re keeping them, and that the kits are going to the Steele Tech nursery on Tavros, the same as anything of yours would. She takes a breath that shakes on the way in.",
+                "You tell her that’s generally how riding works, and that yes, you’re keeping them, and they’re going to the nursery on Tavros. She snorts, and it turns into a laugh that shakes on the way out.",
+                "You tell her you’re keeping them. They go to the Steele Tech nursery on Tavros, no gang, no mines. She takes a breath that shakes on the way in."),
+            q("Okay,") + " she says. Then she does something you didn’t expect at all: she puts her hand flat on your belly, careful, like it might bite, and leaves it there. " + q("You’re gonna get big,") + " she says, sounding almost delighted about it. " + q("Bunny litters ain’t small. You’re gonna waddle. I’m gonna watch you waddle every single day, and I ain’t gonna be nice about it.") + " Her thumb moves, very gently. " + q("Nursery. Promise.")
+        );
+    }
+    // Steele had her kits: she hears of each litter once.
+    function stBirthNewsText(n) {
+        return para(
+            "Vanika practically tackles you before you’re through the " + where("Foundry gate", "door", "door") + ". She stops herself at the last second, hands hovering, and checks you over from head to toe like you came back from a firefight. " + q("You’re okay? You look okay. Briget sent me the pictures. You had ‘em without me!") + " She sounds personally betrayed about it.",
+            "She shows you the pictures anyway, like you weren’t there: " + numWord(n) + " tiny kits with baby-blue fuzz, too-big ears and your " + P(function () { return pc.hasHair() ? "[pc.hairColor] hair" : "eyes"; }, "eyes") + " in the mix, piled up in a nursery crib. " + q("They’re perfect. Look at that one, she’s already mad about somethin’. Mine.") + " Her voice goes thick. " + q("They’re all mine. And yours. Ours."),
+            q("Nursery on Tavros,") + " she says, more to herself than to you, " + q("No mines. Not ever.") + " Then she pulls you in by the back of the neck and just holds on for a long minute, her nose buried against your " + P(function () { return pc.hasHair() ? "hair" : "neck"; }, "neck") + ", and doesn’t say anything at all."
+        );
+    }
+    // A line for her menu while Steele carries her kits and shows.
+    function stBellyLine() {
+        if (!stShowing()) return "";
+        var p = stProgress();
+        if (p < 0.6) return "Vanika’s eyes keep going to your belly, round now with her kits. When she thinks you aren’t looking she reaches out and pats it, quick and smug, like she’s checking her cargo.";
+        if (p < 0.85) return "Your belly is big with Vanika’s kits now, and she’s insufferable about it. " + q("Look at you,") + " she says, every time, and puts both hands on it to feel them kick. " + q("That one’s a fighter. Gets it from me.");
+        return "You’re very close to term with Vanika’s kits, and she hovers like a nervous mechanic around an engine about to blow. " + q("Briget’s got a shuttle on call,") + " she tells you, for the fourth time. " + q("You start swearin’ in laquine, I’m carryin’ you there myself.");
+    }
+    // A paragraph for her sex scenes while Steele's belly shows.
+    function stSexLine(kind) {
+        if (!stShowing()) return "";
+        var p = stProgress();
+        var size = p < 0.6 ? "rounded" : p < 0.85 ? "big, heavy" : "huge, drum-tight";
+        if (kind === "fuck") return "Your own " + size + " belly, full of her kits, presses down against her as you move, and Vanika gets both hands on it and keeps them there. " + q("Look at you,") + " she breathes. " + q("Fuckin’ me while you’re carryin’ mine. Best boss I ever had.");
+        if (kind === "ride") return "With your " + size + " belly full of her kits, you ride her slow and careful, and Vanika holds your hips steady with both hands and won’t let you go any faster. " + q("Easy. Easy,") + " she keeps saying, even while she’s bucking up into you. " + q("Them’s my kits you’re bouncin’.");
+        if (kind === "scissor") return "Your " + size + " belly, full of her kits, gets in the way of everything, so she has to hook a leg high over your hip to reach you. She rubs a hand over the curve of it while you grind together, grinning like she won something.";
+        if (kind === "eat") return "She props a cushion behind your back first, fussing over your " + size + " belly full of her kits until you’re comfortable, and only then settles in. She keeps one hand spread across the top of your belly the whole time.";
+        if (kind === "mouth") return "Kneeling isn’t easy for you with your " + size + " belly full of her kits, so Vanika won’t let you. She sits you on the edge of the " + where("crate", "bunk", "couch") + " instead and stands over you, one hand resting on your belly. " + q("Ain’t havin’ my kits’ " + P(function () { return pc.mf("daddy", "mama"); }, "parent") + " on " + P(function () { return pc.isTaur() ? "their" : "[pc.hisHer]"; }, "their") + " knees on a deck.");
+        return "";
+    }
     function kitsText() {
-        var n = kits(), age = sinceBirth();
+        var n = allKits(), age = kits() ? sinceBirth() : 30 * DAY;
         var parts = [];
         if (num("TN_VP_GIRLS")) parts.push(num("TN_VP_GIRLS") + (num("TN_VP_GIRLS") === 1 ? " daughter" : " daughters"));
         if (num("TN_VP_HERMS")) parts.push(num("TN_VP_HERMS") + (num("TN_VP_HERMS") === 1 ? " little herm" : " little herms"));
@@ -346,7 +424,7 @@
         else if (age < 365 * DAY) stage = "They’re hopping now, Vanika tells you, everywhere, all the time. The nursery staff have put padding on the bottom half of every wall. She thinks this is the funniest thing she’s ever heard.";
         else stage = "They’re walking and talking, Vanika says, and the nursery sends her a report every week. She pretends she doesn’t read them. She can recite the last three.";
         return para(
-            "You have " + n + " " + (n === 1 ? "kit" : "kits") + " with Vanika: " + parts.join(", ") + ", growing up in the Steele Tech nursery on Tavros.",
+            "You have " + n + " " + (n === 1 ? "kit" : "kits") + " with Vanika" + (parts.length ? ": " + parts.join(", ") + (stKids() ? ", and " + stKids() + " you carried yourself" : "") : ", all " + stKids() + " of them carried by you") + ", growing up in the Steele Tech nursery on Tavros.",
             stage,
             q("Nobody’s ever gonna hand ‘em a gun,") + " she says, and it sounds like a promise she’s making to someone who isn’t you. Then she shrugs, embarrassed. " + q("They got my ears. Poor little bastards.")
         );
@@ -389,10 +467,11 @@
         } else {
             lines.push("You talk about the kits you’re hoping for. Vanika’s been off her shot " + (kits() ? "since the last litter" : "since the day you decided") + ". " + q("Takes as long as it takes,") + " she says, then smirks. " + q("Ain’t like the tryin’ part’s a chore."));
         }
-        if (kits()) lines.push("You have " + kits() + " " + (kits() === 1 ? "kit" : "kits") + " with her at the Steele Tech nursery on Tavros.");
+        if (stTold()) lines.push("You’re carrying " + numWord(stCount()) + " of her kits yourself, " + (stProgress() < 0.33 ? "not showing much yet" : stProgress() < 0.66 ? "halfway there" : "nearly due") + ", and she won’t let you forget it.");
+        if (allKits()) lines.push("You have " + allKits() + " " + (allKits() === 1 ? "kit" : "kits") + " with her at the Steele Tech nursery on Tavros.");
         output(para.apply(null, lines));
         var b = 0;
-        if (kits()) addButton(b++, "The Kits", function () { scene(kitsText(), familyMenu); }, "The Kits", "Ask Vanika how your kits are doing.");
+        if (allKits()) addButton(b++, "The Kits", function () { scene(kitsText(), familyMenu); }, "The Kits", "Ask Vanika how your kits are doing.");
         if (!pregnant()) {
             if (paused()) addButton(b++, "Skip the Shot", function () {
                 setF("TN_VP_PAUSED", undefined);
@@ -410,13 +489,17 @@
         if (!on() || !collared()) return "";
         if (num("TN_VP_BIRTH_NEWS") === 1) { setF("TN_VP_BIRTH_NEWS", undefined); return birthNewsText(); }
         if (knows() && !told()) { setF("TN_VP_TOLD", 1); return announceText(); }
+        stWatch();
+        var born = stKids() - num("TN_VP_ST_SEEN");
+        if (born > 0) { setF("TN_VP_ST_SEEN", stKids()); setF("TN_VP_ST_TOLD", undefined); return stBirthNewsText(born); }
+        if (stKnows() && !stTold()) { setF("TN_VP_ST_TOLD", 1); return stAnnounceText(); }
         return "";
     }
     // For Zheng Shi Rematch: the line to add to her menu (news first, else her belly).
     function menuText() {
         return P(function () {
             if (!on() || !collared()) return "";
-            return news() || bellyLine();
+            return news() || para(bellyLine(), stBellyLine());
         }, "");
     }
     // For Zheng Shi Rematch: the Kits?/Family button in her menu (or Bizzy's).
@@ -430,8 +513,9 @@
     }
     // For Zheng Shi Rematch: Free Her while she's pregnant.
     function freeLine() {
-        if (!on() || !pregnant()) return "";
-        return "She’s carrying your kits. She’ll still have them at the Steele Tech nursery on Tavros, like you agreed, but you won’t see her again.";
+        if (!on()) return "";
+        return para(pregnant() ? "She’s carrying your kits. She’ll still have them at the Steele Tech nursery on Tavros, like you agreed, but you won’t see her again." : "",
+            stCarrying() ? "You’re carrying her kits. They’ll still be born at the nursery, but she won’t be there to see them." : "");
     }
     function freed() {
         if (!on() || !pregnant()) return;
@@ -620,7 +704,8 @@
         freed: function () { P(freed); },
         settings: settings,
         _test: { conceive: conceive, giveBirth: giveBirth, tick: tick, news: news, kitsTalk: kitsTalk, familyMenu: familyMenu, bellyLine: bellyLine, sexLine: sexLine, pageHtml: pageHtml, onAct: onAct,
-            kitClass: kitClass, pic: pic, showing: showing, refreshBusts: refreshBusts, litter: litter, count: count, progress: progress, agreed: agreed, canConceive: canConceive, ART: ART }
+            kitClass: kitClass, pic: pic, showing: showing, refreshBusts: refreshBusts, litter: litter, count: count, progress: progress, agreed: agreed, canConceive: canConceive, ART: ART,
+            stCarrying: stCarrying, stProgress: stProgress, stCount: stCount, stTold: stTold, stShowing: stShowing, stKids: stKids, allKits: allKits, stSexLine: stSexLine, stBellyLine: stBellyLine }
     };
 
     var tries = 0;

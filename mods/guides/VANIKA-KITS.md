@@ -45,8 +45,23 @@ Once she's off her shot, **Fuck Her** (Steele's cock in her pussy) can get her p
 - **Free Her while she's pregnant:** she still has the kits at the nursery, as agreed, and a log
   line tells you when. You don't see her again.
 
-Steele carrying Vanika's kits is the game's own: **Ride Her** already uses the game's Shock Hopper
-pregnancy. This mod doesn't change that.
+## Steele carries
+
+Getting Steele pregnant is the game's own: **Ride Her** loads Vanika's cum with the game's Shock Hopper
+pregnancy (182 days, 2 to 8 kits, the game's birth scene, kits to the Tavros nursery). It doesn't
+need **Kits?**, since her shot never covered her own end. This mod adds Vanika's side of it:
+
+- About two weeks in, her menu shows her finding out (Steele tells her), once.
+- From a third of the way, a belly line in her menu (three stages, and Bizzy's show menu too), and a
+  paragraph about Steele's belly in **Fuck Her**, **Ride Her**, **Scissor Her**, **Eat Her Out** and
+  **Her Mouth**. If both of you are pregnant, both lines show.
+- **Family** says how far along Steele is.
+- After the game's birth scene, her next menu has her reaction to the kits, once per litter.
+- **The Kits** counts the kits Steele carried too.
+- **Free Her** mentions it, and **Kits?** mentions a litter Steele carried or is carrying.
+
+A pregnancy where the game marks the L.D.C. as the only father (`LDC_SHOCKHOPPER_PREGBY` 2) isn't
+counted as hers. Litters Steele had before this mod aren't announced.
 
 ## Family
 
@@ -73,6 +88,8 @@ meanwhile, she gives birth within a second of switching it back on.
 The Pregnancy list mod (`Pregnancy_v2.9.js`) lists her pregnancy too, with pause and advance.
 
 ## Flags
+
+- `TN_VP_ST_TOLD`, `TN_VP_ST_SEEN`: Steele told her; kits Steele had that she's heard about.
 
 Saved with the game: `TN_VP_OK`, `TN_VP_PAUSED`, `TN_VP_PREG_START`, `TN_VP_PREG_TERM`,
 `TN_VP_PREG_COUNT`, `TN_VP_PREG_HOLD`, `TN_VP_TOLD`, `TN_VP_KITS`, `TN_VP_GIRLS`, `TN_VP_BOYS`,
