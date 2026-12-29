@@ -1,4 +1,4 @@
-/* TN Implant Slots for Trials in Tainted Space (Modv3.1, checked against 0.9.169).
+/* TN Implant Slots for Trials in Tainted Space (Modv3.1, checked against 0.9.169 and 0.9.171).
    Sabrae on Dhaal can install up to three combat implants and three utility (sex)
    implants at once, instead of one of each.
 
@@ -15,6 +15,8 @@
    - tnImplantBlock: the reason an implant is greyed out in Sabrae's list: one of the
                    same is already installed, a second tail implant, or full slots.
    - tnImplantOn:  the switch, for Sabrae's line about how many fit.
+   - Inseminator Pro and Phallus Tuner checks that 0.9.171 added (cum, virility,
+     male birth control, losing your first cock) work from any slot too.
 
    Settings: Options > Android Mods / TN Mod Settings > "Implant Slots". The switch
    is saved on this device. With it off, Sabrae goes back to one of each and swaps
@@ -190,9 +192,84 @@
         if (tries < 240) setTimeout(function () { waitForModMenu(tries + 1); }, 500);
     })(0);
 
+    // ---------------------------------------------------------------------------
+    // Checks the .mod file can't reach on every game version
+    // ---------------------------------------------------------------------------
+    // TiTS 0.9.171 added Inseminator Pro checks to cumQ, maxCum, cumQuality (virility)
+    // and hasMaleBirthControl, and a Phallus Tuner check to removeJunk (losing your
+    // first cock). They only look at utility slot 1. 0.9.169 doesn't have them, so a
+    // .mod block for them would stop the patch there. Instead, while one of these runs,
+    // slot 1 reads as that implant when it sits in slot 2 or 3. So a Synthetic Womb in
+    // slot 1 and an Inseminator Pro in slot 2 both work: the womb for your fertility,
+    // the Inseminator Pro for your cum, virility and male birth control.
+    var LOOKS = [
+        ["cumQ", "InseminatorPro"],
+        ["maxCum", "InseminatorPro"],
+        ["cumQuality", "InseminatorPro"],
+        ["hasMaleBirthControl", "InseminatorPro"],
+        ["removeJunk", "PhallusTuner"]
+    ];
+    var WRAPPED = "__tnImplantSlotsLook";
+    // The implant with this class name when it is in utility slot 2 or 3 (not slot 1).
+    function laterSlot(inv, name) {
+        var ei = holder(inv);
+        if (!ei) return null;
+        if (ei.utilityImplant && className(ei.utilityImplant) === name) return null;
+        for (var i = 1; i < SLOTS.utilityImplant.length; i++) {
+            var it = ei[SLOTS.utilityImplant[i]];
+            if (it && className(it) === name) return it;
+        }
+        return null;
+    }
+    function lookFn(fn, name) {
+        var look = function () {
+            var inv = this && this.inventory, it = null;
+            try {
+                if (inv && !Object.prototype.hasOwnProperty.call(inv, "utilityImplant")) it = laterSlot(inv, name);
+            } catch (err) { it = null; }
+            if (!it) return fn.apply(this, arguments);
+            Object.defineProperty(inv, "utilityImplant", { get: function () { return it; }, configurable: true, enumerable: false });
+            try { return fn.apply(this, arguments); }
+            finally { delete inv.utilityImplant; }
+        };
+        look[WRAPPED] = true;
+        return look;
+    }
+    // The game gives every character its own bound copy of each method (window.autobind),
+    // so the copy on the character is the one that runs. Wrap that copy.
+    function lookOn(creature) {
+        if (!creature || typeof creature !== "object") return 0;
+        var count = 0;
+        LOOKS.forEach(function (pair) {
+            var fn = creature[pair[0]];
+            if (typeof fn !== "function") return;
+            if (!fn[WRAPPED]) {
+                var own = Object.prototype.hasOwnProperty.call(creature, pair[0]);
+                creature[pair[0]] = lookFn(own ? fn : function () { return fn.apply(this, arguments); }, pair[1]);
+            }
+            count++;
+        });
+        return count;
+    }
+    // New characters (every save load makes a new player): wrap them as the game binds them.
+    if (typeof window.autobind === "function" && !window.autobind[WRAPPED]) {
+        var origAutobind = window.autobind;
+        var autobindLook = function (creature) {
+            var result = origAutobind.apply(this, arguments);
+            try { if (creature && typeof creature.cumQuality === "function") lookOn(creature); } catch (err) {}
+            return result;
+        };
+        autobindLook[WRAPPED] = true;
+        window.autobind = autobindLook;
+    }
+    // A player that already exists when this file loads.
+    function installLooks() { return lookOn(window.pc) > 0; }
+    try { installLooks(); } catch (err) {}
+
     window.tnImplantSlots = {
         settings: function () { return { extraSlots: extraSlots, active: on() }; },
         set: function (value) { extraSlots = !!value; save(); return extraSlots; },
+        looks: function () { return installLooks(); },
         list: function () {
             var ei = holder(window.pc && window.pc.inventory), out = {};
             ALL.forEach(function (k) { out[k] = ei && ei[k] ? className(ei[k]) : null; });

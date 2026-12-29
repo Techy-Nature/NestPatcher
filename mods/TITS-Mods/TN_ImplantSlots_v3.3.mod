@@ -1,4 +1,4 @@
-# TN_ImplantSlots (Modv3.3) - NestPatcher mod (TiTS 0.9.169 and 0.9.170). Desktop and Android.
+# TN_ImplantSlots (Modv3.3) - NestPatcher mod (TiTS 0.9.169 to 0.9.171). Desktop and Android.
 # (Was TN_ImplantSlots_v3.1.mod: delete that file when you add this one.)
 # Lets Sabrae on Dhaal install up to three combat implants and three utility (sex)
 # implants at once, instead of one of each. Needs TN_ImplantSlots_v3.1.js (the slot
@@ -23,7 +23,7 @@
 #     working until she removes them.
 #   - If you remove this mod, implants in slots 2 and 3 are lost from your save.
 #     Have Sabrae take them out first if you want them back in slot 1.
-# Written by Claude at TechyNest's behest. Checked against the 0.9.169 and 0.9.170 desktop files.
+# Written by Claude at TechyNest's behest. Checked against the 0.9.169, 0.9.170 and 0.9.171 desktop files.
 
 # ===== Core: three slots of each type =====
 
@@ -762,23 +762,27 @@ Rep [main.js]:
 W:
 !(@@r@@.inventory.equippedImplants.asList.some(function(tnI){return!!tnI&&tnI.getClassName()==="ProstitutePro"}))
 
-# ImplantSlots part 122 of 142: InseminatorPro (1 of 2)
+# ImplantSlots part 122 of 142: InseminatorPro (1 of 2), the Codex add-on button
+# (Tied to the button's own text, because 0.9.171 added four more Inseminator Pro
+# checks above it. Those four are handled in TN_ImplantSlots_v3.1.js, since 0.9.169
+# doesn't have them.)
 Rep [main.js]:
-"InseminatorPro"===@@r@@.inventory.utilityImplant.getClassName()
+"InseminatorPro"===@@r@@.inventory.utilityImplant.getClassName()){var @@l@@={name:"Inseminator Pro"
 W:
-(@@r@@.inventory.equippedImplants.asList.some(function(tnI){return!!tnI&&tnI.getClassName()==="InseminatorPro"}))
+(@@r@@.inventory.equippedImplants.asList.some(function(tnI){return!!tnI&&tnI.getClassName()==="InseminatorPro"}))){var @@l@@={name:"Inseminator Pro"
 
-# ImplantSlots part 123 of 142: InseminatorPro (2 of 2)
+# ImplantSlots part 123 of 142: InseminatorPro (2 of 2), the Cum Connoisseur button
 Rep [main.js]:
-"InseminatorPro"===@@r@@.inventory.utilityImplant.getClassName()
+"InseminatorPro"===@@r@@.inventory.utilityImplant.getClassName()||
 W:
-(@@r@@.inventory.equippedImplants.asList.some(function(tnI){return!!tnI&&tnI.getClassName()==="InseminatorPro"}))
+(@@r@@.inventory.equippedImplants.asList.some(function(tnI){return!!tnI&&tnI.getClassName()==="InseminatorPro"}))||
 
-# ImplantSlots part 124 of 142: PhallusTuner
+# ImplantSlots part 124 of 142: PhallusTuner, the Codex add-on button
+# (0.9.171's new Phallus Tuner check when a cock is removed is in the .js file.)
 Rep [main.js]:
-"PhallusTuner"===@@r@@.inventory.utilityImplant.getClassName()
+"PhallusTuner"===@@r@@.inventory.utilityImplant.getClassName()){var @@h@@={name:"Phallus Tuner"
 W:
-(@@r@@.inventory.equippedImplants.asList.some(function(tnI){return!!tnI&&tnI.getClassName()==="PhallusTuner"}))
+(@@r@@.inventory.equippedImplants.asList.some(function(tnI){return!!tnI&&tnI.getClassName()==="PhallusTuner"}))){var @@h@@={name:"Phallus Tuner"
 
 # ImplantSlots part 125 of 142: EmergencyGasmVent
 Rep [main.js]:

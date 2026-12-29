@@ -52,4 +52,18 @@ first, then reinstall the ones you want in slot 1.
 - The install, removal, slot, menu and stats-page code, as patched, run in Node with fake
   implants: three of each install, one comes out of the middle, the rest move down, All empties
   every slot, and the switch brings back the base game's swap.
+- Dec 28, 2026 fix (Synthetic Womb seemed to win over a second implant): patched 0.9.169 and
+  0.9.171 with NestPatcher 2.6 (1124 replacements, no MISS) and loaded Nest's save in a headless
+  browser. With the Synthetic Womb and Inseminator Pro in either order, both work: virility, male
+  birth control, cum amount and max cum follow the Inseminator Pro, fertility and birth control
+  follow the womb, and the Codex shows Synth Womb, Inseminator Pro and Cum Connoisseur (36 checks
+  on 0.9.171, 34 on 0.9.169). A Phallus Tuner in slot 2 resets when the first cock goes and no
+  longer crashes. The build before the fix failed 8 of those checks on 0.9.171.
 - **Not tested inside the running game yet.**
+
+## Game version notes
+
+TiTS 0.9.171 added Inseminator Pro checks to the cum amount, max cum, virility and male birth
+control, and a Phallus Tuner check for losing your first cock. 0.9.169 doesn't have them, so the
+`.mod` can't patch them without stopping the build there. `TN_ImplantSlots_v3.1.js` handles them
+instead: while one of them runs, slot 1 reads as that implant when it sits in slot 2 or 3.
