@@ -58,6 +58,9 @@
     // Zheng Shi Rematch's collared pets, through its own API.
     function ZP() { return P(function () { return window.tnZhengRematch.pets; }, null); }
     function ZV() { return P(function () { return window.tnZhengRematch.vanika; }, null); }
+    // Zheng Shi Rematch can take Vanika's horsecock off; her scene text follows.
+    function vnc() { return !P(function () { return OTHER_TOYS.VANIKA.cock(); }, true); }
+    function vc(withCock, without) { return vnc() ? without : withCock; }
     function zrCollared() { var Z = ZP(); return !!Z && P(Z.collared, false); }
     function zrAboard() { var Z = ZP(); return !!Z && P(Z.aboard, false); }
     function zrBust(who) { var Z = ZP(); if (Z) P(function () { Z.bust(who); }); }
@@ -164,7 +167,7 @@
             owned: function () { var V = ZV(); return !!V && P(V.collared, false); },
             aboard: function () { var V = ZV(); return !!V && P(V.aboard, false); },
             bust: function () { var V = ZV(); return V && V.pic ? P(V.pic, "SHOCK_HOPPER") : "SHOCK_HOPPER"; },
-            cock: function () { return true; }, vag: function () { return true; },
+            cock: function () { var V = ZV(); return !V || typeof V.hasCock !== "function" || P(V.hasCock, true); }, vag: function () { return true; },
             cockDescript: function () { var V = ZV(); return V ? P(V.cockDescript, "horsecock") : "horsecock"; },
             vaginaDescript: function () { var V = ZV(); return V ? P(V.vaginaDescript, "pussy") : "pussy"; }
         }
@@ -563,19 +566,19 @@
             bed: "her bunk", head: "her head, between her long ears", hair: "Vanika’s pink mohawk",
             mark: "The collar at her throat glows a soft, steady blue.",
             roomFind: "The hatch to Vanika’s bunk by the airlock is open a crack, and from inside you can hear a headboard banging and somebody swearing in a voice you know very well.",
-            pos: { room: "on her back on her bunk, her long legs spread wide and hooked up high", galley: "bent over the galley table, her heavy breasts squashed flat against it and her huge horsecock trapped hard against the table’s edge", shower: "pinned against the tiles with one long leg hitched up high" },
-            hold: function (t) { return "Her huge pink horsecock is trapped between them, rock hard, smearing precum across " + (t.taur ? "the deck" : t.n + "’s belly") + " with every thrust, and her ears are pinned flat with embarrassment."; },
+            get pos() { return { room: "on her back on her bunk, her long legs spread wide and hooked up high", galley: vc("bent over the galley table, her heavy breasts squashed flat against it and her huge horsecock trapped hard against the table’s edge", "bent over the galley table, her heavy breasts squashed flat against it and her bare pussy dripping onto the deck"), shower: "pinned against the tiles with one long leg hitched up high" }; },
+            hold: function (t) { return vc("Her huge pink horsecock is trapped between them, rock hard, smearing precum across " + (t.taur ? "the deck" : t.n + "’s belly") + " with every thrust, and her ears are pinned flat with embarrassment.", "Her bare pussy is soaked and clinging, her clit stiff and swollen, and her ears are pinned flat with embarrassment."); },
             first: function (t) { return "Vanika bites down on a moan and loses. " + q("Fuck. Fuck, don’t you dare tell Steele I liked—") + " She spots you in the doorway, and her ears go even flatter. " + q("...Oh, for fuck’s sake."); },
-            ripple: "Her heavy breasts bounce with every stroke, and her horsecock slaps against her stomach, drooling a long string of precum onto her fur.",
+            get ripple() { return vc("Her heavy breasts bounce with every stroke, and her horsecock slaps against her stomach, drooling a long string of precum onto her fur.", "Her heavy breasts bounce with every stroke, and her pussy squelches around every thrust, so wet it drips down onto the sheets."); },
             seeTop: function (t) { return "Vanika glares at you over " + t.n + "’s shoulder, red to the tips of her ears. " + q("Happy now, boss?") + " The collar pulses. She stops glaring. " + q("...Yeah. Yeah, okay. Don’t stop, " + t.n + "."); },
             seeOral: "Vanika’s eyes flick toward you without her mouth leaving its work, and she flips you off with one hand. Her other hand doesn’t stop.",
-            climax: "She howls, loud enough to carry halfway down the ship, and her huge horsecock jerks untouched, painting her own breasts and collar in thick white ropes",
-            tongueCock: function (t) { return "Vanika has her long, soft laquine tongue wrapped around " + t.n + "’s " + t.cock + ", bobbing deep without a hint of a gag, while her own horsecock stands up hard and ignored between her knees."; },
-            tonguePussy: function (t) { return "Vanika has her long, flat laquine tongue buried deep in " + t.n + "’s " + t.vag + ", curling it and pressing it in places that make " + t.n + "’s toes curl, while her own horsecock stands up hard between her knees."; },
+            get climax() { return vc("She howls, loud enough to carry halfway down the ship, and her huge horsecock jerks untouched, painting her own breasts and collar in thick white ropes", "She howls, loud enough to carry halfway down the ship, and squirts, soaking her thighs and the sheets beneath her"); },
+            tongueCock: function (t) { return "Vanika has her long, soft laquine tongue wrapped around " + t.n + "’s " + t.cock + ", bobbing deep without a hint of a gag, while " + vc("her own horsecock stands up hard and ignored between her knees.", "her own bare pussy drips, untouched, between her knees."); },
+            tonguePussy: function (t) { return "Vanika has her long, flat laquine tongue buried deep in " + t.n + "’s " + t.vag + ", curling it and pressing it in places that make " + t.n + "’s toes curl, while " + vc("her own horsecock stands up hard between her knees.", "her own pussy drips between her knees."); },
             pet: "scratches the base of her ears",
-            work: "Vanika’s own horsecock bobs between her knees the whole time, drooling a little puddle onto the deck. Nobody has told her she can touch it.",
+            get work() { return vc("Vanika’s own horsecock bobs between her knees the whole time, drooling a little puddle onto the deck. Nobody has told her she can touch it.", "Vanika’s own pussy drips between her knees the whole time, leaving a little wet puddle on the deck. Nobody has told her she can touch it."); },
             clean: "She licks %N% clean afterwards, quick and thorough, and then wipes her mouth on her wrist like she’s daring anyone to say something.",
-            after: function () { return "Vanika lies there afterwards in a mess of her own making, chest heaving, collar glowing through a glaze of cum. " + q("I was the Shock Hopper,") + " she tells the ceiling. " + q("People were scared of me.") + " Her tail is wagging. She doesn’t notice."; },
+            after: function () { return vc("Vanika lies there afterwards in a mess of her own making, chest heaving, collar glowing through a glaze of cum. ", "Vanika lies there afterwards in a wet patch of her own making, chest heaving, thighs soaked, collar glowing. ") + q("I was the Shock Hopper,") + " she tells the ceiling. " + q("People were scared of me.") + " Her tail is wagging. She doesn’t notice."; },
             rideText: function (t) {
                 var T = [], N = t.n, p = t.p, V = t.vag, RC = t.tcock;
                 T.push(t.taur

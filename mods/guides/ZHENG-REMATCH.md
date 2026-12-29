@@ -102,6 +102,13 @@ Exiling her doesn't stop her, so you can collar her too.
 - **Bizzy's Pet Show** gets a **Vanika** show (13 paragraphs). Afterward she can stay with Bizzy (**Take Vanika** brings her back). Bizzy's pay is ×3 while she or the pets stay, ×4 while all three do.
 - Sophora's **Vanika Now** talk tells what became of her: collared, loose or freed.
 
+**Her cock.** **Her Cock** in her menu (and in Bizzy's menu while she lives there) asks whether she'd keep it. **Take It Off** has her use the Jumper gene-mod shots she keeps in her bag; it's free, takes an hour, and **Grow It Back** undoes it any time. Without her cock:
+
+- Her picture is Nest's no-cock collared art.
+- **Scissor Her** (needs a pussy) replaces **Ride Her**, and **Eat Her Out** is added (both 10 or more paragraphs). **Fuck Her**, **Her Mouth** and Crew Toys scenes change to match; the crew can't ride her.
+- Her Bizzy show is a girls-only show with Bizzy (11 paragraphs).
+- Grow it back before removing the mod if you want her the game's way.
+
 ## Settings
 
 Options > **TN Mod Settings** / **Android Mods** > **Zheng Shi Rematch**:
@@ -118,7 +125,7 @@ The settings page also shows where your story stands.
 
 ## Saved flags
 
-`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_STEWING` (1 = left stewing), `TN_ZR_PETS_TOGETHER`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE` (1 = gone or loose, 2 = collared), `TN_ZR_VAN_PLACE` (1 = on your ship, 2 = with Bizzy), `TN_ZR_VAN_EXILE` (when she ran), `TN_ZR_VAN_FREED`, `TN_ZR_VAN_VISITS`, `TN_ZR_VAN_HUNTS`, `TN_ZR_VAN_SEX`, `TN_ZR_VAN_SHOWS`, `TN_ZR_VAN_COLLARED`, `TN_ZR_FREED`, `TN_ZR_URBOLG`. The crew toy flags (`TN_ZR_PET_TOY`, `TN_ZR_TOY_...`) belong to Crew Toys now; see `CREW-TOYS.md`.
+`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_STEWING` (1 = left stewing), `TN_ZR_PETS_TOGETHER`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE` (1 = gone or loose, 2 = collared), `TN_ZR_VAN_PLACE` (1 = on your ship, 2 = with Bizzy), `TN_ZR_VAN_EXILE` (when she ran), `TN_ZR_VAN_FREED`, `TN_ZR_VAN_VISITS`, `TN_ZR_VAN_HUNTS`, `TN_ZR_VAN_SEX`, `TN_ZR_VAN_SHOWS`, `TN_ZR_VAN_COLLARED`, `TN_ZR_VAN_NOCOCK` (1 = cock off), `TN_ZR_VAN_SCISSOR`, `TN_ZR_VAN_LEZ_SHOWS`, `TN_ZR_FREED`, `TN_ZR_URBOLG`. The crew toy flags (`TN_ZR_PET_TOY`, `TN_ZR_TOY_...`) belong to Crew Toys now; see `CREW-TOYS.md`.
 
 ## Removing the mod
 
