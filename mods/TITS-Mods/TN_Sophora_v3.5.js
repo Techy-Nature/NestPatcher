@@ -22,7 +22,8 @@
    - Optional cure: catch a normal Jumper's load in a Bubble Buddy ("Bubble Her" after you beat
      a bored Jumper; it takes the first free slot after Blow Her and any Double Dick button from
      Wild Double Dick) and bring it to the same doctor. Fix her arousal (no fight needed), her cum
-     (no longer addictive), or both. 3,000 credits.
+     (no longer addictive), or both. 3,000 credits. If L.D.C. wears your collar (Zheng Shi Rematch),
+     "Bubble L.D.C." in his pets' menu fills the Bubble Buddy from him instead, no fight needed.
    - Crew Party: she joins fights as a Mercenary / Assassin with the moves she uses on Steele
      (TN_CrewParty_v3.3.js).
    - Once her voice is back she stops hunting you: no more ambushes, stalking or threat emails.
@@ -641,6 +642,7 @@
                 para("You ask whether a doctor could undo it. The same kind of work that gave her back her voice.");
                 para(q("Maybe.") + " She considers. " + q("Vanika used her own crew as the template. Every Jumper on this deck has the same mods as me, without the cruelty. If a doctor had a clean sample from one of them, they might see what she changed, and change it back.") + "");
                 para("She means their cum, you realize. A normal Jumper’s load, caught and kept clean. A Bubble Buddy would do it, if you could get one of the bored Jumpers on the Ops Deck to cooperate after a fight. Then " + docName() + " could do the rest.");
+                if (ldcCollared()) para(q("Or ask your pet.") + " Her lip curls. " + q("L.D.C. got Vanika’s suite like the rest of us, back when she still liked him. Whatever else he is, his load would do. Make him fill it. He owes me."));
                 para(q("Only if you want. It’s my body.") + " She pauses. " + q("But I wouldn’t say no."));
                 break;
         }
@@ -816,10 +818,12 @@
     // ---------------------------------------------------------------------------
     function bubbles() { return num(P(function () { return PC().inventory.numberOfItemByClass("BubbleBuddy"); }, 0)); }
     function useBubble() { P(function () { PC().inventory.removeItemByClass("BubbleBuddy", 1); }); }
-    function needSample() { return on() && healed() && talked(128) && !F().TN_SOPH_SAMPLE && !(curedArousal() && curedCum()); }
+    function needSample() { return on() && !gameOff() && healed() && talked(128) && !F().TN_SOPH_SAMPLE && !(curedArousal() && curedCum()); }
     function onButton(slot, caption, fn) {
         // The combat menu adds Run (or Escape!) each turn; make sure this fight's own runAway is hooked.
         if ((slot === 14 || slot === 0) && (caption === "Run" || caption === "Escape!")) { P(hookRun); return null; }
+        // Zheng Shi Rematch's pets menu (Foundry or ship) ends with Leave or Back at 14, after Free Them at 6.
+        if (slot === 14 && (caption === "Leave" || caption === "Back") && needSample() && ldcCollared() && petsMenuShown()) { Promise.resolve().then(ldcBubbleButton); return null; }
         if (slot !== 9 || caption !== "Blow Her" || !needSample()) return null;
         // Only after beating a bored Jumper (other mods may wrap the button's function).
         var jumper = fn === window.blowZatJumpah || P(function () { return fn.__tnOriginal === window.blowZatJumpah; }, false) ||
@@ -861,12 +865,89 @@
         window.clearMenu();
         window.addButton(0, "Next", function () { endCombat(true); });
     }
+
+    // ---------------------------------------------------------------------------
+    // The same sample from collared L.D.C. (Zheng Shi Rematch), Nest's ask: no fight needed.
+    // "Bubble L.D.C." in the pets' menu, in the Foundry or on the ship, while the sample is still
+    // needed. Uses one Bubble Buddy; the doctor's cure still costs the same. TN_SOPH_SAMPLE = 2.
+    // ---------------------------------------------------------------------------
+    function zr() { return window.tnZhengRematch && window.tnZhengRematch.pets ? window.tnZhengRematch.pets : null; }
+    function petsMenuShown() {
+        var d = P(function () { return window.getButtonData(6); }, null);
+        return !!(d && (d.title === "Free Them" || d.caption === "Free Them"));
+    }
+    function ldcCollared() { return !!P(function () { return zr().collared(); }, false); }
+    function petsAboard() { return !!P(function () { return zr().aboard(); }, false); }
+    function ldcBubbleButton() {
+        if (!needSample() || !ldcCollared()) return;
+        if (P(function () { return window.hasButton("Bubble L.D.C."); }, false)) return;
+        var slot = freeSlot(9, 13);
+        if (slot < 0) { dbg("no free slot for Bubble L.D.C."); return; }
+        if (bubbles() > 0) window.addButton(slot, "Bubble L.D.C.", bubbleLdc, "Bubble L.D.C.", "Fill a Bubble Buddy with your laquine’s load for Sophora’s cure. He’s a Jumper too.");
+        else window.addDisabledButton(slot, "Bubble L.D.C.", "Bubble L.D.C.", "You need a Bubble Buddy to collect his load.");
+    }
+    function bubbleLdc() {
+        window.clearOutput(); window.clearMenu();
+        P(function () { zr().bust("ldc"); });
+        P(function () { window.showName("L.D.C."); });
+        P(function () { window.author("Claude for Neston"); });
+        var pc = PC();
+        var ship = petsAboard();
+        var sophHere = ship && aboard();
+        var stewing = F().TN_ZR_STEWING === 1;
+        var nice = P(function () { return pc.isNice(); }, false), misch = P(function () { return pc.isMischievous(); }, false);
+        function byPers(k, m, h) { return nice ? k : misch ? m : h; }
+        var taur = P(function () { return pc.isTaur(); }, false), naga = P(function () { return pc.isNaga(); }, false);
+        var cock = P(function () { return pc.hasCock(); }, false), vag = P(function () { return pc.hasVagina(); }, false);
+        var T = [];
+        T.push(ship
+            ? "You find L.D.C. on his bunk in the crew quarters, lying on his back with his boots up on the wall, juggling three of his gold ear rings and dropping one every other pass. The Forgehound is asleep on the floor beside the bunk, one arm over his eyes."
+            : "L.D.C. and the Forgehound are in their corner of the Foundry, playing cards on the crate by the cracked cauldron. L.D.C. is cheating, badly, and the Forgehound is pretending not to notice.");
+        T.push("You hold up the Bubble Buddy. It wobbles in your hand, purple and gelatinous, its clear reservoir catching the light. L.D.C. looks at it, then at you, and his ears tip slowly forward. " + q("Babe,") + " he says, " + q("I seen a lot of toys on this station. I sold half of ’em. What’s that one for?"));
+        T.push(byPers(
+            "You tell him the truth: it’s for Sophora. A doctor can undo what Vanika did to her, but needs a clean load from someone with the same Jumper mods, and he’s got them. L.D.C.’s ears drop flat. " + q("Sophora. The one I used to boss around.") + " He swallows. " + q("She, uh... she knows it’s mine she’s gettin’ fixed with?") + " You tell him she will. He touches his collar and lets out a long breath. " + q("Guess I owe her one. Maybe a couple hundred."),
+            "You tell him it’s for science. Very important science. Galaxy-saving science. He squints at you. " + q("That’s the face you make before somethin’ dumb, babe.") + " So you tell him the rest: Sophora’s cure, Vanika’s template, his load. His ears drop flat for a second at Sophora’s name, then come back up. " + q("Okay. Okay, that’s actually kinda sweet. Still dumb. But sweet."),
+            "You tell him what it’s for in one sentence, and that you didn’t come down here to ask. The collar at his throat pulses blue before he can even think about arguing. " + q("Yes, babe,") + " he says, and then, quieter, when he catches the word Sophora: " + q("...She’s gonna know it’s mine, huh. Great. Love that for me.")));
+        T.push((ship ? "He swings his boots down off the wall" : "He folds his hand, which earns him a grunt from the Forgehound, who had been losing") + " and peels his suit open the rest of the way. It never was zipped more than halfway. Underneath, his lean black-furred body is all wiry muscle and gold, chains at his throat above the collar, rings glinting in his long ears, and his long black horsecock is already stirring against his thigh. " + (stewing ? "He’s still stewing from last time, and it shows: he’s hard before you even touch him, flare already swelling, a bead of pre at the tip." : "It takes only a few lazy strokes of your hand to have it standing up, thick and veined, the flare at its end starting to swell."));
+        T.push("You slick the Bubble Buddy’s opening with its own lube and fit it over his crown. It takes some coaxing. His flare is wider than the bored Jumpers’ ever were, and the toy has to stretch around it with a soft wet sound before it slides down his shaft. L.D.C. hisses through his teeth and grabs " + (ship ? "the edge of his bunk" : "the lip of the crate") + ". " + q("Oh, fuck me, that’s cold. That’s... okay, no, it’s warmin’ up. It’s warmin’ up real nice."));
+        T.push(byPers(
+            "You start slow, long gentle strokes from root to tip, and ask whether that’s good. He nods so hard his ear rings jingle. " + q("Real good, babe. Real good. You can... yeah. Just like that."),
+            "You start slow, then speed up, then slow right down again just as his hips start chasing it, and he whines at you. " + q("Babe. Babe, that’s mean.") + " You do it again. He laughs, breathless, and lets you.",
+            "You set a firm, steady pace and keep it there, and when his hips try to set their own, you squeeze until they stop. He gets the message. He lies still and lets you work him, panting, his cock throbbing inside the toy."));
+        T.push("The Bubble Buddy squelches on every stroke, sucking at him like a mouth, the gelatinous sleeve bulging around the shape of his flare each time you draw it up. " + (taur ? "You have to stand over him sideways, one foreleg planted beside his hip, to get the angle right, and he wraps an arm around it to hold on. " : naga ? "You coil around his legs to keep his hips still and let your tail do some of the holding. " : "") + "His thighs tremble. His long ears have flopped back over the " + (ship ? "pillow" : "edge of his bedroll") + ", and every so often he says your name, or something close to it, like he’s forgotten the rest of the words he knows.");
+        T.push(sophHere
+            ? "A shadow falls across the doorway. Sophora is leaning on the frame with her arms folded, looking at the toy, at L.D.C., and at you, in that order. L.D.C. goes rigid. " + q("Uh. Hi.") + " Sophora says nothing for a long moment. Then: " + q("Don’t stop on my account.") + " Her rough voice is perfectly flat. " + q("I need it more than he does.") + " She stays where she is, watching, and L.D.C. very carefully looks anywhere else."
+            : ship
+                ? "The Forgehound wakes up halfway through, lifts the arm off his eyes, takes in the scene, and puts the arm back. " + q("Wake me for the next one,") + " he rumbles. L.D.C. tries to answer him and only manages a squeak."
+                : "The Forgehound has given up on the cards. He sits back on his haunches and watches, tail lashing slowly against the floor, and when L.D.C. catches his eye the laquine grins at him, already wrecked. " + q("Don’t look at me like that, big guy. It’s for a good cause."));
+        T.push(cock && vag ? "Your own [pc.cocks] and [pc.vagina 0] ache in sympathy, and you have to remind yourself this load isn’t for you."
+            : cock ? "Your own [pc.cocks] strains, hard and ignored, and you have to remind yourself this load isn’t for you."
+            : vag ? "Your [pc.vagina 0] is slick and aching by now, and you have to remind yourself this load isn’t for you."
+            : "Watching him come apart under your hand does more for you than you expected, and you have to remind yourself this load isn’t for you.");
+        T.push("His flare blooms inside the toy, swelling until the sleeve is stretched thin and pale around it, and his breathing goes ragged. " + q("Babe,") + " he gasps. " + q("Babe, can I? Please?") + " He asks. He actually asks. " + byPers("You tell him yes.", "You make him wait for three more strokes, just to hear him beg, and then tell him yes.", "You tell him to hold it. He shakes. Then you tell him yes."));
+        T.push("He comes with a long, broken groan that seems to start in his toes. His cock pulses in your grip, and thick laquine seed floods the Bubble Buddy’s reservoir, pulse after heavy pulse, filling the clear bulb at its end and then stretching it, round and full and pearly white. You pinch the sleeve shut just below his flare before any of it can spill back down, and hold it there until he’s done twitching" + (stewing ? ", which takes a long time; whatever he’s been saving up all goes in" : "") + ".");
+        T.push("Easing the toy off his flare takes as much care as getting it on. When it finally comes free with a wet pop, you twist the seal shut and hold it up to the light. It’s heavy, warm, and clean. Exactly what " + docName() + " asked for.");
+        T.push(sophHere
+            ? "Sophora pushes off the doorframe. She looks at the sealed bubble for a long moment, then at L.D.C., sprawled and panting. " + q("Thank you,") + " she rasps, and it isn’t clear which of you she means. L.D.C. stares at the empty doorway after she’s gone. " + q("Did she just... babe, did Sophora just thank me?")
+            : "L.D.C. lies there in a happy heap, ears splayed, chest heaving. " + q("Tell her,") + " he says to the ceiling, " + q("tell Sophora it was a pleasure. No. Don’t tell her that. Tell her I said sorry. For the bossin’.") + " He thinks about it. " + q("And that it was a pleasure."));
+        T.push("<b>You have a sealed sample of a Jumper’s cum, from L.D.C. Take it to " + docName() + " with Sophora aboard.</b>");
+        window.output(T.join("\n\n"));
+        useBubble();
+        F().TN_SOPH_SAMPLE = 2;
+        P(function () { window.processTime(25); });
+        P(function () { pc.changeLust(10); });
+        window.clearMenu();
+        window.addButton(0, "Next", function () {
+            var back = P(function () { return window.tnZhengRematch._test.petsMenu; }, null);
+            if (typeof back === "function") P(function () { back("ldc"); }); else window.mainGameMenu();
+        });
+    }
     function docCure(k, back) {
         docScene(k);
         if (!F().TN_SOPH_SAMPLE) {
             out("You explain what Vanika did to Sophora: a cock she didn’t want, cum that hooks anyone who swallows it, and arousal that only comes in a fight.");
             para(docName(k) + " frowns. " + q("Undoing it is possible, but I’d need to see the original design. If the mods came from a template, a clean sample from someone with the same template would show me what she changed.") + "");
-            para("That means an ordinary Jumper’s load, sealed and uncontaminated. A Bubble Buddy would keep it clean. You’ll have to get one of the bored Jumpers on Zheng Shi’s Ops Deck to fill it after you beat her.");
+            para("That means an ordinary Jumper’s load, sealed and uncontaminated. A Bubble Buddy would keep it clean. You’ll have to get one of the bored Jumpers on Zheng Shi’s Ops Deck to fill it after you beat her." + (ldcCollared() ? " Or L.D.C.: he’s a Jumper too, and he already wears your collar." : ""));
             next(back);
             return;
         }
@@ -876,6 +957,7 @@
             return;
         }
         out("You hand over the sealed Bubble Buddy. Sophora stands behind you with her arms folded, looking at everything in the room as though it might attack her.");
+        if (F().TN_SOPH_SAMPLE === 2) para(docName(k) + " reads the label you scrawled on the seal and raises an eyebrow. " + q("A male sample. That’s fine. The sex changes sit on top of the same suite, and the suite is what I need to see."));
         para(docName(k) + " runs the sample, then runs a scan of Sophora, and spends a long time looking at the two side by side. " + q("Crude. Effective, but crude. Most of this is the same suite every Jumper carries. These two sequences are new: one rewires her arousal to her adrenal response, so nothing gets through without a fight. The other adds the dependency compound to her semen.") + "");
         para(q("I can strip either, or both. A nanite course, a few hours. " + CURE_COST + " credits.") + " " + (k === "ketria" ? "She" : "He") + " looks at Sophora, not at you. " + q("It’s your choice."));
         para("Sophora looks at you, then back at the doctor. " + q("You decide with me, captain. What do you think?"));
@@ -981,8 +1063,8 @@
             { title: "(optional) Catch a Jumper’s load in a Bubble Buddy",
               done: function () { return !!F().TN_SOPH_SAMPLE || (curedArousal() && curedCum()); },
               skip: function () { return !qhLive() || !talked(128); },
-              vague: "The doctor needs a clean sample from an ordinary Jumper. Bring a Bubble Buddy, beat a bored Jumper on the Ops Deck and use it on her.",
-              exact: function () { return "Bubble Her sits after Blow Her (and after Double Dick, if Wild Double Dick shows it) on a bored Jumper’s victory menu and uses one Bubble Buddy (you have " + bubbles() + "). Sets flags.TN_SOPH_SAMPLE."; } },
+              vague: "The doctor needs a clean sample from an ordinary Jumper. Bring a Bubble Buddy, beat a bored Jumper on the Ops Deck and use it on her. If L.D.C. wears your collar, he’ll do too.",
+              exact: function () { return "Bubble Her sits after Blow Her (and after Double Dick, if Wild Double Dick shows it) on a bored Jumper’s victory menu and uses one Bubble Buddy (you have " + bubbles() + "). Or, with L.D.C. collared (Zheng Shi Rematch), Bubble L.D.C. in your pets’ menu (Foundry or ship) does it without a fight" + (ldcCollared() ? " (L.D.C. is collared)" : "") + ". Sets flags.TN_SOPH_SAMPLE (1 Jumper, 2 L.D.C.)."; } },
             { title: "(optional) Cure her",
               done: function () { return curedArousal() || curedCum(); },
               skip: function () { return !qhLive() || !talked(128); },
@@ -1067,7 +1149,7 @@
         var t = F().TN_SOPH_CREW === 1 ? "She’s on your crew and aboard." : "She’s on your crew, waiting at the Jumper HQ.";
         if (curedArousal() && curedCum()) t += " Both cures done.";
         else if (F().TN_SOPH_SAMPLE) t += " You have a Jumper sample: take it and her to " + docName() + ".";
-        else if (talked(128)) t += " For her cure, catch a bored Jumper’s load in a Bubble Buddy.";
+        else if (talked(128)) t += " For her cure, catch a bored Jumper’s load in a Bubble Buddy" + (ldcCollared() ? ", or fill it from L.D.C. (Bubble L.D.C. in your pets’ menu)." : ".");
         return t;
     }
     var DESC = "Heal Sophora’s voice in front of Vanika and the Jumpers, hear her story, and take her onto your crew. Adds running from her, her blank third email, and an optional cure for what Vanika did to her.";
@@ -1160,7 +1242,7 @@
         _hq: hqMenu, _vanika: vanikaTalk, _callOut: callOut, _win: showdownWin, _loss: showdownLoss,
         _docAsk: docAsk, _docOrder: docOrder, _docPickup: docPickup, _docCure: docCure, _applyCure: applyCure,
         _meet: meetAlone, _talk: talkTopic, _recruit: recruit, _crewApproach: crewApproach, _crewMenu: crewMenu,
-        _spar: spar, _ride: rideHer, _take: takeMe, _bubble: bubbleHer, _onButton: onButton, _onSleep: onSleep,
+        _spar: spar, _ride: rideHer, _take: takeMe, _bubble: bubbleHer, _bubbleLdc: bubbleLdc, _ldcButton: ldcBubbleButton, _onButton: onButton, _onSleep: onSleep,
         _run: sophoraRun, _escapes: ESCAPES, _planet: planetKey, _fixEmail: fixEmail, _hookRun: hookRun,
         _hookRoom: hookRoom, _hqRoom: hqRoom, _qhEntry: QH_ENTRY, _hookQuestHelper: hookQuestHelper, _page: pageHtml, _sendAway: sendAway, _walkedAway: walkedAway, _gameOff: gameOff
     };
