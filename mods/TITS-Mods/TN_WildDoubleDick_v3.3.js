@@ -2,6 +2,11 @@
  * TN_WildDoubleDick_v3.3.js - "Wild Double Dick" (NestPatcher runtime mod, TiTS 0.9.169), Modv3.3
  * v3.3: catches each fight through TN_Events' "combatStart" event instead of wrapping
  *       CombatManager.beginCombat itself (still does that without TN_Events).
+ * v3.5 fix: leaves alone victory scenes that end the fight themselves and go on with their own
+ *       story (Jezzy's "Pick her up" in Narc's facility on Dhaal). It used to put the game's loot
+ *       "Next" back over that button, so winning sent you back into the room and the fight began
+ *       again. Reads the menu from the game's own button list, so buttons a scene adds through
+ *       ui.addButton count too, and never adds Double Dick once you're back on the map.
  * Author: Neston
  *
  * A "Double Dick" button after you win a fight against a female enemy, for a Steele with two or
@@ -102,9 +107,28 @@
         return MD.offer(slot, "Double Dick", function () { scene(e); }, "Take " + nameOf(e) + " in her pussy and her ass at once.", need);
     }
 
-    // Run the game's victory function with addButton watched, then add ours if it fits.
-    function watchMenu(cc, e, run) {
+    // What the menu holds now, from the game's own button list. Victory scenes add buttons both
+    // with addButton and with ui.addButton / ui.addButtonObj, and only this list sees them all.
+    function menuNow() {
+        var b = safe(function () { return window.ui.state.buttons; }, null);
+        if (!b || typeof b.length !== "number") return null;
+        var out = [];
+        for (var i = 0; i < b.length; i++) {
+            if (b[i] && b[i].title) out.push({ slot: i, label: String(b[i].title), on: !b[i].disabled, btn: b[i] });
+        }
+        return out;
+    }
+    // True once the fight has been wrapped up (the game's genericVictory/genericLoss ran), or it's
+    // a different fight now.
+    function fightOver(cc) {
+        var CM = window.CombatManager;
+        return !CM || CM.combatContainer !== cc;
+    }
+
+    // Run the game's victory function, then add ours if it fits.
+    function watchMenu(cc, e, run, nested) {
         var realAdd = window.addButton, realDis = window.addDisabledButton, realClear = window.clearMenu;
+        var realMain = window.mainGameMenu, backToMap = false;
         var used = {}, labels = [], calls = [];
         window.addButton = function (slot, label, fn) {
             used[slot] = true; labels.push(String(label || "")); calls.push({ args: Array.prototype.slice.call(arguments), on: true });
@@ -115,21 +139,47 @@
             return realDis.apply(this, arguments);
         };
         window.clearMenu = function () { used = {}; labels = []; calls = []; return realClear.apply(this, arguments); };
+        if (typeof realMain === "function") {
+            window.mainGameMenu = function () { backToMap = true; return realMain.apply(this, arguments); };
+        }
         var result;
         try { result = run(); }
         finally {
             window.addButton = realAdd; window.addDisabledButton = realDis; window.clearMenu = realClear;
+            if (typeof realMain === "function") window.mainGameMenu = realMain;
         }
         try {
             if (!on() || !window.tnMultiDick) return result;
+            // The scene ended the fight itself and goes on with its own story (Jezzy's "Pick her up",
+            // say). Our scene ends with the game's victory screen, so it doesn't belong here, and the
+            // menu stays exactly as the game made it.
+            if (fightOver(cc)) { dbg("the scene ended the fight itself; menu left as the game made it"); return result; }
+            // Back on the map: no victory menu to add to.
+            if (backToMap) { dbg("back on the map; nothing added"); return result; }
+            var menu = menuNow();
+            if (menu) {
+                used = {}; labels = [];
+                menu.forEach(function (m) { used[m.slot] = true; labels.push(m.label); });
+            }
             if (labels.some(function (l) { return THEIRS.test(l); })) { dbg("the game has its own multi-cock scene here"); return result; }
             var sex = labels.filter(function (l) { return l && !NOT_SEX.test(l); });
             if (sex.length) { addDD(cc, e, used); return result; }
-            // One step in: a lone Next or Continue that leads to the sex menu.
+            // One step in: a lone Next or Continue that leads to the sex menu. Only when it's the
+            // only button on the menu, so nothing a scene put there is covered up.
+            if (nested) return result;
+            if (menu) {
+                if (menu.length !== 1 || !menu[0].on || !/^(next|continue)$/i.test(menu[0].label)) return result;
+                var m = menu[0], fn = m.btn.func;
+                if (typeof fn !== "function" || fn.__tnWildDD) return result;
+                var wrapped = function () { var self = this, args = arguments; return watchMenu(cc, e, function () { return fn.apply(self, args); }, true); };
+                wrapped.__tnWildDD = true;
+                realAdd.call(window, m.slot, m.label, wrapped, m.btn.ttH, m.btn.ttB, m.btn.ttF);
+                return result;
+            }
             var steps = calls.filter(function (c) { return c.on && /^(next|continue)$/i.test(String(c.args[1])); });
             if (steps.length === 1 && calls.length <= 2 && typeof steps[0].args[2] === "function" && !steps[0].args[2].__tnWildDD) {
                 var a = steps[0].args.slice(), orig = a[2];
-                a[2] = function () { var self = this, args = arguments; return watchMenu(cc, e, function () { return orig.apply(self, args); }); };
+                a[2] = function () { var self = this, args = arguments; return watchMenu(cc, e, function () { return orig.apply(self, args); }, true); };
                 a[2].__tnWildDD = true;
                 realAdd.apply(window, a);
             }
