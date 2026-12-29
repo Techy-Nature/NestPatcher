@@ -479,6 +479,19 @@ function locate(files, target, block) {
 
 const cleanIndex = (source) => source.replace(CLEAN_INDEX, "");
 
+// Game files (sorted) that already hold the replacement text of a missed block: the change is
+// already there. Short replacements (under 20 characters) are left out, since they can turn up
+// in a clean game by chance.
+function alreadyModded(files, missed) {
+    const found = new Set();
+    for (const block of missed) {
+        const text = block.new || "";
+        if (text.length < 20 || text === block.old) continue;
+        for (const name of Object.keys(files)) if (files[name].includes(text)) found.add(name);
+    }
+    return [...found].sort(byCodePoint);
+}
+
 function makeRuntime(blocks) {
     const parts = ["/* NestPatcher runtime: generated; do not edit. */"];
     for (const b of blocks) {
@@ -647,6 +660,7 @@ function buildCore(input) {
         return stop("STOP: this game copy was already patched, but " + (input.backupLabel || "the mods folder") +
             " has no clean backup of it.");
     const files = input.loadFiles();
+    const loaded = Object.assign({}, files);   // the texts as read, for the MISS check below
     log.push("Loaded " + Object.keys(files).length + " game scripts (using available backups)");
 
     const caseFixed = input.caseFixed || {};
@@ -712,6 +726,17 @@ function buildCore(input) {
     out.misses = pending.map((b) => b.mod + " -> " + (b.target || "(any)"));
     if (pending.length) {
         for (const m of out.misses) log.push("MISS " + m);
+        // A missed change that is already in a game file as it was read: that file was modded
+        // before and there is no clean copy of it, so the mods can't go in again. Say so, since
+        // the MISS lines alone read as a broken mod.
+        out.alreadyModded = alreadyModded(loaded, pending);
+        if (out.alreadyModded.length) {
+            log.push("These game files already have some of these changes in them: " + out.alreadyModded.join(", ") + ".");
+            log.push("  They were modded before, and there is no clean copy of them in " +
+                (input.backupLabel || "the backup folder") + ", so the mods can't be added again.");
+            log.push("  Fix: put a clean copy of the game back (unzip or install it again into a new, empty folder),");
+            log.push("  then patch or start it again. Your mods folder can stay as it is.");
+        }
         return stop("STOP: Some replacements were not found. No game files modified.");
     }
 
@@ -966,7 +991,7 @@ function setAsideOldBackup(app, backup, log, dryRun = false, F = nodeFs()) {
 
 return {
     RUNTIME_NAME, GUARD_NAME, makeGuard, nestGuard, build, buildCore, writeToDisk, parseMod, parseModText, enabledNames, enabledNamesFromText, modOrder,
-    loadGameFiles, locate,
+    loadGameFiles, locate, alreadyModded,
     needlePattern, needleIn, needleCount, replaceFirst, scan, replaceAt, cleanIndex, makeRuntime, checkJs, basenameKey,
     sameModTwice, decode, copyFile, readText, strip, nodeFs, restoreBackups, modRows, rewriteEnabled, patchedWithoutBackup, gameScriptNames,
     backupFromOtherGameVersion, setAsideOldBackup, stamp, CORE_LIBS, coreFiles, withCore,

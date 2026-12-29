@@ -44,6 +44,8 @@ jobs:
         run: node tests/test_mod_libraries_standalone.js
       - name: Core mods (always on, first, locked in the mod lists)
         run: node tests/test_core_mods.js
+      - name: Engine says when a MISS comes from a game file that was modded before
+        run: node tests/test_engine_premodded.js
       - name: Linux patcher (smoke test, command line, GUI server, "TiTS is running")
         if: runner.os == 'Linux'
         run: |
