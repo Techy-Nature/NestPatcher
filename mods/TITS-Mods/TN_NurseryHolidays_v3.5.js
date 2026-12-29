@@ -148,7 +148,7 @@
         return P(function () { return E.clutches().filter(function (x) { return x.L <= t; }); }, []);
     }
     function myrStage(x) { var E = EC(); return P(function () { return E._test.stageOf(x); }, 1); }
-    function myrKids() { return myrClutches().reduce(function (a, x) { return a + (x.s || 0) + (x.d || 0) + (x.y || 0); }, 0); }
+    function myrKids() { return myrClutches().reduce(function (a, x) { return a + (x.s || 0) + (x.d || 0) + (x.y || 0) + (x.l || 0) + (x.h || 0) + (x.v || 0); }, 0); }
     function myrOpen() { return P(function () { return !!window.tnEstalliaDoorsOpen && !!window.tnEstalliaDoorsOpen(); }, false); }
 
     /* ---------- People ---------- */
@@ -702,7 +702,7 @@
     function harvestHeader() { P(function () { showName("HARVEST\nFEAST"); }); P(function () { showBust("ESTALLIA"); }); P(function () { author("Claude"); }); }
     function myrBreakdown() {
         var by = [0, 0, 0, 0, 0, 0];
-        myrClutches().forEach(function (x) { var st = Math.max(0, Math.min(5, myrStage(x))); by[st] += (x.s || 0) + (x.d || 0) + (x.y || 0); });
+        myrClutches().forEach(function (x) { var st = Math.max(0, Math.min(5, myrStage(x))); by[st] += (x.s || 0) + (x.d || 0) + (x.y || 0) + (x.l || 0) + (x.h || 0) + (x.v || 0); });
         var bits = [];
         if (by[5]) bits.push(numWord(by[5]) + " grown farm hand" + (by[5] === 1 ? "" : "s") + " from the fields");
         if (by[4]) bits.push(numWord(by[4]) + " big kid" + (by[4] === 1 ? "" : "s"));

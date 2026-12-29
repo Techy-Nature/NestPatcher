@@ -1,11 +1,12 @@
 # Estallia's Court
 
 More to do with Queen Estallia once her gold myr colony has moved to Mhen'ga (the Federation
-quest ends with her leaving Myrellion): three sex scenes with the War Queen, a ten-hour myr orgy
-with Dane (and Syri), and a royal nursery and farm where you visit the daughters you have with her.
+quest ends with her leaving Myrellion): three sex scenes with the War Queen, a myr orgy with Dane
+or Syri (and your Zheng Shi pets), and a royal nursery and farm where you visit the daughters you have with her.
 
 Files: `TN_EstalliaCourt_v3.3.mod` and `TN_EstalliaCourt_v3.3.js`, the last two lines of
-`enabled.txt` (the `.mod` line first). Nothing to delete.
+`enabled.txt` (the `.mod` line first). Nursery Holidays (`TN_NurseryHolidays_v3.5.js`) also counts
+the pets' daughters at the Brood Fields harvest feast. Nothing to delete.
 
 ## The map
 
@@ -32,13 +33,21 @@ Mhen'ga, and while the mod is switched off.
 
 ## Myr Orgy
 
-- Needs Dane on your crew (Dane Crew) and a cock. The button shows greyed out with the reason
-  until then.
+- Needs a cock, and Dane or Syri: Dane on your crew (Dane Crew), or Syri on your crew or back at
+  Burt's once you two are at least friends with benefits (Nest's rule). The button shows greyed out with the reason until then.
+- Pick who comes: **Dane**, **Syri**, or **Dane & Syri** (together once they're dating, Dane's
+  Wingman). Each has their own lines when they come alone.
 - Dane talks about his memories of Mhen'ga (whether he beat you there or you beat him) and making
   more. Estallia talks about remaking her people with Steele blood, Dane's strength and Syri's wits.
-- **Bring Syri** works when Syri is on your crew and dating Dane (Dane's Wingman).
-- About ten hours of game time: the handmaidens first, a break, then everyone takes a turn at the
-  queen. She keeps eggs from each of you.
+- **Your Zheng Shi pets** (Zheng Shi Rematch): when two or more of L.D.C., the Forgehound and Vanika
+  (the game's Shock Hopper) are aboard your ship, you're asked **Bring Them** or **Leave Them**.
+  L.D.C. and the Forgehound always come as a pair; Vanika comes too when she's aboard, unless you
+  pick **Leave Vanika** (the pair comes, she stays on the ship). While Vanika has her cock you can also
+  pick **Just Vanika**: she comes alone and gets her own part, and the pair stays aboard. They get
+  their own part with the handmaidens (and with you), with lines for Vanika with or without her cock.
+- About ten hours of game time, twelve with the pets: the handmaidens first, the pets' part, a
+  break, then everyone takes a turn at the queen. She keeps eggs from each of you who has a cock,
+  pets included.
 
 ## The kids
 
@@ -58,6 +67,8 @@ Mhen'ga, and while the mod is switched off.
 | 10 and up | In the Fields | Help Farm, Lunch Break, Their Plans |
 
 - Dane and Syri sometimes come along to see theirs when they're on your crew.
+- The pets' daughters have their own looks: L.D.C.'s long black ears, the Forgehound's dark plating
+  and tail, Vanika's blue fuzz.
 - The kids call Steele by the game's parent title, so the Steele Pronouns mod's choice carries
   through (they/them when Steele is androgynous or the mod is set to **Always they**).
 

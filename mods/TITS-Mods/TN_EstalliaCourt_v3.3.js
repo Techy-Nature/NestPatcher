@@ -10,10 +10,14 @@
        Breed Her (needs a cock): take her plush abdomen and its rear quim. Puts your eggs in her.
        Honey Tits: drink from her four breasts while four hands go to work on you.
        Her Tongue: she pulls you up onto the throne and puts her mouth on you.
-   - "Myr Orgy" (needs Dane on your crew, from the Dane Crew mod, and a cock): about ten hours
-     with Dane and her handmaidens, mostly dicking the myr. Dane gets his say about his memories
-     of Mhen'ga. If Syri is on your crew and dating Dane (Dane's Wingman mod), you can bring her
-     too. Everyone gets a turn at the queen at the end, and she keeps eggs from each of you.
+   - "Myr Orgy" (needs a cock, and Dane or Syri: Dane on your crew from the Dane Crew mod, or Syri
+     on your crew or back at Burt's): about ten hours with her handmaidens, mostly dicking the myr.
+     Bring Dane, Syri, or both once they're dating (Dane's Wingman mod). Dane gets his say about his
+     memories of Mhen'ga. Zheng Shi Rematch pets: when two or more of L.D.C., the Forgehound and
+     Vanika (the game's Shock Hopper) are aboard your ship, you can bring them (L.D.C. and the
+     Forgehound always come as a pair); they get their own two-hour part, so it runs about twelve
+     hours. Everyone gets a turn at the queen at the end, and she keeps eggs from each of you
+     (Vanika only while she has her cock).
    - Estallia lays a clutch a week after she's bred. The chamber tells you when your eggs are
      carried up to the nursery.
 
@@ -104,7 +108,27 @@
     function daneCrew() { return num("TN_DANE_CREW") === 1; }
     function syriCrew() { return num("SYRI_CREWMEMBER") === 1; }
     function syriWithDane() { return num("TN_DDATE_SYRI") === 1; }
-    function syriCanJoin() { return daneCrew() && syriCrew() && syriWithDane(); }
+    // Syri can open the orgy too: on your crew, or back at Burt's on Mhen'ga (the game's SYRI_CREWMEMBER 0).
+    function syriAtBurts() { return f("SYRI_CREWMEMBER") === 0; }
+    function syriAround() { return syriCrew() || syriAtBurts(); }
+    // Nest's rule: Syri comes only once she and Steele are at least friends with benefits (or lovers).
+    function syriFWB() {
+        return P(function () { return window.syri && typeof syri.friendsWithBenefits === "function" && syri.friendsWithBenefits(); }, false)
+            || f("SYRI_TALKS") !== undefined || num("SYRIQUEST_POST_GAME_TALK_LOVE") === 1;
+    }
+    function syriKey() { return syriAround() && syriFWB(); }
+    function syriCanJoin() { return daneCrew() && syriKey() && syriWithDane(); }
+    function orgyKey() { return daneCrew() || syriKey(); }
+    // The Zheng Shi Rematch pets (TN_ZhengRematch). L.D.C. and the Forgehound always move together;
+    // Vanika (the game's Shock Hopper) on her own. They join the orgy when two or more are aboard your ship.
+    function zr() { return P(function () { return window.tnZhengRematch || null; }, null); }
+    function petsAboard() { var z = zr(); return !!z && !!P(function () { return z.pets.on() && z.pets.aboard(); }, false); }
+    function vanAboardZR() { var z = zr(); return !!z && !!P(function () { return z.vanika.on() && z.vanika.aboard(); }, false); }
+    function vanCock() { var z = zr(); return !!z && P(function () { return z.vanika.hasCock(); }, true) !== false; }
+    function petCount() { return (petsAboard() ? 2 : 0) + (vanAboardZR() ? 1 : 0); }
+    function petsCanJoin() { return petCount() >= 2; }
+    function petPic(who) { var z = zr(); return P(function () { return z.pets.pic(who); }, who === "ldc" ? "LDC" : "FORGEHOUND") || (who === "ldc" ? "LDC" : "FORGEHOUND"); }
+    function vanPic() { var z = zr(); return P(function () { return z.vanika.pic(); }, "SHOCK_HOPPER") || "SHOCK_HOPPER"; }
     function daneBust() { return "DANE_NUDE"; }
     function syriBust() { return P(function () { return syri.bustString(true); }, "SYRI_NUDE") || "SYRI_NUDE"; }
 
@@ -120,29 +144,34 @@
 
     /* ---------- Clutches ---------- */
     // Each clutch: { c: bred (timestamp), L: laid (timestamp), s: Steele's eggs, d: Dane's, y: Syri's,
+    //                l: L.D.C.'s, h: the Forgehound's, v: Vanika's (older clutches have no l/h/v),
     //                a: 1 once the chamber has told you they were laid }
     function clutches() {
         var r = f("TN_EC_CLUTCHES");
         if (!r) return [];
-        try { var l = JSON.parse(r); return Array.isArray(l) ? l.filter(function (x) { return x && x.L > 0 && (x.s + x.d + x.y) > 0; }) : []; } catch (err) { return []; }
+        try { var l = JSON.parse(r); return Array.isArray(l) ? l.filter(function (x) { return x && x.L > 0 && total(x) > 0; }) : []; } catch (err) { return []; }
     }
     function saveClutches(list) { setF("TN_EC_CLUTCHES", JSON.stringify(list)); }
-    function addEggs(s, d, y) {
+    function addEggs(s, d, y, l, h, v) {
+        l = l || 0; h = h || 0; v = v || 0;
         var list = clutches(), t = now();
         var open = list.filter(function (x) { return x.L > t; })[0];
+        var add = function (k, n) { open[k] = Math.min(24, (open[k] || 0) + n); };
         if (open) {
-            open.s = Math.min(24, open.s + s); open.d = Math.min(24, open.d + d); open.y = Math.min(24, open.y + y);
+            add("s", s); add("d", d); add("y", y);
+            if (l) add("l", l); if (h) add("h", h); if (v) add("v", v);
         } else {
             open = { c: t, L: t + LAY, s: s, d: d, y: y, a: 0 };
+            if (l) open.l = l; if (h) open.h = h; if (v) open.v = v;
             list.push(open);
         }
         saveClutches(list);
-        dbg("Eggs: +" + s + " Steele, +" + d + " Dane, +" + y + " Syri; lays at " + open.L);
+        dbg("Eggs: +" + s + " Steele, +" + d + " Dane, +" + y + " Syri, +" + l + " L.D.C., +" + h + " Forgehound, +" + v + " Vanika; lays at " + open.L);
         return open;
     }
     function laid(list) { var t = now(); return (list || clutches()).filter(function (x) { return x.L <= t; }); }
     function carrying() { var t = now(); return clutches().filter(function (x) { return x.L > t; })[0] || null; }
-    function total(x) { return x.s + x.d + x.y; }
+    function total(x) { return (x.s || 0) + (x.d || 0) + (x.y || 0) + (x.l || 0) + (x.h || 0) + (x.v || 0); }
     function ageMin(x) { return Math.max(0, now() - x.L) * settings.speed; }
     var STAGES = [
         { name: "Eggs", max: 60 * DAY },
@@ -172,6 +201,9 @@
         if (x.s) parts.push(x.s + " yours");
         if (x.d) parts.push(x.d + " Dane’s");
         if (x.y) parts.push(x.y + " Syri’s");
+        if (x.l) parts.push(x.l + " L.D.C.’s");
+        if (x.h) parts.push(x.h + " the Forgehound’s");
+        if (x.v) parts.push(x.v + " Vanika’s");
         return parts.join(", ");
     }
     function clutchLabel(x, list) {
@@ -187,7 +219,7 @@
         var pr = pro();
         var n = total(x);
         return {
-            x: x, n: n, N: numWord(n), s: x.s, d: x.d, y: x.y, pr: pr,
+            x: x, n: n, N: numWord(n), s: x.s, d: x.d, y: x.y, l: x.l || 0, h: x.h || 0, v: x.v || 0, pr: pr,
             kids: n === 1 ? "daughter" : "daughters", them: n === 1 ? "her" : "them",
             T: littleTitle(), B: bigTitle(), hair: hair(), eyes: eyes(),
             dane: x.d > 0 && daneCrew() && rnd(2) === 0,
@@ -200,6 +232,9 @@
         if (c.s) L.push((c.s === c.n ? "Every one of them" : c.s === 1 ? "Your one" : "Your " + numWord(c.s)) + " " + (c.s === 1 ? "has" : "have") + " a little of you in " + (c.s === 1 ? "her" : "them") + ": " + c.hair + " hair in place of the usual myr gold, and " + c.eyes + " eyes that don’t look anything like an insect’s");
         if (c.d) L.push((c.d === 1 ? "Dane’s one has" : "Dane’s " + numWord(c.d) + " have") + " tufts of white fluff along the edges of their chitin and his crimson eyes");
         if (c.y) L.push((c.y === 1 ? "Syri’s one has" : "Syri’s " + numWord(c.y) + " have") + " dark, fluffy ears poking out between their antennae and a stubborn set to the jaw");
+        if (c.l) L.push((c.l === 1 ? "L.D.C.’s one has" : "L.D.C.’s " + numWord(c.l) + " have") + " long black ears drooping between their antennae and a habit of bouncing instead of walking");
+        if (c.h) L.push((c.h === 1 ? "The Forgehound’s one has" : "The Forgehound’s " + numWord(c.h) + " have") + " thick, dark plating over their chitin and a long tail, and " + (c.h === 1 ? "she’s" : "they’re") + " already bigger than their sisters");
+        if (c.v) L.push((c.v === 1 ? "Vanika’s one has" : "Vanika’s " + numWord(c.v) + " have") + " blue fuzz along the edges of their chitin and long, twitchy ears");
         return L.length ? L.join(". ") + "." : "";
     }
 
@@ -334,46 +369,135 @@
     }
 
     /* ---------- The orgy ---------- */
-    function orgyStart() {
+    // Who comes: pt = { dane, syri, pets (L.D.C. + the Forgehound), van (Vanika), vc (Vanika has her cock) }.
+    // Dane or Syri opens it. The Zheng Shi Rematch pets join when two or more of them are aboard your ship.
+    function normParty(a) {
+        if (a && typeof a === "object") return { dane: !!a.dane, syri: !!a.syri, pets: !!a.pets, van: !!a.van, vc: !!a.vc };
+        return { dane: true, syri: !!a, pets: false, van: false, vc: false };
+    }
+    function hoursWord(pt) { return pt.pets || pt.van ? "twelve" : "ten"; }
+    function orgyHead(names) {
         P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
         P(function () { showName("Myr\nOrgy"); });
-        P(function () { showBust("ESTALLIA_NUDE", daneBust()); });
+        P(function () { showBust.apply(null, names.slice(0, 4)); });
+    }
+    function crewBusts(pt) {
+        var b = [];
+        if (pt.dane) b.push(daneBust());
+        if (pt.syri) b.push(syriBust());
+        return b;
+    }
+    function petBusts(pt) {
+        var b = [];
+        if (pt.pets) { b.push(petPic("ldc")); b.push(petPic("hound")); }
+        if (pt.van) b.push(vanPic());
+        return b;
+    }
+    function crewNames(pt) {
+        var n = [];
+        if (pt.dane) n.push("Dane");
+        if (pt.syri) n.push("Syri");
+        if (pt.pets) { n.push("L.D.C."); n.push("the Forgehound"); }
+        if (pt.van) n.push("Vanika");
+        return n;
+    }
+    function andList(l) { return l.length < 2 ? (l[0] || "") : l.slice(0, -1).join(", ") + (l.length > 2 ? "," : "") + " and " + l[l.length - 1]; }
+    function headCount(pt) { return 1 + crewNames(pt).length; }
+    // What Estallia wants from each of them.
+    function traits(pt) {
+        var t = ["Steele blood"];
+        if (pt.dane) t.push("Dane’s strength");
+        if (pt.syri) t.push("Syri’s wits");
+        if (pt.pets) { t.push("the laquine’s quickness"); t.push("the smith’s patience"); }
+        if (pt.van && pt.vc) t.push("Vanika’s fire");
+        return t;
+    }
+
+    function orgyStart() {
+        orgyHead(["ESTALLIA_NUDE"]);
+        var both = daneCrew() && syriKey();
         out(para(
-            "You call Dane down from the ship, and he’s at the embassy door in twenty minutes, four arms folded, looking around the lavish audience chamber like he’s checking sight lines. " + q("You said ‘bring your appetite’, boss. That a dinner thing, or...?")
+            "You tell Estallia you’ve been thinking about her people, and about how many of them she has to remake. Her one dark eye lights up. " + q("Go on."),
+            "You suggest a party. A proper one, with her handmaidens, and some of your own people to help with the work.",
+            q("Then bring them,") + " she says. Two of her hands are already waving the zil boys away from her abdomen. " + q("Who do you have in mind?")
         ));
-        P(function () { addButton(0, "Just Dane", function () { orgyIntro(false); }, "Just Dane", "Go in with Dane."); });
-        if (syriCanJoin()) P(function () { addButton(1, "Bring Syri", function () { orgyIntro(true); }, "Bring Syri", "Syri’s been seeing Dane. Bring her along for the fun."); });
-        else if (syriCrew()) P(function () { addDisabledButton(1, "Bring Syri", "Bring Syri", "Syri would come if she and Dane were together (Dane’s Wingman)."); });
+        var after = function (pt) { if (petsCanJoin()) orgyPetsAsk(pt); else orgyIntro(pt); };
+        if (daneCrew()) P(function () { addButton(0, "Dane", function () { after({ dane: true }); }, "Dane", "Call Dane down from the ship."); });
+        if (syriAround() && !syriFWB()) P(function () { addDisabledButton(1, "Syri", "Syri", "Syri’s not that close to you yet. She’d come once you two are at least friends with benefits."); });
+        if (syriKey()) P(function () { addButton(1, "Syri", function () { after({ syri: true }); }, "Syri", syriCrew() ? "Call Syri down from the ship." : "Syri’s just across town at Burt’s. Go and get her."); });
+        if (both && syriWithDane()) P(function () { addButton(2, "Dane & Syri", function () { after({ dane: true, syri: true }); }, "Dane & Syri", "Syri’s been seeing Dane. Bring them both."); });
+        else if (both) P(function () { addDisabledButton(2, "Dane & Syri", "Dane & Syri", "They’d come together if Syri and Dane were seeing each other (Dane’s Wingman)."); });
         P(function () { addButton(14, "Never Mind", mainGameMenu); });
     }
 
-    function orgyIntro(withSyri) {
-        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
-        P(function () { showName("Myr\nOrgy"); });
-        P(function () { showBust.apply(null, withSyri ? ["ESTALLIA_NUDE", daneBust(), syriBust()] : ["ESTALLIA_NUDE", daneBust()]); });
-        var lost = num("LOST_TO_DANE_ON_MHENGA") === 1, fought = num("FOUGHT_DANE_ON_MHENGA") === 1;
+    function orgyPetsAsk(pt) {
+        pt = normParty(pt);
+        orgyHead(["ESTALLIA_NUDE"].concat(petBusts({ pets: petsAboard(), van: vanAboardZR() })));
+        var van = vanAboardZR();
         out(para(
-            withSyri ? "Syri tags along, hands in her jacket pockets, tail swishing. " + q("If this turns out to be a diplomatic function I’m leaving,") + " she warns, and bumps her shoulder into Dane’s side anyway." : "",
-            "You lay it out for Estallia: you, " + (withSyri ? "Dane and Syri" : "Dane") + ", her handmaidens, and as long as everyone can keep going.",
-            "The queen sits forward. For a moment she studies Dane the way she might study a new recruit: the broad white-furred shoulders, the four arms, the crimson eyes, the scars. " + (withSyri ? "Then her gaze moves to Syri, who stares right back at her without blinking. " : "") + "Then she smiles, slow and hungry.",
-            q("Do you know what I lost, leaving Myrellion?") + " she asks. " + q("Half my daughters. My cities. My whole bloodline’s stores of honey. I have to remake my entire people on this world, Steele, and I won’t do it with zil alone.") + " She points one finger at Dane. " + q("This one is strong, and he thinks before he swings. I saw it the moment he walked in.") + (withSyri ? " The finger moves to Syri. " + q("And this one is clever. She hides it under that scowl, but she’s clever.") + " Syri’s ears twitch. " + q("Mostly,") + " Estallia adds, and Dane snorts." : "") + " " + q("Put that with the Steele blood, and my daughters will be the strongest brood this planet has ever seen. Yes. Yes, we’ll do this."),
+            "Then there are your pets. " + (van ? "L.D.C., the Forgehound and Vanika are" : "L.D.C. and the Forgehound are") + " all aboard your ship right now, collars glowing blue, with nothing much to do tonight.",
+            "Estallia would love the look of them: beaten Jumpers and a leithan smith, kept on a leash by the one who beat them. And " + (van ? "the three of them" : "the two of them") + " could probably use a night off it."
+        ));
+        P(function () { addButton(0, "Bring Them", function () { pt.pets = true; pt.van = van; pt.vc = van && vanCock(); orgyIntro(pt); }, "Bring Them", "Bring " + (van ? "L.D.C., the Forgehound and Vanika" : "L.D.C. and the Forgehound") + " along. Everyone gets a turn, and the night runs about two hours longer."); });
+        P(function () { addButton(1, "Leave Them", function () { orgyIntro(pt); }, "Leave Them", "Leave your pets on the ship."); });
+        if (van && vanCock()) P(function () { addButton(3, "Just Vanika", function () { pt.pets = false; pt.van = true; pt.vc = true; orgyIntro(pt); }, "Just Vanika", "Bring Vanika and leave L.D.C. and the Forgehound on the ship. She gets her own part with the handmaidens (and with you), and the night runs about two hours longer."); });
+        if (van) P(function () { addButton(2, "Leave Vanika", function () { pt.pets = true; pt.van = false; pt.vc = false; orgyIntro(pt); }, "Leave Vanika", "Bring L.D.C. and the Forgehound, and leave Vanika on the ship. The night still runs about two hours longer."); });
+        P(function () { addButton(14, "Never Mind", mainGameMenu); });
+    }
+
+    function orgyIntro(arg) {
+        var pt = normParty(arg);
+        orgyHead(["ESTALLIA_NUDE"].concat(crewBusts(pt)));
+        var lost = num("LOST_TO_DANE_ON_MHENGA") === 1, fought = num("FOUGHT_DANE_ON_MHENGA") === 1;
+        var H = hoursWord(pt);
+        var arrive = [];
+        if (pt.dane) arrive.push("You call Dane down from the ship, and he’s at the embassy door in twenty minutes, four arms folded, looking around the lavish audience chamber like he’s checking sight lines. " + q("You said ‘bring your appetite’, boss. That a dinner thing, or...?"));
+        if (pt.syri && pt.dane) arrive.push("Syri tags along, hands in her jacket pockets, tail swishing. " + q("If this turns out to be a diplomatic function I’m leaving,") + " she warns, and bumps her shoulder into Dane’s side anyway.");
+        else if (pt.syri && syriCrew()) arrive.push("You call Syri down from the ship. She turns up twenty minutes later in her jacket, hands in her pockets, tail swishing, and stops dead in the doorway at the sight of the War Queen’s four bare breasts. " + q("Okay,") + " she says. " + q("You said ‘party’. You did not say ‘naked bug queen’. Not complaining. Just noting."));
+        else if (pt.syri) arrive.push("You find Syri where you’d expect, in her corner of Burt’s with a drink and a handheld, and tell her what’s on offer across town. She’s off the stool before you finish. " + q("A myr orgy. With the War Queen. And you came all the way over here to get me.") + " She grabs her jacket. " + q("Best night on this rock. Ever. Already.") + " Twenty minutes later she’s standing in the audience chamber, staring at the queen’s four bare breasts with open appreciation.");
+        if (!pt.pets && pt.van) arrive.push("Vanika comes in behind " + (pt.dane && pt.syri ? "them" : pt.dane ? "him" : "her") + ", collar glowing a soft blue, arms crossed, ears flat, checking the exits. " + q("If this is a trap,") + " she mutters, " + q("I’m shootin’ the queen first.") + " Then she gets a proper look at the room, all that gold and all those bare myr, and her ears come up a little in spite of her.");
+        if (pt.pets) arrive.push("L.D.C. and the Forgehound come in behind " + (pt.dane && pt.syri ? "them" : pt.dane ? "him" : "her") + ", collars glowing a soft blue. L.D.C. takes one look at the throne room and whistles. " + q("Babe. You didn’t say we were goin’ to see royalty. I’d have worn the good earrings.") + " The Forgehound ducks under the doorframe, six legs picking their way carefully over the gold carpet, and settles at the back of the room with his arms folded, watching everything." + (pt.van ? " Vanika comes in last, arms crossed, ears flat, checking the exits. " + q("If this is a trap,") + " she mutters, " + q("I’m shootin’ the queen first.") : ""));
+
+        var study;
+        if (pt.dane) study = "The queen sits forward. For a moment she studies Dane the way she might study a new recruit: the broad white-furred shoulders, the four arms, the crimson eyes, the scars." + (pt.syri ? " Then her gaze moves to Syri, who stares right back at her without blinking." : "");
+        else study = "The queen sits forward. For a moment she studies Syri the way she might study a new recruit: the dark fur, the sharp ears, the bulge in her pants and the scowl she wears like armor. Syri stares right back at her without blinking.";
+        if (pt.pets || pt.van) study += " Then her eye moves past " + (pt.dane && pt.syri ? "them" : pt.dane ? "him" : "her") + " to " + (pt.pets ? "the collared ones at the back" : "the collared Jumper by the door") + ", and narrows with something like approval.";
+        study += (pt.pets || pt.van ? " At last" : " Then") + " she smiles, slow and hungry.";
+
+        var speech = q("Do you know what I lost, leaving Myrellion?") + " she asks. " + q("Half my daughters. My cities. My whole bloodline’s stores of honey. I have to remake my entire people on this world, Steele, and I won’t do it with zil alone.");
+        if (pt.dane) speech += " She points one finger at Dane. " + q("This one is strong, and he thinks before he swings. I saw it the moment he walked in.");
+        if (pt.syri && pt.dane) speech += " The finger moves to Syri. " + q("And this one is clever. She hides it under that scowl, but she’s clever.") + " Syri’s ears twitch. " + q("Mostly,") + " Estallia adds, and Dane snorts.";
+        else if (pt.syri) speech += " She points one finger at Syri. " + q("This one is clever. She hides it under that scowl, but she’s clever.") + " Syri’s ears twitch. " + q("Mostly,") + " Estallia adds, and Syri flips her off, which only makes the queen laugh.";
+        if (pt.pets) speech += " " + q("And those.") + " A lower hand waves at your pets. " + q("Beaten warriors, collared and kept. On Myrellion we called that the best kind of soldier: one who has learned what losing costs.") + " She points at L.D.C. " + q("Quick.") + " At the Forgehound. " + q("Patient. Good hands. A maker.") + (pt.van ? " At Vanika. " + q("And fire.") + " Vanika bares her teeth, and the queen only smiles wider." : "");
+        if (!pt.pets && pt.van) speech += " " + q("And that one.") + " A lower hand points at Vanika. " + q("Beaten, collared and kept. On Myrellion we called that the best kind of soldier: one who has learned what losing costs. And she still has fire.") + " Vanika bares her teeth, and the queen only smiles wider.";
+        speech += " " + q("Put that with the Steele blood, and my daughters will be the strongest brood this planet has ever seen. Yes. Yes, we’ll do this.");
+
+        var danePart = !pt.dane ? "" : "Dane lets out a long, low whistle and starts unbuckling his harness. " + (fought
+            ? lost
+                ? q("Mhen’ga, huh,") + " he rumbles to you, grinning. " + q("Last time I was on this rock I pinned you in the mud and had my way with you. Best part of that whole shitty job.") + " He tosses the harness on a cushion and cracks his knuckles. " + q("Good memories. Let’s make some more.")
+                : q("Mhen’ga, huh,") + " he rumbles to you, rubbing his jaw. " + q("Last time I was on this rock you knocked my teeth loose in front of a swamp full of zil. And I still count that as a good day.") + " He tosses the harness on a cushion and cracks his knuckles. " + q("Let’s make some better memories here, boss.")
+            : q("Mhen’ga, huh,") + " he rumbles to you. " + q("Spent a month on this rock with your cuz in my ear and zil all over me, and I couldn’t touch a single one. Got some good memories here anyway.") + " He tosses the harness on a cushion and cracks his knuckles. " + q("Let’s make better ones."));
+        var syriPart = !pt.syri ? "" : pt.dane
+            ? "Syri is already half out of her clothes, her own cock bobbing free. " + q(cap(H) + " hours, huh? I’ve done longer raids than that,") + " she says. " + q("Granted, with fewer naked ant-girls.")
+            : "Syri is already kicking her pants off, her knotted cock bobbing free. " + q("Mhen’ga,") + " she says, shaking her head. " + q("I’ve been stuck on this rock more times than I can count, and this is the first time it ever threw me a party.") + " She grins at you. " + q(cap(H) + " hours, huh? I’ve done longer raids than that. Granted, with fewer naked ant-girls.");
+        var petPart = !pt.pets ? (pt.van ? "You tell Vanika she’s off the leash for the night. She rolls her eyes, says this is stupid, and peels her catsuit down to her ankles anyway, letting her huge pink horsecock flop free. It’s already half hard." : "") : "You tell your pets they’re off the leash for the night. L.D.C. is out of his suit before you finish the sentence. The Forgehound unbuckles his harness slowly and sets his tools aside in a neat pile, the way he does everything." + (pt.van ? " Vanika rolls her eyes, says this is stupid, and peels her catsuit down to her ankles anyway, " + (pt.vc ? "letting her huge pink horsecock flop free." : "baring her slick pussy now that her cock is gone.") : "");
+
+        out(para(
+            arrive.join(" "),
+            "You lay it out for Estallia: " + andList(["you"].concat(crewNames(pt))) + " with her handmaidens, for as long as everyone can keep going.",
+            study,
+            speech,
             "She claps all four hands together, and the chamber fills with gold myr: handmaidens and workers who came with her from Myrellion, every one of them grown and broad-hipped and bare-chested, their plush abdomens swaying behind them. They’ve clearly been waiting for this sort of thing.",
-            "Dane lets out a long, low whistle and starts unbuckling his harness. " + (fought
-                ? lost
-                    ? q("Mhen’ga, huh,") + " he rumbles to you, grinning. " + q("Last time I was on this rock I pinned you in the mud and had my way with you. Best part of that whole shitty job.") + " He tosses the harness on a cushion and cracks his knuckles. " + q("Good memories. Let’s make some more.")
-                    : q("Mhen’ga, huh,") + " he rumbles to you, rubbing his jaw. " + q("Last time I was on this rock you knocked my teeth loose in front of a swamp full of zil. And I still count that as a good day.") + " He tosses the harness on a cushion and cracks his knuckles. " + q("Let’s make some better memories here, boss.")
-                : q("Mhen’ga, huh,") + " he rumbles to you. " + q("Spent a month on this rock with your cuz in my ear and zil all over me, and I couldn’t touch a single one. Got some good memories here anyway.") + " He tosses the harness on a cushion and cracks his knuckles. " + q("Let’s make better ones.")),
-            withSyri ? "Syri is already half out of her clothes, her own cock bobbing free. " + q("Ten hours, huh? I’ve done longer raids than that,") + " she says. " + q("Granted, with fewer naked ant-girls.") : ""
+            danePart, syriPart, petPart
         ));
         P(function () { pc.changeLust(40); });
         P(function () { processTime(20); });
-        P(function () { addButton(0, "Next", function () { orgyHandmaidens(withSyri); }); });
+        P(function () { addButton(0, "Next", function () { orgyHandmaidens(pt); }); });
     }
 
-    function orgyHandmaidens(withSyri) {
-        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
-        P(function () { showName("Myr\nOrgy"); });
-        P(function () { showBust("MYR_GOLD_BATHERS", daneBust()); });
+    function orgyHandmaidens(arg) {
+        var pt = normParty(arg);
+        orgyHead(["MYR_GOLD_BATHERS"].concat(crewBusts(pt)));
         out(para(
             "The handmaidens don’t need instructions. They drag cushions and blankets into a great golden nest in front of the throne, then line up along it on their hands and knees, abdomens raised and swaying, their rear slits puffy and wet and pointed right at you.",
             body(
@@ -381,63 +505,160 @@
                 "You rear up over the first one in line and drop your weight across her abdomen, and she squeals happily as your " + cocks() + " find" + (multi() ? "" : "s") + " her slit. She’s snug and hot and drips honey-scented slick, and she braces her four arms and pushes back into every thrust.",
                 "You wrap your coils around the first one in line, pinning her abdomen in place, and sink into her. She’s snug and hot and drips honey-scented slick, and she moans into the cushions as you squeeze and thrust."
             ) + (multi() ? " The rest of your cocks don’t go to waste: the handmaidens on either side shuffle over so that you’re never without a slit to fill." : ""),
-            "Next to you, Dane has a myr in each of his upper hands and a third pinned under his lower ones, and he’s fucking them in turn with the patience of a man who has done this before. Whenever he sinks into one, she gives a startled little squeak at his size, and then he knots her and the squeak becomes a long, wobbly moan.",
-            withSyri ? "Syri has claimed the far end of the line, where two handmaidens are fighting over who gets her first. She solves it by fucking one and making the other kiss her, and she looks incredibly pleased with herself about it." : "",
+            pt.dane ? "Next to you, Dane has a myr in each of his upper hands and a third pinned under his lower ones, and he’s fucking them in turn with the patience of a man who has done this before. Whenever he sinks into one, she gives a startled little squeak at his size, and then he knots her and the squeak becomes a long, wobbly moan." : "",
+            pt.syri ? (pt.dane
+                ? "Syri has claimed the far end of the line, where two handmaidens are fighting over who gets her first. She solves it by fucking one and making the other kiss her, and she looks incredibly pleased with herself about it."
+                : "Next to you, Syri has two handmaidens fighting over who gets her first. She solves it by fucking one and making the other kiss her, and she looks incredibly pleased with herself about it. When she knots the first one, the myr lets out a squeal that turns every head in the chamber, and Syri just grins and keeps rocking her hips.") : "",
+            !pt.pets && pt.van ? "Vanika waits at the edge of the nest for now, arms folded, pretending not to look at any of it, and failing. Every time a handmaiden moans, one of her long ears twitches toward the sound." :
+            pt.pets ? "Your pets wait at the edge of the nest for now, watching. L.D.C. keeps leaning over to tell you how you’re doing. The Forgehound tells him to be quiet. " + (pt.van ? "Vanika pretends not to look at all, and fails." : "") : "",
             "It’s loud and sweaty and sticky, and it doesn’t stop. You lose count of the slits and the moans and the orgasms, theirs and yours. The handmaidens keep rotating through, and every one that’s been filled waddles off happily to sit on the cushions and drink honey wine with her sisters while the next one takes her place."
         ));
         cum(); cum();
         P(function () { processTime(180); });
-        P(function () { addButton(0, "Next", function () { orgyLater(withSyri); }); });
+        P(function () { addButton(0, "Next", function () { if (pt.pets) orgyPets(pt); else if (pt.van) orgyVanika(pt); else orgyLater(pt); }); });
     }
 
-    function orgyLater(withSyri) {
-        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
-        P(function () { showName("Myr\nOrgy"); });
-        P(function () { showBust.apply(null, withSyri ? ["MYR_GOLD_BATHERS", daneBust(), syriBust()] : ["MYR_GOLD_BATHERS", daneBust()]); });
+    // The pets' turn: about two more hours. Ten paragraphs or more (Nest's rule for sex scenes).
+    function orgyPets(arg) {
+        var pt = normParty(arg);
+        orgyHead(["MYR_GOLD_BATHERS"].concat(petBusts(pt)));
+        var vanPara, vanSteele;
+        if (!pt.van) {
+            vanPara = "";
+            vanSteele = "";
+        } else if (pt.vc) {
+            vanPara = "Vanika holds out the longest. She sits on a cushion at the edge of it all with her arms folded and her ears flat, glaring at anyone who comes near, while her horsecock stands up stiff and flared between her thighs and gives her away completely. Then a handmaiden crawls up between her knees and closes her mouth around the flare, and Vanika’s resolve lasts about four seconds. She grabs the myr by the antennae, flips her onto her front and drives into her slit to the hilt, and the handmaiden’s happy wail fills the chamber.";
+            vanSteele = "Then Vanika looks up at you over her handmaiden’s back, lips peeled from her teeth, still pounding away. " + q("Race you, rusher,") + " she says. You take the myr beside hers, and the two of you go at it side by side, hip to hip, each of you trying to make your own myr cum first. Vanika plays dirty. She reaches over and pinches your myr’s antenna, which makes her clench like a fist, and then she laughs right in your face. You call it a draw. She calls it a win. Her collar glows a happy blue either way.";
+        } else {
+            vanPara = "Vanika holds out the longest. She sits on a cushion at the edge of it all with her arms folded and her ears flat, glaring at anyone who comes near, and pretending her thighs aren’t pressed together. Then two handmaidens crawl over to her at once. One kisses her neck right above the collar, and the other pushes her knees apart and puts her mouth on Vanika’s slick pussy, and Vanika’s resolve lasts about four seconds. She grabs the myr by the antennae and grinds against her face, swearing under her breath.";
+            vanSteele = "Then Vanika crooks a finger at you. She lies back on the cushions and pulls a handmaiden down on top of her, face to face, and tells you to get behind the myr. You do. Every thrust into the handmaiden’s slit grinds the myr down onto Vanika’s pussy, and between the two of them they’re moaning in two languages. Vanika reaches up past the myr’s shoulder, hooks a hand behind your neck and pulls you down into a hard, biting kiss. Her own collar glows a happy blue.";
+        }
+        var steeleLdc = body(
+            "You walk over to L.D.C.’s handmaiden and kneel in front of her, and she opens her mouth for you without being asked. Now she’s getting it from both ends, L.D.C.’s quick strokes shoving her forward onto your " + cocks() + " and your thrusts shoving her back onto him, and she hums around you happily the whole time.",
+            "You step over L.D.C.’s handmaiden from the front, your tauric body arching over her head, and she ducks under you and takes your " + cocks() + " into her mouth. L.D.C.’s quick strokes rock her forward onto you and back again, and every bounce of his hips sends her a little deeper down your shaft.",
+            "You slither over to L.D.C.’s handmaiden and coil up in front of her, and she leans into your coils and takes your " + cocks() + " into her mouth. L.D.C.’s quick strokes rock her forward onto you and back again, and every bounce of his hips sends her a little deeper."
+        );
+        out(para(
+            "When the first round winds down, the handmaidens notice your pets.",
+            "Half a dozen of them crowd around L.D.C. at once, touching his long black ears and the gold hoops in them, and he looks like a man who has died and gone to the right place. " + q("Ladies. Ladies, please, one at a time. I’ve got all night.") + " He picks the broadest-hipped of them, bends her over a cushion and sinks his long laquine cock into her slit with a happy groan, ears flopping. He fucks fast and bouncy, exactly the way you’d expect from a bunny, and keeps up a running commentary the whole time. " + q("Oh, she’s squeezin’. Babe, she’s squeezin’ me. Steele, are you seein’ this?"),
+            "The Forgehound takes longer to choose. He walks the line once, slowly, looking each myr over like a lump of ore, and then nudges one forward with a gentle hand. She lies back across a heap of cushions, and he steps over her, all six legs bracketing her body, and lowers his hindquarters until the thick, ridged shaft from his slit slides into her. She shrieks with delight. He fucks her the way he works a forge: steady, heavy strokes that never speed up and never let up, until she’s sobbing in myrish and clawing at the cushions.",
+            vanPara,
+            "You can’t just watch. " + steeleLdc,
+            q("Teamwork, babe,") + " L.D.C. pants at you over her back, grinning, ears bouncing in time. " + q("Me and you. Who’d’ve thought.") + " He cums first, with a yelp, and the handmaiden moans around you as he fills her. You aren’t far behind. You pull back and paint her face and her heaving breasts with [pc.cum], and she licks her lips and thanks you, very politely, in myrish.",
+            "When you’ve caught your breath, you go to see the Forgehound. He has his myr pinned and trembling under him, and two more have climbed up onto his armored back to watch from the best seat in the house. He looks at you, then at the handmaiden waiting beside him, and makes room without a word. " + body(
+                "So you take her right there beside him, matching his slow, heavy rhythm stroke for stroke, until the two myr under you are holding hands across the cushions and cumming together.",
+                "So you rear up over her right beside him, two tauric bodies side by side over two squirming myr, and match his slow, heavy rhythm stroke for stroke until the two of them are holding hands across the cushions and cumming together.",
+                "So you coil around her right beside him and take her in time with his slow, heavy rhythm, stroke for stroke, until the two myr are holding hands across the cushions and cumming together."
+            ),
+            "The Forgehound grunts when he cums, one low note, and his whole huge frame shudders. Leithan seed pours out of his myr in a flood, and the two handmaidens on his back cheer like he’s just won a race. It’s the closest thing to a smile you’ve ever seen on him.",
+            vanSteele,
+            "You cum again, and again after that. The pets have the stamina of people who were locked in a foundry for a long time, and the handmaidens can’t get enough of them. Every time you look up, L.D.C. is in a different myr and the Forgehound has a few more riders on his back.",
+            "When it finally calms down, your pets are sprawled across the nest with you. L.D.C. is flat on his back with honey in his ears and a handmaiden asleep on each arm. The Forgehound is lying down at last, three myr curled up against his warm flank" + (pt.van ? ", and Vanika is lying on her front with her chin on her arms, pretending she didn’t enjoy a single second of it. Her collar gives her away" : "") + ".",
+            "Up on the throne, Estallia has watched every minute of it. " + q("Those " + (pt.van ? "three" : "two") + ",") + " she says, pointing with two fingers at once. " + q("Where did you find them?") + " You tell her: Zhèng Shi. She nods slowly, like a general taking notes. " + q("Bring me more prisoners like that, Steele, and I’ll build you a kingdom."),
+            pt.dane ? "Dane has been watching the Forgehound work with something like professional respect. " + q("Big guy knows what he’s doing,") + " he tells you, which from Dane is high praise." : "",
+            pt.syri ? "Syri has spent the whole time trying to talk L.D.C. into a game of cards for his earrings. He keeps saying yes, and she keeps losing track of the cards." : ""
+        ));
+        cum(); cum();
+        P(function () { processTime(120); });
+        P(function () { addButton(0, "Next", function () { orgyLater(pt); }); });
+    }
+
+    // Vanika's turn when she comes alone (only with her cock): about two more hours, ten paragraphs or more.
+    function orgyVanika(arg) {
+        var pt = normParty(arg);
+        orgyHead(["MYR_GOLD_BATHERS", vanPic()]);
+        var crewNow = pt.dane && pt.syri ? "Dane and Syri" : pt.dane ? "Dane" : "Syri";
+        out(para(
+            "When the first round winds down, the handmaidens notice Vanika.",
+            "She’s still at the edge of the nest with her arms folded and her ears flat, glaring at anyone who comes near, while her horsecock stands up stiff and flared between her thighs and gives her away completely. Three handmaidens creep up on her at once, curious, antennae waving. One of them reaches out and runs a finger down the length of it, from flare to sheath, and Vanika’s whole body jerks. " + q("Hands off, bug,") + " she snaps. The myr does it again. Vanika doesn’t stop her.",
+            "Her resolve lasts about four more seconds. Then a handmaiden crawls up between her knees and closes her mouth around the flare, and Vanika grabs the myr by the antennae, flips her onto her front and drives into her slit to the hilt. The handmaiden’s happy wail fills the chamber, and Vanika fucks her hard and fast and angry, like the myr owes her money, her tail lashing behind her.",
+            "You can’t just watch. " + body(
+                "You walk around to the front of Vanika’s handmaiden and kneel, and the myr opens her mouth for you without being asked. Now she’s caught between the two of you, Vanika’s thrusts shoving her forward onto your " + cocks() + " and yours shoving her back onto that horsecock, and she hums around you the whole time.",
+                "You step over Vanika’s handmaiden from the front, your tauric body arching over her head, and she ducks under you and takes your " + cocks() + " into her mouth. Every thrust of Vanika’s hips rocks her forward onto you and back again, a little deeper each time.",
+                "You slither around to the front of Vanika’s handmaiden and coil up in front of her, and she leans into your coils and takes your " + cocks() + " into her mouth. Every thrust of Vanika’s hips rocks her forward onto you and back again, a little deeper each time."
+            ),
+            "Vanika looks at you over the myr’s back, panting, lips peeled from her teeth. " + q("Don’t get any ideas, rusher,") + " she says. " + q("This ain’t teamwork. You’re just in the way.") + " Then she grabs your shoulder to steady herself, picks up the pace, and doesn’t let go. Her flare swells first; she cums with a growl that turns into a whine halfway through, and the handmaiden moans around you as Vanika floods her. You aren’t far behind. You pull back and paint the myr’s face and her heaving breasts with [pc.cum], and she licks her lips and thanks you both, very politely, in myrish.",
+            "After that, the handmaidens won’t leave Vanika alone. They take turns on her lap and on their knees in front of her, two and three at a time, stroking her blue fuzz and playing with her long ears, and every time she says she’s done, one of them finds a way to change her mind. Her collar has gone from a wary glow to a steady, happy blue.",
+            q("Race you,") + " she says the next time you look over, and tips her head at the two myr bent over the cushions beside her. You take one. She takes the other. " + body(
+                "The two of you go at it side by side, hip to hip,",
+                "You rear up over yours while Vanika plants her knees behind hers, side by side,",
+                "You coil around yours while Vanika plants her knees behind hers, side by side,"
+            ) + " each of you trying to make your own myr cum first. Vanika plays dirty. She reaches over and pinches your myr’s antenna, which makes her clench like a fist, and then she laughs right in your face. You call it a draw. She calls it a win.",
+            pt.dane || pt.syri ? crewNow + (pt.dane && pt.syri ? " drift" : " drifts") + " over for a look partway through. " + (pt.syri ? "Syri watches Vanika with open professional interest. " + q("Okay, I take back everything I said about Jumpers,") + " she says. " + q("Some of it. A little.") + " Vanika tells her where she can stick it, and Syri laughs so hard she has to sit down." : "Dane watches Vanika with a soldier’s eye and a slow grin. " + q("She fights like that too?") + " he asks you. " + q("Worse,") + " you tell him, and Vanika flips you both off without missing a stroke.") : "",
+            "Then Vanika crooks a finger at you. She lies back on the cushions and pulls a handmaiden down on top of her, face to face, and slides into the myr from below. " + q("Get behind her,") + " she orders. You do. With the two of you inside her at once, the handmaiden stops managing words in any language, and Vanika grins up at you past the myr’s shoulder like she’s won something. When you both cum, the myr collapses on top of her, and Vanika lets her stay there.",
+            "When it finally calms down, Vanika is sprawled on her front in the middle of the nest with her chin on her arms and a handmaiden asleep across her back, pretending she didn’t enjoy a single second of it. Her collar gives her away.",
+            "Up on the throne, Estallia has watched every minute of it. " + q("That one,") + " she says, pointing at Vanika. " + q("Where did you find her?") + " You tell her: Zhèng Shi. She nods slowly, like a general taking notes. " + q("Bring me more prisoners like that, Steele, and I’ll build you a kingdom.") + " Vanika says something rude about kingdoms, but she says it quietly."
+        ));
+        cum(); cum(); cum();
+        P(function () { processTime(120); });
+        P(function () { addButton(0, "Next", function () { orgyLater(pt); }); });
+    }
+
+    function orgyLater(arg) {
+        var pt = normParty(arg);
+        orgyHead(["MYR_GOLD_BATHERS"].concat(crewBusts(pt)));
         out(para(
             "Some hours later, the zil boys bring out trays of honey wine and fruit, and everyone takes a break that isn’t much of a break at all. A handmaiden settles in your lap and feeds you honey straight from her own breast, and you’re hard again before she’s halfway done.",
-            "Dane is sprawled on a pile of cushions with a myr riding him, two more licking his knot clean and a cup of wine in his fourth hand. " + q("This,") + " he announces to nobody in particular, " + q("is why I took the job.") + " Then he looks at you. " + q("Not the job with your cuz. This job. Your job. Just so we’re clear."),
-            withSyri ? "Syri flops down next to him with her fur sticking up in every direction and steals his wine. " + q("I’ve been keeping score,") + " she says. " + q("I’m winning.") + " Dane points out that it isn’t a competition. Syri says that’s exactly what a loser would say, and goes straight back to the line of handmaidens to prove it." : "",
+            pt.dane ? "Dane is sprawled on a pile of cushions with a myr riding him, two more licking his knot clean and a cup of wine in his fourth hand. " + q("This,") + " he announces to nobody in particular, " + q("is why I took the job.") + " Then he looks at you. " + q("Not the job with your cuz. This job. Your job. Just so we’re clear.") : "",
+            pt.syri ? (pt.dane
+                ? "Syri flops down next to him with her fur sticking up in every direction and steals his wine. " + q("I’ve been keeping score,") + " she says. " + q("I’m winning.") + " Dane points out that it isn’t a competition. Syri says that’s exactly what a loser would say, and goes straight back to the line of handmaidens to prove it."
+                : "Syri flops down next to you with her fur sticking up in every direction and steals your wine. " + q("I’ve been keeping score,") + " she says. " + q("I’m winning.") + " You point out that it isn’t a competition. Syri says that’s exactly what a loser would say, and goes straight back to the line of handmaidens to prove it.") : "",
+            !pt.pets && pt.van ? "Vanika is sitting cross-legged in the nest with a handmaiden braiding the fur on her ears, drinking honey wine like it might be taken away from her. When she catches you looking, she flips you off, but she doesn’t make the myr stop." :
+            pt.pets ? "L.D.C. falls asleep for exactly ten minutes and wakes up ready to go again. The Forgehound eats a whole tray of fruit by himself, very neatly." + (pt.van ? " Vanika drinks the honey wine like it might be taken away from her." : "") : "",
             "Then it’s back to it. You fuck your way down the line of eager myr again, and again after that. The handmaidens are tireless and endlessly delighted with their alien guests, and between the honey and the wine and the musk hanging over the chamber, you never quite run out of steam.",
             "Through all of it, Estallia watches from her throne. The zil boys are still busy at her abdomen, but they aren’t enough for her any more, and you can see it. She shifts and squirms and drums her fingers on the armrests, and her one dark eye follows every thrust."
         ));
         cum(); cum();
         P(function () { processTime(240); });
-        P(function () { addButton(0, "Next", function () { orgyQueen(withSyri); }); });
+        P(function () { addButton(0, "Next", function () { orgyQueen(pt); }); });
     }
 
-    function orgyQueen(withSyri) {
-        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
-        P(function () { showName("Myr\nOrgy"); });
-        P(function () { showBust.apply(null, withSyri ? ["ESTALLIA_NUDE", daneBust(), syriBust()] : ["ESTALLIA_NUDE", daneBust()]); });
+    function orgyQueen(arg) {
+        var pt = normParty(arg);
+        orgyHead(["ESTALLIA_NUDE"].concat(crewBusts(pt)));
+        var n = headCount(pt);
+        var turns = [];
+        if (pt.dane) turns.push("Dane goes next. He takes her abdomen in all four hands like it’s something precious and sinks in with a deep groan. Estallia makes a noise you’ve never heard from a War Queen before when his knot swells inside her, and the two of them stay locked together for a long time while he grinds and pours into her. " + q("Strong,") + " she pants. " + q("I knew it. Strong."));
+        if (pt.syri) turns.push((pt.dane ? "Then it’s Syri’s turn. " : "Syri goes next. ") + "She climbs up with a grin, her cock throbbing and her knot already swelling. " + q("Hope you like gamers,") + " she says. " + q("We’ve got great stamina.") + " She does too: she ties with the queen and keeps rocking her hips long after anyone else would have stopped, until Estallia is shaking and laughing and cursing in myrish all at once.");
+        if (pt.pets) {
+            turns.push("L.D.C. hops up after that, ears swinging, and fucks the War Queen with quick, bouncing strokes while telling her she’s the most beautiful thing he’s ever seen. Estallia laughs at him. Then she stops laughing, because he turns out to be very good at this, and by the time he cums in her with a yelp she has two hands wrapped around his ears.");
+            turns.push("The Forgehound has to work for his turn. He rears up and plants his forelegs on the back of the throne, and the whole dais creaks as he settles his weight over her abdomen and finds her slit with that thick, ridged shaft. He takes the queen slow and heavy, the way he takes everything, and she holds onto the armrests and lets him, eye half-closed. When he finishes, she pats his armored foreleg like a general patting a good warhorse.");
+        }
+        if (pt.van) turns.push(pt.vc
+            ? "Vanika goes last. She doesn’t ask; she just climbs up, grabs two of the queen’s antennae for handholds and shoves her horsecock in to the flare. " + q("This is for every time somebody told me to bow,") + " she growls, and fucks the War Queen like she’s trying to win a fight. Estallia loves it. When Vanika’s flare swells and she floods the queen’s egg chamber, they’re both yelling."
+            : "Vanika has nothing to give the queen’s eggs now, so Estallia pulls her up onto the throne instead and settles her in her lap. Two of the queen’s hands slide between Vanika’s legs while the others take their turns, and Vanika cums on those thick bronze fingers, cursing, with her face buried between two enormous breasts.");
         out(para(
-            "At last the queen loses her patience. " + q("Enough!") + " she bellows, and the whole court freezes. She sweeps the zil boys aside with two hands and pushes her vast abdomen all the way out through the back of the throne, so that its dripping slit faces the three of you. " + q("My handmaidens can’t carry eggs. I can. All of you. Now."),
+            "At last the queen loses her patience. " + q("Enough!") + " she bellows, and the whole court freezes. She sweeps the zil boys aside with two hands and pushes her vast abdomen all the way out through the back of the throne, so that its dripping slit faces the " + numWord(n) + " of you. " + q("My handmaidens can’t carry eggs. I can. All of you. Now."),
             "You go first. " + body(
                 "You climb up onto the throne’s lip and sink into her, and her abdomen swallows " + (multi() ? "your cocks" : "you") + " to the root with a wet, eager squelch.",
                 "You rear up over her abdomen and settle your weight across it, and her quim swallows " + (multi() ? "your cocks" : "you") + " to the root with a wet, eager squelch.",
                 "You coil around the base of her abdomen and pull yourself into her, and her quim swallows " + (multi() ? "your cocks" : "you") + " to the root with a wet, eager squelch."
             ) + " " + q("There you are,") + " she sighs. You fuck her slow and deep, with the stamina of somebody who has been doing nothing else all day, and when you cum it’s a long, heavy load right into her egg chamber.",
-            "Dane goes next. He takes her abdomen in all four hands like it’s something precious and sinks in with a deep groan. Estallia makes a noise you’ve never heard from a War Queen before when his knot swells inside her, and the two of them stay locked together for a long time while he grinds and pours into her. " + q("Strong,") + " she pants. " + q("I knew it. Strong.") ,
-            withSyri ? "Then it’s Syri’s turn. She climbs up with a grin, her cock throbbing and her knot already swelling. " + q("Hope you like gamers,") + " she says. " + q("We’ve got great stamina.") + " She does too: she ties with the queen and keeps rocking her hips long after anyone else would have stopped, until Estallia is shaking and laughing and cursing in myrish all at once." : "",
+            turns.join("\n\n"),
             "By the end of it, the queen’s abdomen is visibly swollen and drooling a mixture of cum and honey down the back of her throne. Estallia slumps in her cushions with all four arms hanging limp, utterly content.",
-            q("Good,") + " she murmurs, patting her belly. " + q("Very good. Those will take, every one of them. In a week I’ll lay them, and they’ll go up to the nursery with the rest of my brood.") + " She looks at the " + (withSyri ? "three" : "two") + " of you with naked fondness. " + q("Steele blood, " + (withSyri ? "Dane’s strength and Syri’s wits" : "and Dane’s strength") + ". My people will be remade stronger than they ever were.")
+            q("Good,") + " she murmurs, patting her belly. " + q("Very good. Those will take, every one of them. In a week I’ll lay them, and they’ll go up to the nursery with the rest of my brood.") + " She looks at the " + numWord(n) + " of you with naked fondness. " + q(andList(traits(pt)) + ". My people will be remade stronger than they ever were.")
         ));
         cum();
         P(function () { processTime(120); });
-        P(function () { addButton(0, "Next", function () { orgyEnd(withSyri); }); });
+        P(function () { addButton(0, "Next", function () { orgyEnd(pt); }); });
     }
 
-    function orgyEnd(withSyri) {
-        P(function () { clearOutput(); }); P(function () { clearMenu(); }); P(function () { author("Claude"); });
-        P(function () { showName("Myr\nOrgy"); });
-        P(function () { showBust.apply(null, withSyri ? [daneBust(), syriBust()] : [daneBust()]); });
+    function orgyEnd(arg) {
+        var pt = normParty(arg);
+        orgyHead(crewBusts(pt).concat(petBusts(pt)));
+        var leave;
+        if (pt.dane) leave = "Dane is already up and buckling his harness back on, moving a little stiffly. He catches your eye and smirks. " + q("Good memories, boss. Told you.") + (pt.syri ? " Syri is still asleep face-down in a pile of cushions behind him, snoring. He scoops her up in his lower arms without waking her and heads for the door. " + q("I’ve got her. See you on the ship.") : " He gives your shoulder a squeeze on his way out. " + q("See you on the ship."));
+        else leave = "Syri is still asleep face-down in a pile of cushions, snoring, with a handmaiden using her tail as a pillow. When she finally wakes up she stretches until her spine pops, looks around at the wreckage, and grins at you. " + q("Okay. New high score.") + " She finds her jacket under a sleeping myr and heads for the door. " + q(syriCrew() ? "See you on the ship." : "You know where to find me. Burt’s. Same stool.");
         out(para(
-            "When it’s finally over, about ten hours after it started, you wake up in a heap of cushions, sticky with honey and sore in the best way. A handmaiden is asleep on your legs. The chamber smells like a bakery that also hosted a very loud party.",
-            "Dane is already up and buckling his harness back on, moving a little stiffly. He catches your eye and smirks. " + q("Good memories, boss. Told you.") + (withSyri ? " Syri is still asleep face-down in a pile of cushions behind him, snoring. He scoops her up in his lower arms without waking her and heads for the door. " + q("I’ve got her. See you on the ship.") : " He gives your shoulder a squeeze on his way out. " + q("See you on the ship.")),
+            "When it’s finally over, about " + hoursWord(pt) + " hours after it started, you wake up in a heap of cushions, sticky with honey and sore in the best way. A handmaiden is asleep on your legs. The chamber smells like a bakery that also hosted a very loud party.",
+            leave,
+            !pt.pets && pt.van ? "Vanika is already dressed, sitting on the steps of the dais with her collar glowing a sleepy blue. She waits for you without being told to, falls in beside you on the way out, and only looks back at the throne once." :
+            pt.pets ? "L.D.C. is asleep on the Forgehound’s back, and the Forgehound carries him out like that, very carefully, collars glowing blue in the half-light." + (pt.van ? " Vanika follows them, yawning, and only looks back at the throne once." : "") + " They’ll be on the ship when you get there." : "",
             "Up on the throne, Estallia is fast asleep, both pairs of hands folded over her swollen abdomen, smiling."
         ));
-        var s = 4 + rnd(4), d = 3 + rnd(4), y = withSyri ? 3 + rnd(3) : 0;
-        addEggs(s, d, y);
+        var s = 4 + rnd(4), d = pt.dane ? 3 + rnd(4) : 0, y = pt.syri ? 3 + rnd(3) : 0;
+        var l = pt.pets ? 2 + rnd(3) : 0, h = pt.pets ? 2 + rnd(3) : 0, v = pt.van && pt.vc ? 2 + rnd(3) : 0;
+        addEggs(s, d, y, l, h, v);
         setF("TN_EC_ORGIES", num("TN_EC_ORGIES") + 1);
         setF("TN_EC_SEXED", 1);
         P(function () { processTime(40); });
@@ -472,9 +693,9 @@
         if (a >= 0) P(function () { addButton(a, "Sex", sexMenu, "Sex", "See what the War Queen wants from her savior."); });
         var b = firstFree();
         if (b < 0) return;
-        if (!daneCrew()) P(function () { addDisabledButton(b, "Myr Orgy", "Myr Orgy", "You’d want Dane along for this one. Recruit him first (Dane Crew)."); });
+        if (!orgyKey()) P(function () { addDisabledButton(b, "Myr Orgy", "Myr Orgy", "You’d want Dane or Syri along for this one. Recruit Dane (Dane Crew), or recruit Syri and become at least friends with benefits with her."); });
         else if (!hasCock()) P(function () { addDisabledButton(b, "Myr Orgy", "Myr Orgy", "This one is all about dicking the myr. You need a cock."); });
-        else P(function () { addButton(b, "Myr Orgy", orgyStart, "Myr Orgy", "Bring Dane (and maybe Syri) and spend about ten hours with the queen and her handmaidens."); });
+        else P(function () { addButton(b, "Myr Orgy", orgyStart, "Myr Orgy", "Bring Dane or Syri (or both), maybe your pets from Zhèng Shi, and spend about ten hours with the queen and her handmaidens (twelve with the pets)."); });
     }
     function hookChamber() {
         if (typeof window.myrMhengaChamber !== "function") return false;
@@ -855,7 +1076,8 @@
         if (MK) MK.ensureStyle();
         L.push("Once Queen Estallia’s colony is on Mhen’ga, her Audience Chamber (west of West Esbeth) has Sex and Myr Orgy buttons. The Royal Nursery is north of the chamber and the Brood Fields are south of it.");
         L.push("<b>Colony on Mhen’ga:</b> " + (colonyHere() ? "yes" : "not yet") + (colonyHere() && !met() ? " (talk to Estallia once to unlock the scenes)" : ""));
-        L.push("<b>Myr Orgy:</b> " + (daneCrew() ? "Dane is on your crew" : "needs Dane on your crew") + (syriCanJoin() ? "; Syri can come" : syriCrew() ? "; Syri can come once she and Dane are together" : ""));
+        L.push("<b>Myr Orgy:</b> " + (orgyKey() ? "you can bring " + [daneCrew() ? "Dane" : "", syriKey() ? "Syri" : ""].filter(Boolean).join(" or ") + (syriCanJoin() ? ", or both" : daneCrew() && syriKey() ? " (both together once Syri and Dane are seeing each other)" : "") : "needs Dane or Syri on your crew (or Syri back at Burt’s)")
+            + "; your Zhèng Shi pets " + (petsCanJoin() ? "can come (" + petCount() + " aboard)" : "come along when two or more of them are aboard your ship (" + petCount() + " now)") + ".");
         var list = clutches(), t = now();
         L.push("<b>Your clutches:</b>" + (list.length ? "" : " none yet"));
         list.forEach(function (x) {
@@ -880,7 +1102,7 @@
             id: MOD_ID,
             name: NAME,
             author: "Claude for Neston",
-            description: "Sex scenes with Queen Estallia on Mhen’ga, a ten-hour myr orgy with Dane (and Syri), and a royal nursery and farm to visit the kids you have with her. Off = no new buttons, nursery and fields shut.",
+            description: "Sex scenes with Queen Estallia on Mhen’ga, a myr orgy with Dane or Syri (and your Zhèng Shi pets when two are aboard), and a royal nursery and farm to visit the kids you have with her. Off = no new buttons, nursery and fields shut.",
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
@@ -899,9 +1121,9 @@
         _test: {
             addEggs: addEggs, stageOf: stageOf, ageText: ageText, STAGES: STAGES, FAM: FAM, ctx: ctx, pro: pro,
             sexMenu: sexMenu, breedHer: breedHer, honeyTits: honeyTits, herTongue: herTongue,
-            orgyStart: orgyStart, orgyIntro: orgyIntro, orgyHandmaidens: orgyHandmaidens, orgyLater: orgyLater, orgyQueen: orgyQueen, orgyEnd: orgyEnd,
+            orgyStart: orgyStart, orgyPetsAsk: orgyPetsAsk, orgyPets: orgyPets, orgyVanika: orgyVanika, orgyIntro: orgyIntro, orgyHandmaidens: orgyHandmaidens, orgyLater: orgyLater, orgyQueen: orgyQueen, orgyEnd: orgyEnd,
             inChamber: inChamber, hookChamber: hookChamber, famMenu: famMenu, clutchMenu: clutchMenu, runFam: runFam,
-            nurseryRoom: nurseryRoom, storesRoom: storesRoom, fieldsRoom: fieldsRoom, farmhouseRoom: farmhouseRoom, hookRooms: hookRooms, pageHtml: pageHtml, act: act, syriCanJoin: syriCanJoin
+            nurseryRoom: nurseryRoom, storesRoom: storesRoom, fieldsRoom: fieldsRoom, farmhouseRoom: farmhouseRoom, hookRooms: hookRooms, pageHtml: pageHtml, act: act, syriCanJoin: syriCanJoin, syriKey: syriKey, syriFWB: syriFWB, orgyKey: orgyKey, petsCanJoin: petsCanJoin, petCount: petCount, whose: whose, looks: looks, total: total
         }
     };
 
