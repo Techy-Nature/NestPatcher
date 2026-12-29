@@ -41,7 +41,9 @@ Mhen'ga, and while the mod is switched off.
   more. Estallia talks about remaking her people with Steele blood, Dane's strength and Syri's wits.
 - **Your Zheng Shi pets** (Zheng Shi Rematch): when two or more of L.D.C., the Forgehound and Vanika
   (the game's Shock Hopper) are aboard your ship, you're asked **Bring Them** or **Leave Them**.
-  L.D.C. and the Forgehound always come as a pair; Vanika comes too when she's aboard. They get
+  L.D.C. and the Forgehound always come as a pair; Vanika comes too when she's aboard, unless you
+  pick **Leave Vanika** (the pair comes, she stays on the ship). While Vanika has her cock you can also
+  pick **Just Vanika**: she comes alone and gets her own part, and the pair stays aboard. They get
   their own part with the handmaidens (and with you), with lines for Vanika with or without her cock.
 - About ten hours of game time, twelve with the pets: the handmaidens first, the pets' part, a
   break, then everyone takes a turn at the queen. She keeps eggs from each of you who has a cock,
