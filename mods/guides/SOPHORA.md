@@ -34,7 +34,9 @@ Files: `TN_Sophora_v3.5.mod` + `TN_Sophora_v3.5.js` (both lines in `enabled.txt`
 4. **One-on-one:** half a day after the showdown, Sophora is back at Jumper HQ (a night's sleep also
    brings her codex message, but you don't need it). Until then her button there is greyed out. **Talk**
    covers Herself, Zheng Shi, Why Me, The Emails, The Fleet, The Five Gangs, Vanika Now and Her
-   Body. **Join Me** opens once you've heard about the fleet.
+   Body. **Join Me** opens once you've heard about the fleet. With Zheng Shi Rematch, **Vanika Now**
+   follows what you did with Vanika after her fight (collared, let go or freed); see
+   `ZHENG-REMATCH.md` section 5.
 
 ## Quest Helper
 

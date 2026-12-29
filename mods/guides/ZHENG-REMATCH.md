@@ -81,6 +81,34 @@ With L.D.C. collared, Vanika takes the Jumpers for herself.
 
 **After that:** bored Jumpers in the mines and foundry leave you alone, Jumper interceptors stop hunting your ship, and Vanika is gone from the HQ.
 
+### Collar Vanika
+
+Exiling her doesn't stop her, so you can collar her too.
+
+- **One more collar:** once the pets are collared, Inessa sells one more restraint collar and Urbolg programs it, the same as before (1,500 + 2,000 credits).
+- **At the HQ:** win with Sophora and a programmed collar in your pack, and you get **Collar Her** or **Let Her Go**. Sophora leaves it to you. With no collar, Vanika walks out and the scene points you to Urbolg.
+- **If she gets away:** she hides in an old ore cave in the mines with a few loyalists. A day (24 in-game hours) later Sophora's scouts find her: **Vanika's Back** at the Jumper HQ (greyed **Find Vanika** until then) leads to **Hunt Her**, a fight with Vanika and two loyal Jumpers. With random encounters on, she can also ambush you in the mines. Beat her with a collar for **Collar Her** / **Let Her Go**; without one she escapes again and the scouts need another day.
+- **Old saves** that finished the Vanika fight before this update get **Vanika's Back** right away.
+
+**Collared Vanika** waits in her own corner of the Foundry (a **Vanika** button next to the pets):
+
+- Her picture is Nest's collared art while she's collared (the **Collared pictures** setting switches it back to game art).
+
+- **Fuck Her** (needs a cock), **Ride Her** (her horsecock in your pussy, or your ass), **Her Mouth**: each 10 or more paragraphs.
+- **Talk**: Sophora, L.D.C., the collar, the gang.
+- **Come Aboard** (needs a free bunk; she counts as crew) / **Send Back**.
+- **Crew Toys** / **No Sharing** with Crew Toys on: the crew can use her like the pets.
+- **Free Her**: takes the collar off for good. She leaves Zheng Shi and doesn't come back.
+- **Bizzy's Pet Show** gets a **Vanika** show (13 paragraphs). Afterward she can stay with Bizzy (**Take Vanika** brings her back). Bizzy's pay is ×3 while she or the pets stay, ×4 while all three do.
+- Sophora's **Vanika Now** talk tells what became of her: collared, loose or freed.
+
+**Her cock.** **Her Cock** in her menu (and in Bizzy's menu while she lives there) asks whether she'd keep it. **Take It Off** has her use the Jumper gene-mod shots she keeps in her bag; it's free, takes an hour, and **Grow It Back** undoes it any time. Without her cock:
+
+- Her picture is Nest's no-cock collared art.
+- **Scissor Her** (needs a pussy) replaces **Ride Her**, and **Eat Her Out** is added (both 10 or more paragraphs). **Fuck Her**, **Her Mouth** and Crew Toys scenes change to match; the crew can't ride her.
+- Her Bizzy show is a girls-only show with Bizzy (11 paragraphs).
+- Grow it back before removing the mod if you want her the game's way.
+
 ## Settings
 
 Options > **TN Mod Settings** / **Android Mods** > **Zheng Shi Rematch**:
@@ -97,8 +125,8 @@ The settings page also shows where your story stands.
 
 ## Saved flags
 
-`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_STEWING` (1 = left stewing), `TN_ZR_PETS_TOGETHER`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE`, `TN_ZR_FREED`, `TN_ZR_URBOLG`. The crew toy flags (`TN_ZR_PET_TOY`, `TN_ZR_TOY_...`) belong to Crew Toys now; see `CREW-TOYS.md`.
+`TN_ZR_STAGE` (1 foundry, 2 mines, 3 collared, 4 truce), `TN_ZR_MET`, `TN_ZR_WON_UP`, `TN_ZR_WON_MINES`, `TN_ZR_LOST`, `TN_ZR_LAST`, `TN_ZR_CAPTURE`, `TN_ZR_PET_VISITS`, `TN_ZR_ABOARD` (1 = on your ship), `TN_ZR_WITH_BIZZY` (1 = living with Bizzy), `TN_ZR_BIZZY_SHOWS`, `TN_ZR_BIZZY_NEXT`, `TN_ZR_STEWING` (1 = left stewing), `TN_ZR_PETS_TOGETHER`, `TN_ZR_VANIKA`, `TN_ZR_VANIKA_GONE` (1 = gone or loose, 2 = collared), `TN_ZR_VAN_PLACE` (1 = on your ship, 2 = with Bizzy), `TN_ZR_VAN_EXILE` (when she ran), `TN_ZR_VAN_FREED`, `TN_ZR_VAN_VISITS`, `TN_ZR_VAN_HUNTS`, `TN_ZR_VAN_SEX`, `TN_ZR_VAN_SHOWS`, `TN_ZR_VAN_COLLARED`, `TN_ZR_VAN_NOCOCK` (1 = cock off), `TN_ZR_VAN_SCISSOR`, `TN_ZR_VAN_LEZ_SHOWS`, `TN_ZR_FREED`, `TN_ZR_URBOLG`. The crew toy flags (`TN_ZR_PET_TOY`, `TN_ZR_TOY_...`) belong to Crew Toys now; see `CREW-TOYS.md`.
 
 ## Removing the mod
 
-Use or sell the collars first; they're the mod's own items. Send the pets back to the Foundry first too (and take them back from Bizzy), so your crew count and Bizzy's pay are right. Vanika comes back to the HQ if you remove the mod after her fight.
+Use or sell the collars first; they're the mod's own items. Send the pets and Vanika back to the Foundry first too (and take them back from Bizzy), so your crew count and Bizzy's pay are right. Vanika comes back to the HQ if you remove the mod after her fight.

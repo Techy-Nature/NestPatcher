@@ -626,6 +626,10 @@
                 para(q("So you could say this whole place is my fault.") + " She looks around the armory, at the station beyond it. " + q("I picked the crew that built it."));
                 break;
             case 64:
+                // Zheng Shi Rematch: once Vanika is collared, let go or freed, tell that instead.
+                var zrNow = null;
+                try { zrNow = window.tnZhengRematch && typeof window.tnZhengRematch.vanikaNow === "function" ? window.tnZhengRematch.vanikaNow() : null; } catch (e) { zrNow = null; }
+                if (zrNow && zrNow.length) { out(zrNow[0]); zrNow.slice(1).forEach(function (t) { para(t); }); break; }
                 out("You ask what happens with Vanika now.");
                 para(q("Nothing.") + " She sees your surprise. " + q("I’m not going to kill her. I could have, a hundred times. A dead Vanika is a martyr. A scared Vanika is a lesson.") + "");
                 para(q("Every Jumper saw her freeze. Every Jumper heard what she did. Now she sleeps with her back to the wall, and her lieutenants wonder if she’d do it to them too. That’s worse than a blade. That lasts.") + "");
