@@ -79,7 +79,7 @@ With L.D.C. collared, Vanika takes the Jumpers for herself.
 - Without Sophora in your party, you can beat Vanika, but the Jumpers won't follow you. Come back with Sophora.
 - With Sophora fighting beside you (Crew Party), Sophora orders the guards to stand down mid-fight. Win, and she takes the gang back and tells them never to attack you again.
 
-**After that:** bored Jumpers in the mines and foundry leave you alone, Jumper interceptors stop hunting your ship, and Vanika is gone from the HQ.
+**After that:** bored Jumpers in the mines and foundry leave you alone, Jumper interceptors stop hunting your ship, and Vanika is gone from the HQ. With Sophora's Voice's **Bored Jumpers don't fight** setting on, the friendly ones still come by for their win scenes (no fight).
 
 ### Collar Vanika
 

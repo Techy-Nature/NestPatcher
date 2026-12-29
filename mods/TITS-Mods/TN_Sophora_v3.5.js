@@ -27,6 +27,9 @@
    - Crew Party: she joins fights as a Mercenary / Assassin with the moves she uses on Steele
      (TN_CrewParty_v3.3.js).
    - Once her voice is back she stops hunting you: no more ambushes, stalking or threat emails.
+     (The game asks window.sophora.disabled() before every one of those; this hooks it.)
+   - Optional setting "Bored Jumpers don't fight": a bored Jumper in the mines offers Have Fun
+     (straight to the game's own victory menu), Fight Her or Leave.
    - Quest Helper: her questline shows on Codex > Log > Companions (and Next Steps and Search),
      step by step, when TN_QuestHelper_v3.2.js is on.
 
@@ -34,7 +37,7 @@
    choice that stops her hunting you), the quest still opens, since you have to go looking for it.
    Flags (in your save): TN_SOPH_STEP, TN_SOPH_DOC, TN_SOPH_READY_TS, TN_SOPH_HEALED_TS,
    TN_SOPH_INVITE, TN_SOPH_TALKS, TN_SOPH_CREW, TN_SOPH_SPAR_TS, TN_SOPH_SAMPLE,
-   TN_SOPH_CURE_AROUSAL, TN_SOPH_CURE_CUM, TN_SOPH_PARANOID, TN_SOPH_SEX.
+   TN_SOPH_CURE_AROUSAL, TN_SOPH_CURE_CUM, TN_SOPH_PARANOID, TN_SOPH_SEX, TN_JUMPERS_FRIENDLY.
    Needs TN_Sophora_v3.5.mod (crew count, crew list, Dr. McAllister's button) and the Core
    libraries (TN_Events for the Bubble Buddy button and the invitation).
    Toggle: TN Mod Settings > "Sophora's Voice".
@@ -293,19 +296,34 @@
     // ---------------------------------------------------------------------------
     // Once her voice is back she stops hunting Steele: no ambushes, stalking or threat emails.
     // The game checks sophora.disabled() before each of those, so it answers "yes" from then on.
+    // That check is on window.sophora, the game's Sophora story helper, not on her character in
+    // window.chars (which has a disabled() of its own that the encounters never ask). Both get the
+    // hook, on the prototype and on any copy the game bound onto the object itself.
     // Her codex entry is left alone (it reads the game's own flag, not this).
     // ---------------------------------------------------------------------------
-    function hookDisabled() {
-        var s = soph();
-        if (!s) return false;
-        var proto = Object.getPrototypeOf(s);
-        if (!proto || typeof proto.disabled !== "function") return false;
-        if (proto.disabled[MARK]) return true;
-        var orig = proto.disabled;
+    function wrapDisabled(orig) {
         var w = function () { if (on() && healed()) return true; return orig.apply(this, arguments); };
         w[MARK] = true; w.__tnOriginal = orig;
-        proto.disabled = w;
-        return true;
+        return w;
+    }
+    function hookDisabledOn(obj) {
+        if (!obj || typeof obj !== "object") return false;
+        var done = false;
+        var proto = Object.getPrototypeOf(obj);
+        if (proto && typeof proto.disabled === "function") {
+            if (!proto.disabled[MARK]) proto.disabled = wrapDisabled(proto.disabled);
+            done = true;
+        }
+        if (Object.prototype.hasOwnProperty.call(obj, "disabled") && typeof obj.disabled === "function") {
+            if (!obj.disabled[MARK]) obj.disabled = wrapDisabled(obj.disabled);
+            done = true;
+        }
+        return done;
+    }
+    function hookDisabled() {
+        var a = hookDisabledOn(P(function () { return window.sophora; }, null));
+        var b = hookDisabledOn(P(function () { return window.chars.SOPHORA; }, null));
+        return a || b;
     }
 
     // ---------------------------------------------------------------------------
@@ -641,7 +659,7 @@
                 para("Sophora’s ears go back. It’s the most vulnerable you’ve ever seen her. " + q("Gene mods and a nanite suite, done in the middle of the night while I couldn’t fight back. The cock I can live with. I’ve learned how to use it.") + " A short, harsh breath through her nose. " + q("The rest, I hate. My seed hooks anyone who swallows it. And nothing reaches me, no touch, no kiss, nothing, unless there’s blood in the air first."));
                 para("You ask whether a doctor could undo it. The same kind of work that gave her back her voice.");
                 para(q("Maybe.") + " She considers. " + q("Vanika used her own crew as the template. Every Jumper on this deck has the same mods as me, without the cruelty. If a doctor had a clean sample from one of them, they might see what she changed, and change it back.") + "");
-                para("She means their cum, you realize. A normal Jumper’s load, caught and kept clean. A Bubble Buddy would do it, if you could get one of the bored Jumpers on the Ops Deck to cooperate after a fight. Then " + docName() + " could do the rest.");
+                para("She means their cum, you realize. A normal Jumper’s load, caught and kept clean. A Bubble Buddy would do it, if you could get one of the bored Jumpers who prowl the mines to cooperate after a fight. Then " + docName() + " could do the rest.");
                 if (ldcCollared()) para(q("Or ask your pet.") + " Her lip curls. " + q("L.D.C. got Vanika’s suite like the rest of us, back when she still liked him. Whatever else he is, his load would do. Make him fill it. He owes me."));
                 para(q("Only if you want. It’s my body.") + " She pauses. " + q("But I wouldn’t say no."));
                 break;
@@ -947,7 +965,7 @@
         if (!F().TN_SOPH_SAMPLE) {
             out("You explain what Vanika did to Sophora: a cock she didn’t want, cum that hooks anyone who swallows it, and arousal that only comes in a fight.");
             para(docName(k) + " frowns. " + q("Undoing it is possible, but I’d need to see the original design. If the mods came from a template, a clean sample from someone with the same template would show me what she changed.") + "");
-            para("That means an ordinary Jumper’s load, sealed and uncontaminated. A Bubble Buddy would keep it clean. You’ll have to get one of the bored Jumpers on Zheng Shi’s Ops Deck to fill it after you beat her." + (ldcCollared() ? " Or L.D.C.: he’s a Jumper too, and he already wears your collar." : ""));
+            para("That means an ordinary Jumper’s load, sealed and uncontaminated. A Bubble Buddy would keep it clean. You’ll have to get one of the bored Jumpers in Zheng Shi’s mines to fill it after you beat her." + (ldcCollared() ? " Or L.D.C.: he’s a Jumper too, and he already wears your collar." : ""));
             next(back);
             return;
         }
@@ -1017,7 +1035,7 @@
               done: function () { return foughtHer(); },
               skip: function () { return !qhLive(); },
               vague: "She’ll come for you sooner or later. Win or lose, you need to have faced her.",
-              exact: "Any of flags.SOPHORA_MET, SOPHORA_VICTORY or SOPHORA_DEFEAT. Choosing She’s Crazy afterwards doesn’t block this quest." },
+              exact: "Any one of flags.SOPHORA_MET (she attacked you), SOPHORA_VICTORY (you beat her) or SOPHORA_DEFEAT (she beat you) is enough; the game only writes the ones that happened, so the others missing from your save is normal. Choosing She’s Crazy afterwards doesn’t block this quest." },
             { title: "Talk to Vanika at the Jumper HQ",
               done: function () { return step() >= 1; },
               skip: function () { return !qhLive(); },
@@ -1063,8 +1081,8 @@
             { title: "(optional) Catch a Jumper’s load in a Bubble Buddy",
               done: function () { return !!F().TN_SOPH_SAMPLE || (curedArousal() && curedCum()); },
               skip: function () { return !qhLive() || !talked(128); },
-              vague: "The doctor needs a clean sample from an ordinary Jumper. Bring a Bubble Buddy, beat a bored Jumper on the Ops Deck and use it on her. If L.D.C. wears your collar, he’ll do too.",
-              exact: function () { return "Bubble Her sits after Blow Her (and after Double Dick, if Wild Double Dick shows it) on a bored Jumper’s victory menu and uses one Bubble Buddy (you have " + bubbles() + "). Or, with L.D.C. collared (Zheng Shi Rematch), Bubble L.D.C. in your pets’ menu (Foundry or ship) does it without a fight" + (ldcCollared() ? " (L.D.C. is collared)" : "") + ". Sets flags.TN_SOPH_SAMPLE (1 Jumper, 2 L.D.C.)."; } },
+              vague: "The doctor needs a clean sample from an ordinary Jumper. Bring a Bubble Buddy, beat a bored Jumper in Zheng Shi’s mines (they jump you there at random, not on the Ops Deck) and use it on her. If L.D.C. wears your collar, he’ll do too.",
+              exact: function () { return "Bubble Her sits after Blow Her (and after Double Dick, if Wild Double Dick shows it) on a bored Jumper’s victory menu and uses one Bubble Buddy (you have " + bubbles() + "). Or, with L.D.C. collared (Zheng Shi Rematch), Bubble L.D.C. in your pets’ menu (Foundry or ship) does it without a fight" + (ldcCollared() ? " (L.D.C. is collared)" : "") + ". Sets flags.TN_SOPH_SAMPLE (1 Jumper, 2 L.D.C.); it isn’t in your save until the Bubble Buddy is filled."; } },
             { title: "(optional) Cure her",
               done: function () { return curedArousal() || curedCum(); },
               skip: function () { return !qhLive() || !talked(128); },
@@ -1080,6 +1098,74 @@
         qhDone = !!P(function () { return qh.addCompanion(QH_ENTRY); }, false);
         if (qhDone) dbg("Quest Helper: Sophora added to Companions");
         return qhDone;
+    }
+
+    // ---------------------------------------------------------------------------
+    // Optional (Nest's ask): bored Jumpers don't fight. Off by default; tick it on the settings
+    // page (flags.TN_JUMPERS_FRIENDLY = 1, kept in the save). A bored Jumper who finds Steele in
+    // the mines skips the fight and goes straight to the game's own win menu (all her sex scenes,
+    // Blow Her, Bubble Her, Double Dick), or Steele can still fight her or walk away.
+    // Only the game's usual bored Jumper ambush is changed: the slave-suit version, the gangbang
+    // and the pregnancy encounters play as the game wrote them.
+    // ---------------------------------------------------------------------------
+    function friendlyJumpers() { return on() && F().TN_JUMPERS_FRIENDLY === 1; }
+    function boredJumperIn(cc) {
+        return P(function () { return cc.hostiles.filter(function (h) { return h && h.getClassName() === "JumperBored"; })[0]; }, null);
+    }
+    function onlyNextShown() {
+        if (!P(function () { return window.hasButton(0); }, false)) return false;
+        var d = P(function () { return window.getButtonData(0); }, null);
+        if (!d || (d.title !== "Next" && d.caption !== "Next")) return false;
+        for (var i = 1; i <= 14; i++) if (P(function () { return window.hasButton(i); }, false)) return false;
+        return true;
+    }
+    function friendlyApproach() {
+        var cc = CC(), j = cc && boredJumperIn(cc);
+        if (!j || typeof cc.victoryFunction !== "function" || !onlyNextShown()) return false;
+        var first = num(F().BORED_JUMPER_JUMPED) <= 1;
+        window.clearOutput();
+        P(function () { window.showBoredJumper(); });
+        P(function () { window.showName("Bored\nJumper"); });
+        out(first
+            ? "A faint creak is the only warning you get before a latex-wrapped laquine bounds into the tunnel, dart-gun on her hip and a cocksure grin on her muzzle. She looks you up and down, and you can see her weigh the gun against the bulge already tenting her suit. The bulge wins."
+            : "Another bored Jumper bounces out of the dark with a dart-gun on her hip. She takes one look at you and her hand drifts away from the holster.");
+        para(q(first ? "Ya know what, babe? Not in the mood to get all sweaty just to end up on my back anyway." : "Nah. Heard what you do to Jumpers, babe. Not gettin’ my ass kicked just to end up on my back anyway.") +
+            " She drops onto a crate, unzips the crotch of her suit a few inches and pats her thigh. " + q("Skip to the good part? Your call."));
+        window.clearMenu();
+        window.addButton(0, "Have Fun", function () { friendlyWin(cc, j); }, "Have Fun", "Take her up on it: everything you could do with her after beating her.");
+        window.addButton(1, "Fight Her", function () { P(function () { window.CombatManager.beginCombat(); }); }, "Fight Her", "Fight her anyway, the way the game plays it.");
+        window.addButton(14, "Leave", friendlyLeave, "Leave", "Wave her off and keep going.");
+        return true;
+    }
+    // The game's own win menu reads the Jumper as beaten by lust, so her text fits a willing Jumper.
+    function friendlyWin(cc, j) {
+        P(function () { j.lust(j.lustMax()); });
+        P(function () { window.setEnemy(j); });
+        window.clearOutput();
+        P(function () { window.showBoredJumper(true); });
+        try { cc.victoryFunction(); }
+        catch (err) { dbg("friendly win: " + err); P(function () { window.CombatManager.beginCombat(); }); }
+    }
+    function friendlyLeave() {
+        window.clearOutput();
+        out("You shake your head. She shrugs, zips back up and bounces off into the dark to find someone less picky.");
+        P(function () { window.CombatManager.postCombat(); });
+        P(function () { window.clearBust(); });
+        next(window.mainGameMenu);
+    }
+    function hookJumperFights() {
+        var orig = window.boredJumperAttackProc;
+        if (typeof orig !== "function") return false;
+        if (orig[MARK]) return true;
+        var w = function () {
+            var r = orig.apply(this, arguments);
+            if (friendlyJumpers()) P(friendlyApproach);
+            return r;
+        };
+        w[MARK] = true; w.__tnOriginal = orig;
+        window.boredJumperAttackProc = w;
+        dbg("bored Jumper fight hook in");
+        return true;
     }
 
     // ---------------------------------------------------------------------------
@@ -1161,6 +1247,8 @@
         var extra = "";
         if (F().SOPHORA_KILLED) extra = MK.heading("Kill Her") + MK.check("walked", walkedAway(), "She walked away (Steele couldn’t do it)") +
             "<p>The game marks her killed either way. A Hard Steele kills her; anyone else can’t, and she leaves alive. Tick this if she walked away in your game.</p>";
+        extra += MK.heading("Bored Jumpers") + MK.check("friendly", F().TN_JUMPERS_FRIENDLY === 1, "Bored Jumpers don’t fight") +
+            "<p>Off: the game’s usual fights in Zheng Shi’s mines. On: a bored Jumper who finds you offers sex instead of a fight. Have Fun opens the same menu as beating her (all her scenes, Blow Her, Bubble Her), Fight Her still fights, Leave walks on. With Zheng Shi Rematch’s truce (pets freed), they keep coming by like this instead of staying away. Saved with this game.</p>";
         return MK.page(intro + MK.status(statusText()) + extra);
     }
     function pageBind(root) {
@@ -1169,6 +1257,9 @@
         MK.bind(root, { walked: function (v) {
             F().TN_SOPH_DIED = v ? 0 : 1;
             if (typeof MK.redraw === "function") MK.redraw(root, pageHtml(), pageBind);
+        }, friendly: function (v) {
+            if (v) F().TN_JUMPERS_FRIENDLY = 1; else delete F().TN_JUMPERS_FRIENDLY;
+            P(hookJumperFights);
         } });
     }
     function register() {
@@ -1198,6 +1289,7 @@
         P(hookDoctors);
         P(fixEmail);
         P(hookDisabled);
+        P(hookJumperFights);
         P(hookRecheck);
         P(hookQuestHelper);
     }
@@ -1244,7 +1336,8 @@
         _meet: meetAlone, _talk: talkTopic, _recruit: recruit, _crewApproach: crewApproach, _crewMenu: crewMenu,
         _spar: spar, _ride: rideHer, _take: takeMe, _bubble: bubbleHer, _bubbleLdc: bubbleLdc, _ldcButton: ldcBubbleButton, _onButton: onButton, _onSleep: onSleep,
         _run: sophoraRun, _escapes: ESCAPES, _planet: planetKey, _fixEmail: fixEmail, _hookRun: hookRun,
-        _hookRoom: hookRoom, _hqRoom: hqRoom, _qhEntry: QH_ENTRY, _hookQuestHelper: hookQuestHelper, _page: pageHtml, _sendAway: sendAway, _walkedAway: walkedAway, _gameOff: gameOff
+        _hookRoom: hookRoom, _hqRoom: hqRoom, _qhEntry: QH_ENTRY, _hookQuestHelper: hookQuestHelper, _page: pageHtml, _sendAway: sendAway, friendlyJumpers: friendlyJumpers,
+        _walkedAway: walkedAway, _gameOff: gameOff, _hookDisabled: hookDisabled, _friendly: friendlyApproach, _hookJumpers: hookJumperFights
     };
     dbg("loaded");
 })();
