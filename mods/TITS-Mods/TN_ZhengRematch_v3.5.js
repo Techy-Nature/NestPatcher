@@ -21,13 +21,21 @@
      gang from her with Sophora fighting beside you (Crew Party): Sophora takes the Jumpers back
      and orders them never to attack you again. From then on bored Jumpers in the mines and
      foundry leave you alone, and Jumper interceptors stop hunting your ship.
+   - Vanika after that fight: with a programmed collar on you (Urbolg makes a third once the pets are
+     collared), you choose Collar Her or Let Her Go. Let go (or with no collar), she hides in the
+     mines with a few loyalists; a day later Sophora's scouts find her ("Vanika's Back" at the HQ,
+     plus a mines ambush when random encounters are on). Beat her there to collar her. Collared, she
+     waits in the Foundry ("Vanika"): sex, talk, Come Aboard / Send Back, Free Her, Crew Toys, and
+     her own show on Bizzy's stream. Sophora's "Vanika Now" talk follows what you did.
    - Crew toys: sharing the pets with the crew is its own mod now, TN_CrewToys_v3.5.js. This file
      gives it window.tnZhengRematch.pets and shows its "Crew Toys" button in the pets' menu.
    Settings: Options > TN Mod Settings > "Zheng Shi Rematch": on/off, how often, wins before the
    mines, losses before the bad end, which pictures.
    Flags (saved): TN_ZR_STAGE (1 foundry, 2 mines, 3 collared, 4 truce), TN_ZR_MET, TN_ZR_WON_UP,
    TN_ZR_WON_MINES, TN_ZR_LOST, TN_ZR_LAST, TN_ZR_CAPTURE, TN_ZR_PET_VISITS, TN_ZR_VANIKA,
-   TN_ZR_FREED, TN_ZR_ABOARD. */
+   TN_ZR_FREED, TN_ZR_ABOARD, TN_ZR_VANIKA_GONE (1 let go/loose, 2 collared), TN_ZR_VAN_PLACE
+   (unset Foundry, 1 aboard, 2 with Bizzy), TN_ZR_VAN_EXILE, TN_ZR_VAN_FREED, TN_ZR_VAN_VISITS,
+   TN_ZR_VAN_HUNTS, TN_ZR_VAN_SEX, TN_ZR_VAN_SHOWS, TN_ZR_VAN_COLLARED. */
 (function () {
     "use strict";
     if (window.tnZhengRematch) return;
@@ -134,12 +142,12 @@
         });
         if (!classes.ob) classes.ob = I.get(OB_CLASS) || I.defineConsumable({
             className: OB_CLASS, shortName: "Ob.Collar", longName: "programmed obedience collar", description: "a programmed obedience collar",
-            tooltip: "One of Inessa’s restraint collars with an obedience unit Urbolg built into the back, keyed to you. Snapped around a neck, it locks, links up, and makes its wearer very, very agreeable to whatever you say.\n\nTwo of these could settle things with L.D.C. and the Forgehound for good.",
+            tooltip: "One of Inessa’s restraint collars with an obedience unit Urbolg built into the back, keyed to you. Snapped around a neck, it locks, links up, and makes its wearer very, very agreeable to whatever you say.\n\nTwo of these could settle things with L.D.C. and the Forgehound for good, and a third could do the same for Vanika.",
             price: PROGRAM_PRICE, stackSize: 5, type: "GADGET",
             refuse: "This is for someone else’s neck.",
             use: function () {
                 window.clearOutput();
-                window.output("The status light on the back of the collar blinks a patient green. It’s keyed to you and ready to close around someone else’s neck. Better save it for L.D.C. or the Forgehound.");
+                window.output("The status light on the back of the collar blinks a patient green. It’s keyed to you and ready to close around someone else’s neck. Better save it for L.D.C., the Forgehound or Vanika.");
                 return false;
             }
         });
@@ -168,7 +176,7 @@
         for (var o = orig, n = 0; o && n < 20; o = o.__tnOriginal, n++) if (o[MARK]) return true;
         var wrapped = function (opts) {
             try {
-                if (opts && isInessa(opts.shopkeeper) && modOn() && stage() >= 1 && stage() < 3 && ensureItems() && opts.items && typeof opts.items.push === "function") {
+                if (opts && isInessa(opts.shopkeeper) && modOn() && stage() >= 1 && (stage() < 3 || vanNeedsCollar()) && ensureItems() && opts.items && typeof opts.items.push === "function") {
                     if (opts.items.indexOf(classes.blank) < 0) opts.items.push(classes.blank);
                 }
             } catch (err) { dbg("shop: " + err); }
@@ -304,7 +312,7 @@
     function vanikaAI(me, base, allies, foes) {
         if (!alive(me)) return;
         var soph = friends().filter(function (c) { return c.__tnParty === "SOPHORA"; })[0];
-        if (soph && !st.sophoraSpoke && round() >= 2) {
+        if (soph && st.kind === "vanika" && !st.sophoraSpoke && round() >= 2) {
             st.sophoraSpoke = true;
             combatOutput("Sophora steps out of the fight, plants her cryo-foil point-down on the deck, and speaks. Her new voice is low and rough, and it carries to every corner of the room.\n\n" + q("Enough.") + "\n\nThe Jumpers flanking Vanika freeze. Every ear in the room swivels toward the black laquine they spent years tiptoeing around. " + q("You followed her because I couldn’t say a word,") + " Sophora says. " + q("I can now. Stand down.") + "\n\nThey do. One after the other, Vanika’s guards lower their guns and step back against the wall. Vanika’s eyes go wide. " + q("Fuckin’... cowards!") + " she spits, and she’s on her own.", null, me);
             st.guards.forEach(function (g) { P(function () { g.HPRaw = 0; g.__tnZRStoodDown = true; }); });
@@ -328,6 +336,11 @@
         if (!list || typeof list.push !== "function" || !eligible(where)) return;
         var w = FREQ[settings.freq][where === "mines" ? 1 : 0];
         list.push({ v: where === "mines" ? minesEncounter : foundryEncounter, w: w });
+    }
+    // Vanika, loose in the mines after Sophora's scouts found her: an ambush.
+    function pushVanika(list, where) {
+        if (!list || typeof list.push !== "function" || where !== "mines" || !P(vanAmbushOk, false)) return;
+        list.push({ v: vanikaAmbush, w: FREQ[settings.freq][1] });
     }
     function busts(withJumpers) {
         P(function () { if (withJumpers) showBust("LDC", "FORGEHOUND", "BORED_JUMPER_CANINE"); else showBust("LDC", "FORGEHOUND"); });
@@ -452,6 +465,7 @@
     function victory() {
         clearOutput(); busts(st.kind === "mines");
         if (st.kind === "vanika") return vanikaWin();
+        if (st.kind === "vanhunt") return vanHuntWin();
         var crew = fightNames();
         var L = [];
         var mines = st.kind === "mines";
@@ -644,6 +658,7 @@
     function loss() {
         clearOutput(); busts(st.kind === "mines");
         if (st.kind === "vanika") return vanikaLoss();
+        if (st.kind === "vanhunt") return vanHuntLoss();
         bump("TN_ZR_LOST");
         var lost = num("TN_ZR_LOST");
         if (settings.losses > 0 && lost >= settings.losses) return badEnd();
@@ -716,11 +731,20 @@
         var w = function () {
             var r = typeof orig === "function" ? orig.apply(this, arguments) : false;
             if (r) return r;
-            if (!modOn() || stage() < 3 || f("TN_ZR_FREED") || aboardPets()) return r;
-            if (num("TN_ZR_WITH_BIZZY") === 1) { output("\n\nL.D.C. and the Forgehound’s corner of the Foundry is empty. They’re on Tavros, living with Bizzy."); return r; }
-            output("\n\nL.D.C. and the Forgehound are here, waiting for you as you told them to. The blue lights on their collars glow softly in the foundry’s gloom.");
-            var slot = freeSlot(0, 13);
-            if (slot >= 0) addButton(slot, "Your Pets", petsMenu, "Your Pets", "Check on L.D.C. and the Forgehound.");
+            if (!modOn()) return r;
+            if (stage() >= 3 && !f("TN_ZR_FREED") && !aboardPets()) {
+                if (num("TN_ZR_WITH_BIZZY") === 1) output("\n\nL.D.C. and the Forgehound’s corner of the Foundry is empty. They’re on Tavros, living with Bizzy.");
+                else {
+                    output("\n\nL.D.C. and the Forgehound are here, waiting for you as you told them to. The blue lights on their collars glow softly in the foundry’s gloom.");
+                    var slot = freeSlot(0, 13);
+                    if (slot >= 0) addButton(slot, "Your Pets", petsMenu, "Your Pets", "Check on L.D.C. and the Forgehound.");
+                }
+            }
+            if (vanInFoundry()) {
+                output("\n\nVanika is in her own corner on the far side of the cracked cauldron, back to the wall, your collar glowing blue at her throat. She watches you come in and pretends she isn’t.");
+                var vs = freeSlot(0, 13);
+                if (vs >= 0) addButton(vs, "Vanika", vanikaMenu, "Vanika", "Check on your collared Shock Hopper.");
+            } else if (vanWithBizzy()) output("\n\nVanika’s corner of the Foundry is empty. She’s on Tavros, living with Bizzy.");
             return r;
         };
         w[MARK] = true; w.__tnOriginal = orig;
@@ -763,15 +787,26 @@
     /* ---------- The pets: sex, and coming aboard ---------- */
     function aboardPets() { return modOn() && stage() >= 3 && !f("TN_ZR_FREED") && num("TN_ZR_ABOARD") === 1; }
     var probe = false;
-    function crewCount() { if (!aboardPets()) return 0; return probe ? 1 : 2; }
+    function crewCount() { var n = aboardPets() ? (probe ? 1 : 2) : 0; if (vanAboard()) n++; return n; }
     var lastSlots = 0;
     function crewBlurb(slot) {
         lastSlots = 0;
-        if (!aboardPets() || slot > 13) return "";
+        if (slot > 13) return "";
+        var vanLine = "";
+        if (vanAboard()) vanLine = "\n\n" + pick(["Vanika has claimed the bunk nearest the airlock and sleeps with her back to the wall. Your collar glows blue at her throat, and she still checks every hatch she walks past.",
+            "Every so often you catch Vanika in the galley, eating standing up with one eye on the door. She pretends she isn’t glad to see you.",
+            "Vanika spends a lot of time in the cargo hold doing pull-ups on a pipe, counting under her breath, her collar glowing blue."]);
+        if (!aboardPets()) {
+            if (!vanAboard()) return "";
+            addButton(slot, "Vanika", vanikaMenu, "Vanika", "Your collared Shock Hopper.");
+            lastSlots = 1;
+            return vanLine;
+        }
         addButton(slot, "L.D.C.", function () { petsMenu("ldc"); }, "L.D.C.", "Your collared laquine.");
         lastSlots = 1;
         if (slot + 1 <= 13) { addButton(slot + 1, "Forgehound", function () { petsMenu("hound"); }, "The Forgehound", "Your collared leithan smith."); lastSlots = 2; }
-        return "\n\n" + pick([
+        if (vanAboard() && slot + 2 <= 13) { addButton(slot + 2, "Vanika", vanikaMenu, "Vanika", "Your collared Shock Hopper."); lastSlots = 3; }
+        return vanLine + "\n\n" + pick([
             "The Forgehound has claimed a corner of the cargo hold and built himself a little forge out of scrap and a portable heater. The ring of his hammer carries all through the ship, and L.D.C. sits on a crate nearby, feet swinging, collar glowing blue, handing him the wrong tools.",
             "L.D.C. has taken over a bunk in the crew quarters and decorated it with every shiny thing he could find. The Forgehound sleeps on the floor beside it, because no bunk aboard will hold him, and doesn’t seem to mind.",
             "You can hear L.D.C. somewhere aboard, telling a long story that is probably a lie, and the Forgehound’s low rumble answering him now and then. Their collars glow blue in the dim corridors."]);
@@ -1207,15 +1242,24 @@
 
     /* ---------- Vanika ---------- */
     function hqButtons(b) {
-        if (!modOn() || stage() !== 3) return b;
-        if (typeof b !== "number" || b > 13) return b;
+        if (!modOn() || typeof b !== "number" || b > 13) return b;
+        if (stage() >= 4 && vanLoose()) {
+            if (vanFound()) addButton(b++, "Vanika’s Back", vanikaNews, "Vanika’s Back", "Sophora’s scouts found where Vanika is hiding.");
+            else addDisabledButton(b++, "Find Vanika", "Find Vanika", "Vanika is lying low somewhere on the station. Sophora’s scouts are looking; give them a day.");
+            return b;
+        }
+        if (stage() !== 3) return b;
         if (sophoraHealed()) addButton(b++, "Challenge Her", vanikaChallenge, "Challenge Vanika", "Vanika took L.D.C.’s gang. Take it back for Sophora. You’ll need Sophora fighting beside you.");
         else addDisabledButton(b++, "Challenge Her", "Challenge Vanika", "Vanika took L.D.C.’s gang. Only someone the Jumpers would follow could take it from her, and that person needs her voice back first.");
         return b;
     }
     function ldcHqLine() {
         if (!modOn() || stage() < 1) return "";
-        if (stage() >= 4) return "Sophora sits in the booth at the back now, cryo-foil across her knees. Vanika is nowhere to be seen.";
+        if (stage() >= 4) {
+            if (vanCollared()) return "Sophora sits in the booth at the back now, cryo-foil across her knees. Vanika’s old seat beside her is empty. Word of your collar on her has gone all around the HQ.";
+            if (vanFound()) return "Sophora sits in the booth at the back now, cryo-foil across her knees, with a map of the mines spread across the table and one tunnel circled in red.";
+            return "Sophora sits in the booth at the back now, cryo-foil across her knees. Vanika is nowhere to be seen.";
+        }
         if (stage() >= 3) return "Vanika holds court in the booth at the back, alone. L.D.C.’s side of the booth is empty, and she’s put her boots up on it.";
         return "Vanika holds court in the booth at the back. L.D.C.’s side of the booth is empty these days; word is he’s out hunting you with the Forgehound.";
     }
@@ -1269,11 +1313,21 @@
             T.push("Sophora walks past you, past Vanika, and picks up the gold chain. She looks at it for a long moment, then drops it in the nearest trash bin. Then she turns around, looks out over the room, and speaks. She doesn’t have to raise her voice. Nobody in the room is breathing.");
             T.push(q("I lost this gang once,") + " she says. " + q("I couldn’t talk, and you all decided I couldn’t lead. Fine. I can talk now. So listen.") + " She points at you without looking at you. " + q("This is Steele. Nobody in this gang touches Steele. Nobody hunts Steele’s ship. Nobody collars Steele’s people. If I hear about it, I deal with it myself.") + " Her ears flatten. " + q("And you all remember how I deal with things."));
             T.push("Nobody argues. One by one, the Jumpers duck their heads, or salute, or just say " + q("yes, boss,") + " and go back to what they were doing, and you realize it’s over. Just like that, the gang is hers again.");
-            T.push("Vanika gets up slowly. She looks at Sophora, and for a moment you think she’s going to go for her cannon. Then she just laughs, bitter and tired. " + q("Should’ve let you drown back then,") + " she says. " + q("I kept thinkin’ it.") + " Sophora looks at her. " + q("I know,") + " she says. " + q("Go. Take a ship. Don’t come back.") + " And Vanika goes.");
+            T.push("Vanika gets up slowly. She looks at Sophora, and for a moment you think she’s going to go for her cannon. Then she just laughs, bitter and tired. " + q("Should’ve let you drown back then,") + " she says. " + q("I kept thinkin’ it.") + " Sophora looks at her. " + q("I know,") + " she says. " + q("Go. Take a ship. Don’t come back."));
+            setStage(4);
+            if (qty("ob") >= 1) {
+                T.push("Vanika turns toward the door. Urbolg’s collar is in your pack, its status light blinking a patient green, and you know exactly how long it would take to close it around her neck. Sophora sees you reach for it, and doesn’t say a word either way. This one is your call.");
+                out(paras(T));
+                P(function () { processTime(20); });
+                clearMenu();
+                addButton(0, "Collar Her", function () { vanikaCollar("hq"); }, "Collar Her", "Put Urbolg’s collar on Vanika before she can leave. She’ll wait in the Foundry for you, like L.D.C. did.");
+                addButton(1, "Let Her Go", function () { vanikaLetGo("hq"); }, "Let Her Go", "Let her walk out. She won’t stay gone, and Sophora’s people will find her hiding place a day or so later.");
+                return;
+            }
+            T.push("And Vanika goes. You watch her walk out through the middle of the HQ, and you think of Urbolg’s collars. If she ever turns up again, one of those would settle it for good.");
             T.push("Afterward, Sophora finds you at the door. " + q("Thank you,") + " she says, a little awkwardly. Talking is still new to her. " + q("For the voice. For this.") + " She touches your arm. " + q("I meant it. They won’t touch you. And if they do, you tell me."));
             T.push(byPers("You tell her she earned it.", "You tell her it suits her.", "You tell her not to make you regret it.") + " She smiles, a real one, scar and all. <b>The Jumpers will leave you alone from now on.</b>");
-            setStage(4);
-            setF("TN_ZR_VANIKA_GONE", 1);
+            vanExile();
         } else {
             T.push("The Jumpers watch her. They watch you. Nobody moves to help either of you.");
             T.push("Then a couple of them step forward, haul Vanika up by the arms, and drag her toward the back of the HQ. " + q("Get off me! I’m the boss! I’m—") + " A door hisses shut on her voice.");
@@ -1303,9 +1357,409 @@
         addButton(0, "Next", function () { CM().genericLoss(); });
     }
 
+    /* ---------- Vanika: collared, or loose again ---------- */
+    // TN_ZR_VANIKA_GONE: 1 = sent off (or she got away again), 2 = collared.
+    // TN_ZR_VAN_PLACE: unset = in the Foundry, 1 = aboard your ship, 2 = living with Bizzy.
+    // TN_ZR_VAN_FREED: you took her collar off, and she left the station for good.
+    // TN_ZR_VAN_EXILE: game time she was last sent off; Sophora's scouts find her a day later.
+    var VAN_BACK_MIN = 24 * 60;
+    function vanGone() { return num("TN_ZR_VANIKA_GONE"); }
+    function vanCollared() { return modOn() && vanGone() === 2 && !f("TN_ZR_VAN_FREED"); }
+    function vanPlace() { return vanCollared() ? num("TN_ZR_VAN_PLACE") : -1; }
+    function vanAboard() { return vanPlace() === 1; }
+    function vanWithBizzy() { return vanPlace() === 2; }
+    function vanInFoundry() { return vanPlace() === 0; }
+    function vanLoose() { return modOn() && vanGone() === 1 && !f("TN_ZR_VAN_FREED"); }
+    function vanFound() { return vanLoose() && now() >= num("TN_ZR_VAN_EXILE") + VAN_BACK_MIN; }
+    // A programmed collar is still wanted for Vanika: before her fight, or while she's loose.
+    function vanNeedsCollar() { return modOn() && stage() >= 3 && !f("TN_ZR_VAN_FREED") && vanGone() !== 2; }
+    function vanExile() { setF("TN_ZR_VANIKA_GONE", 1); setF("TN_ZR_VAN_EXILE", now()); }
+    function vanBust() { P(function () { showBust("SHOCK_HOPPER"); showName("VANIKA"); author("Claude for Neston"); }); }
+    function vanAt(foundry, ship) { return vanAboard() ? ship : foundry; }
+    // Are L.D.C. and the Forgehound in the same place as Vanika right now?
+    function petsNearVan() {
+        if (!petsCollared() || withBizzy()) return false;
+        return aboardPets() ? vanAboard() : vanInFoundry();
+    }
+    function vanCreature() { return P(makeVanika, null); }
+    function vanWatchers() {
+        if (vanAboard()) { var m = P(function () { var ids = window.crewOnboard() || []; return ids.map(function (k) { return window.chars[k].short; }).filter(Boolean); }, []) || []; return m.length ? [pick(m)] : []; }
+        return partyNames();
+    }
+    function sophThanks() {
+        return "Afterward, Sophora finds you at the door. " + q("Thank you,") + " she says, a little awkwardly. Talking is still new to her. " + q("For the voice. For this.") + " She touches your arm. " + q("I meant it. They won’t touch you. And if they do, you tell me.");
+    }
+
+    // At the HQ, right after Sophora takes the gang back: collar Vanika, or let her go.
+    function vanikaLetGo(where) {
+        clearOutput(); vanBust();
+        var T = [];
+        if (where === "hq") {
+            T.push("You let your hand drop. Vanika sees it, and something crosses her face that isn’t quite relief. Then she picks up her lightning cannon, slings it over her shoulder, and walks out through the middle of the HQ. The Jumpers part for her. None of them follow.");
+            T.push("Sophora watches the door for a long time after it closes. " + q("She’ll be back,") + " she says at last. " + q("People like her always come back. When she does, I’ll know.") + " She glances at you. " + q("So will you."));
+            T.push(sophThanks());
+            T.push(byPers("You tell her she earned it.", "You tell her it suits her.", "You tell her not to make you regret it.") + " She smiles, a real one, scar and all. <b>The Jumpers will leave you alone from now on.</b>");
+        } else {
+            T.push("You step back and tell her to go. Vanika stares at you like you’ve lost your mind, and then she laughs, low and ugly, and gets up without taking her eyes off you.");
+            T.push(q("You’re gonna regret that, Steele,") + " she says. " + q("I’ll find another hole. I always do.") + " Then she’s gone into the dark of the tunnels, limping, and you hear her for a long time after, cursing at every ore cart she trips over.");
+            T.push("<b>Vanika is loose on Zhèng Shi again. Sophora’s people will find her new hiding place in a day or so.</b>");
+        }
+        vanExile();
+        out(paras(T));
+        clearMenu();
+        addButton(0, "Next", function () { CM().genericVictory(); });
+    }
+    function vanikaCollar(where) {
+        clearOutput(); P(function () { showBust("SHOCK_HOPPER", where === "hq" ? "SOPHORA" : "BORED_JUMPER_CANINE"); showName("COLLARED"); author("Claude for Neston"); });
+        var crew = fightNames(), T = [];
+        take("ob", 1);
+        setF("TN_ZR_VANIKA_GONE", 2);
+        setF("TN_ZR_VAN_PLACE", undefined);
+        setF("TN_ZR_VAN_VISITS", 0);
+        bump("TN_ZR_VAN_COLLARED");
+        T.push(where === "hq"
+            ? "Vanika is two steps from the door when you say her name. She turns around, sees what’s in your hand, and goes still. Every Jumper in the HQ goes still with her."
+            : "Vanika is trying to get her legs under her, one hand on an ore cart, when she sees what’s in your hand. She stops trying.");
+        T.push(q("Oh, you gotta be kiddin’ me,") + " she says. Her voice cracks in the middle. " + q("That’s one of his. That’s L.D.C.’s kind of collar. You’re gonna put <i>that</i> on <i>me</i>?"));
+        T.push(byPers("You tell her it isn’t his. It’s yours, and nobody else’s, and it means nobody ever gets hurt by her again.", "You tell her it’s a much nicer model. Urbolg upgraded it.", "You tell her yes.") + " " + (crew.length ? listNames(crew) + (crew.length > 1 ? " move" : " moves") + " in on either side of her, in case she runs." : "You close the distance before she can decide to run."));
+        T.push("She doesn’t run. She goes for the lightning cannon instead, and you catch her wrist halfway there, and for a few seconds the two of you are nose to nose, her purple eyes wide and furious, her breath hot on your face. She’s strong. She’s also hurt, and tired, and she knows it before you do. Her arm sags.");
+        T.push("Urbolg’s collar clicks open in your hand. You fit it around her throat, under the pink mohawk, over the baby-blue fur where her catsuit stops, and it snaps shut with a sound you feel in your teeth. The status light on the back blinks, flickers, and settles into a calm, steady blue.");
+        T.push("Vanika goes slack all at once, the way L.D.C. did. She sits down hard on the " + (where === "hq" ? "deck" : "stone floor") + " with her long legs folded under her and both hands at her neck, feeling the collar as if she can’t believe it’s there. Her ears droop. Then, slowly, so slowly, they come back up, and she looks at you, and you can see her trying to hate you and finding that she can’t quite manage it.");
+        T.push(q("...Fuck,") + " she whispers. " + q("Fuck. It’s warm. Why’s it warm?") + " She swallows. " + q("I wanna kick your teeth in, rusher. I wanna... I wanna do what you tell me. Both at once. That ain’t fair.") + " Her voice drops even lower. " + q("That’s what she felt, ain’t it. Sophora. When I took her voice. Like somethin’ was sittin’ on her chest."));
+        if (where === "hq") {
+            T.push("Sophora walks over and crouches in front of her. For a long moment the two laquines just look at each other: the one who took everything, and the one it was taken from. Then Sophora reaches out, very carefully, and touches the collar with one finger.");
+            T.push(q("Good,") + " Sophora says quietly. That’s all. She stands up, turns to you, and nods once. " + q("Keep her away from my people. Keep her away from me. Beyond that, I don’t care what you do with her.") + " She pauses. " + q("No. That’s a lie. I hope you make her useful."));
+        } else {
+            T.push("Her loyalists are long gone. Whatever was left of Vanika’s gang ran the moment she went down, and nobody is coming back for her. She seems to realize that at the same moment you do, and she laughs, short and hollow. " + q("Figures. Couldn’t even keep the last six."));
+        }
+        T.push("You tell her where to go: up to the Foundry on the industrial deck, where L.D.C. and the Forgehound " + (stage() >= 3 && !f("TN_ZR_FREED") ? "already wait for you" : "used to wait for you") + ", and wait there until you come for her. " + q("Yes,") + " she says, before she can stop herself, and then she covers her mouth with both hands and glares at you over them. She goes anyway.");
+        if (where === "hq") T.push(sophThanks() + " <b>The Jumpers will leave you alone from now on.</b>");
+        T.push("<b>Vanika is collared.</b> You can find her in the Foundry on Zhèng Shi.");
+        out(paras(T));
+        P(function () { processTime(20); });
+        clearMenu();
+        addButton(0, "Next", function () { CM().genericVictory(); });
+    }
+
+    // Sophora's scouts find Vanika again (Jumper HQ, once she's been sent off).
+    function vanikaNews() {
+        clearOutput(); P(function () { showBust("SOPHORA"); showName("SOPHORA"); author("Claude for Neston"); });
+        var T = [];
+        T.push("Sophora waves you over to the booth before you can ask. She has a map of the mine levels spread across the table, weighed down at the corners by empty cups, and one tunnel near the bottom is circled twice in red.");
+        T.push(q("Vanika,") + " she says. " + q("She didn’t take a ship. Or she did, and she came back. She’s got a handful of people who still think she’s the boss, the ones too stupid or too scared to switch, and they’re living in an old ore cave down here.") + " She taps the circle. " + q("They’ve been hitting supply runs. And she’s put out word that anyone who brings her your head gets paid."));
+        T.push("Her ears flatten. " + q("I told her not to come back. I could go down there and finish it.") + " She looks at the map, not at you. " + q("But a dead Vanika is a martyr, and I’ve got enough trouble keeping this lot in line. You collared L.D.C. Do the same to her, and she’s nobody’s problem ever again."));
+        T.push(qty("ob") >= 1
+            ? "You have one of Urbolg’s programmed collars in your pack. If you beat her down there, you can use it."
+            : "You don’t have one of Urbolg’s collars on you. You could still go and beat her, but she’d only slip away again. Inessa’s shop on Tavros sells the blank ones, and Urbolg programs them.");
+        out(paras(T));
+        clearMenu();
+        addButton(0, "Hunt Her", function () { vanikaHuntIntro(false); }, "Hunt Vanika", "Go down to the mines and fight Vanika and her last loyal Jumpers." + (qty("ob") >= 1 ? "" : " You’ll need one of Urbolg’s programmed collars to keep her."));
+        addButton(14, "Not Now", window.mainGameMenu);
+    }
+    function vanikaHuntIntro(ambush) {
+        clearOutput(); P(function () { showBust("SHOCK_HOPPER", "BORED_JUMPER_CANINE"); showName("VANIKA"); author("Claude for Neston"); });
+        bump("TN_ZR_VAN_HUNTS"); setF("TN_ZR_LAST", now());
+        var crew = partyNames(), T = [];
+        if (ambush) {
+            T.push("A lightning bolt cracks off the tunnel wall a foot from your head, and the smell of ozone fills the air. When your eyes clear, there she is, standing on top of an ore cart like it’s a stage: Vanika, in a patched orange catsuit, her lightning cannon humming in her hands.");
+            T.push(q("Heard you were down here, Steele,") + " she calls. " + q("Saved me the trip.") + " Shapes drop down from the pipes behind her, two Jumpers in mismatched suits, the last of the ones who stayed with her.");
+        } else {
+            T.push("Sophora’s map takes you down past the last working seam and into a tunnel nobody has used in years. The lights are dead. Somebody has strung a line of stolen glow-strips along the ceiling, and at the end of it, in a wide cave full of rusted carts and stolen crates, someone is laughing too loudly.");
+            T.push("Vanika is sitting on a pile of crates with her boots up, eating something out of a can, while two Jumpers in mismatched suits argue over a deck of cards. She sees you, and the can hits the floor. " + q("Well, look who it is.") + " She’s on her feet with the lightning cannon in her hands before it stops rolling.");
+        }
+        T.push("She looks worse than she did at the HQ: thinner, the gold chain gone from her ear, a burn on one cheek she hasn’t bothered to treat. But her eyes are the same. " + q("You took my gang. You gave it to <i>her</i>.") + " Her lip curls. " + q("I ain’t got anything left to lose, rusher. You know what that makes me?"));
+        T.push(byPers("You tell her it makes her tired, and that this can end.", "You tell her it makes her a bunny with a very loud gun.", "You tell her it makes her easy."));
+        T.push((crew.length ? listNames(crew) + (crew.length > 1 ? " spread out" : " moves up") + " beside you. " : "") + (qty("ob") >= 1 ? "Urbolg’s collar sits in your pack, its light blinking green. " : "") + "The cannon whines up to a scream.");
+        out(paras(T));
+        clearMenu();
+        addButton(0, "Fight", startVanikaHunt, "Fight", "Fight Vanika and her last two Jumpers.");
+        if (!ambush) addButton(14, "Back Off", function () { clearOutput(); out("You back out of the cave. Vanika’s laughter follows you up the tunnel. She’ll still be there another day."); clearMenu(); addButton(0, "Next", window.mainGameMenu); });
+        return true;
+    }
+    function vanAmbushOk() {
+        if (!vanFound() || !window.pc || !window.flags) return false;
+        if (f("TN_ZR_LAST") !== undefined && now() - num("TN_ZR_LAST") < WAIT_MIN) return false;
+        return !!P(function () { return window.tnItems.get("ShockHopper") && window.tnItems.get("JumperBored"); }, null);
+    }
+    function vanikaAmbush() { return vanikaHuntIntro(true); }
+    function startVanikaHunt() {
+        st = { kind: "vanhunt", ldc: null, hound: null, jumpers: [], vanika: makeVanika(), guards: [makeJumper(), makeJumper()], sophoraSpoke: false };
+        P(function () { st.vanika.long = "Vanika, the Shock Hopper, cornered in the mines: a patched orange catsuit, a fresh burn on one cheek, and the lightning cannon she never lets go of. Whatever she lost at the HQ, she hasn’t lost her aim."; });
+        var cm = CM();
+        cm.newGroundCombat();
+        cm.setFriendlyActors(pc);
+        cm.setHostileActors([st.vanika].concat(st.guards));
+        cm.victoryScene(victory);
+        cm.lossScene(loss);
+        cm.displayLocation("MINES");
+        cm.encounterTextGenerator(function () { return "Vanika fights you among the rusted ore carts of her hideout, her last two Jumpers bouncing around the edges of the cave."; });
+        cm.beginCombat();
+    }
+    function vanHuntWin() {
+        clearOutput(); P(function () { showBust("SHOCK_HOPPER"); showName("VANIKA"); author("Claude for Neston"); });
+        var crew = fightNames(), T = [];
+        T.push("Vanika goes down against an ore cart and slides along it to the floor. Her cannon clatters away across the stone, sparking. Her two Jumpers take one look at her and bolt up the tunnel without a word.");
+        T.push(q("Cowards,") + " she spits after them. Then she just sits there, breathing hard, one ear bent at a bad angle, and looks up at you. " + q("Go on, then. Sophora send you to finish it? She ain’t got the guts to do it herself?"));
+        T.push(crew.length ? listNames(crew) + (crew.length > 1 ? " keep" : " keeps") + " a weapon on her while you catch your breath." : byPers("You keep your distance and check that she isn’t badly hurt. She isn’t: just beaten.", "You crouch down in front of her, just out of kicking range.", "You stand over her and let her feel how badly she lost."));
+        if (qty("ob") >= 1) {
+            T.push("Urbolg’s collar sits in your pack, its status light blinking green. Vanika’s eyes follow your hand when it moves toward it, and all the fight goes out of her face at once.");
+            T.push(q("Don’t,") + " she says. Then, quieter: " + q("...Don’t.") + " It’s the closest thing to <i>please</i> you’ll ever hear from her.");
+            out(paras(T));
+            clearMenu();
+            addButton(0, "Collar Her", function () { vanikaCollar("hunt"); }, "Collar Her", "Put Urbolg’s collar on Vanika. She’ll wait in the Foundry for you, like L.D.C. did.");
+            addButton(1, "Let Her Go", function () { vanikaLetGo("hunt"); }, "Let Her Go", "Let her run. She’ll find another hole, and Sophora’s people will find it a day or so later.");
+            return;
+        }
+        T.push("You don’t have anything that would hold her, and she knows it. While you’re still catching your breath she rolls behind the ore cart, kicks it into your path and is gone down a side tunnel before you get around it.");
+        T.push("<b>Vanika got away again.</b> Sophora’s people will find her new hiding place in a day or so. Next time, bring one of Urbolg’s programmed collars (blank ones from Inessa’s shop on Tavros).");
+        vanExile();
+        out(paras(T));
+        P(function () { processTime(20); });
+        clearMenu();
+        addButton(0, "Next", function () { CM().genericVictory(); });
+    }
+    function vanHuntLoss() {
+        clearOutput(); vanBust();
+        var crew = fightNames(), T = [];
+        T.push("The last bolt from Vanika’s cannon catches you square in the chest, and every muscle in your body locks up at once. You hit the cave floor with your " + byBody("[pc.legs]", "legs", "coils", "body") + " twitching.");
+        if (crew.length) T.push(listNames(crew) + (crew.length > 1 ? " go" : " goes") + " down too, under her two Jumpers.");
+        T.push("Vanika walks over and stands on your hand, not hard, just enough. " + q("See, this is the problem with you, Steele,") + " she says. " + q("You think losin’ a gang makes me nobody. I was the Shock Hopper before I was anybody’s boss."));
+        T.push("She goes through your pockets while you can’t move, takes a handful of credit chits, looks at them and tosses them back on your chest. " + q("Keep it. I want you to come back.") + " Then she leans down until her nose nearly touches yours. " + q("I’m movin’ house tonight. Tell your new girlfriend upstairs to send her little scouts. I’ll be waitin’."));
+        T.push("When you can feel your fingers again, the cave is empty.");
+        vanExile();
+        out(paras(T));
+        P(function () { processTime(30); });
+        clearMenu();
+        addButton(0, "Next", function () { CM().genericLoss(); });
+    }
+
+    /* ---------- Vanika, collared: her menu ---------- */
+    function vanikaMenu() {
+        clearOutput(); vanBust();
+        bump("TN_ZR_VAN_VISITS");
+        var n = num("TN_ZR_VAN_VISITS"), T = [];
+        if (vanAboard()) {
+            T.push(pick(["You find Vanika in the bunk nearest the airlock, the one she claimed the first night. She still sleeps with her back to the wall.",
+                "Vanika is in the galley, eating standing up, one eye on the door the whole time. Old habits.",
+                "Vanika is lying on the hull plating of the cargo hold with her feet up on a crate, tossing a spare fuse in the air and catching it."]));
+            T.push(pick([q("Steele.") + " She doesn’t get up. The collar hums, and she gets up. " + q("I hate that it does that."),
+                q("Your ship’s too quiet,") + " she tells you. " + q("Nobody screamin’, nobody stealin’ nothin’. How do you sleep?"),
+                q("Boss,") + " she says, and then makes a face like the word tasted bad, and then says it again, slower, like she’s testing it."]));
+        } else {
+            T.push(n === 1
+                ? "Vanika has made herself a corner of the Foundry on the far side of the cracked cauldron: a stack of packing foam for a bed, a stolen crate for a table, and her catsuit hanging off a pipe to dry. She’s wearing a Jumper’s spare overalls with the sleeves ripped off, and your collar glows blue at her throat."
+                : pick(["Vanika is doing pull-ups on a pipe in her corner of the Foundry, counting under her breath. She drops when she sees you.",
+                    "Vanika is asleep on her foam, curled up tight, ears flat. She wakes the moment you step close, and for a second she doesn’t remember the collar. Then she does.",
+                    "Vanika has taken apart something electrical and is putting it back together on her crate, badly. She sweeps it aside when you come over."]));
+            T.push(n === 1
+                ? "She stands up when you come in. She doesn’t want to: you can see it in every line of her, in the way her ears go back and her fists clench. The collar wants it more. " + q("Steele,") + " she says, through her teeth. " + q("Welcome to my palace.")
+                : q("Steele,") + " she says. " + pick(["The edge in it is a little duller every time.", "She almost sounds glad. She hides it fast.", "Her tail flicks, once, and she pretends it didn’t."]));
+        }
+        if (petsNearVan()) T.push(pick(["L.D.C. waves at you from " + vanAt("his own corner", "down the corridor") + ". " + q("Babe! You come to see the new girl?") + " Vanika throws a bolt at him without looking. It misses by an inch, on purpose.",
+            "The Forgehound is " + vanAt("hammering on the cold cauldron", "working in the cargo hold") + ". Vanika gives him a wide berth; he gives her a wider one.",
+            "L.D.C. and Vanika aren’t speaking this week. You don’t ask."]));
+        if (n === 1) T.push(q("So what now?") + " Vanika asks. " + q("You gonna parade me round the station? Put me on a leash? Let your crew have a go?") + " She tries to sneer. It doesn’t quite work. " + q("Whatever it is, the stupid collar’s gonna make me like it, so... just get on with it."));
+        out(paras(T));
+        vanButtons();
+    }
+    function vanButtons() {
+        clearMenu();
+        var lo = lustOk(), why = "You aren’t in the mood right now.";
+        addGatedButton(0, "Fuck Her", vanFuck, "Fuck Vanika", "Put the Shock Hopper on her back and fuck her.", lo && hasCock(), 0, hasCock() ? why : "You need a cock for this.");
+        addGatedButton(1, "Ride Her", vanRide, "Ride Vanika", "Climb on top of that huge pink horsecock of hers.", lo, 0, why);
+        addGatedButton(2, "Her Mouth", vanMouth, "Her Mouth", "Have her get down on her knees and put her mouth to work.", lo, 0, why);
+        addButton(3, "Talk", vanTalkMenu, "Talk", "Talk with Vanika.");
+        if (vanAboard()) addButton(5, "Send Back", vanSendBack, "Send Her Back", "Send her back to her corner of the Foundry on Zhèng Shi. She’ll wait there.");
+        else if (vanRoom()) addButton(5, "Come Aboard", vanComeAboard, "Come Aboard", "Bring Vanika onto your ship as crew.");
+        else addDisabledButton(5, "Come Aboard", "Come Aboard", "Your ship needs room for one more crew.");
+        addButton(6, "Free Her", vanFreeAsk, "Free Her", "Take her collar off. She’ll leave Zhèng Shi for good.");
+        P(function () { if (window.tnCrewToys && typeof window.tnCrewToys.otherButton === "function") window.tnCrewToys.otherButton("VANIKA", 8, vanikaMenu); });
+        addButton(14, vanAboard() ? "Back" : "Leave", window.mainGameMenu);
+    }
+    function vanRoom() {
+        if (P(function () { return flags.INFINITE_CREW; }, false)) return true;
+        return !P(function () { return window.fullCrew(); }, true);
+    }
+    function vanComeAboard() {
+        clearOutput(); vanBust();
+        out(paras([
+            "You tell her to pack. She’s coming with you. Vanika stares at you, then barks a laugh. " + q("On your ship? You’re gonna let the Shock Hopper live on your ship? Rusher, I robbed ships like yours for a livin’."),
+            "You point out that the collar won’t let her. She opens her mouth, closes it, and goes to pack. It takes her two minutes: one bag, the lightning cannon you didn’t let her keep the power cell for, and the gold chain she swears she found.",
+            "She walks through your airlock like she’s casing it, eyes on every hatch and every console, and claims the bunk nearest the door before anyone else can. " + q("Back to the wall,") + " she explains, when you ask. " + q("You’d understand if you’d ever run a gang."),
+            "<b>Vanika has joined your crew.</b>"]));
+        setF("TN_ZR_VAN_PLACE", 1);
+        P(function () { processTime(20); });
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+    }
+    function vanSendBack() {
+        clearOutput(); vanBust();
+        out(q("Fine,") + " Vanika says, when you tell her. " + q("Your bunks are too soft anyway.") + " She has her bag packed before you finish talking, and you notice she leaves the galley a little emptier than she found it.\n\nShe’ll be waiting in the Foundry on Zhèng Shi when you want her back.");
+        setF("TN_ZR_VAN_PLACE", undefined);
+        setF("TN_ZR_TOY_VANIKA", undefined);
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+    }
+    function vanFreeAsk() {
+        clearOutput(); vanBust();
+        out("Take Vanika’s collar off? She’ll leave Zhèng Shi for good, and you won’t see her again. You can’t undo this.");
+        clearMenu();
+        addButton(0, "Free Her", vanFree);
+        addButton(1, "Not Now", vanikaMenu);
+    }
+    function vanFree() {
+        clearOutput(); P(function () { showBust("SHOCK_HOPPER"); showName("FREE"); author("Claude for Neston"); });
+        var T = [];
+        T.push("You thumb the release on her collar. It clicks, and the light goes dark, and Vanika sucks in a breath like she’s been underwater. Her hands go to her throat. Then, very slowly, the old look comes back into her face: the sharpness, the pride, everything the collar was sitting on.");
+        T.push(q("Why?") + " she asks. " + byPers("You tell her nobody should live in one of those. Not even her.", "You tell her she was more fun when she bit.", "You tell her she isn’t worth the space."));
+        T.push("She turns the collar over in her hands, then drops it at your feet. " + q("Don’t think this makes us friends,") + " she says. " + q("Sophora’s got the station. I know when I’m done.") + " She hesitates. " + q("There’s a freighter out of the hangar tomorrow. Long haul. Nobody on it knows my face.") + " Her ears flick. " + q("We’re square, Steele. Don’t come lookin’."));
+        T.push("She’s gone by the next shift. You never see her on Zhèng Shi again.");
+        setF("TN_ZR_VAN_FREED", 1);
+        setF("TN_ZR_VANIKA_GONE", 1);
+        setF("TN_ZR_VAN_PLACE", undefined);
+        setF("TN_ZR_TOY_VANIKA", undefined);
+        out(paras(T));
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+    }
+    function vanTalkMenu() {
+        clearOutput(); vanBust();
+        out("Vanika folds her arms. " + q("Talk? You collared me so you could <i>talk</i>?") + " But she sits down to listen.");
+        clearMenu();
+        addButton(0, "Sophora", function () { vanTalk("soph"); }, "Sophora", "Ask her why she did it to Sophora.");
+        addButton(1, "L.D.C.", function () { vanTalk("ldc"); }, "L.D.C.", "Ask her about L.D.C.");
+        addButton(2, "The Collar", function () { vanTalk("collar"); }, "The Collar", "Ask her how the collar feels.");
+        addButton(3, "The Gang", function () { vanTalk("gang"); }, "The Gang", "Ask her about the Jumpers.");
+        addButton(14, "Back", vanikaMenu);
+    }
+    function vanTalk(k) {
+        clearOutput(); vanBust();
+        var T = [];
+        if (k === "soph") {
+            T.push("You ask her why she did it. The voice, the body, all of it. Vanika is quiet for so long you think she won’t answer.");
+            T.push(q("She was better than me,") + " she says at last. " + q("At everything. Fightin’, flyin’, people. They’d have walked into a reactor for her. I was her second, and I was always gonna be her second.") + " She picks at the edge of the crate. " + q("Then she got sick, and it was so easy. A little more of this in her meds, a little less of that. Nobody checked. Nobody ever checks the second."));
+            T.push(q("I told myself it was for the gang. Somebody had to run it.") + " She laughs. " + q("I didn’t even want to run it, half the time. I just didn’t want <i>her</i> to."));
+            T.push("She won’t look at you after that. " + q("Don’t tell her I said any of this,") + " she mutters. It isn’t an order. The collar wouldn’t let it be.");
+        } else if (k === "ldc") {
+            T.push("You ask about L.D.C. Vanika snorts. " + q("Large Dick Collider. He picked the name himself. Tells you everything."));
+            T.push(q("He was useful. Loud, pretty, bad with money. The kinda guy the gangs downstairs liked dealin’ with, so I let him think he was in charge of the fun parts.") + " Her ears go flat. " + q("Then he lost his ship to you and came cryin’ to me, and I figured he was done. Turned out he figured I was done."));
+            T.push(petsCollared() ? q("And now we both got your collars on.") + " She laughs, and for once it sounds real. " + q("He looks better in his than I do in mine. Don’t tell him that either.") : q("Wherever he is, I hope he’s miserable."));
+        } else if (k === "collar") {
+            T.push("You ask how the collar feels. Vanika’s hand goes to it before she can stop herself, and she yanks it back down.");
+            T.push(q("Warm,") + " she says. " + q("All the time. Like somebody’s got a hand on the back of my neck. When you’re close it gets warmer.") + " She glares at you. " + q("And when you tell me to do somethin’, it’s like... it’s like the best idea I ever had. Every time. Even when it’s stupid."));
+            T.push(q("I keep waitin’ to get used to it. I ain’t.") + " Her voice drops. " + q("Some nights I wake up and forget it’s there, and I’m so fuckin’ angry. And then I remember, and I ain’t angry anymore. That’s the worst part."));
+        } else {
+            T.push("You ask about the Jumpers. Vanika’s face does something complicated. " + q("They’re Sophora’s now. They were always hers. I just kept the seat warm."));
+            T.push(q("You know what the funny part is? She’s better at it. Two weeks and she’s got the gangs downstairs payin’ her protection. I spent two years tryin’ to get Gun Fixer to answer my calls.") + " She shakes her head. " + q("Nobody’s lookin’ for me. Not one of ’em. Six stuck with me in the mines, and they ran the second I went down."));
+            T.push(q("Guess I ain’t got anywhere else to be, huh, boss?") + " She says the last word like she’s testing whether it still hurts. It does, a little. Less than it used to.");
+        }
+        out(paras(T));
+        P(function () { processTime(15); });
+        clearMenu();
+        addButton(0, "Next", vanTalkMenu);
+    }
+    function vanAfter(mins, load) {
+        P(function () { processTime(mins); });
+        P(load);
+        P(function () { pc.orgasm(); });
+        bump("TN_ZR_VAN_SEX");
+        clearMenu();
+        addButton(0, "Next", vanikaMenu);
+    }
+
+    /* ---------- Vanika, collared: sex ---------- */
+    function vanFuck() {
+        clearOutput(); vanBust();
+        var W = vanWatchers(), T = [], first = num("TN_ZR_VAN_SEX") === 0;
+        T.push(vanAt("You tell Vanika to lie down on her foam. She looks at you, at the foam, at you again, and then she does it, stretching out on her back with her long legs crossed at the ankle like she chose to. The Foundry’s distant machinery thumps away below the floor, steady as a heartbeat.",
+            "You tell Vanika to lie down on her bunk. She does it like she chose to, stretched out on her back with her long legs crossed at the ankle and her ears tucked behind her head on the pillow. The hum of your ship’s engines comes up through the mattress."));
+        T.push(q(first ? "So it’s that kinda collar," : "Again, huh?") + " she drawls. " + q("Figured.") + " But her tail is already twitching against the sheets, and when you start peeling her out of her clothes, she lifts her hips to help. The collar pulses blue at her throat, and she bites her lip like she’s trying to keep a sound in.");
+        T.push("Out of the latex, Vanika is all long legs and baby-blue fur and heavy, swaying breasts, too big for anyone who fights the way she does. Her huge pink horsecock lies half-hard and heavy across her thigh, and her balls, big as fists, sit snug beneath it. Below them, the lips of her pussy are already flushed pink and wet, swollen with the kind of eager heat that only comes from a body built for fucking.");
+        T.push(byBody("You climb onto the " + vanAt("foam", "bunk") + " between her legs and uncross her ankles for her, and she lets you. [pc.EachCock] is stiff and aching, and you drag [pc.oneCock] slowly up through her folds, just to watch her twitch.",
+            "She has to hang her legs off the end of the " + vanAt("foam stack", "bunk") + " so you can stand over her, your forelegs planted on either side of her and your tauric body a warm roof above her. [pc.EachCock] throbs underneath you, and it takes a little shuffling of your hooves to line [pc.oneCock] up against her folds.",
+            "You wind your coils around her legs and draw them apart, and she lets you, watching you with her ears pinned. [pc.EachCock] is stiff and aching, and you drag [pc.oneCock] slowly up through her folds, just to watch her twitch.",
+            "You flow over her legs and spread them with your own soft weight, and she lets you, watching you with her ears pinned. [pc.EachCock] is stiff and aching, and you drag [pc.oneCock] slowly up through her folds, just to watch her twitch."));
+        T.push("Then you push in. Vanika’s pussy is hot and slick and so deep you aren’t sure there’s a bottom to it, and it swallows you whole in one long, easy slide. She was built to take a laquine, and then some. Her whole body shudders. " + q("Oh, fuck you,") + " she breathes, with no venom in it at all, and her horsecock jumps against her belly and starts to fill.");
+        T.push("You set a slow pace, and she hates it. You can see her hating it: her fingers digging into the " + vanAt("foam", "sheets") + ", her teeth clenched, her hips rocking up to meet you no matter how hard she tries to keep them still. " + q("Faster,") + " she hisses. You tell her no. The collar hums, and she makes a sound you’re sure she’s never made in front of another living soul, and goes limp and pliant under you, letting you take her exactly as slowly as you please.");
+        T.push("Her cock is fully hard now, a towering pink shaft as long as your forearm, bobbing between her breasts with every thrust. The flared head is so close to her chin she could kiss it, and clear precum drools from it in a steady thread, pooling in her cleavage. " + byPers("You wrap your hand around it and stroke it, gently, in time with your hips.", "You flick the flared tip with one finger just to make her jump.", "You leave it alone. She’s here to get fucked, not to get off.") + " Vanika groans, ragged and loud.");
+        T.push(W.length ? listNames(W) + (W.length > 1 ? " have" : " has") + " stopped " + vanAt("on the other side of the Foundry", "in the corridor") + " to watch, and Vanika sees, and her ears go flat, and her pussy clenches around you so hard you nearly lose your rhythm. She likes being watched. She would rather die than admit it." : (petsNearVan() ? "Somewhere " + vanAt("across the Foundry", "aboard") + ", L.D.C. wolf-whistles. Vanika’s pussy clenches around you so hard you nearly lose your rhythm. " + q("I’m gonna kill him,") + " she pants. She doesn’t sound like she means it." : "Nobody comes by. Nobody would dare. It’s just the two of you, and the wet, rhythmic sound of her taking you, and her breath hitching every time you bottom out."));
+        T.push("You speed up at last, and she nearly sobs with relief. Her heels lock behind your " + byBody("back", "forelegs", "coils", "middle") + ", her arms wrap around " + byBody("your neck", "your front legs", "your coils", "you") + ", and she starts fucking herself back onto you, hard and desperate, her heavy breasts bouncing and her balls slapping your " + byBody("hips", "belly", "scales", "goo") + ". " + q("Don’t stop,") + " she gasps. " + q("Don’t you fuckin’ dare stop, Steele, don’t, don’t—"));
+        T.push("She comes first. Her pussy clamps down around [pc.oneCock] in long, rippling waves, her back arches clean off the " + vanAt("foam", "bunk") + ", and her horsecock erupts. The first rope hits her in the face. The second hits the wall behind her. The rest of it pours out of her flare in thick, pulsing gouts, painting her breasts and her belly and the hollow of her throat until her collar is glowing blue through a glaze of her own cum.");
+        T.push("The squeeze of her is too much. You bury yourself in her as deep as you can go and come, flooding her clenching pussy, " + byGen("and she whimpers at every pulse.", "", "while your own pussy throbs in sympathy, and she whimpers at every pulse.", "") + " When you finally pull out, she just lies there in a puddle of her own mess, chest heaving, and stares at the ceiling.");
+        T.push(q("...That,") + " Vanika says, a long time later, " + q("was the collar.") + " She doesn’t look at you. Her tail is wagging against the sheets, slowly, and she doesn’t seem to notice. " + q("Don’t get a big head about it."));
+        out(paras(T));
+        vanAfter(40, function () { var c = vanCreature(); if (c) c.loadInCunt(pc, 0); });
+    }
+    function vanRide() {
+        clearOutput(); vanBust();
+        var W = vanWatchers(), T = [], v = hasVag();
+        var hole = v ? "[pc.vagina 0]" : "[pc.asshole]";
+        T.push(vanAt("You find a crate at the edge of Vanika’s corner and tell her to sit on it. She does, legs spread wide, and looks up at you like she knows exactly what you want and resents you for wanting it.",
+            "You tell Vanika to sit on the edge of her bunk. She does, legs spread wide, and looks up at you like she knows exactly what you want and resents you for wanting it."));
+        T.push(q("Oh, I see how it is,") + " she says, and peels her suit down to her hips without being told. Her huge pink horsecock flops free, heavy and half-hard already, and slaps against her thigh. " + q("Big bad Steele wants to sit on the Shock Hopper’s cock. You know how many Jumpers I broke on this thing?") + " The collar hums. Her voice softens despite itself. " + q("...You can take it. I’ll go slow."));
+        T.push("It is enormous up close: two feet and more of pink, veined horseflesh, thick as your wrist at the base, swelling under your gaze until it stands straight up between her heavy breasts with the broad, flat flare bobbing level with her chin. Her balls are big as fists beneath it, and they’re already drawing tight. She wraps one hand around the shaft and steadies it for you, and even her long fingers don’t close all the way around.");
+        T.push(byBody(nude() ? "You climb into her lap, already bare." : "You strip out of your [pc.gear] and climb into her lap.",
+            "She has to lean back on her elbows so you can back your hindquarters over her, and even then it takes a lot of careful shuffling of your hooves to bring your " + (v ? "[pc.vagina 0]" : "[pc.asshole]") + " down to the right height.",
+            "You coil around her and lift yourself up over her lap, supported on loops of your tail.",
+            "You flow into her lap and pull yourself into shape around her.") + " The flared head nudges against your " + hole + ", hot and slick with her precum, and for a second you aren’t sure this is going to work.");
+        T.push("Vanika is true to her word. She holds you by the " + byBody("hips", "flanks", "coils", "middle") + " and eases you down one slow inch at a time, rocking you gently, letting you stretch around her flare until it pops inside with a jolt that knocks the breath out of you. " + (v ? "[pc.cuntChange 0 800]" : "[pc.buttChange 800]") + " " + q("There,") + " she murmurs, almost tender. " + q("Breathe. Ain’t no rush. Fuck, you’re tight."));
+        T.push("You sink lower, and lower, and lower, until you’re sure you can’t take any more, and then you do anyway. Her cock fills you so completely you can feel it in your belly, a long, hard bulge that pushes out against " + byBody("your stomach", "your tauric underbelly", "your scales", "your goo, showing right through") + " each time she shifts. When you finally hit her knot of a base, you’re both shaking.");
+        T.push("Then you start to ride her. It’s slow at first, short little rolls of your hips that make her gasp, and then longer, deeper strokes as your body learns her shape. Her flare drags along every inch of you on the way out and stretches you open again on the way in. " + byGen("[pc.EachCock] bounces between you, dribbling onto her belly.", "Every stroke grinds her shaft against your [pc.clit], and your [pc.vagina 0] drools around her.", "[pc.EachCock] bounces between you, and every stroke grinds her shaft against your [pc.clit].", "Every stroke makes your whole body tingle."));
+        T.push(W.length ? listNames(W) + (W.length > 1 ? " have" : " has") + " come by to watch from " + vanAt("the edge of the Foundry", "the doorway") + ". Vanika grins at them over your shoulder, and the old swagger is back in it. " + q("Take a good look,") + " she calls. " + q("This is what the Shock Hopper does.") + " Then you clench around her on purpose, and the swagger dissolves into a whimper." : "Her hands slide up from your " + byBody("hips", "flanks", "coils", "middle") + " to your [pc.chest], and she presses her face against you, panting. " + q("Shit. Shit, Steele. Nobody’s ever... nobody ever rode me like they <i>wanted</i> it."));
+        T.push("You ride her harder, faster, bouncing on that massive shaft until the " + vanAt("crate", "bunk") + " creaks and slams against the " + vanAt("pipes", "bulkhead") + " behind her. Vanika has given up any pretense of being in charge. She clings to you and gasps and swears and, once, says your name in a way that sounds almost like a prayer. Her balls are drawn up tight against the base of her cock, and you can feel her flare swelling inside you, wider and wider with every stroke.");
+        T.push("She comes with a howl. Her flare blooms inside you, and she floods you with cum, gout after hot, thick gout of it, so much and so fast that your belly swells with it and it squirts back out around her shaft with every pulse. " + byGen("You come with her, untouched, [pc.eachCock] spraying all over her breasts.", "You come with her, your [pc.vagina 0] clamping down on her pulsing shaft.", "You come with her, [pc.eachCock] spraying all over her breasts while your [pc.vagina 0] clamps down on her.", "You come with her, shaking from head to toe.") + " She keeps pumping long after you think she must be empty.");
+        T.push("It’s a long time before either of you can move. When you finally lift yourself off her, a small flood follows her cock out of you, and she watches it go with a dazed, wondering look. " + q("...Yeah,") + " she says hoarsely. " + q("Okay. Maybe this collar thing ain’t all bad.") + " Then she catches herself, scowls, and adds, " + q("For you. It ain’t all bad for <i>you</i>."));
+        out(paras(T));
+        vanAfter(50, function () { var c = vanCreature(); if (!c) return; if (v) pc.loadInCunt(c, 0); else pc.loadInAss(c); });
+    }
+    function vanMouth() {
+        clearOutput(); vanBust();
+        var W = vanWatchers(), T = [];
+        var g = byGen("cock", "pussy", "both", "none");
+        T.push(vanAt("You sit on Vanika’s crate and tell her to kneel.", "You sit on the edge of her bunk and tell her to kneel.") + " She doesn’t move for a long second. Her ears are pinned flat, her fists are clenched, and her whole body is fighting the collar. Then the light on it pulses blue, and she drops to her knees so fast it looks like her legs were cut out from under her.");
+        T.push(q("I used to make people do this,") + " she says quietly, kneeling between your " + byBody("[pc.legs]", "forelegs", "coils", "folds") + ". " + q("Every day. Every single day. I never once thought about what it was like on this end.") + " She looks up at you, purple eyes narrowed. " + q("I still don’t wanna think about it. So just... let me do it."));
+        T.push(byBody(nude() ? "You’re already bare for her." : "She tugs your [pc.lowerGarments] down herself, quick and impatient, like ripping off a bandage.",
+            "She has to duck under your tauric body to reach you, her long ears brushing your belly.",
+            "She pushes your coils apart with both hands to get at you.",
+            "She sinks her hands into your goo and parts you to get at you.") + " " + (g === "cock" || g === "both" ? "[pc.EachCock] springs free right in front of her face, and she looks at it with grudging professional interest." : g === "pussy" ? "Your [pc.vaginas] are right in front of her face, already slick, and she looks at them with grudging professional interest." : "There isn’t much for her to work with, and she frowns at you like it’s a personal challenge."));
+        T.push(g === "cock" || g === "both"
+            ? "Then she takes [pc.oneCock] in her mouth, all at once, as deep as it will go. Laquine tongues are long and flat and soft as velvet, and hers wraps around your shaft and squeezes while her lips seal around the base. She bobs her head slowly, deliberately, sucking hard on the way up. She doesn’t gag. She was the boss of a gang of sex-mad bunnies for two years. Of course she doesn’t gag."
+            : g === "pussy"
+            ? "Then she buries her face in your [pc.vagina 0], all at once, like she’s diving into cold water. Laquine tongues are long and flat and soft as velvet, and hers slides into you so deep you swear you can feel it in your belly, curling and pressing against every sensitive spot inside you at once."
+            : "Then she leans in and starts on your [pc.asshole], all at once, like she’s diving into cold water. Laquine tongues are long and flat and soft as velvet, and hers works around your rim and then pushes inside, curling and pressing until you can’t sit still.");
+        T.push(g === "both" ? "When she comes up for air, she doesn’t stop. She slides lower and buries her tongue in your [pc.vagina 0] instead, jerking [pc.oneCock] with her fist, then switches back, then back again, never letting either side cool off." : "She works you with the steady, practiced rhythm of someone who has done this a thousand times, and the frantic edge of someone who has never done it for anyone she couldn’t hurt.");
+        T.push("Her own horsecock has swollen out of her suit by now, a towering pink shaft bobbing between her knees and drooling precum onto the " + vanAt("Foundry floor", "deck") + ". She doesn’t touch it. You didn’t tell her she could. Every few seconds it jerks on its own, and she groans around you, and the vibration of it goes straight up your spine.");
+        T.push(W.length ? listNames(W) + (W.length > 1 ? " watch" : " watches") + " from " + vanAt("across the Foundry", "the doorway") + ". Vanika must know they’re there. She doesn’t stop, and the tips of her ears turn a deep, burning pink." : (petsNearVan() ? "Somewhere " + vanAt("across the Foundry", "aboard") + ", L.D.C. laughs. " + q("Looks good on ya, boss!") + " Vanika flips him off without lifting her head, and doesn’t miss a stroke." : byPers("You stroke her ears as she works, and tell her she’s doing well. Her whole body shivers at the praise. The collar glows a little brighter.", "You scratch the base of her ears, and she makes a little noise she will absolutely deny later.", "You grab her mohawk and guide her, and she lets you. The collar glows a little brighter.")));
+        T.push("You ask her, between gasps, whether she likes it. She pulls back just long enough to glare at you, her chin wet, her lips swollen. " + q("I hate it,") + " she says. Then she goes right back to it, harder and hungrier than before, and her cock jerks again between her knees and leaves a long pearly streak on the " + vanAt("floor", "deck") + ".");
+        T.push("You come hard. " + (g === "cock" || g === "both" ? "She swallows every drop without missing a beat, her throat working, and keeps sucking gently until you’re wincing." : g === "pussy" ? "Your [pc.vagina 0] clenches around her tongue, gushing over her muzzle, and she keeps licking right through it until you’re wincing." : "You shake through it, and she keeps going right through it until you’re wincing."));
+        T.push("When she finally sits back on her heels, her cock is still standing up hard and ignored between her knees, purple-flushed at the flare. She looks down at it, then up at you. " + q("You gonna let me...") + " She stops. Swallows. Asks again, properly this time, and it costs her. " + q("Please?"));
+        T.push(byPers("You tell her yes, and she wraps both fists around her shaft and comes in about five strokes, moaning, all over the " + vanAt("floor", "deck") + " and her own thighs.", "You tell her to say it nicer. She does. Then you tell her yes, and she comes in about five strokes, moaning, all over the " + vanAt("floor", "deck") + ".", "You tell her no. She stares at you, ears trembling, and then the collar hums and her whole body relaxes, and she just nods.") + " " + q("...Thanks, boss,") + " she mutters, and wipes her mouth on the back of her wrist.");
+        out(paras(T));
+        vanAfter(30, function () { var c = vanCreature(); if (c) P(function () { c.loadInMouth(pc); }); });
+    }
+
+    // Lines for Sophora's "Vanika Now" talk once Zheng Shi Rematch has settled Vanika.
+    function vanikaNowLines() {
+        if (!modOn()) return null;
+        var g = vanGone();
+        if (g === 2 && !f("TN_ZR_VAN_FREED")) return [
+            "You ask what happens with Vanika now. Sophora almost smiles. " + q("You know what happens. She wears your collar."),
+            q("I thought I’d feel more about it,") + " she admits. " + q("I used to lie awake planning what I’d do to her. Then you just... put a collar on her and took her away, like a stray.") + " She shrugs. " + q("It’s better. She has to live with it. Every day, she knows what she did, and she can’t do anything about it."),
+            q("Don’t bring her up here. That’s all I ask.")];
+        if (f("TN_ZR_VAN_FREED")) return [
+            "You ask what happens with Vanika now. " + q("Nothing,") + " Sophora says. " + q("You let her go. She took a freighter out, my people saw her board it."),
+            q("I don’t know if that was kindness or stupidity.") + " She considers. " + q("Maybe both. Either way, she’s off my station.")];
+        if (g === 1) return [
+            "You ask what happens with Vanika now. Sophora’s jaw tightens. " + q("I told her to take a ship and not come back."),
+            vanFound()
+                ? q("She came back. Of course she did. She’s hiding in the mines with the last few idiots who still follow her.") + " She glances at you. " + q("I could kill her. A dead Vanika is a martyr. A collared one is nobody. Urbolg makes collars, I hear.")
+                : q("She’ll come back. They always do. When she does, my people will find her, and I’ll tell you where.")];
+        return null;
+    }
+
     /* ---------- Urbolg programs the collars ---------- */
     function urbolgButton(slot) {
-        if (!modOn() || stage() < 1 || stage() >= 3) return;
+        if (!modOn() || stage() < 1 || (stage() >= 3 && !vanNeedsCollar())) return;
         if (P(function () { return window.hasButton(slot); }, false)) slot = freeSlot(0, 13);
         if (slot < 0) return;
         if (qty("blank") > 0) addButton(slot, "Collar Work", urbolgCollar, "Collar Work", "Ask Urbolg to program one of Inessa’s collars. <b>Price:</b> " + PROGRAM_PRICE.toLocaleString() + " credits.");
@@ -1342,7 +1796,7 @@
         var T = [];
         T.push("Urbolg works fast, hunched over the bench with a magnifier strapped over one eye, muttering in his own language. Sparks spit from his tiny soldering iron. He pries open the housing, fits a tiny black chip, a coil, a power cell no bigger than your thumbnail, and seals it back up.");
         T.push("Then he holds it up to your face. The status light on the back blinks once, red, then settles into a slow green pulse. " + q("Keyed. Yours.") + " He drops it in your palm. " + q("Close it on a neck, it locks. Light goes blue. Then it listens to you."));
-        T.push(qty("ob") >= 2 ? "That’s two. Enough for both of them." : "That’s one. You’ll need another for the second neck.");
+        T.push(stage() >= 3 ? q("For the other bunny,") + " Urbolg says, when you tell him who it’s for. " + q("Vanika. Hrm. Good.") + " That’s one, and one is all she needs." : qty("ob") >= 2 ? "That’s two. Enough for both of them." : "That’s one. You’ll need another for the second neck.");
         if (!ok) T.push("<b>Your pack is full, so Urbolg sets the collar on the bench for you and you make room for it later.</b> (Make room and ask him again; you haven’t lost it.)");
         if (!ok) { P(function () { pc.credits += PROGRAM_PRICE; }); give("blank"); }
         out(paras(T));
@@ -1400,8 +1854,8 @@
     function bizBust(who) {
         P(function () {
             var b = window.bizzyBustDisplay ? window.bizzyBustDisplay(true) : "BIZZY";
-            if (who === "ldc") showBust(b, petPic("ldc")); else if (who === "hound") showBust(b, petPic("hound")); else showBust(b, petPic("ldc"), petPic("hound"));
-            showName(who === "ldc" ? "BIZZY &\nL.D.C." : who === "hound" ? "BIZZY &\nFORGEHOUND" : "BIZZY &\nYOUR PETS");
+            if (who === "vanika") showBust(b, "SHOCK_HOPPER"); else if (who === "ldc") showBust(b, petPic("ldc")); else if (who === "hound") showBust(b, petPic("hound")); else if (petsCollared()) showBust(b, petPic("ldc"), petPic("hound")); else showBust(b, "SHOCK_HOPPER");
+            showName(who === "vanika" ? "BIZZY &\nVANIKA" : who === "ldc" ? "BIZZY &\nL.D.C." : who === "hound" ? "BIZZY &\nFORGEHOUND" : "BIZZY &\nYOUR PETS");
             author("Claude for Neston");
         });
     }
@@ -1420,7 +1874,7 @@
         return byTier({ fresh: "a hundred and forty thousand", growing: s === 2 ? "nearly a million" : "four million", huge: "forty million", studio: "half a billion", hyper: "over thirty billion", flat: num("BIZZY_FLAT") >= 5 ? "thirty million" : "five million" });
     }
     function chatLines() {
-        return pick(["“IS THAT L.D.C.???”", "“the Shock Hopper got COLLARED lmaooo”", "“wait Steele did that??”", "“no way thats the real Forgehound”", "“my cousin got jumped by that rabbit, this is justice”", "“BIZZY YOU ABSOLUTE LEGEND”", "“tipping 500 for the collar alone”"]) + " " +
+        return pick(["“IS THAT L.D.C.???”", "“L.D.C. got COLLARED lmaooo”", "“wait Steele did that??”", "“no way thats the real Forgehound”", "“my cousin got jumped by that rabbit, this is justice”", "“BIZZY YOU ABSOLUTE LEGEND”", "“tipping 500 for the collar alone”"]) + " " +
             pick(["“first time i ever subbed”", "“somebody clip this”", "“the leithan is BIG big”", "“that collar glow tho”", "“Zheng Shi is in SHAMBLES rn”", "“i owe Steele money now apparently”"]);
     }
     var bizMenuSaved = null, bizCap = null, bizCapOpen = false, bizLast0 = null;
@@ -1436,11 +1890,12 @@
     }
     function bizCapDone() {
         bizCapOpen = false;
-        if (!petsCollared() || !bizzyOwned()) return;
+        if (!(petsCollared() || vanCollared()) || !bizzyOwned()) return;
         bizMenuSaved = bizCap;
         var slot = freeSlot(2, 13);
         if (slot < 0) return;
-        addButton(slot, "Pet Show", bizzyShowMenu, "Pet Show", withBizzy() ? "L.D.C. and the Forgehound are staying here with Bizzy. Put on another show, or take them back." : "Put L.D.C., the Forgehound or both of them on Bizzy’s stream, with Bizzy doing the work.");
+        var who = petsCollared() && vanCollared() ? "L.D.C., the Forgehound or Vanika" : petsCollared() ? "L.D.C., the Forgehound or both of them" : "Vanika";
+        addButton(slot, "Pet Show", bizzyShowMenu, "Pet Show", withBizzy() || vanWithBizzy() ? "Some of your pets are staying here with Bizzy. Put on another show, or take them back." : "Put " + who + " on Bizzy’s stream, with Bizzy doing the work.");
     }
     function bizzyBack() {
         clearOutput(); P(function () { showBust(window.bizzyBustDisplay ? window.bizzyBustDisplay() : "BIZZY"); showName("Bizzy"); author("Nonesuch"); });
@@ -1454,27 +1909,38 @@
     function bizzyShowMenu() {
         clearOutput(); bizBust("both");
         var T = [];
-        if (withBizzy()) {
+        if (!petsCollared()) {
+            T.push(vanWithBizzy() ? "Vanika is curled up on the couch nearest the door, where she’s been living since you left her with Bizzy. She lifts her head when you come in. " + q("Another one?") + " she says, and doesn’t sound as annoyed as she means to."
+                : "You tell Bizzy you have an idea for a show, and who you’d put in it. Bizzy’s ears shoot straight up. " + q("The Shock Hopper? From Zhèng Shi? [pc.Mr] Steele, she shot at half the freighters in the system.") + " A slow, wicked grin. " + q("The viewers would go <i>insane</i>."));
+            if (!vanWithBizzy()) T.push(byVanSource("Vanika is back on Zhèng Shi, in her corner of the Foundry, so you’ll have to send for her. She’ll come; the collar sees to that.", "Vanika is aboard your ship. It won’t take long to fetch her.", ""));
+        } else if (withBizzy()) {
             T.push(byTier({ studio: "L.D.C. and the Forgehound are in the studio’s green room, where they’ve been living since you left them with Bizzy.", hyper: "L.D.C. and the Forgehound are in the studio’s green room, where they’ve been living since you left them with Bizzy.", other: "L.D.C. and the Forgehound have taken over the far end of Bizzy’s apartment since you left them here." }) + " L.D.C. has a cot covered in gold junk. The Forgehound sleeps on the floor, because nothing here will hold him, and has already fixed the shower, the door and the grav-lift.");
             T.push("Their collars glow blue. " + q("Hey, babe,") + " L.D.C. calls. " + q("Your girl’s makin’ us famous. We gonna do another one?"));
         } else {
-            T.push("You tell Bizzy you have an idea for a show, and who you’d put in it. " + byTier({ fresh: "Her ears shoot straight up. " + q("The Shock Hopper? <i>The</i> Shock Hopper? [pc.Mr] Steele, he’s on, like, three wanted lists. He’s on the news.") + " She chews her lip. " + q("...That’s why it would work, isn’t it?"),
+            T.push("You tell Bizzy you have an idea for a show, and who you’d put in it. " + byTier({ fresh: "Her ears shoot straight up. " + q("L.D.C.? <i>The</i> L.D.C.? [pc.Mr] Steele, he’s on, like, three wanted lists. He’s on the news.") + " She chews her lip. " + q("...That’s why it would work, isn’t it?"),
                 growing: "Bizzy’s eyes go wide, and then sharp. " + q("L.D.C.? From Zhèng Shi? Everyone on the extranet knows who he is. And the leithan... oh, the viewers would go <i>insane</i>."),
                 huge: "Bizzy leans forward, her enormous chest heaving on the table. " + q("L.D.C. and the Forgehound. On my stream. Collared.") + " A slow, wicked grin. " + q("[pc.Mr] Steele, you spoil me."),
                 studio: "Bizzy is already pulling up the studio schedule on her codex. " + q("A Zhèng Shi special. Collared pirates. We’d bump everything else for that."),
                 hyper: "From where she lies cradled on her colossal breasts, Bizzy laughs, a bright, delighted sound. " + q("Twenty billion people watch me, [pc.Mr] Steele. Let’s show them what you caught."),
-                flat: "Bizzy, halfway through a stretch, freezes in a perfect split. " + q("The Shock Hopper and the Forgehound? Oh, I could do <i>things</i> with a leithan. The angles!") }));
+                flat: "Bizzy, halfway through a stretch, freezes in a perfect split. " + q("L.D.C. and the Forgehound? Oh, I could do <i>things</i> with a leithan. The angles!") }));
             T.push(bySource("Your pets are back on Zhèng Shi, in their corner of the Foundry, so you’ll have to send for them and pay their passage. They’ll come; the collars see to that.", "Your pets are aboard your ship. It won’t take long to fetch them.", ""));
         }
+        if (petsCollared() && vanCollared()) T.push(vanWithBizzy() ? "Vanika lives here too now, on the couch nearest the door, and makes a point of ignoring L.D.C." : "Vanika could go on camera too: Bizzy has been dying to put the Shock Hopper on her stream.");
         var cool = num("TN_ZR_BIZZY_NEXT") > now();
         T.push(cool ? "<b>Bizzy needs a rest before another show.</b>" : "Who goes on camera?");
         out(paras(T));
         clearMenu();
         var why = "Bizzy needs a rest before another show.";
-        addGatedButton(0, "L.D.C.", function () { bizShow("ldc"); }, "L.D.C. Show", "Put L.D.C. on Bizzy’s stream.", !cool, 0, why);
-        addGatedButton(1, "Forgehound", function () { bizShow("hound"); }, "Forgehound Show", "Put the Forgehound on Bizzy’s stream.", !cool, 0, why);
-        addGatedButton(2, "Both", function () { bizShow("both"); }, "Both of Them", "Put both of your pets on Bizzy’s stream at once.", !cool, 0, why);
-        if (withBizzy()) addButton(5, "Take Back", bizTakeBackMenu, "Take Them Back", "Take L.D.C. and the Forgehound away from Bizzy’s. Bizzy’s pay goes back to normal.");
+        if (petsCollared()) {
+            addGatedButton(0, "L.D.C.", function () { bizShow("ldc"); }, "L.D.C. Show", "Put L.D.C. on Bizzy’s stream.", !cool, 0, why);
+            addGatedButton(1, "Forgehound", function () { bizShow("hound"); }, "Forgehound Show", "Put the Forgehound on Bizzy’s stream.", !cool, 0, why);
+            addGatedButton(2, "Both", function () { bizShow("both"); }, "Both of Them", "Put both of your pets on Bizzy’s stream at once.", !cool, 0, why);
+            if (withBizzy()) addButton(5, "Take Back", bizTakeBackMenu, "Take Them Back", "Take L.D.C. and the Forgehound away from Bizzy’s. Bizzy’s pay goes back to normal.");
+        }
+        if (vanCollared()) {
+            addGatedButton(3, "Vanika", bizShowVanika, "Vanika Show", "Put Vanika, the Shock Hopper, on Bizzy’s stream.", !cool, 0, why);
+            if (vanWithBizzy()) addButton(6, "Take Vanika", vanTakeBackMenu, "Take Vanika Back", "Take Vanika away from Bizzy’s.");
+        }
         addButton(14, "Back", bizzyBack);
     }
     function bizShow(who) {
@@ -1515,7 +1981,7 @@
         });
     }
     function bizTitle(who) {
-        var n = who === "ldc" ? "THE SHOCK HOPPER, COLLARED" : who === "hound" ? "THE FORGEHOUND, COLLARED" : "ZHÈNG SHI’S WORST, COLLARED";
+        var n = who === "ldc" ? "L.D.C., COLLARED" : who === "hound" ? "THE FORGEHOUND, COLLARED" : "ZHÈNG SHI’S WORST, COLLARED";
         return "The stream title goes up on " + channel() + ": <b>" + n + " - LIVE WITH BIZZY</b>. Before she even turns the camera on, " + viewers(false) + " people are waiting.";
     }
     function bizDirect() {
@@ -1534,15 +2000,15 @@
             fresh: "Bizzy is nervous. You can see it in the twitch of her tails. But the moment the light goes red, she changes. " + q("Hi everyone,") + " she purrs to the drone. " + q("Look who [pc.Mr] Steele brought me.") + " She sinks to her knees on her lucky rug, small breasts bare, and takes him in both hands like a prize.",
             growing: "Bizzy kneels on the stream bed, her new breasts full and bouncing, the Tittyblossom still taking hold in her. " + q("You know him,") + " she tells the camera. " + q("Everyone knows him. He used to put collars on girls like me.") + " She runs a finger along L.D.C.’s collar. " + q("Not anymore.") + " Then she wraps her hands around his cock.",
             huge: "Bizzy doesn’t kneel. She can’t, not easily, not with breasts that size. She lies back on the bed instead, lifts those enormous tits in both hands and lets them fall apart, and L.D.C. stares at the valley between them like a man finding water.",
-            studio: "Bizzy works the set like the professional she’s become. She circles L.D.C. slowly, letting the drones catch her from every side, talking to the viewers the whole time. " + q("The Shock Hopper. The big, bad laquine of Zhèng Shi.") + " She cups his heavy balls, and his knees nearly give. " + q("Doesn’t look so scary now, does he?"),
+            studio: "Bizzy works the set like the professional she’s become. She circles L.D.C. slowly, letting the drones catch her from every side, talking to the viewers the whole time. " + q("L.D.C. The big, bad laquine of Zhèng Shi.") + " She cups his heavy balls, and his knees nearly give. " + q("Doesn’t look so scary now, does he?"),
             hyper: "Bizzy can barely move, and doesn’t need to. L.D.C. climbs up onto her colossal breasts like a man climbing a hill, and sinks into them up to his waist. His cock vanishes into the softest, warmest place he’s ever been, and he lets out a sound you didn’t know he could make.",
-            flat: "Bizzy grabs the gymnast’s rings and lifts herself off the floor, then opens her legs in a perfect, impossible split, held in the air right at the height of L.D.C.’s hips. " + q("Come here, Shock Hopper,") + " she says, and he does."
+            flat: "Bizzy grabs the gymnast’s rings and lifts herself off the floor, then opens her legs in a perfect, impossible split, held in the air right at the height of L.D.C.’s hips. " + q("Come here, L.D.C.,") + " she says, and he does."
         }));
         T.push(byTier({
             fresh: "She sucks him like she’s trying to prove something, sloppy and eager, gagging on the flared head and coming back for more. L.D.C. holds very still, ears back, hands hovering near her head and not daring to land.",
             growing: "She works him with her mouth and her new chest together, his length sliding between her breasts and into her lips, over and over. He groans, and the chat goes wild.",
             huge: "He kneels over her and pushes his cock into her cleavage, and it disappears completely. Even a laquine’s horsecock is nothing next to those tits. Bizzy squeezes them together around him and grins up at the camera as he starts to thrust.",
-            studio: "She bends him over the edge of the round bed, which he plainly didn’t expect, and works his cock from behind with one hand while she spreads him with the other. The drones swoop in close. The Shock Hopper, getting milked like a prize stud, on " + studioName() + ".",
+            studio: "She bends him over the edge of the round bed, which he plainly didn’t expect, and works his cock from behind with one hand while she spreads him with the other. The drones swoop in close. L.D.C., getting milked like a prize stud, on " + studioName() + ".",
             hyper: "Bizzy’s breasts swallow him to the chest, and she rocks them, slowly, with her whole body. Each roll drags L.D.C. along in the soft heat, his cock buried in a valley of flesh as wide as a bed. He clings on with both arms.",
             flat: "He takes her there, in the air, her body hanging from the rings and his hands on her hips, and she uses the swing of the rings to fuck herself back onto him, her flexibility putting her at angles no one else could manage."
         }));
@@ -1696,9 +2162,117 @@
         addButton(0, "Next", bizzyBack);
     }
     function bizzyPay(r) {
-        if (!withBizzy() || !bizzyOwned()) return r;
+        var pets = withBizzy(), van = vanWithBizzy();
+        if (!(pets || van) || !bizzyOwned()) return r;
         var n = Number(r);
-        return isNaN(n) ? r : n * 3;
+        return isNaN(n) ? r : n * (pets && van ? 4 : 3);
+    }
+
+    /* ---------- Bizzy's shows: Vanika ---------- */
+    function vanSource() { return vanWithBizzy() ? "stay" : vanAboard() ? "ship" : "foundry"; }
+    function byVanSource(foundry, ship, stay) { var s = vanSource(); return s === "stay" ? stay : s === "ship" ? ship : foundry; }
+    function vanChatLines() {
+        return pick(["“IS THAT THE SHOCK HOPPER???”", "“Vanika got COLLARED lmaooo”", "“she shot my ship once. ONCE. this is justice”", "“wait Steele did that too??”", "“that horsecock is not real”", "“BIZZY YOU ABSOLUTE LEGEND”", "“tipping 500 for the collar alone”"]) + " " +
+            pick(["“first time i ever subbed”", "“somebody clip this”", "“look at her EARS”", "“that collar glow tho”", "“Zheng Shi is in SHAMBLES rn”", "“she looks so mad and so into it”"]);
+    }
+    function bizShowVanika() {
+        clearOutput(); bizBust("vanika");
+        P(function () { setF("TN_ZR_BIZZY_NEXT", now() + 120); });
+        bump("TN_ZR_BIZZY_SHOWS"); bump("TN_ZR_VAN_SHOWS");
+        var W = bizWatchers(), T = [];
+        T.push(byVanSource(
+            "You call Zhèng Shi on your codex and send for her. A few hours later there’s a knock at Bizzy’s door: Vanika, in a stolen coat with the hood up and her ears folded flat inside it, scowling at the corridor like it owes her money.",
+            "You fetch her from your ship. Vanika follows you down the docks and through the station with her hands jammed in her pockets and her collar glowing, glaring at anyone who looks at her twice.",
+            "Vanika is already here, of course. She comes out of Bizzy’s back room in one of Bizzy’s robes, which is far too short on her."));
+        T.push(bizSet().replace("get one look at the leithan", "get one look at the Shock Hopper"));
+        T.push("The stream title goes up on " + channel() + ": <b>THE SHOCK HOPPER, COLLARED - LIVE WITH BIZZY</b>. Before she even turns the camera on, " + viewers(false) + " people are waiting. " + byPers("You tell them both the same thing before the light goes on: anybody can stop whenever they want. Bizzy rolls her eyes fondly. Vanika looks at you like you’ve grown another head.",
+            "You announce that you’re the director, and that the director’s word is law. Bizzy salutes. Vanika very pointedly does not, and then the collar hums and she does.",
+            "You tell them what you want and how you want it. Nobody argues. One of them wears your collar, and the other " + (bizMark() ? "wears " + bizMark() : "owes you everything she has") + "."));
+        T.push("Vanika steps out under the lights in nothing but your collar. She’s all long legs and baby-blue fur and heavy, swaying breasts, and her huge pink horsecock hangs half-hard between her thighs, so long it nearly reaches her knees. She sees the counter and her ears shoot straight up. " + q("That many?") + " she hisses at you. " + q("Half of ’em I probably robbed.") + " The collar pulses. She lifts her chin, and the old swagger comes back, all for show. " + q("Fine. Let ’em look."));
+        T.push(byTier({
+            fresh: "Bizzy is nervous. Vanika is twice her size and has a reputation. But the moment the light goes red, she changes. " + q("Hi everyone,") + " she purrs to the drone. " + q("This is Vanika. She used to rob freighters for a living.") + " She sinks to her knees on her lucky rug and takes that enormous cock in both hands. It doesn’t fit in them.",
+            growing: "Bizzy kneels on the stream bed, her new breasts full and bouncing, and looks up at Vanika with real wonder. " + q("You know who this is,") + " she tells the camera. " + q("The Shock Hopper. Zhèng Shi’s worst. And look at her now.") + " She runs a finger along the glowing collar, and Vanika shivers from ears to tail.",
+            huge: "Bizzy lies back on the bed and lifts her enormous breasts in both hands. Vanika looks at them, then at her own, then at Bizzy’s again. " + q("...Okay,") + " she admits. " + q("Okay, you win that one.") + " Then she climbs onto the bed and lays her horsecock in the valley between them, and even it disappears.",
+            studio: "Bizzy works the set like the professional she’s become. She circles Vanika slowly, letting the drones catch them both, talking to the viewers the whole time. " + q("The Shock Hopper. Second in command of the Jumpers, until she wasn’t.") + " She hefts Vanika’s heavy balls in one hand. " + q("Doesn’t look so scary now, does she?") + " Vanika’s knees nearly give.",
+            hyper: "Bizzy can barely move, and doesn’t need to. Vanika climbs up onto her colossal breasts, hops twice like she’s testing the floor, and then sinks down into them, horsecock first, until she’s buried to the waist and gasping.",
+            flat: "Bizzy grabs the gymnast’s rings and lifts herself into the air, legs spreading into a perfect split right at the height of Vanika’s hips. Vanika stares at her. " + q("How are you <i>doin’</i> that?") + " Bizzy just smiles. " + q("Come here and find out.")
+        }));
+        T.push(byTier({
+            fresh: "She licks and sucks at the flared head like it’s a contest, both small hands pumping the shaft, and when Vanika finally groans out loud, Bizzy looks at the camera like she’s won something.",
+            growing: "She works the horsecock with her mouth and her new breasts together, the shaft too long and too thick for either alone, until it’s glistening from flare to sheath and Vanika’s fingers are knotted in the sheets.",
+            huge: "Vanika fucks her cleavage in long, deep strokes, the flare pushing out between Bizzy’s tits right under her chin on every thrust. Bizzy licks it each time it appears. Vanika’s ears are flat and her eyes are half closed.",
+            studio: "Bizzy pushes her down on her back on the round bed and climbs on top, and takes the horsecock inside her a slow inch at a time while the drones swoop in close. The Shock Hopper, on her back, on " + studioName() + ", with a vixen riding her.",
+            hyper: "Bizzy’s breasts swallow her to the chest, and she rocks them, slowly, with her whole body. Each roll drags Vanika along in the soft heat, her huge cock buried in a valley of flesh as wide as a bed. She clings on with both arms and swears.",
+            flat: "Vanika takes her there in the air, Bizzy hanging from the rings, and Bizzy uses the swing to fuck herself back onto that impossible length, her flexibility putting her at angles nobody else could manage."
+        }));
+        T.push("The chat scrolls so fast it’s a blur. " + vanChatLines() + " The tip alerts chime one on top of another, until Bizzy mutes them just to hear herself think.");
+        T.push("Vanika catches sight of the scrolling chat halfway through and goes red under her fur, all the way to the tips of her ears. She doesn’t stop. She gets <i>harder</i>. Bizzy notices, and grins at the camera like she’s sharing a secret with every one of them.");
+        T.push(bizSteele());
+        T.push(W.length ? listNames(W) + (W.length > 1 ? " are" : " is") + " watching from the kitchen doorway, well out of the camera’s view, and nobody says a word." : (petsCollared() && withBizzy() ? "L.D.C. watches from out of frame, grinning ear to ear, and mouths something at Vanika that makes her flip him off on camera. The chat loves that too." : "You’re the only audience in the room, and Vanika keeps glancing at you over Bizzy’s shoulder, like the show is for you."));
+        T.push("Vanika comes like she does everything else: loud. " + byTier({
+            fresh: "She pulls out of Bizzy’s mouth just in time and paints her from forehead to belly in thick ropes, so much that Bizzy squeals and laughs and has to wipe her eyes before she can look at the camera again.",
+            growing: "She erupts between Bizzy’s breasts, ropes of it spraying up over her chin and into her hair, and Bizzy rubs it into her skin for the viewers.",
+            huge: "She comes buried in Bizzy’s cleavage, and a white fountain wells up between them and spills down over Bizzy’s belly and onto the bed.",
+            studio: "She flares inside Bizzy and floods her until it squirts out around the shaft, and Bizzy rides it out with her head thrown back, her own climax rippling through her.",
+            hyper: "She comes somewhere deep in Bizzy’s breasts, and keeps coming, until a hot white tide spills over the top of them like a cup running over.",
+            flat: "She comes inside her, still holding her in the air, and fills her until it drips down onto the mats, and Bizzy hangs there afterward from the rings, legs still split, glowing."
+        }));
+        T.push(bizSteeleEnd("the laquine’s thrusts"));
+        T.push("The counter peaks at " + viewers(true) + ". Vanika stares at the number for a long time after the light goes dark. " + q("All them people,") + " she says finally, hoarse. " + q("Watchin’ me get collared and fucked.") + " She touches the collar. " + q("...I was the Shock Hopper, y’know. People used to be scared of me.") + " Bizzy hands her a towel. " + q("Now they love you,") + " Bizzy says. " + q("It’s better. Trust me."));
+        out(paras(T));
+        P(function () { processTime(60); });
+        clearMenu();
+        addButton(0, "Next", vanStayChoice);
+    }
+    function vanStayChoice() {
+        clearOutput(); bizBust("vanika");
+        if (vanWithBizzy()) {
+            out("Vanika heads back to Bizzy’s back room to clean up. She lives here now, and Bizzy’s channel has never earned more.");
+            clearMenu();
+            addButton(0, "Keep Her", bizzyBack, "Keep Her Here", "Leave her where she is.");
+            addButton(1, "Take Back", vanTakeBackMenu, "Take Vanika Back", "Take her away from Bizzy’s.");
+            return;
+        }
+        var T = [];
+        T.push("Afterward, Bizzy runs the numbers. " + q("[pc.Mr] Steele, if she stayed here with me...") + " She shows you. With the Shock Hopper on the channel, she could bring in three times what she does now" + (withBizzy() ? ", and with L.D.C. and the Forgehound here too, four times." : "."));
+        T.push("Vanika folds her arms. " + q("Her shower’s better than the Foundry’s,") + " she mutters. " + q("Not that I get a say.") + " The collar hums, and she doesn’t say anything else.");
+        T.push("<b>If she stays, your monthly pay from Bizzy triples (four times, if L.D.C. and the Forgehound stay too).</b> You can take her back whenever you like.");
+        out(paras(T));
+        clearMenu();
+        addButton(0, "Let Her Stay", vanLetStay, "Let Her Stay", "Leave Vanika with Bizzy.");
+        addButton(1, "Take Home", vanTakeHome, "Take Her Home", vanSource() === "ship" ? "Bring her back to your ship." : "Send her back to her corner of the Foundry on Zhèng Shi.");
+    }
+    function vanLetStay() {
+        clearOutput(); bizBust("vanika");
+        setF("TN_ZR_VAN_PLACE", 2);
+        setF("TN_ZR_TOY_VANIKA", undefined);
+        out(paras(["You tell her she’s staying. Bizzy squeals and throws her arms around you. Vanika looks around " + (inStudio() ? "the studio" : "the apartment") + ", sighs, and claims the couch nearest the door. Back to the wall.",
+            "<b>Vanika now lives with Bizzy. Take her back any time from Bizzy’s Pet Show menu.</b>"]));
+        clearMenu();
+        addButton(0, "Next", bizzyBack);
+    }
+    function vanTakeHome() {
+        clearOutput(); bizBust("vanika");
+        out(vanSource() === "ship" ? "You tell her to get dressed; she’s coming home with you. Vanika steals a bottle of Bizzy’s shampoo on the way out." : "You send her back to Zhèng Shi. Vanika steals a bottle of Bizzy’s shampoo on the way out. She’ll be in her corner of the Foundry when you want her.");
+        clearMenu();
+        addButton(0, "Next", bizzyBack);
+    }
+    function vanTakeBackMenu() {
+        clearOutput(); bizBust("vanika");
+        out("Take Vanika away from Bizzy’s? You can bring her back for another show any time.");
+        clearMenu();
+        if (vanRoom()) addButton(0, "To Ship", function () { vanTakeBack(true); }, "To Your Ship", "Bring her aboard as crew.");
+        else addDisabledButton(0, "To Ship", "To Your Ship", "Your ship needs room for one more crew.");
+        addButton(1, "To Foundry", function () { vanTakeBack(false); }, "To the Foundry", "Send her back to her corner of the Foundry on Zhèng Shi.");
+        addButton(14, "Back", bizzyShowMenu);
+    }
+    function vanTakeBack(ship) {
+        clearOutput(); bizBust("vanika");
+        setF("TN_ZR_VAN_PLACE", ship ? 1 : undefined);
+        out(paras(["Bizzy pouts, but she doesn’t argue. " + q("Come back and do another show sometime,") + " she tells Vanika. Vanika says she won’t. She hugs Bizzy on the way out anyway, quickly, when she thinks you aren’t looking.",
+            ship ? "<b>Vanika is back aboard your ship.</b>" : "<b>Vanika is back in her corner of the Foundry on Zhèng Shi.</b>"]));
+        clearMenu();
+        addButton(0, "Next", bizzyBack);
     }
 
     /* ---------- Install (bounded boot, then on button events, no polling) ---------- */
@@ -1747,13 +2321,21 @@
         if (!modOn()) return "Ready, but the mod is off, so they won’t come";
         return "Ready: you’ve beaten them both, so they’re out looking for you. They find you on the foundry scaffold (the upper catwalks around the Sidewinder’s old berth), not on the foundry floor";
     }
+    function vanText() {
+        if (f("TN_ZR_VAN_FREED")) return "You freed her; she left Zhèng Shi for good";
+        if (vanCollared()) return "Collared, " + (vanAboard() ? "aboard your ship" : vanWithBizzy() ? "living with Bizzy" : "in her corner of the Foundry");
+        if (vanLoose()) return vanFound() ? "Loose; Sophora’s scouts found her hiding in the mines (“Vanika’s Back” at the Jumper HQ)" : "Loose; Sophora’s scouts are looking for her";
+        return stage() >= 3 ? "Holds the Jumpers until you challenge her at the Jumper HQ with Sophora" : "Not met yet";
+    }
     function pageHtml() {
         var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
         if (MK) MK.ensureStyle();
         var L = [];
         L.push("After you’ve beaten them once, L.D.C. and the Forgehound team up and hunt you on Zhèng Shi’s foundry scaffold. Beat them enough times and they fall back to the mines, where 2 to 4 Jumpers help them. Beat them there with two of Urbolg’s programmed collars (blank ones from Inessa’s shop on Tavros) and you can collar them both. Lose to them enough times and they collar you and your party: a bad end. Then Vanika takes the gang, and only Sophora (Sophora’s Voice, in your party) can take it back.");
         L.push("Once they’re collared, Bizzy (if she’s yours) gets a <b>Pet Show</b> button: put L.D.C., the Forgehound or both on her stream. After a show you can let them stay with her, which triples Bizzy’s monthly pay to you, and take them back whenever you like.");
-        L.push("To share L.D.C. and the Forgehound with your crew once they’re aboard, turn on the <b>Crew Toys</b> mod.");
+        L.push("After Sophora takes the gang back, you can collar Vanika too (one more of Urbolg’s collars), or let her go. If she goes, she hides in the mines; Sophora’s scouts find her a day later (<b>Vanika’s Back</b> at the Jumper HQ). Collared, she waits in the Foundry (<b>Vanika</b>), can come aboard, and can go on Bizzy’s stream.");
+        L.push("To share L.D.C., the Forgehound and Vanika with your crew once they’re aboard, turn on the <b>Crew Toys</b> mod.");
+        if (window.flags && window.pc) L.push("<b>Vanika:</b> " + vanText());
         if (window.flags && window.pc) L.push("<b>This save:</b> " + stageText() + ". Won upstairs " + num("TN_ZR_WON_UP") + ", in the mines " + num("TN_ZR_WON_MINES") + ", lost " + num("TN_ZR_LOST") + ". Programmed collars: " + qty("ob") + ", blank: " + qty("blank") + "." + (num("TN_ZR_BIZZY_SHOWS") ? " Bizzy shows: " + num("TN_ZR_BIZZY_SHOWS") + (num("TN_ZR_WITH_BIZZY") === 1 ? "; they live with Bizzy now." : ".") : ""));
         if (MK) {
             L.push({ mk: MK.choose("freq", "<b>How often</b>", [["rare", "Rare"], ["normal", "Normal"], ["common", "Common"]], settings.freq, "How often they show up on the scaffold or in the mines.") });
@@ -1794,7 +2376,7 @@
             id: MOD_ID,
             name: NAME,
             author: "Claude for Neston",
-            description: "L.D.C. and the Forgehound come back for revenge on Zhèng Shi: scaffold and mine fights, Urbolg’s collars to end it, a bad end if you keep losing, Vanika’s fight for the Jumpers with Sophora, and shows on Bizzy’s stream once they’re collared. Off = they never come back.",
+            description: "L.D.C. and the Forgehound come back for revenge on Zhèng Shi: scaffold and mine fights, Urbolg’s collars to end it, a bad end if you keep losing, Vanika’s fight for the Jumpers with Sophora, a collar for Vanika too, and shows on Bizzy’s stream once they’re collared. Off = they never come back.",
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
@@ -1806,7 +2388,7 @@
 
     window.tnZhengRematch = {
         version: "3.5",
-        push: function (list, where) { P(function () { installAll(); push(list, where); }); },
+        push: function (list, where) { P(function () { installAll(); push(list, where); }); P(function () { pushVanika(list, where); }); },
         urbolgButton: function (slot) { P(function () { installAll(); urbolgButton(slot); }); },
         hqButtons: function (b) { return P(function () { return hqButtons(b); }, b); },
         hqLine: function () { return P(ldcHqLine, ""); },
@@ -1814,6 +2396,18 @@
         crewBlurb: function (slot) { return P(function () { return crewBlurb(slot); }, ""); },
         crewSlots: function () { return lastSlots; },
         bizzyPay: function (r) { return P(function () { return bizzyPay(r); }, r); },
+        vanikaNow: function () { return P(vanikaNowLines, null); },
+        // For the Crew Toys mod: collared Vanika.
+        vanika: {
+            on: function () { return modOn(); },
+            collared: function () { return P(vanCollared, false); },
+            aboard: function () { return P(vanAboard, false); },
+            bust: function () { P(vanBust); },
+            pic: function () { return "SHOCK_HOPPER"; },
+            menu: function () { P(vanButtons); },
+            cockDescript: function () { return pick(["horsecock", "huge pink horsecock", "flared laquine cock", "equine shaft", "two-foot horsecock"]); },
+            vaginaDescript: function () { return pick(["pussy", "slick laquine pussy", "deep, wet pussy", "pink cunt", "stretchy bunny pussy"]); }
+        },
         // For the Crew Toys mod: the collared pets.
         pets: {
             on: function () { return modOn(); },
@@ -1829,6 +2423,10 @@
             bizzyShowMenu: bizzyShowMenu, petPic: petPic, settingsObj: settings, bizShow: bizShow, bizStayChoice: bizStayChoice, bizLetStay: bizLetStay, bizTakeHome: bizTakeHome, bizTakeBack: bizTakeBack, bizzyPay: bizzyPay, bizTier: bizTier, withBizzy: withBizzy, bizButtonEvent: bizButtonEvent, bizzyBack: bizzyBack,
             petComeAboard: petComeAboard, petSendBack: petSendBack, aboardPets: aboardPets, crewCount: crewCount, crewBlurb: crewBlurb, shipRoomFor2: shipRoomFor2, collarThem: collarThem, petsMenu: petsMenu, freeThem: freeThem,
             vanikaChallenge: vanikaChallenge, startVanika: startVanika, vanikaWin: vanikaWin, vanikaLoss: vanikaLoss,
+            vanikaCollar: vanikaCollar, vanikaLetGo: vanikaLetGo, vanikaNews: vanikaNews, vanikaHuntIntro: vanikaHuntIntro, startVanikaHunt: startVanikaHunt, vanHuntWin: vanHuntWin, vanHuntLoss: vanHuntLoss,
+            vanikaMenu: vanikaMenu, vanFuck: vanFuck, vanRide: vanRide, vanMouth: vanMouth, vanTalk: vanTalk, vanComeAboard: vanComeAboard, vanSendBack: vanSendBack, vanFree: vanFree,
+            vanCollared: vanCollared, vanAboard: vanAboard, vanLoose: vanLoose, vanFound: vanFound, vanNeedsCollar: vanNeedsCollar, vanAmbushOk: vanAmbushOk, pushVanika: pushVanika, vanikaNowLines: vanikaNowLines, vanText: vanText,
+            bizShowVanika: bizShowVanika, vanStayChoice: vanStayChoice, vanLetStay: vanLetStay, vanTakeBack: vanTakeBack, hqButtons: hqButtons, ldcHqLine: ldcHqLine, bizCapDone: bizCapDone,
             urbolgCollar: urbolgCollar, urbolgPay: urbolgPay, eligible: eligible, installAll: installAll, done: done, qty: qty, give: give,
             hasWhip: hasWhip, hasNet: hasNet, settings: settings, state: function () { return st; }, makeLdc: makeLdc, ldcAI: ldcAI,
             pageHtml: pageHtml, stageText: stageText, onAct: onAct, register: register, classes: classes,

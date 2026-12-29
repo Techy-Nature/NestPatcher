@@ -12,9 +12,9 @@ Needs **Zheng Shi Rematch**, with L.D.C. and the Forgehound collared and aboard.
 - The crewmates who'd use Steele as a toy use them: Eitan, Paige, Ramis, Dizzy, Anno, Olympia, Syri, Pippa, Kiro, Zero Plus, Siegwulfe (when dominant), Paulette (with her belt), Reaha (Amazon) and Shekka (with a cock).
 - Now and then, walking around your ship, you walk in on one of them at it, in the galley, L.D.C.'s bunk, the shower or the Forgehound's corner of the cargo hold. **Watch** (10+ paragraphs, about half an hour) or **Leave Them**. A crewmate with a cock takes L.D.C., the Forgehound, or L.D.C. while he sucks the Forgehound; one with a pussy rides L.D.C., takes the Forgehound, or takes both at once. Herms go either way. Taurs (Siegwulfe) get their own positions.
 
-## The slyverens and Reaha
+## The slyverens, Reaha and Vanika
 
-- The same Crew Toy menu has **Share Viper** for the Blue Viper (needs Snake Collars, once you've bought her contract), **Share Slave** for your slavebreaker and **Share Reaha** for Reaha while she still owes you her debt (**Keep ...** turns each off). Each button is grey while she's off the ship, and Reaha's goes away once she's paid it all off. The same crewmates use them (Amazon Reaha never uses herself): a crewmate with a cock takes her, anyone can get her mouth (the slyverens' forked tongues, Reaha's lips), and with Amazon Reaha a crewmate with a pussy can ride her cock. Places: her own corner or cabin, the galley or the shower. **Watch** is 11 paragraphs, with taur positions.
+- The same Crew Toy menu has **Share Viper** for the Blue Viper (needs Snake Collars, once you've bought her contract), **Share Slave** for your slavebreaker and **Share Reaha** for Reaha while she still owes you her debt, and **Share Vanika** for Vanika once Zheng Shi Rematch has her collared (**Keep ...** turns each off; her own menu's **Crew Toys** / **No Sharing** does the same). Each button is grey while she's off the ship, and Reaha's goes away once she's paid it all off. The same crewmates use them (Amazon Reaha never uses herself): a crewmate with a cock takes her, anyone can get her mouth (the slyverens' forked tongues, Reaha's lips), and with Amazon Reaha a crewmate with a pussy can ride her cock. Places: her own corner or cabin, the galley or the shower. **Watch** is 11 paragraphs, with taur positions.
 
 ## Settings
 

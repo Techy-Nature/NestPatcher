@@ -9,11 +9,13 @@
    - "Share Viper": the Blue Viper, once she's bought and aboard (needs Snake Collars).
    - "Share Slave": the slavebreaker, while she's aboard.
    - "Share Reaha": Reaha, only while she still owes you her debt; it ends once she's paid it off.
+   - "Share Vanika": Vanika, once she's collared and aboard (needs Zheng Shi Rematch; "Crew Toys"
+     in her own menu does the same).
    Each turns off with "Keep ...". Now and then, moving around the ship, you walk in on a crewmate
    using one of them: Watch (10+ paragraphs) or Leave Them.
    Settings: Options > TN Mod Settings > "Crew Toys": on/off and how often.
    Flags (saved; named TN_ZR_ because this started inside Zheng Shi Rematch, so saves from then
-   keep their choices): TN_ZR_PET_TOY, TN_ZR_TOY_BV, TN_ZR_TOY_SLYV, TN_ZR_TOY_REAHA (1 = shared),
+   keep their choices): TN_ZR_PET_TOY, TN_ZR_TOY_BV, TN_ZR_TOY_SLYV, TN_ZR_TOY_REAHA, TN_ZR_TOY_VANIKA (1 = shared),
    TN_ZR_PET_TOY_LAST (game time of the last scene), TN_ZR_PET_TOY_N, TN_ZR_PT_<crewmate>. */
 (function () {
     "use strict";
@@ -55,6 +57,7 @@
     }
     // Zheng Shi Rematch's collared pets, through its own API.
     function ZP() { return P(function () { return window.tnZhengRematch.pets; }, null); }
+    function ZV() { return P(function () { return window.tnZhengRematch.vanika; }, null); }
     function zrCollared() { var Z = ZP(); return !!Z && P(Z.collared, false); }
     function zrAboard() { var Z = ZP(); return !!Z && P(Z.aboard, false); }
     function zrBust(who) { var Z = ZP(); if (Z) P(function () { Z.bust(who); }); }
@@ -154,9 +157,24 @@
             bust: function () { return P(function () { return window.chars.REAHA.bustDisplay; }, "REAHA"); },
             cock: function () { return P(function () { return window.chars.REAHA.hasCock(); }, false); },
             vag: function () { return P(function () { return window.chars.REAHA.hasVagina(); }, true); }
+        },
+        // Vanika, once Zheng Shi Rematch has her collared.
+        VANIKA: {
+            flag: "TN_ZR_TOY_VANIKA", btn: "Vanika", name: "Vanika", Name: "Vanika", tag: "VANIKA",
+            owned: function () { var V = ZV(); return !!V && P(V.collared, false); },
+            aboard: function () { var V = ZV(); return !!V && P(V.aboard, false); },
+            bust: function () { return "SHOCK_HOPPER"; },
+            cock: function () { return true; }, vag: function () { return true; },
+            cockDescript: function () { var V = ZV(); return V ? P(V.cockDescript, "horsecock") : "horsecock"; },
+            vaginaDescript: function () { var V = ZV(); return V ? P(V.vaginaDescript, "pussy") : "pussy"; }
         }
     };
-    var OTHER_KEYS = ["BV", "SLYV", "REAHA"];
+    var OTHER_KEYS = ["BV", "SLYV", "REAHA", "VANIKA"];
+    function toyDesc(k, which) {
+        var T = OTHER_TOYS[k];
+        if (T && typeof T[which] === "function") return T[which]();
+        return window.chars[k][which](0);
+    }
     function otherOn(k) { return num(OTHER_TOYS[k].flag) === 1; }
     function otherStatus(k) {
         var T = OTHER_TOYS[k];
@@ -203,7 +221,8 @@
             out("\n\n" + {
                 BV: { on: "The Blue Viper is shared with the crew, too. She seems to think it’s her due.", away: "If the Blue Viper were aboard, you could share her with the crew, too.", off: "You could share the Blue Viper with the crew, too. She’d probably take it as a compliment." },
                 SLYV: { on: "Your slavebreaker is shared with the crew, too, and she knows it.", away: "If your slavebreaker were aboard, you could share her with the crew, too.", off: "You could share your slavebreaker with the crew, too. She wears your collar, after all." },
-                REAHA: { on: "Reaha is shared with the crew, too, for as long as she owes you.", away: "If Reaha were aboard, you could share her with the crew, too.", off: "You could share Reaha with the crew, too, while she’s still working off her debt. She’s never once complained about being popular." }
+                REAHA: { on: "Reaha is shared with the crew, too, for as long as she owes you.", away: "If Reaha were aboard, you could share her with the crew, too.", off: "You could share Reaha with the crew, too, while she’s still working off her debt. She’s never once complained about being popular." },
+                VANIKA: { on: "Vanika is shared with the crew, too. She complains about it constantly, and never once says no.", away: "If Vanika were aboard, you could share her with the crew, too.", off: "You could share Vanika with the crew, too. The Shock Hopper used to make other people do this. It might do her good." }
             }[k][st]);
             if (st === "away") addDisabledButton(sl, "Share " + T.btn, "Share " + T.btn, otherTip(k));
             else addButton(sl, (st === "on" ? "Keep " : "Share ") + T.btn, function () { otherToggle(k); crewToyMenuExtra(orig); }, (st === "on" ? "Keep " : "Share ") + T.btn, otherTip(k));
@@ -215,6 +234,22 @@
         var w = function () { return crewToyMenuExtra(fn); };
         w.__tnZRToy = true;
         return { caption: caption, fn: w };
+    }
+    // Toggle in another collared toy's own menu (Zheng Shi Rematch's Vanika).
+    function otherButton(k, slot, back) {
+        if (!OTHER_TOYS[k]) return;
+        var st = otherStatus(k);
+        if (st !== "on" && st !== "off") return;
+        var T = OTHER_TOYS[k];
+        addButton(slot, st === "on" ? "No Sharing" : "Crew Toys", function () {
+            otherToggle(k);
+            clearOutput(); P(function () { showBust(P(T.bust, "")); showName(T.tag); author("Claude for Neston"); });
+            out(otherOn(k)
+                ? (k === "VANIKA" ? "You tell Vanika the crew are allowed to use her now, whenever they like. Her ears shoot straight up. " + q("The <i>crew</i>? All of ’em?") + " The collar hums, and her protest dies in her throat. " + q("...Fine. Whatever. Tell ’em to knock first.") : "You tell " + T.name + " the crew are allowed to use her now, whenever they like.")
+                : (k === "VANIKA" ? "You tell Vanika she’s yours alone again. " + q("Thank fuck,") + " she says, and then, a little too quickly, " + q("Not that I cared.") : "You tell " + T.name + " she’s yours alone again."));
+            clearMenu();
+            addButton(0, "Next", typeof back === "function" ? back : window.mainGameMenu);
+        }, st === "on" ? "Stop Sharing Her" : "Crew Toys", otherTip(k));
     }
     // Toggle in the pets' own menu.
     function petsToyButton(slot) {
@@ -353,7 +388,7 @@
         return "You lean against the " + { galley: "doorframe", bunk: "bunk across the aisle", shower: "doorframe", hold: "ladder" }[t.place] + " and watch. " + byGen(
             "Your [pc.cocks] stiffen" + (P(function () { return pc.cockTotal(); }, 1) > 1 ? "" : "s") + (nude() ? "" : " in your [pc.lowerGarments]") + " without asking your permission.",
             "Heat pools between your legs, and you have to press your thighs together.",
-            "Your [pc.cocks] stiffen and your [pc.vagina 0] grows slick at the sight of it.",
+            "Your [pc.cocks] stiffen" + (P(function () { return pc.cockTotal(); }, 1) > 1 ? "" : "s") + " and your [pc.vagina 0] grows slick at the sight of it.",
             "A warm flush crawls over your [pc.skinFurScales], and you can’t look away.") + " This is your crew, and these are your pets, and it’s hard not to feel a certain pride in how well they all get along.";
     }
     function userLine(t, role) {
@@ -522,6 +557,43 @@
             work: "Milk keeps running from her nipples the whole time, until there’s a little white puddle on the deck under her knees.",
             clean: "She licks %N% clean, slowly and contentedly, and sighs like she’s just had a really good meal.",
             after: function () { return "She flops back afterwards, glowing and dripping milk in two slow rivers down her belly. " + q("Best. Shift. Ever,") + " she sighs, and her tail thumps the deck."; }
+        },
+        VANIKA: {
+            n: "Vanika", N: "Vanika", naga: false, species: "bunny",
+            bed: "her bunk", head: "her head, between her long ears", hair: "Vanika’s pink mohawk",
+            mark: "The collar at her throat glows a soft, steady blue.",
+            roomFind: "The hatch to Vanika’s bunk by the airlock is open a crack, and from inside you can hear a headboard banging and somebody swearing in a voice you know very well.",
+            pos: { room: "on her back on her bunk, her long legs spread wide and hooked up high", galley: "bent over the galley table, her heavy breasts squashed flat against it and her huge horsecock trapped hard against the table’s edge", shower: "pinned against the tiles with one long leg hitched up high" },
+            hold: function (t) { return "Her huge pink horsecock is trapped between them, rock hard, smearing precum across " + (t.taur ? "the deck" : t.n + "’s belly") + " with every thrust, and her ears are pinned flat with embarrassment."; },
+            first: function (t) { return "Vanika bites down on a moan and loses. " + q("Fuck. Fuck, don’t you dare tell Steele I liked—") + " She spots you in the doorway, and her ears go even flatter. " + q("...Oh, for fuck’s sake."); },
+            ripple: "Her heavy breasts bounce with every stroke, and her horsecock slaps against her stomach, drooling a long string of precum onto her fur.",
+            seeTop: function (t) { return "Vanika glares at you over " + t.n + "’s shoulder, red to the tips of her ears. " + q("Happy now, boss?") + " The collar pulses. She stops glaring. " + q("...Yeah. Yeah, okay. Don’t stop, " + t.n + "."); },
+            seeOral: "Vanika’s eyes flick toward you without her mouth leaving its work, and she flips you off with one hand. Her other hand doesn’t stop.",
+            climax: "She howls, loud enough to carry halfway down the ship, and her huge horsecock jerks untouched, painting her own breasts and collar in thick white ropes",
+            tongueCock: function (t) { return "Vanika has her long, soft laquine tongue wrapped around " + t.n + "’s " + t.cock + ", bobbing deep without a hint of a gag, while her own horsecock stands up hard and ignored between her knees."; },
+            tonguePussy: function (t) { return "Vanika has her long, flat laquine tongue buried deep in " + t.n + "’s " + t.vag + ", curling it and pressing it in places that make " + t.n + "’s toes curl, while her own horsecock stands up hard between her knees."; },
+            pet: "scratches the base of her ears",
+            work: "Vanika’s own horsecock bobs between her knees the whole time, drooling a little puddle onto the deck. Nobody has told her she can touch it.",
+            clean: "She licks %N% clean afterwards, quick and thorough, and then wipes her mouth on her wrist like she’s daring anyone to say something.",
+            after: function () { return "Vanika lies there afterwards in a mess of her own making, chest heaving, collar glowing through a glaze of cum. " + q("I was the Shock Hopper,") + " she tells the ceiling. " + q("People were scared of me.") + " Her tail is wagging. She doesn’t notice."; },
+            rideText: function (t) {
+                var T = [], N = t.n, p = t.p, V = t.vag, RC = t.tcock;
+                T.push(t.taur
+                    ? "Vanika is standing behind " + N + "’s hindquarters, both hands sunk into " + p.his + " flanks, and " + N + " is backing onto her " + RC + " one slow inch at a time while she grits her teeth and tries very hard to look like she isn’t enjoying it."
+                    : "Vanika is on her back " + { room: "on her bunk", galley: "across the galley table", shower: "on the shower floor" }[t.place] + ", and " + N + " is sitting astride her hips with both hands on her heavy breasts and her " + RC + " stretching " + p.his + " " + V + " wide.");
+                T.push("It’s enormous: two feet of pink horseflesh, and " + N + " has taken most of it. A long bulge shows through " + (t.taur ? p.his + " tauric belly" : p.his + " stomach") + " every time " + p.he + " sinks down. Vanika’s ears are pinned flat and her purple eyes are wide. " + q("Fuck. You’re actually takin’ it. Nobody actually takes it."));
+                T.push(qc(otherUserLine(t, "ride")) + " " + N + " tells her, and starts to really ride her, hard and fast, " + p.his + " " + V + " squeezing around the flared shaft on every rise. Vanika’s breasts bounce, and her big balls slap against " + (t.taur ? p.his + " hind legs" : p.his + " backside") + ".");
+                T.push(otherAmbient(t));
+                T.push(otherWatchLine(t));
+                T.push(OF.VANIKA.seeTop(t));
+                T.push(N + " is getting close. You can tell from the way " + p.his + " rhythm breaks up and " + p.his + " " + V + " starts to clench around Vanika’s cock, and from the way Vanika’s flare swells inside " + p.him + ", wider and wider, until " + p.he + " gasps at the stretch.");
+                T.push(N + " comes with a cry, grinding down hard on the whole length of her, " + p.his + " whole body shaking, and the squeeze of it is more than Vanika can take.");
+                T.push("Vanika howls. Her flare blooms deep inside " + N + ", and she floods " + p.him + " in thick, hot gouts, so much and so fast that " + p.his + " belly swells with it and it squirts back out around her shaft on every pulse. She keeps pumping long after " + N + " thinks she must be empty.");
+                T.push(N + " stays put for a while, catching " + p.his + " breath, before " + p.he + " finally climbs off. A small flood follows " + p.him + ", and Vanika watches it go with a dazed look she will deny ever having.");
+                T.push(OF.VANIKA.after());
+                T.push(N + " pats Vanika’s cheek on the way past and gives you a satisfied little wave. " + q(pick(["Thanks for sharing, Captain.", "Captain, I take back everything I said about her.", "I’m going to be walking funny all shift. Worth it."])));
+                return T;
+            }
         }
     };
     function otherPick(k, forced) {
@@ -537,11 +609,11 @@
         if (vg && tck) roles.push("ride");
         var role = roles.indexOf(forced.role) >= 0 ? forced.role : pick(roles);
         var place = OTHER_PLACES[forced.place] ? forced.place : pick(["room", "room", "galley", "shower"]);
-        var hole = k === "BV" ? "slit" : tvg ? P(function () { return window.chars[k].vaginaDescript(0); }, "pussy") : "ass";
+        var hole = k === "BV" ? "slit" : tvg ? P(function () { return toyDesc(k, "vaginaDescript"); }, "pussy") : "ass";
         return { key: key, c: c, n: P(function () { return c.short; }, "Your crewmate"), p: pro(c), role: role, toy: k, place: place, F: OF[k], T: T,
             taur: P(function () { return c.isTaur(); }, false), uck: ck, uvg: vg,
             cock: P(function () { return c.cockDescript(0); }, "cock"), vag: P(function () { return c.vaginaDescript(0); }, "pussy"),
-            hole: hole, tcock: tck ? P(function () { return window.chars[k].cockDescript(0); }, "cock") : "",
+            hole: hole, tcock: tck ? P(function () { return toyDesc(k, "cockDescript"); }, "cock") : "",
             again: num("TN_ZR_PT_" + key) > 0 };
     }
     function otherBust(t) {
@@ -580,19 +652,19 @@
             ? N + " is standing with " + p.his + " legs spread, and " + F.n + " is " + (t.uck ? "under " + p.his + " belly" : "behind " + p.his + " hindquarters") + " with her face buried in " + p.his + " " + (t.uck ? t.cock : t.vag) + "."
             : N + " is " + { room: "sitting on the edge of " + F.bed, galley: "sitting on the galley table", shower: "leaning back against the tiles" }[t.place] + ", and " + F.n + " is " + (F.naga ? "coiled up between " + p.his + " knees" : "kneeling between " + p.his + " knees") + " with her face buried in " + p.his + " " + (t.uck ? t.cock : t.vag) + ".");
         else what = (t.taur
-            ? "Reaha is standing behind " + N + "’s hindquarters with her hands sunk into " + p.his + " flanks, and " + N + " is backing onto her " + t.tcock + "."
-            : "Reaha is on her back " + { room: "on her bed", galley: "on the galley table", shower: "on the shower floor" }[t.place] + ", and " + N + " is straddling her hips, riding her " + t.tcock + ".");
-        T.push(what + " " + (F.naga ? "The collar at her throat glows a soft, steady blue." : "Her cowbell clanks in time."));
+            ? F.N + " is standing behind " + N + "’s hindquarters with her hands sunk into " + p.his + " flanks, and " + N + " is backing onto her " + t.tcock + "."
+            : F.N + " is on her back " + { room: "on " + F.bed, galley: "on the galley table", shower: "on the shower floor" }[t.place] + ", and " + N + " is straddling her hips, riding her " + t.tcock + ".");
+        T.push(what + " " + (F.mark || (F.naga ? "The collar at her throat glows a soft, steady blue." : "Her cowbell clanks in time.")));
         T.push(t.role === "top" || t.role === "ride"
             ? N + " spots you and doesn’t stop for a second. " + q(pick(t.again ? ["Oh, hey, Captain. Back for another look?", "Captain. Pull up a crate, we’re not done.", "Don’t mind us, Captain. Just borrowing her again."] : ["Oh, hey, Captain. Hope you don’t mind. You did say we could borrow her.", "Captain! Best crew perk on the ship.", "Don’t mind us, Captain. Just enjoying the perks."]))
-            : N + " spots you and grins, " + (t.taur ? "glancing back over " + p.his + " shoulder" : p.his + " fingers " + (F.naga ? "resting on " + F.head : "buried in Reaha’s hair")) + ". " + q(pick(t.again ? ["Captain. You keep showing up at the best part.", "Hey, Captain. Don’t mind us. Again."] : ["Hey, Captain. You did say we could borrow her.", "Captain! Your crew perks are amazing."])));
+            : N + " spots you and grins, " + (t.taur ? "glancing back over " + p.his + " shoulder" : p.his + " fingers " + (F.naga ? "resting on " + F.head : "buried in " + (F.hair || "Reaha’s hair"))) + ". " + q(pick(t.again ? ["Captain. You keep showing up at the best part.", "Hey, Captain. Don’t mind us. Again."] : ["Hey, Captain. You did say we could borrow her.", "Captain! Your crew perks are amazing."])));
         return T;
     }
     function otherLeave(t) {
         clearOutput(); otherBust(t);
         out(paras([
             "You leave them to it. They don’t need you for this, and from the sound of things, nobody in there is complaining.",
-            "The noises follow you a long way down the corridor anyway: " + (t.toy === "REAHA" ? "the clank of Reaha’s cowbell, a happy moo and " + t.n + " laughing." : t.toy === "BV" ? "the Blue Viper’s low, musical purring and " + t.n + " swearing happily." : "your slavebreaker’s breathless hissing and " + t.n + " groaning her name.") + " You aren’t sure whether you feel proud or a little jealous."
+            "The noises follow you a long way down the corridor anyway: " + (t.toy === "REAHA" ? "the clank of Reaha’s cowbell, a happy moo and " + t.n + " laughing." : t.toy === "VANIKA" ? "Vanika cursing a blue streak in between moans, and " + t.n + " laughing at her." : t.toy === "BV" ? "the Blue Viper’s low, musical purring and " + t.n + " swearing happily." : "your slavebreaker’s breathless hissing and " + t.n + " groaning her name.") + " You aren’t sure whether you feel proud or a little jealous."
         ]));
         P(function () { pc.lust(5); });
         clearMenu();
@@ -612,14 +684,15 @@
         return {
             BV: "The heat lamp over the Blue Viper’s nest hums away, and the cushions slide off one at a time as they move, until there’s barely any nest left at all.",
             SLYV: "Your slavebreaker’s bunk was built for one, and it complains about it with every movement, creaking and knocking against the bulkhead.",
-            REAHA: "The milking machine beside Reaha’s bed hums quietly to itself, forgotten, and the whole cabin smells sweet and warm, like fresh cream."
+            REAHA: "The milking machine beside Reaha’s bed hums quietly to itself, forgotten, and the whole cabin smells sweet and warm, like fresh cream.",
+            VANIKA: "Vanika’s bunk by the airlock was never meant for two. It bangs against the bulkhead with every stroke, and her bag of stolen junk slides off the end and spills gold chains across the deck."
         }[t.toy];
     }
     function otherWatchLine(t) {
         return "You lean against the doorframe and watch. " + byGen(
             "Your [pc.cocks] stiffen" + (P(function () { return pc.cockTotal(); }, 1) > 1 ? "" : "s") + (nude() ? "" : " in your [pc.lowerGarments]") + " without asking your permission.",
             "Heat pools between your legs, and you have to press your thighs together.",
-            "Your [pc.cocks] stiffen and your [pc.vagina 0] grows slick at the sight of it.",
+            "Your [pc.cocks] stiffen" + (P(function () { return pc.cockTotal(); }, 1) > 1 ? "" : "s") + " and your [pc.vagina 0] grows slick at the sight of it.",
             "A warm flush crawls over your [pc.skinFurScales], and you can’t look away.") + " This is your crew, and " + t.F.n + " is yours, and it’s hard not to feel a certain pride in how well they all get along.";
     }
     function otherUserLine(t, role) {
@@ -648,7 +721,7 @@
         T.push(F.N + " comes first. " + F.climax + ", clenching down so hard around " + N + " that " + p.he + " has to stop moving and just hold on.");
         T.push("That’s all it takes. " + N + " " + (t.key === "EITAN" ? "lets out a low, rough growl" : "gasps") + " and hilts " + p.him + "self one last time, and you watch " + p.him + " shudder as " + p.he + " empties " + p.him + "self into her. When " + p.he + " finally pulls out, a thick trickle of cum follows " + p.him + ".");
         T.push(F.after());
-        T.push(N + " gives her a friendly pat on the way past you. " + q(pick(["Thanks for sharing, Captain.", "Same time tomorrow, Captain?", "You should keep her forever."])) + " Then " + p.he + " is gone, and it’s just you and one very satisfied " + (F.naga ? "slyveren" : "cow-girl") + ".");
+        T.push(N + " gives her a friendly pat on the way past you. " + q(pick(["Thanks for sharing, Captain.", "Same time tomorrow, Captain?", "You should keep her forever."])) + " Then " + p.he + " is gone, and it’s just you and one very satisfied " + (F.species || (F.naga ? "slyveren" : "cow-girl")) + ".");
         return T;
     }
     function otherOralText(t) {
@@ -671,6 +744,7 @@
         return T;
     }
     function otherRideText(t) {
+        if (t.F && typeof t.F.rideText === "function") return t.F.rideText(t);
         var T = [], N = t.n, p = t.p, V = t.vag, RC = t.tcock;
         T.push(t.taur
             ? "Reaha is standing behind " + N + "’s hindquarters, both hands sunk into " + p.his + " flanks, and " + N + " is backing onto her " + RC + " one slow inch at a time while she bites her lip and tries very hard to hold still."
@@ -715,7 +789,7 @@
         var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
         if (MK) MK.ensureStyle();
         var L = [];
-        L.push("The game’s own <b>Crew Toy</b> menu (in your ship’s menu) lets the crew use you. This mod adds buttons there so the same crewmates can use others aboard, whether or not you’re a toy yourself: <b>Share Pets</b> for L.D.C. and the Forgehound (with Zheng Shi Rematch, once they’re collared and aboard), <b>Share Viper</b> for the Blue Viper (with Snake Collars), <b>Share Slave</b> for your slavebreaker, and <b>Share Reaha</b> for Reaha while she still owes you her debt. <b>Keep ...</b> turns each off again.");
+        L.push("The game’s own <b>Crew Toy</b> menu (in your ship’s menu) lets the crew use you. This mod adds buttons there so the same crewmates can use others aboard, whether or not you’re a toy yourself: <b>Share Pets</b> for L.D.C. and the Forgehound (with Zheng Shi Rematch, once they’re collared and aboard), <b>Share Viper</b> for the Blue Viper (with Snake Collars), <b>Share Slave</b> for your slavebreaker, and <b>Share Reaha</b> for Reaha while she still owes you her debt, and <b>Share Vanika</b> for Vanika (with Zheng Shi Rematch, once she’s collared and aboard). <b>Keep ...</b> turns each off again.");
         L.push("Now and then, moving around your ship, you walk in on a crewmate using one of them, and can watch or leave them to it.");
         if (window.flags && window.pc) {
             var parts = ["L.D.C. and the Forgehound: " + STATUS_WORDS[toyStatus()]];
@@ -762,6 +836,7 @@
     window.tnCrewToys = {
         version: "3.5",
         petsButton: function (slot) { P(function () { petsToyButton(slot); }); },
+        otherButton: function (k, slot, back) { P(function () { otherButton(k, slot, back); }); },
         _test: { toyUsers: toyUsers, toyStatus: toyStatus, toyToggle: toyToggle, toyWake: toyWake, toyEvent: toyEvent, toyWatch: toyWatch, toyLeave: toyLeave, toyPick: toyPick,
             toyButtonEvent: toyButtonEvent, crewToyMenuExtra: crewToyMenuExtra, toyCur: function () { return toyCur; },
             otherStatus: otherStatus, otherToggle: otherToggle, otherEvent: otherEvent, otherWatch: otherWatch, otherLeave: otherLeave, otherPick: otherPick, otherUsers: otherUsers, toyTargets: toyTargets, otherCur: function () { return otherCur; },
