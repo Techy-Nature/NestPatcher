@@ -20,7 +20,8 @@
    - On the ship: Talk, Spar, Sex (Ride Her, and Take Me once her cum is safe), Appearance,
      Send Away (she waits at the Jumper HQ; Come Aboard brings her back).
    - Optional cure: catch a normal Jumper's load in a Bubble Buddy ("Bubble Her" after you beat
-     a bored Jumper) and bring it to the same doctor. Fix her arousal (no fight needed), her cum
+     a bored Jumper; it takes the first free slot after Blow Her and any Double Dick button from
+     Wild Double Dick) and bring it to the same doctor. Fix her arousal (no fight needed), her cum
      (no longer addictive), or both. 3,000 credits.
    - Crew Party: she joins fights as a Mercenary / Assassin with the moves she uses on Steele
      (TN_CrewParty_v3.3.js).
@@ -823,11 +824,20 @@
         if (!jumper) return null;
         // The game finishes building its menu after this hook returns, so add ours right after.
         Promise.resolve().then(function () {
-            if (P(function () { return window.hasButton(10); }, true)) return;
-            if (bubbles() > 0) window.addButton(10, "Bubble Her", bubbleHer, "Bubble Her", "Catch her load in a Bubble Buddy for Sophora’s cure.");
-            else window.addDisabledButton(10, "Bubble Her", "Bubble Her", "You need a Bubble Buddy to collect her load.");
+            if (P(function () { return window.hasButton("Bubble Her"); }, false)) return;
+            var slot = bubbleSlot();
+            if (slot < 0) { dbg("no free slot for Bubble Her"); return; }
+            if (bubbles() > 0) window.addButton(slot, "Bubble Her", bubbleHer, "Bubble Her", "Catch her load in a Bubble Buddy for Sophora’s cure.");
+            else window.addDisabledButton(slot, "Bubble Her", "Bubble Her", "You need a Bubble Buddy to collect her load.");
         });
         return null;
+    }
+    // Bubble Her goes in the first free slot from 10 on, and always after other mods' victory
+    // buttons there (Wild Double Dick's Double Dick), so it never lands on one of them.
+    function bubbleSlot() {
+        var from = 10;
+        for (var i = 10; i <= 13; i++) if (P(function () { return window.hasButton(i); }, false)) from = i + 1;
+        return from <= 13 ? freeSlot(from, 13) : freeSlot(10, 13);
     }
     function bubbleHer() {
         window.clearOutput();
@@ -968,7 +978,7 @@
               done: function () { return !!F().TN_SOPH_SAMPLE || (curedArousal() && curedCum()); },
               skip: function () { return !qhLive() || !talked(128); },
               vague: "The doctor needs a clean sample from an ordinary Jumper. Bring a Bubble Buddy, beat a bored Jumper on the Ops Deck and use it on her.",
-              exact: function () { return "Bubble Her sits next to Blow Her on a bored Jumper’s victory menu and uses one Bubble Buddy (you have " + bubbles() + "). Sets flags.TN_SOPH_SAMPLE."; } },
+              exact: function () { return "Bubble Her sits after Blow Her (and after Double Dick, if Wild Double Dick shows it) on a bored Jumper’s victory menu and uses one Bubble Buddy (you have " + bubbles() + "). Sets flags.TN_SOPH_SAMPLE."; } },
             { title: "(optional) Cure her",
               done: function () { return curedArousal() || curedCum(); },
               skip: function () { return !qhLive() || !talked(128); },
