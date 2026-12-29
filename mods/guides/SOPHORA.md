@@ -45,6 +45,11 @@ fought her: each step above with a hint, then the optional cure. She's on **Next
 **Search** too. **Hints: Exact** adds the doctors and prices, the hours left on the restorer and
 until she'll meet you, and which cures are done.
 
+About save flags: the game writes `SOPHORA_MET` when she first attacks you, `SOPHORA_VICTORY` when
+you beat her and `SOPHORA_DEFEAT` when she beats you. Only the ones that happened are in your save,
+so a missing one is normal. The mod's own `TN_SOPH_SAMPLE` only shows up once a Bubble Buddy is
+filled.
+
 ## On your crew
 
 Her crew menu: **Talk**, **Spar** (once a day), **Ride Her**, **Take Me** (after the cum cure),
@@ -56,8 +61,9 @@ Talk > **Her Body** tells you why she can only get aroused in a fight and why he
 To fix either or both:
 
 1. Have a **Bubble Buddy**.
-2. Beat a bored Jumper on Zheng Shi. **Bubble Her** sits next to **Blow Her** on the victory
-   menu: it uses one Bubble Buddy and keeps her load.
+2. Beat a bored Jumper in Zheng Shi's mines (or the foundry). They jump you there at random
+   while you walk around; the game never puts them on the Ops Deck. **Bubble Her** sits next to
+   **Blow Her** on the victory menu: it uses one Bubble Buddy and keeps her load.
    Or, if **L.D.C.** wears your collar (Zheng Shi Rematch), **Bubble L.D.C.** in his pets' menu
    (Foundry or ship) fills the Bubble Buddy from him, no fight needed. It shows only while she
    still needs a sample, and greyed out until you carry a Bubble Buddy.
@@ -66,6 +72,20 @@ To fix either or both:
 
 Before the cum cure she keeps her load off you ("Not you. Never you."). After it, **Take Me**
 opens. After the arousal cure, she doesn't need a fight first.
+
+### Bored Jumpers without the fight (optional)
+
+Settings > **Bored Jumpers don't fight** (off to start, saved with your game). When a bored Jumper
+jumps you in the mines, she offers to skip the fight instead:
+
+- **Have Fun** goes straight to the game's own victory menu (every win scene, plus Bubble Her
+  and Double Dick when those mods are on), as if you'd beaten her with lust.
+- **Fight Her** starts the game's normal fight.
+- **Leave** walks off.
+
+The slave-suit and pregnant Jumper encounters stay as the game wrote them. After Zheng Shi
+Rematch's truce (you freed the pets), Jumpers leave you alone; with this setting on, the friendly
+ones still come by, so their win scenes and Bubble Her stay reachable.
 
 ## Crew Party
 
@@ -83,7 +103,7 @@ plus **Mercenary** for her level-up picks, at Steele's level when she first come
 ## Settings
 
 Options > **Android Mods** / **TN Mod Settings** > **Sophora's Voice**: switch, where you are in the
-quest, and (once Kill Her was chosen) **She walked away**.
+quest, (once Kill Her was chosen) **She walked away**, and **Bored Jumpers don't fight** (above).
 
 ## Removing the mod
 
