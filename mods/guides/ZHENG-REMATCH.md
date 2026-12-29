@@ -109,6 +109,9 @@ Exiling her doesn't stop her, so you can collar her too.
 - Her Bizzy show is a girls-only show with Bizzy (11 paragraphs).
 - Grow it back before removing the mod if you want her the game's way.
 
+Kits: with **Vanika's Kits** (`TN_VanikaPups_v3.5.js`) loaded, collared Vanika can carry Steele's kits
+(**Kits?** in her menu). See `VANIKA-KITS.md`.
+
 ## Settings
 
 Options > **TN Mod Settings** / **Android Mods** > **Zheng Shi Rematch**:
