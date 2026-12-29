@@ -58,6 +58,9 @@ To fix either or both:
 1. Have a **Bubble Buddy**.
 2. Beat a bored Jumper on Zheng Shi. **Bubble Her** sits next to **Blow Her** on the victory
    menu: it uses one Bubble Buddy and keeps her load.
+   Or, if **L.D.C.** wears your collar (Zheng Shi Rematch), **Bubble L.D.C.** in his pets' menu
+   (Foundry or ship) fills the Bubble Buddy from him, no fight needed. It shows only while she
+   still needs a sample, and greyed out until you carry a Bubble Buddy.
 3. With Sophora on your crew, take the sample to the same doctor who built the restorer
    (**Soph's Cure**): **Both**, **Arousal** or **Her Cum**, 3,000 credits each.
 
