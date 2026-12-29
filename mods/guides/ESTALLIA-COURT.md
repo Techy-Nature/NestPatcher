@@ -34,7 +34,7 @@ Mhen'ga, and while the mod is switched off.
 ## Myr Orgy
 
 - Needs a cock, and Dane or Syri: Dane on your crew (Dane Crew), or Syri on your crew or back at
-  Burt's. The button shows greyed out with the reason until then.
+  Burt's once you two are at least friends with benefits (Nest's rule). The button shows greyed out with the reason until then.
 - Pick who comes: **Dane**, **Syri**, or **Dane & Syri** (together once they're dating, Dane's
   Wingman). Each has their own lines when they come alone.
 - Dane talks about his memories of Mhen'ga (whether he beat you there or you beat him) and making

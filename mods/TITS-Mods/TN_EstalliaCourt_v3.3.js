@@ -110,7 +110,13 @@
     function syriWithDane() { return num("TN_DDATE_SYRI") === 1; }
     // Syri can open the orgy too: on your crew, or back at Burt's on Mhen'ga (the game's SYRI_CREWMEMBER 0).
     function syriAtBurts() { return f("SYRI_CREWMEMBER") === 0; }
-    function syriKey() { return syriCrew() || syriAtBurts(); }
+    function syriAround() { return syriCrew() || syriAtBurts(); }
+    // Nest's rule: Syri comes only once she and Steele are at least friends with benefits (or lovers).
+    function syriFWB() {
+        return P(function () { return window.syri && typeof syri.friendsWithBenefits === "function" && syri.friendsWithBenefits(); }, false)
+            || f("SYRI_TALKS") !== undefined || num("SYRIQUEST_POST_GAME_TALK_LOVE") === 1;
+    }
+    function syriKey() { return syriAround() && syriFWB(); }
     function syriCanJoin() { return daneCrew() && syriKey() && syriWithDane(); }
     function orgyKey() { return daneCrew() || syriKey(); }
     // The Zheng Shi Rematch pets (TN_ZhengRematch). L.D.C. and the Forgehound always move together;
@@ -417,6 +423,7 @@
         ));
         var after = function (pt) { if (petsCanJoin()) orgyPetsAsk(pt); else orgyIntro(pt); };
         if (daneCrew()) P(function () { addButton(0, "Dane", function () { after({ dane: true }); }, "Dane", "Call Dane down from the ship."); });
+        if (syriAround() && !syriFWB()) P(function () { addDisabledButton(1, "Syri", "Syri", "Syri’s not that close to you yet. She’d come once you two are at least friends with benefits."); });
         if (syriKey()) P(function () { addButton(1, "Syri", function () { after({ syri: true }); }, "Syri", syriCrew() ? "Call Syri down from the ship." : "Syri’s just across town at Burt’s. Go and get her."); });
         if (both && syriWithDane()) P(function () { addButton(2, "Dane & Syri", function () { after({ dane: true, syri: true }); }, "Dane & Syri", "Syri’s been seeing Dane. Bring them both."); });
         else if (both) P(function () { addDisabledButton(2, "Dane & Syri", "Dane & Syri", "They’d come together if Syri and Dane were seeing each other (Dane’s Wingman)."); });
@@ -686,7 +693,7 @@
         if (a >= 0) P(function () { addButton(a, "Sex", sexMenu, "Sex", "See what the War Queen wants from her savior."); });
         var b = firstFree();
         if (b < 0) return;
-        if (!orgyKey()) P(function () { addDisabledButton(b, "Myr Orgy", "Myr Orgy", "You’d want Dane or Syri along for this one. Recruit Dane (Dane Crew) or Syri first."); });
+        if (!orgyKey()) P(function () { addDisabledButton(b, "Myr Orgy", "Myr Orgy", "You’d want Dane or Syri along for this one. Recruit Dane (Dane Crew), or recruit Syri and become at least friends with benefits with her."); });
         else if (!hasCock()) P(function () { addDisabledButton(b, "Myr Orgy", "Myr Orgy", "This one is all about dicking the myr. You need a cock."); });
         else P(function () { addButton(b, "Myr Orgy", orgyStart, "Myr Orgy", "Bring Dane or Syri (or both), maybe your pets from Zhèng Shi, and spend about ten hours with the queen and her handmaidens (twelve with the pets)."); });
     }
@@ -1116,7 +1123,7 @@
             sexMenu: sexMenu, breedHer: breedHer, honeyTits: honeyTits, herTongue: herTongue,
             orgyStart: orgyStart, orgyPetsAsk: orgyPetsAsk, orgyPets: orgyPets, orgyVanika: orgyVanika, orgyIntro: orgyIntro, orgyHandmaidens: orgyHandmaidens, orgyLater: orgyLater, orgyQueen: orgyQueen, orgyEnd: orgyEnd,
             inChamber: inChamber, hookChamber: hookChamber, famMenu: famMenu, clutchMenu: clutchMenu, runFam: runFam,
-            nurseryRoom: nurseryRoom, storesRoom: storesRoom, fieldsRoom: fieldsRoom, farmhouseRoom: farmhouseRoom, hookRooms: hookRooms, pageHtml: pageHtml, act: act, syriCanJoin: syriCanJoin, syriKey: syriKey, orgyKey: orgyKey, petsCanJoin: petsCanJoin, petCount: petCount, whose: whose, looks: looks, total: total
+            nurseryRoom: nurseryRoom, storesRoom: storesRoom, fieldsRoom: fieldsRoom, farmhouseRoom: farmhouseRoom, hookRooms: hookRooms, pageHtml: pageHtml, act: act, syriCanJoin: syriCanJoin, syriKey: syriKey, syriFWB: syriFWB, orgyKey: orgyKey, petsCanJoin: petsCanJoin, petCount: petCount, whose: whose, looks: looks, total: total
         }
     };
 
