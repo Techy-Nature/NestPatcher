@@ -25,8 +25,8 @@ game is ready (inside the wait-for-game loop most mods already have), not at the
 
 ### Core: always on
 
-The five libraries are **Core**, together with `TN_ModSettingsSearch_v3.4.js` (the search bar on
-TN Mod Settings). Whenever their files are in the mods folder or its `CORE` folder, NestPatcher (PC, Android app and
+The five libraries are **Core**, together with `TN_ModSettingsSearch_v3.4.js` (it used to add the
+search bar on TN Mod Settings; the search is built into the mod menus now and this file does nothing). Whenever their files are in the mods folder or its `CORE` folder, NestPatcher (PC, Android app and
 Termux) and the mod list when the game starts (desktop and Android loader) always load them, first
 and in the order above, with the search bar after them:
 
@@ -35,9 +35,11 @@ and in the order above, with the search bar after them:
 - An `enabled.txt` that leaves one out, or puts `#` in front of it, still loads it, and saving
   the list writes them back in.
 - Any `_vX.Y` version counts. With two versions of one in the folder, only the newest loads.
-- Each has a short **Core:** page in TN Mod Settings / Android Mods (added by Mod Settings Search),
+- Each has a short **Core:** page in TN Mod Settings / Android Mods (added by the menus' search),
   so searching finds them: what it does, that it is always on, and the version that loaded. A
-  library has no settings of its own, so the page has nothing to change.
+  library has no settings of its own, so the page has nothing to change. When any of them didn't
+  load, the top of the mod list says which, and that the `CORE` folder needs to go in `nestmods`
+  before patching again with NestPatcher 2.6 or newer.
 
 ### The CORE folder
 

@@ -3,8 +3,12 @@
 A search box at the top of the mod settings list, so you can find a mod or one of its settings
 without scrolling through every card.
 
-File: `TN_ModSettingsSearch_v3.4.js`, a Core mod in the `CORE` folder (always on, loaded first). It
-changes no game files and saves nothing.
+It is built into the mod menus themselves: `AndroidModMenu_v2.9.js` on Android and
+`TN_Desktop_Menu_v2.9.js` on desktop. It goes in when the list is drawn, so it is always there,
+with or without the `CORE` folder. It changes no game files and saves nothing.
+
+`CORE/TN_ModSettingsSearch_v3.4.js`, which used to add it, now does nothing and can be kept or
+deleted.
 
 ## Where it is
 
@@ -32,18 +36,21 @@ Debug Mode and the quick-switch cards at the top of the list are searched by the
 
 ## Core mods
 
-The six Core mods (TN Events, TN MenuKit, TN Items, TN BodyTF, TN Mind and this search) have no
-settings, so they used to have no card in the list and searching never found them. Each one that
-loaded now has a card named **Core: …** (for example **Core: TN Events**), with a short page saying
-what it does, that it is always on, and the version that loaded. Search **core** to list them all,
-or **noah** for the five libraries. A Core mod with no card didn't load: check that the `CORE` folder
-is in `nestmods` and repatch.
+Noah's five Core libraries (TN Events, TN MenuKit, TN Items, TN BodyTF, TN Mind) have no settings,
+so they used to have no card in the list and searching never found them. Each one that loaded has a
+card named **Core: …** (for example **Core: TN Events**), with a short page saying what it does, that
+it is always on, and the version that loaded. Search **core** or **noah** to list them.
+
+When any of them didn't load, a box at the top of the list says which ones are missing. The fix:
+put the `CORE` folder inside `nestmods` and patch again with NestPatcher 2.6 or newer (Android app
+1.6 or newer, Termux script v2.1 or newer). Older patchers skip the `CORE` folder.
 
 ## If the box doesn't show
 
-With Debug Mode on, the TN DEBUG log shows **[Mod Search] loaded** when the game starts and
-**[Mod Search] search ready, N mods listed** each time the list opens with the box. No "loaded" line
-means the search file isn't in the build: copy the `CORE` folder into `nestmods` and repatch.
+With Debug Mode on, the TN DEBUG log shows **[Mod Search] loaded (built into the mod menu)** when
+the game starts and **[Mod Search] search ready, N mods listed** each time the list opens. No box
+means the build has a menu file from before this change: copy `AndroidModMenu_v2.9.js` and
+`TN_Desktop_Menu_v2.9.js` into `nestmods` and repatch.
 
 ## Notes
 
@@ -55,6 +62,5 @@ means the search file isn't in the build: copy the `CORE` folder into `nestmods`
 ## For other mods
 
 Nothing to do: any mod registered with `registerModMenu({ id, name, description, getHtml, ... })` is
-searched automatically. `window.tnModSettingsSearch.refresh()` sets the box up again if a mod builds
-its own list panel later; the search also looks for the panel 10 times, 5 seconds apart, after it
-loads, then stops.
+searched automatically. The search code is one block, the same in both menu files (between the
+`Mod search` comments); `tests/test_core_mods.js` checks that the two copies match, so change both.

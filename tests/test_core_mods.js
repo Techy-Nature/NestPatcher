@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Core mods (CORE_LIBS in loader/engine.js): Noah's five libraries and Mod Settings Search are
+// Core mods (CORE_LIBS in loader/engine.js): Noah's five libraries and the Mod Settings Search file are
 // always on and always first, whatever enabled.txt or a selection says, and the game-start mod
 // list (loader/ui.js) shows them ticked, greyed out and "Core".
 "use strict";
@@ -70,36 +70,54 @@ check("game-start list shows the Core tag", html.includes("core-tag"));
 check("game-start list sends core even though the box is disabled", (html.match(/type="hidden" name="m"/g) || []).length === core.length);
 check("game-start list has Show unticked and the search box", html.includes('id="tn-unticked"') && html.includes('id="tn-q"'));
 
-// Mod Settings Search gives each loaded Core mod a "Core: ..." page, so searching finds them.
+// The mod search is built into both mod menus (one block, the same in each), so it no longer
+// depends on the CORE folder or on watching for the panel. It gives each loaded Core library a
+// "Core: ..." page and says in the list when the Core libraries are missing.
 {
     const vm = require("vm");
-    const src = fs.readFileSync(path.join(__dirname, "..", "mods", "TITS-Mods", "CORE", "TN_ModSettingsSearch_v3.4.js"), "utf8");
+    const dirM = path.join(__dirname, "..", "mods", "TITS-Mods");
+    const blockOf = (file) => {
+        const src = fs.readFileSync(path.join(dirM, file), "utf8");
+        const a = src.indexOf("    // ---- Mod search (the same block");
+        const b = src.indexOf("    // ---- end of mod search");
+        return a >= 0 && b > a ? src.slice(a, b) : "";
+    };
+    const android = blockOf("AndroidModMenu_v2.9.js");
+    const desktop = blockOf("TN_Desktop_Menu_v2.9.js");
+    check("both mod menus have the search block", !!android && !!desktop);
+    check("the search block is the same in both menus", android === desktop);
+    check("the search block has no timers (no polling, no loops)", !/setInterval|setTimeout|MutationObserver/.test(android));
+    for (const file of ["AndroidModMenu_v2.9.js", "TN_Desktop_Menu_v2.9.js"]) {
+        const src = fs.readFileSync(path.join(dirM, file), "utf8");
+        check(file + " adds the search when it draws its panel", /modSearch\.prepare\(\)/.test(src) && /modSearch\.attach\(panel, head, /.test(src));
+    }
+
     const menus = [];
-    const timers = [];
-    const cleared = [];
     const win = {
         tnEvents: { version: "3.4" }, tnMenuKit: { version: "3.4" }, tnItems: { version: "3.4" },
-        tnBodyTF: { version: "3.4" }, tnMind: { version: "3.4" },
-        registerModMenu: (spec) => menus.push(spec),
-        setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
-        setTimeout: () => 0, clearInterval: (id) => { cleared.push(id); }, clearTimeout: () => {},
-        console: { info() {}, log() {}, warn() {} },
-        MutationObserver: function () { this.observe = () => {}; }
+        tnBodyTF: { version: "3.4" },
+        registerModMenu: (spec) => { menus.push(spec); return spec; },
+        getModMenu: (id) => menus.find((m) => m.id === id) || null,
+        console: { info() {}, log() {}, warn() {} }
     };
     win.window = win;
-    win.document = { readyState: "complete", body: {}, getElementById: () => null, querySelector: () => null,
-        querySelectorAll: () => [], addEventListener() {}, createElement: () => ({ style: {}, appendChild() {}, setAttribute() {} }), head: { appendChild() {} } };
-    try { vm.runInNewContext(src, win); } catch (err) { check("Mod Settings Search runs on its own", false, String(err)); }
-    const names = menus.map((m) => m.name);
-    check("Mod Settings Search adds a Core page for each loaded Core mod",
-        ["Core: TN Events", "Core: TN MenuKit", "Core: TN Items", "Core: TN BodyTF", "Core: TN Mind", "Core: Mod Settings Search"].every((n) => names.includes(n)), names.join(","));
-    check("Core pages have a page and say they're Core", menus.every((m) => typeof m.getHtml === "function" && /Core library/.test(m.description) && /always on/.test(m.getHtml())));
-    check("Core pages show the version that loaded", menus.some((m) => /version 3\.4/.test(m.getHtml())));
-    let runs = 0;
-    while (runs < 20 && !cleared.includes(1)) { timers[0].fn(); runs++; }
-    check("Core pages are added once", menus.length === 6, String(menus.length));
-    check("Mod Settings Search looks for the panel 10 times, 5 seconds apart, then stops",
-        timers.length === 1 && timers[0].ms === 5000 && runs === 10 && cleared.includes(1), "runs " + runs + ", ms " + (timers[0] && timers[0].ms));
+    win.document = { getElementById: () => null, createElement: () => ({ style: {}, appendChild() {}, setAttribute() {} }), head: { appendChild() {} } };
+    const logs = [];
+    let api = null;
+    try { api = vm.runInNewContext(android + "\nmakeModSearch(function (m) { logLine(m); });", Object.assign(win, { logLine: (m) => logs.push(m) })); }
+    catch (err) { check("the search block runs on its own", false, String(err)); }
+    check("the search says it loaded", logs.some((l) => /\[Mod Search\] loaded/.test(l)), logs.join(" | "));
+    if (api) {
+        api.prepare();
+        api.prepare();
+        const names = menus.map((m) => m.name);
+        check("a Core page for each loaded Core library, once", JSON.stringify(names) === JSON.stringify(["Core: TN Events", "Core: TN MenuKit", "Core: TN Items", "Core: TN BodyTF"]), names.join(","));
+        check("no page for a Core library that didn't load", !names.includes("Core: TN Mind"));
+        check("Core pages have a page and say they're Core", menus.every((m) => typeof m.getHtml === "function" && /Core library/.test(m.description) && /always on/.test(m.getHtml())));
+        check("Core pages show the version that loaded", menus.some((m) => /version 3\.4/.test(m.getHtml())));
+    }
+    const stub = fs.readFileSync(path.join(dirM, "CORE", "TN_ModSettingsSearch_v3.4.js"), "utf8");
+    check("the CORE search file does nothing but say the search is built in", !/setInterval|MutationObserver|registerModMenu/.test(stub) && /built into the mod menus/.test(stub));
 }
 
 console.log(failed ? `${failed} FAILED, ${passed} passed` : `OK: ${passed} passed, 0 failed`);

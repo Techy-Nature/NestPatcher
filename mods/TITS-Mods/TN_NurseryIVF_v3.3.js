@@ -61,6 +61,11 @@
     var MOD_ID = "TN_NurseryIVF";
     var NAME = "Nursery IVF";
     var MARK = "__tnNurseryIVF";
+    // Already wrapped by this mod, even with other mods' wrappers on top (walks __tnOriginal).
+    function wrapped(fn) {
+        for (var f = fn, i = 0; typeof f === "function" && i < 500; f = f.__tnOriginal, i++) if (f[MARK]) return true;
+        return false;
+    }
     var DAY = 1440;
     var STORE = "tn.nurseryIVF.v1";
     var TERMS = [90, 120, 180, 270];
@@ -1025,7 +1030,7 @@
             }
             return;
         }
-        if (cur[MARK]) return;
+        if (wrapped(cur)) return;
         var orig = cur;
         var w = function (slot, back) {
             var r;
@@ -1815,7 +1820,7 @@
     }
     function hookChildren() {
         var cm = gameModule(36956), k = cm && cm.kd;
-        if (!k || typeof k.addChild !== "function" || k.addChild[MARK]) return;
+        if (!k || typeof k.addChild !== "function" || wrapped(k.addChild)) return;
         var orig = k.addChild;
         var w = function (c) {
             if (inAddKids || !on()) return orig.apply(this, arguments);
@@ -1827,6 +1832,7 @@
             return r;
         };
         w[MARK] = true;
+        w.__tnOriginal = orig;
         k.addChild = w;
     }
 

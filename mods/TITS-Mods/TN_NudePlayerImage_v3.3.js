@@ -217,11 +217,26 @@
         return !!(S.wraps.menu && S.wraps.clear);
     }
 
+    // window.pc only exists once a game is started or loaded. If none is after 5 minutes (still on
+    // the title screen, say), the next tap or key press tries again once, a second later; no timer
+    // keeps running in between.
+    function retryOnInput(fn) {
+        function go() {
+            document.removeEventListener("click", go, true);
+            document.removeEventListener("keydown", go, true);
+            setTimeout(fn, 1000);
+        }
+        document.addEventListener("click", go, true);
+        document.addEventListener("keydown", go, true);
+    }
     (function waitForGame(tries) {
         var ok = wrapButtons() & wrapPages() & wrapBust() & wrapPcSignals();
         if (ok) return;
         if (tries < 600) setTimeout(function () { waitForGame(tries + 1); }, 500);
-        else console.warn("[TN Nude Player Image] some game hooks were not found:", JSON.stringify(S.wraps));
+        else {
+            if (tries === 600) console.warn("[TN Nude Player Image] game hooks not all in yet (no game loaded?); trying again on the next tap or key:", JSON.stringify(S.wraps));
+            retryOnInput(function () { waitForGame(601); });
+        }
     })(0);
 
     // ---------------------------------------------------------------------------
