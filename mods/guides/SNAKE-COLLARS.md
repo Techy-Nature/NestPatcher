@@ -45,6 +45,15 @@ Urbolg's workstation stays empty for three days after he hands his collar over, 
    Viper** there and then **Come Aboard** to bring her back (needs a free crew slot).
 5. Stats > Blue Viper says whether she's on your crew or waiting at Cherry's.
 
+### Her pictures
+
+Once she's out of the wall she shows Nest's own pictures of her instead of the game's wall
+picture: the plain one, and the pregnant one once her egg starts to show (day 3), back to plain
+after she lays. Inside the wall she keeps the game's picture. **Crew Toys** uses the same
+pictures for her. To switch them off: **TN Mod Settings > Snake Collars > Blue Viper pictures**
+(saved on this device). If you've set your own custom art for `tn_sc_blue_viper` or
+`tn_sc_blue_viper_preg` in the game's art options, yours is kept.
+
 ## Eggs for the nursery
 
 Both vipers can carry your eggs: the Blue Viper once she's on your crew, and your slavebreaker
