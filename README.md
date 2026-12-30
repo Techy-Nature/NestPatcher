@@ -1,6 +1,4 @@
 <img src="https://raw.githubusercontent.com/Techy-Nature/NestPatcher/main/docs/images/nestpatcher-logo.png" width="96" alt="NestPatcher logo: a nest with a barred brown feather">
-[Nest's ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U6I1235HQM)
-
 # NestPatcher
 
 NestPatcher puts mods (`.mod` patch files and `.js` scripts) into **Trials in Tainted Space**. It runs on Windows, Linux, macOS and Android (as an app or in Termux), and it has a browser-based GUI for people who'd rather not use the command line.
