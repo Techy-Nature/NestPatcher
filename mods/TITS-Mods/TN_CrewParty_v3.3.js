@@ -2532,22 +2532,50 @@
         if (id === "FERUZE" && l.length > 40) return l;
         return nm + " lets you look " + P(function () { return c.mf("him", "her"); }, "them") + " over.";
     }
+    // The game makes window.flags a getter with no setter (0.9.169 and 0.9.171), so a plain
+    // "window.flags = ..." throws in strict code on Chrome and Android. We swap it with
+    // defineProperty and put the game's own descriptor back afterwards. If the property can't be
+    // swapped safely, we don't build the menu at all (it would write the real flags) and Look
+    // uses the mod's own text instead.
+    function swapFlags(shadowFlags) {
+        var desc = P(function () { return Object.getOwnPropertyDescriptor(window, "flags"); }, null);
+        if (!desc) return null;
+        if (desc.configurable) {
+            try {
+                Object.defineProperty(window, "flags", { value: shadowFlags, writable: true, configurable: true, enumerable: !!desc.enumerable });
+                if (window.flags === shadowFlags) return function () { Object.defineProperty(window, "flags", desc); };
+                Object.defineProperty(window, "flags", desc);
+            } catch (err) { dbg("flags swap: " + err); P(function () { Object.defineProperty(window, "flags", desc); }); }
+            return null;
+        }
+        if ("value" in desc && desc.writable) {
+            try {
+                window.flags = shadowFlags;
+                if (window.flags === shadowFlags) return function () { window.flags = desc.value; };
+                window.flags = desc.value;
+            } catch (err) { dbg("flags swap: " + err); P(function () { window.flags = desc.value; }); }
+        }
+        return null;
+    }
     function harvestLook(src) {
         var fn = src.direct ? P(src.direct, null) : P(function () { return window[src.menu]; }, null);
         if (typeof fn !== "function") return null;
         if (src.direct) return fn;
+        var realFlags = P(function () { return window.flags; }, null);
+        if (!realFlags || typeof realFlags !== "object") return null;
         var NAMES = ["clearOutput", "output", "processTime", "showBust", "showName", "author", "clearMenu", "clearAll", "clearBust",
             "setButtonDisabled", "addDisabledButton", "addGatedButton", "addButton", "addOverrideItemButton", "mainGameMenu", "userInterface"];
-        var saved = {}, found = null, realFlags = window.flags, shadow = Object.create(null), gone = Object.create(null);
+        var saved = {}, found = null, shadow = Object.create(null), gone = Object.create(null), restoreFlags = null;
         NAMES.forEach(function (n) { saved[n] = window[n]; });
         function grab(slot, label, func) { if (!found && label === "Appearance" && typeof func === "function") found = func; }
         try {
-            window.flags = new Proxy(realFlags, {
+            restoreFlags = swapFlags(new Proxy(realFlags, {
                 get: function (t, k) { if (k in shadow) return shadow[k]; if (gone[k]) return undefined; return t[k]; },
                 set: function (t, k, v) { shadow[k] = v; delete gone[k]; return true; },
                 deleteProperty: function (t, k) { delete shadow[k]; gone[k] = 1; return true; },
                 has: function (t, k) { return (k in shadow) || (!gone[k] && (k in t)); }
-            });
+            }));
+            if (!restoreFlags) { dbg("look harvest " + (src.menu || "") + ": flags can't be swapped, using the mod's own look"); return null; }
             NAMES.forEach(function (n) { if (n !== "userInterface") window[n] = function () { }; });
             window.addButton = grab;
             window.addGatedButton = grab;
@@ -2555,8 +2583,8 @@
         } catch (err) {
             dbg("look harvest " + (src.menu || "") + ": " + err);
         } finally {
-            NAMES.forEach(function (n) { window[n] = saved[n]; });
-            window.flags = realFlags;
+            NAMES.forEach(function (n) { try { window[n] = saved[n]; } catch (e) { dbg("look restore " + n + ": " + e); } });
+            if (restoreFlags) { try { restoreFlags(); } catch (e) { dbg("look restore flags: " + e); } }
         }
         return found;
     }
@@ -3036,7 +3064,7 @@
         HEAL: HEAL, NEW_PERKS: NEW_PERKS, logoFor: logoFor, talkText: talkText, lineFor: lineFor, partyScene: partyScene, openPicker: openPicker,
         partyCombatMenu: partyCombatMenu, memberCombatMenu: memberCombatMenu, orders: function () { return orders; },
         giveItem: giveItem, takeBack: takeBack, gearSlots: gearSlots, sendEveryoneHome: sendEveryoneHome, installed: function () { return done; },
-        awardXP: awardXP, crewLook: crewLook, harvestLook: harvestLook, LOOK_SRC: LOOK_SRC, partyItem: partyItem, hookInspect: hookInspect, syncLook: syncLook, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save,
+        awardXP: awardXP, crewLook: crewLook, harvestLook: harvestLook, swapFlags: swapFlags, LOOK_SRC: LOOK_SRC, partyItem: partyItem, hookInspect: hookInspect, syncLook: syncLook, HUNT: HUNT, doHunt: doHunt, huntPick: huntPick, huntShot: huntShot, openingShots: openingShots, stephTalk: stephTalk, hasBow: hasBow, eligible: eligible, tikaWorn: tikaWorn, available: available, fill: fill, eitanName: eitanName, applyVarmintGender: applyVarmintGender, fixThey: fixThey, pageHtml: pageHtml, syncSide: syncSide, qhOn: qhOn, partyInFight: partyInFight, doHeal: doHeal, canHeal: canHeal, partyTurn: partyTurn, save: save,
         crewTease: crewTease, canTease: canTease, teaseRoll: teaseRoll, restorePart: restorePart, teaseBlock: teaseBlock, teaseDamage: teaseDamage
     };
 })();
