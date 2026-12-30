@@ -60,7 +60,7 @@
         var d = { v: 1, armed: true, hm: [], revealed: false, skills: {}, sess: -1, log: [], losses: 0, came: 0,
             once: {}, seen: {}, base: null, lastFood: -1e9, care: -1, mat: 0, queue: [], headUntil: 0, frontReq: "",
             dirs: {}, front: null, snap: null, post: null, lastFlash: -1e9, lastVoice: -1e9, lastCrew: -1e9, did: null,
-            daily: -1, cocon: {}, slept: null, badEnd: false, episodes: 0, test: {}, notes: "" };
+            daily: -1, cocon: {}, slept: null, badEnd: false, episodes: 0, test: {}, notes: "", asides: [] };
         for (var k in d) if (!(k in o)) o[k] = d[k];
         cache = o; cacheFlags = f; cacheRaw = raw;
         return o;
@@ -103,6 +103,28 @@
         updateIcon();
     }
     function queue(key) { var s = S(); if (!s) return; if (s.queue.indexOf(key) < 0) s.queue.push(key); save(); }
+
+    /* Short lines for the next room screen. Each keeps the game time it was added. A line still
+       waiting after a day is dropped (TN_Events missing, so no room screen ever showed them), and a
+       line already waiting isn't added twice, so old lines can't pile up and print all at once. */
+    var ASIDE_TTL = 1440;
+    function aside(txt) {
+        var s = S(); if (!s || !txt) return;
+        var t = now();
+        if (!Array.isArray(s.asides)) s.asides = [];
+        s.asides = s.asides.filter(function (a) { return a && typeof a.x === "string" && t - a.t <= ASIDE_TTL; });
+        if (!s.asides.some(function (a) { return a.x === txt; })) s.asides.push({ t: t, x: txt });
+        save();
+    }
+    function takeAsides() {
+        var s = S(); if (!s) return "";
+        var t = now(), txt = "";
+        (Array.isArray(s.asides) ? s.asides : []).forEach(function (a) { if (a && typeof a.x === "string" && t - a.t <= ASIDE_TTL) txt += a.x; });
+        // pendAside held lines before 3.5 with no time on them, so they can't be told apart from
+        // week-old ones: drop them instead of showing them.
+        if ((Array.isArray(s.asides) && s.asides.length) || "pendAside" in s) { s.asides = []; delete s.pendAside; save(); }
+        return txt;
+    }
 
     function personality() {
         if (P(function () { return pc.isAss(); }, false)) return "hard";
@@ -396,14 +418,14 @@
         else { remember("loss", who); s.front = null; save(); add(Number(settings.loss) || 2, "loss"); }
         s = S();
         s.post = { t: now(), preg: (s.snap && s.snap.preg) || pregSlots(), cum: (s.snap && s.snap.cum != null) ? s.snap.cum : P(function () { return pc.timesCum; }, 0), who: who };
-        var ang = byRole("Anger-Holder"); if (ang) s.pendAside = (s.pendAside || "") + "\n\n" + hmSay(ang, "cocon");
+        var ang = byRole("Anger-Holder"); if (ang) aside("\n\n" + hmSay(ang, "cocon"));
         save();
     }
     function onCombatWin() {
         if (!inGame() || !modOn()) return;
         var s = S(); if (!s) return;
         if (s.front) { queue("afterFight"); }
-        var hap = byRole("Happiness-Holder"); if (hap && chance(30)) { s.pendAside = (s.pendAside || "") + "\n\n" + hmSay(hap, "cocon"); save(); }
+        var hap = byRole("Happiness-Holder"); if (hap && chance(30)) aside("\n\n" + hmSay(hap, "cocon"));
     }
     // While a Protector fronts, only the attack the Plurapack directions name stays open.
     var LOCK_CAPS = /^(sense|inventory|abilities|tease|special|fantasize|wait)$/i;
@@ -583,7 +605,7 @@
         s = S();
         // Sexuanaut: an orgasm since the last look.
         var tc = P(function () { return pc.timesCum; }, 0);
-        if (s.lastCum != null && tc > s.lastCum) { var sx = byRole("Sexuanaut"); if (sx && chance(40)) s.pendAside = (s.pendAside || "") + "\n\n" + hmSay(sx, "cocon"); }
+        if (s.lastCum != null && tc > s.lastCum) { var sx = byRole("Sexuanaut"); if (sx && chance(40)) aside("\n\n" + hmSay(sx, "cocon")); }
         s.lastCum = tc;
         // Once a day: clothes and people that bring a headmate close.
         if (s.daily !== today() && s.revealed) {
@@ -598,8 +620,7 @@
         save();
     }
     function coconAside(h) {
-        var s = S();
-        s.pendAside = (s.pendAside || "") + "\n\n<i>" + fill(T().cocon, { name: h.name || "someone" }) + "</i> " + hmSay(h, "cocon");
+        aside("\n\n<i>" + fill(T().cocon, { name: h.name || "someone" }) + "</i> " + hmSay(h, "cocon"));
     }
     function onWakeEarly() {
         if (!inGame() || !modOn()) return false;
@@ -613,7 +634,7 @@
             var v = ins();
             if (v >= 95 && sl.ship && !sl.nursery && s.hm.length && (s.test.lost || chance(35 * rate("lost")))) { delete s.test.lost; save(); if (lostEpisode()) return true; }
             if (v >= 70 && (s.test.para || chance(100 / 6))) { delete s.test.para; save(); return sceneParalysis(); }
-            if (v >= 70) { P(function () { window.processTime(15); }); s.pendAside = (s.pendAside || "") + "\n\n<i>" + T().bedHeavy + "</i>"; save(); }
+            if (v >= 70) { P(function () { window.processTime(15); }); aside("\n\n<i>" + T().bedHeavy + "</i>"); }
         }
         // Queued scenes, one per screen.
         while (s.queue.length) {
@@ -659,7 +680,7 @@
         if (since < 240 && !lossRecent && s.care !== today()) {
             s.care = today(); save();
             add(-2, "sleepCare");
-            S().pendAside = (S().pendAside || "") + "\n\n<i>" + T().sleepCare + "</i>";
+            aside("\n\n<i>" + T().sleepCare + "</i>");
         }
         save();
     }
@@ -673,7 +694,7 @@
         } else if (t - s.lastFood >= 720) d = -1;
         if (d) s.lastFood = t; // a snack inside the twelve hours doesn't restart the clock
         save();
-        if (d) { add(d, "food"); s = S(); s.pendAside = (s.pendAside || "") + "\n\n<i>" + (d === -4 ? T().food : T().foodSmall) + "</i>"; save(); }
+        if (d) { add(d, "food"); aside("\n\n<i>" + (d === -4 ? T().food : T().foodSmall) + "</i>"); s = S(); }
         var name = String(P(function () { return item.longName || item.shortName; }, "") || "").toLowerCase();
         if (s.revealed) s.hm.forEach(function (h) { if (h.food && name.indexOf(h.food) >= 0) coconAside(h); });
         save();
@@ -682,7 +703,7 @@
         if (!inGame() || !modOn()) return;
         if (F().NURSERY_MATERNITY_WAIT_ACTIVE === 1 && inNursery()) {
             var s = S(); s.mat += m;
-            if (s.mat >= 20160) { s.mat = 0; save(); setIns(ins() / 2, "maternity"); S().pendAside = (S().pendAside || "") + "\n\n<i>" + T().maternity + "</i>"; save(); }
+            if (s.mat >= 20160) { s.mat = 0; save(); setIns(ins() / 2, "maternity"); aside("\n\n<i>" + T().maternity + "</i>"); }
             else save();
         }
     }
@@ -913,9 +934,8 @@
                 roomPass = false;
                 var r = mg.apply(this, arguments);
                 if (roomPass && inGame() && modOn() && !fighting()) {
-                    var s = S(), extra = pendingAside + ((s && s.pendAside) || "");
+                    var extra = pendingAside + takeAsides();
                     pendingAside = "";
-                    if (s && s.pendAside) { s.pendAside = ""; save(); }
                     if (extra) out(extra);
                     updateIcon();
                 }
