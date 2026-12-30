@@ -72,7 +72,7 @@ leave the ship, it only shows while someone is in your party. It shows who's wit
 | Kase | Tech Specialist + Mercenary | 3, once his broken arm has healed |
 | Your varmint | Mercenary | 6, fights with claws |
 | Ramis | Mercenary | Steele's level when she first comes along |
-| Azra | Smuggler | Steele's level when she first comes along |
+| Azra | Tech Specialist (or Smuggler, see [Azra's career](#azras-career)) | Steele's level when she first comes along |
 | Steph | Huntress + Mercenary | Steele's level when she first comes along |
 | Sophora | Assassin + Mercenary | Steele's level when she first comes along |
 
@@ -201,13 +201,36 @@ Healing moves don't work on robots unless they say so.
 
 ## Settings
 
-**Options > TN Mod Settings > Crew Party:** Join fights On/Off, Level cap 15 On/Off, Send everyone
-home (empties both slots and gives back all gear).
+**Options > TN Mod Settings > Crew Party:** Join fights On/Off, Level cap 15 On/Off, Azra's career
+(Tech Specialist or Smuggler), Send everyone home (empties both slots and gives back all gear).
 
 ## Removing the mod
 
 Use **Send everyone home** first so the gear comes back to your inventory. Turn **Level cap 15**
 off before removing the mod if Steele is above 13.
+
+## Azra's career
+
+Azra fights as a **Tech Specialist** (Nest's ask, Modv3.5). Before that she was a Smuggler.
+
+1. Her fighting copy takes the game's Tech Specialist class, so the game's own Tech code treats her
+   as one.
+2. Tech perks come by level with no pick: Shield Tweaks (2), Static Burst (3), Armor Tweaks (4),
+   Enhanced Dampeners (5), Shield Regen (6), Fight Smarter (7), Heroic Reserves (8), Advanced
+   Shielding (9) and on up the tree.
+3. Her picks come from the Tech tree: **Attack Drone** at level 2 gives her the game's combat drone,
+   which zaps a foe every round while she has shields. Shield Booster, Power Surge, Gravidic
+   Disruptor, Charge Shield, Overclock and the rest are there too, and she uses those moves on her
+   own (or when you order her to).
+4. Guns: Overcharge, Charge Weapon and the other gun moves need a gun in her Ranged slot. Give her
+   one in **Party > Gear**.
+
+**Switching careers:** TN Mod Settings > Crew Party > **Azra's career** picks Tech Specialist or
+Smuggler. The perks you picked for each career are kept apart. Switching brings back the picks you
+made for that career, and any level with no pick for it opens in **Party > Perks**.
+
+**Old saves:** the first time she's loaded, her Smuggler picks are put away and every level she has
+reached opens for Tech picks. Switch her to Smuggler to get the old picks back.
 
 ## What Eitan calls Steele
 
