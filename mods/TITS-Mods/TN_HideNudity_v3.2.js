@@ -577,6 +577,18 @@
     window.tnQuickSwitches.push(quick);
 
     // ---------------------------------------------------------------- start
+    // window.pc only exists once a game is started or loaded. If none is after 5 minutes (still on
+    // the title screen, say), the next tap or key press tries again once, a second later; no timer
+    // keeps running in between.
+    function retryOnInput(fn) {
+        function go() {
+            document.removeEventListener("click", go, true);
+            document.removeEventListener("keydown", go, true);
+            setTimeout(fn, 1000);
+        }
+        document.addEventListener("click", go, true);
+        document.addEventListener("keydown", go, true);
+    }
     (function waitForGame(tries) {
         var hadLists = !!lists.images;
         findLists();
@@ -585,7 +597,10 @@
         hookPc();   // runs again below, to stay the outermost wrapper
         if (lists.images && hooks.ui && hooks.pc) return;
         if (tries < 600) setTimeout(function () { waitForGame(tries + 1); }, 500);
-        else dbg("some hooks were not found: " + JSON.stringify(hooks) + ", picture list " + (lists.images ? "found" : "missing"));
+        else {
+            if (tries === 600) dbg("hooks not all in yet (no game loaded?); trying again on the next tap or key: " + JSON.stringify(hooks) + ", picture list " + (lists.images ? "found" : "missing"));
+            retryOnInput(function () { waitForGame(601); });
+        }
     })(0);
     setInterval(function () { try { if (hooks.pc) hookPc(); } catch (err) {} }, 2000);
 

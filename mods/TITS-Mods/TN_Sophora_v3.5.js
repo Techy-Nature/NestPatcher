@@ -50,6 +50,11 @@
     var MOD_ID = "TN_Sophora";
     var NAME = "Sophora’s Voice";
     var MARK = "__tnSophora";
+    // Already wrapped by this mod, even with other mods' wrappers on top (walks __tnOriginal).
+    function wrapped(fn) {
+        for (var f = fn, i = 0; typeof f === "function" && i < 500; f = f.__tnOriginal, i++) if (f[MARK]) return true;
+        return false;
+    }
     var DEVICE_COST = 5000, CURE_COST = 3000, BUILD_MIN = 48 * 60;
     var HQ_ROOM = "HERISIOD.ZHENG SHI STATION.ZSO G19", HQ_IDX = "ZSO G19";
 
@@ -263,8 +268,8 @@
         var cc = CC();
         if (!cc || typeof cc.runAway !== "function" || typeof cc.hasEnemyOfClass !== "function") return;
         var proto = Object.getPrototypeOf(cc);
-        if (proto && typeof proto.runAway === "function" && !proto.runAway[MARK]) proto.runAway = wrapRun(proto.runAway);
-        if (Object.prototype.hasOwnProperty.call(cc, "runAway") && !cc.runAway[MARK]) cc.runAway = wrapRun(cc.runAway);
+        if (proto && typeof proto.runAway === "function" && !wrapped(proto.runAway)) proto.runAway = wrapRun(proto.runAway);
+        if (Object.prototype.hasOwnProperty.call(cc, "runAway") && !wrapped(cc.runAway)) cc.runAway = wrapRun(cc.runAway);
         dbg("run away hook in");
     }
 
@@ -311,11 +316,11 @@
         var done = false;
         var proto = Object.getPrototypeOf(obj);
         if (proto && typeof proto.disabled === "function") {
-            if (!proto.disabled[MARK]) proto.disabled = wrapDisabled(proto.disabled);
+            if (!wrapped(proto.disabled)) proto.disabled = wrapDisabled(proto.disabled);
             done = true;
         }
         if (Object.prototype.hasOwnProperty.call(obj, "disabled") && typeof obj.disabled === "function") {
-            if (!obj.disabled[MARK]) obj.disabled = wrapDisabled(obj.disabled);
+            if (!wrapped(obj.disabled)) obj.disabled = wrapDisabled(obj.disabled);
             done = true;
         }
         return done;
@@ -1156,7 +1161,7 @@
     function hookJumperFights() {
         var orig = window.boredJumperAttackProc;
         if (typeof orig !== "function") return false;
-        if (orig[MARK]) return true;
+        if (wrapped(orig)) return true;
         var w = function () {
             var r = orig.apply(this, arguments);
             if (friendlyJumpers()) P(friendlyApproach);
@@ -1175,7 +1180,7 @@
     function hookRoom() {
         var room = hqRoom();
         if (!room) return false;
-        if (room.runOnEnter && room.runOnEnter[MARK]) return true;
+        if (wrapped(room.runOnEnter)) return true;
         var orig = room.runOnEnter;
         var w = function () {
             var r = typeof orig === "function" ? orig.apply(this, arguments) : false;
@@ -1195,7 +1200,7 @@
     var busy = false;
     function wrapHook(name, k, from) {
         var orig = window[name];
-        if (orig && orig[MARK]) return;
+        if (wrapped(orig)) return;
         var w = function () {
             var r = typeof orig === "function" ? orig.apply(this, arguments) : undefined;
             if (busy) return r;
