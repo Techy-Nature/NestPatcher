@@ -49,7 +49,7 @@
     var MARK = "__tnZhengRematch";
     var BLANK_CLASS = "TnZRBlankCollar", OB_CLASS = "TnZRObedienceCollar";
     var BLANK_PRICE = 1500, PROGRAM_PRICE = 2000;
-    var WAIT_MIN = 12 * 60;           // in-game minutes between rematch fights
+    var WAIT_MIN = 8 * 60;            // in-game minutes between rematch fights and Vanika's mines ambush (Nest: 8 hours)
     var FOUNDRY_ROOM = "HERISIOD.ZHENG SHI STATION.ZSF I8", FOUNDRY_IDX = "ZSF I8";
 
     /* ---------- Helpers ---------- */
