@@ -1,7 +1,10 @@
-/* TN Snake Collars for Trials in Tainted Space (Modv3.2, checked against 0.9.169).
+/* TN Snake Collars for Trials in Tainted Space (Modv3.2, checked against 0.9.169 and 0.9.171).
+   Modv3.5 (Nest's ask): the breeding button has its own name for each snake: "Breed Viper" in
+   the Blue Viper's crew menu and "Breed Slave" in your slavebreaker's menu, each with its own
+   tooltip. Same scenes, same rules, same eggs as the old shared "Breed Her".
    v3.2: "Double Dick" for Steeles with two or more cocks (needs TN_MultiDick_v3.2.js): in the
-   Blue Viper's crew menu (slot 4) and next to your slavebreaker's Breed Her (slot 8, obedience
-   33+). Her pussy and her ass at once. It doesn't count as Breed Her, so no egg comes of it.
+   Blue Viper's crew menu (slot 4) and next to your slavebreaker's Breed Slave (slot 8, obedience
+   33+). Her pussy and her ass at once. It doesn't count as breeding her, so no egg comes of it.
    Collar the Blue Viper with Urbolg's slave collar, and keep the slavebreaker's own collar
    scene working when the Blue Viper got the collar first.
 
@@ -26,10 +29,10 @@
      workstation collar, the next one Urbolg makes works on her.
    - Buy Her (Blue Viper's booth, once she's collared): Cherry sells you her contract for
      50,000 credits and she joins your crew (needs a free crew slot). On the ship she has a
-     crew button with Talk, Suck Me, Tongue, Breed Her and Send Away (she waits for you at
+     crew button with Talk, Suck Me, Tongue, Breed Viper and Send Away (she waits for you at
      Cherry's, where "Come Aboard" brings her back). She counts toward your crew capacity.
-   - Breed Her (needs a cock): on the ship, in the Blue Viper's crew menu and in your
-     slavebreaker's (obedience 33+). Each time there's a chance she catches (50% at normal
+   - Breed Viper / Breed Slave (needs a cock): on the ship, "Breed Viper" in the Blue Viper's
+     crew menu and "Breed Slave" in your slavebreaker's (obedience 33+). Each time there's a chance she catches (50% at normal
      fertility, up to 75% at triple fertility or more or with the Virile perk; none while you're sterile or on Sterilex). She shows after 3 days, lays one egg at 14 days ("Laying!" in her
      menu, or on her own a day later), and the egg goes to the Tavros nursery. It hatches 14
      days later as a slyveren (naga) child, with emails from Briget. A week's rest after
@@ -44,7 +47,7 @@
      the nursery), HATCHED, SEX_n, BRED, PAUSE_TS (paused from the Pregnancy mod).
 
    Needs TN_SnakeCollars_v3.1.mod (the buttons in the game's menus, the crew list, the
-   slavebreaker's Breed Her button and the Stats line).
+   slavebreaker's Breed Slave button and the Stats line).
    Toggle: Android Mods / TN Mod Settings > "Snake Collars". Turned off, the game acts as it
    was written (the Blue Viper's booth is the game's again); every flag is kept for later. */
 (function () {
@@ -673,18 +676,23 @@
         }
     });
 
-    // The "Breed Her" / "Laying!" button, shared by both vipers.
+    // The breeding / "Laying!" button. Each viper has her own name for it (Nest's ask, Modv3.5):
+    // "Breed Viper" for the Blue Viper, "Breed Slave" for your slavebreaker.
+    function breedLabel(m) { return m === "bv" ? "Breed Viper" : "Breed Slave"; }
     function breedButton(m, slot, back) {
         if (!on()) return;
         var who = MOTHERS[m];
+        var label = breedLabel(m);
         if (due(m)) { window.addButton(slot, "Laying!", function () { layScene(m, back); }, "Laying!", who.Name + "’s egg is coming. Be there with her."); return; }
-        if (showing(m)) { window.addDisabledButton(slot, "Breed Her", "Breed Her", "She’s carrying your egg. Day " + (pregDays(m) + 1) + " of " + (GESTATION / DAY) + "."); return; }
-        if (cooling(m)) { window.addDisabledButton(slot, "Breed Her", "Breed Her", "She laid not long ago. Give her a week before you try again."); return; }
-        if (!hasCock()) { window.addDisabledButton(slot, "Breed Her", "Breed Her", "You need a cock to breed her."); return; }
-        if (m === "sb" && sbObedience() < 33) { window.addDisabledButton(slot, "Breed Her", "Breed Her", "She isn’t obedient enough to carry your eggs yet."); return; }
-        var tip = "Fuck " + who.name + " with every intention of putting an egg in her. Her eggs go to the nursery on Tavros.";
+        if (showing(m)) { window.addDisabledButton(slot, label, label, who.Name + " is carrying your egg. Day " + (pregDays(m) + 1) + " of " + (GESTATION / DAY) + "."); return; }
+        if (cooling(m)) { window.addDisabledButton(slot, label, label, who.Name + " laid not long ago. Give her a week before you try again."); return; }
+        if (!hasCock()) { window.addDisabledButton(slot, label, label, "You need a cock to breed " + who.name + "."); return; }
+        if (m === "sb" && sbObedience() < 33) { window.addDisabledButton(slot, label, label, "Your slavebreaker isn’t obedient enough to carry your eggs yet."); return; }
+        var tip = m === "bv"
+            ? "Breed the Blue Viper: fuck your collared blue slyveren with every intention of putting an egg in her. Her egg goes to the nursery on Tavros."
+            : "Breed your slavebreaker: fuck your black-scaled slyveren slave with every intention of putting an egg in her. Her egg goes to the nursery on Tavros.";
         if (catchChance() <= 0) tip += "\n\n<b>You can’t father anything right now</b> (Sterilex, or you’re sterile), so she won’t catch.";
-        window.addButton(slot, "Breed Her", function () { breedScene(m, back); }, "Breed Her", tip);
+        window.addButton(slot, label, function () { breedScene(m, back); }, label, tip);
     }
     function sbShow() { P(function () { window.slyv.header(false); }); }
     function sbBreedButton(slot) {
@@ -885,7 +893,7 @@
             id: MOD_ID,
             name: NAME,
             author: "TN",
-            description: "Collar the Blue Viper at Cherry’s Tap-Hall on Zhèng Shi with Urbolg’s slave collar. Buy the one on his workstation (Viper Collar, " + credits(WORKBENCH_PRICE) + " credits) or have him build another just like it (Another Collar, " + credits(REMAKE_PRICE) + " credits, ready in 10 hours), then use Collar Her in her booth. Once she’s collared, Buy Her gets her contract from Cherry (" + credits(BUY_PRICE) + " credits) and she joins your crew. On the ship, Breed Her can give either viper (the Blue Viper or your slavebreaker) an egg, which goes to the nursery on Tavros. The slavebreaker’s own collar scene also takes Urbolg’s slave collars, so she can have the next one if the Blue Viper got the first. Turned off, the game acts as written and your collars are remembered.",
+            description: "Collar the Blue Viper at Cherry’s Tap-Hall on Zhèng Shi with Urbolg’s slave collar. Buy the one on his workstation (Viper Collar, " + credits(WORKBENCH_PRICE) + " credits) or have him build another just like it (Another Collar, " + credits(REMAKE_PRICE) + " credits, ready in 10 hours), then use Collar Her in her booth. Once she’s collared, Buy Her gets her contract from Cherry (" + credits(BUY_PRICE) + " credits) and she joins your crew. On the ship, Breed Viper (in the Blue Viper’s crew menu) and Breed Slave (in your slavebreaker’s menu) can give either viper an egg, which goes to the nursery on Tavros. The slavebreaker’s own collar scene also takes Urbolg’s slave collars, so she can have the next one if the Blue Viper got the first. Turned off, the game acts as written and your collars are remembered.",
             supportsToggle: true,
             onEnabledChange: function () { return true; }
         });
