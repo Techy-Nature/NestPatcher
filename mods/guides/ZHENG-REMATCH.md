@@ -16,7 +16,7 @@ Files: `TN_ZhengRematch_v3.5.mod` + `TN_ZhengRematch_v3.5.js`, plus `enabled.txt
 Starts once you've beaten both of them the first time (the Shock Hopper fight and the Forgehound in the Foundry).
 
 - The pair joins the random encounter list on the foundry scaffold, the catwalks around the Sidewinder's berth.
-- They wait at least 12 in-game hours between fights.
+- They wait at least 8 in-game hours between fights (on the scaffold and, later, in the mines).
 - Until the first rematch, the settings page says **Ready** once both first fights are done (it names the missing fight if one isn't). Saves that beat them long before this mod start at Ready too; go up to the scaffold to meet them.
 - L.D.C. fights with his shock prod, kicks that can stun, teasing, and a once-a-fight stim. He can set up the Forgehound for a burning burst.
 - The Forgehound remembers what you did to him the first time and says so.
@@ -87,7 +87,7 @@ Exiling her doesn't stop her, so you can collar her too.
 
 - **One more collar:** once the pets are collared, Inessa sells one more restraint collar and Urbolg programs it, the same as before (1,500 + 2,000 credits).
 - **At the HQ:** win with Sophora and a programmed collar in your pack, and you get **Collar Her** or **Let Her Go**. Sophora leaves it to you. With no collar, Vanika walks out and the scene points you to Urbolg.
-- **If she gets away:** she hides in an old ore cave in the mines with a few loyalists. A day (24 in-game hours) later Sophora's scouts find her: **Vanika's Back** at the Jumper HQ (greyed **Find Vanika** until then) leads to **Hunt Her**, a fight with Vanika and two loyal Jumpers. With random encounters on, she can also ambush you in the mines. Beat her with a collar for **Collar Her** / **Let Her Go**; without one she escapes again and the scouts need another day.
+- **If she gets away:** she hides in an old ore cave in the mines with a few loyalists. A day (24 in-game hours) later Sophora's scouts find her: **Vanika's Back** at the Jumper HQ (greyed **Find Vanika** until then) leads to **Hunt Her**, a fight with Vanika and two loyal Jumpers. With random encounters on, she can also ambush you in the mines (at least 8 in-game hours after your last fight with her or the pair). Beat her with a collar for **Collar Her** / **Let Her Go**; without one she escapes again and the scouts need another day.
 - **Old saves** that finished the Vanika fight before this update get **Vanika's Back** right away.
 
 **Collared Vanika** waits in her own corner of the Foundry (a **Vanika** button next to the pets):
