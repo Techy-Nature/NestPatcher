@@ -11,8 +11,11 @@
      which slave works the floor with you, or Nobody. The pick stays for later shifts until you
      change it, and the button then shows the slave's name.
    - Slaves that count: the slyveren slavebreaker once she's aboard, the Blue Viper once Snake
-     Collars has her aboard, Sera once she's your slave (the game's own test), and any other
-     character the game or another mod marks as a slave. Reaha never counts, whatever her state.
+     Collars has her aboard, Sera once she's your slave (the game's own test), L.D.C. and
+     Vanika once they wear your collar and live aboard your ship (Zheng Shi Rematch; not while
+     they're in the Foundry or living with Bizzy), and any other character the game or another
+     mod marks as a slave. Reaha never counts, whatever her state. The Forgehound stays out
+     (Nest's pick).
      A slave counts once they live aboard your ship as crew (Crew Party slot or not).
    - When the shift ends, a paragraph tells how the slave worked it and hands you their take,
      which matches yours, so the shift pays double: the same split, Kat's cut and Turning Tricks
@@ -65,6 +68,25 @@
             return !!sc && (typeof sc.on !== "function" || sc.on() !== false);
         }, false);
     }
+    // L.D.C. and Vanika come from Zheng Shi Rematch: collared, and living aboard your ship (not in
+    // the Foundry, not with Bizzy). That mod's own tests decide it, so its switch and its rules hold.
+    function zr() { return P(function () { return window.tnZhengRematch || null; }, null); }
+    function ldcAboard() {
+        return P(function () {
+            var p = zr() && zr().pets;
+            return !!p && p.on() !== false && p.collared() === true && p.aboard() === true;
+        }, false);
+    }
+    function vanikaAboard() {
+        return P(function () {
+            var v = zr() && zr().vanika;
+            return !!v && v.on() !== false && v.collared() === true && v.aboard() === true;
+        }, false);
+    }
+    function vanHasCock() { return P(function () { return zr().vanika.hasCock() !== false; }, true); }
+    function vanShowing() {
+        return P(function () { var vp = window.tnVanikaPups; return !!vp && vp.pregnant() === true && vp.progress() >= 0.33 && vp.told() === true; }, false);
+    }
     function isSlaveChar(key) {
         return P(function () { var c = window.chars[key]; return !!c && typeof c.isSlave === "function" && c.isSlave() === true; }, false);
     }
@@ -90,6 +112,20 @@
             who: "Sera",
             Who: "Sera",
             here: function () { return isSlaveChar("SERA"); }
+        },
+        LDC: {
+            button: "L.D.C.",
+            who: "L.D.C.",
+            Who: "L.D.C.",
+            he: "he",
+            here: ldcAboard
+        },
+        VANIKA: {
+            button: "Vanika",
+            who: "Vanika",
+            Who: "Vanika",
+            he: "she",
+            here: vanikaAboard
         }
     };
     var NEVER = { REAHA: true };
@@ -99,7 +135,7 @@
         var out = [], seen = {};
         Object.keys(KNOWN).forEach(function (k) {
             var s = KNOWN[k];
-            if (P(s.here, false)) { out.push({ key: k, button: s.button, who: s.who, Who: s.Who, party: inParty(k) }); seen[k] = true; }
+            if (P(s.here, false)) { out.push({ key: k, button: s.button, who: s.who, Who: s.Who, he: s.he, party: inParty(k) }); seen[k] = true; }
         });
         P(function () {
             Object.keys(window.chars).forEach(function (k) {
@@ -193,7 +229,7 @@
     // ---------------------------------------------------------------------------
     // What the slave does on this kind of shift (the game's shift types: hands, mouth, vagina, all, rooms).
     function actLine(s, type) {
-        var she = P(function () { return window.chars[s.key].mf("he", "she"); }, "she");
+        var she = s.he || P(function () { return window.chars[s.key].mf("he", "she"); }, "she");
         var her = she === "he" ? "his" : "her";
         if (type === "hands") return pick([
             "Like you, " + she + " sticks to handjobs, working one lap after another until " + her + " wrists ache as much as yours.",
@@ -226,6 +262,21 @@
                 s.Who + " grumbles the whole way across the floor, but once a customer is in front of her, she doesn't slow down until the paying ends.",
                 s.Who + " makes a show of rolling her eyes at you, then works the room like she owns it, and a few of her johns come back for seconds."
             ]);
+        } else if (s.key === "LDC") {
+            first = pick([
+                "L.D.C. treats the floor like a stage, ears up and collar glowing blue, and tells every table his name stands for Large Dick Collider before they can ask. By the third client there's a line, and he winks at you over every shoulder like he planned it.",
+                "L.D.C. grumbles about working for tips like some rookie, right up until the first client sees what's in his shorts. After that he's all grins, calling everyone babe and bouncing from booth to booth like the place is his."
+            ]);
+        } else if (s.key === "VANIKA") {
+            var cock = vanHasCock(), belly = vanShowing();
+            first = pick([
+                "Vanika works the room like she's casing it, eyes on every exit and every wallet, " +
+                    (cock ? "and the clients who find out about the horsecock under her shorts keep coming back for more." : "and she's smoother at it than she wants you to see, with her hips doing most of the talking.") +
+                    " Each time she catches you watching, she mutters that it's the collar, not her.",
+                "Vanika rolls her eyes when you tell her what the job is, then calls you boss in a voice that says she means rusher and walks onto the floor like she owns it. " +
+                    (cock ? "Word about her cock gets around the room fast, and she doesn't run short of clients." : "The clients never see her stop working, and she never smiles where you can see it.")
+            ]);
+            if (belly) first += " Her round belly gets more attention than she likes, and she takes the extra tips anyway.";
         } else {
             first = s.Who + " works the floor beside you the whole shift.";
         }
@@ -239,6 +290,10 @@
         }
         var hand = s.key === "SERA"
             ? " At the end of it, she slaps her credit chits into your palm with a scowl that doesn't quite hide how much she enjoyed herself."
+            : s.key === "LDC"
+            ? " At the end of it, L.D.C. starts to tuck a few chits into his shorts, then the collar warms at his throat and he hands over every one of them with a sheepish grin."
+            : s.key === "VANIKA"
+            ? " At the end of it, Vanika counts the credits twice, out of habit, and drops every one into your hand. <i>\u201cDon\u2019t get used to it,\u201d</i> she says, and her collar glows a little warmer as she says it."
             : " At the end of it, " + s.who + " brings every credit to you without keeping a single chit.";
         text += hand;
         text += kind === "licensed"

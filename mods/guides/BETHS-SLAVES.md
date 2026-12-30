@@ -20,6 +20,8 @@ Turn Tricks pays Steele alone. A freelance shift keeps half of what Steele earns
 - **The slyveren slave** (the slavebreaker) once she's on your crew.
 - **The Blue Viper** once Snake Collars has her bought, collared and aboard (`TN_SnakeCollars_v3.2.js` on).
 - **Sera** once the game counts her as your slave.
+- **L.D.C.** once he wears your collar and lives aboard your ship (Zheng Shi Rematch's **Come Aboard**). Not while the pets stay in the Foundry or live with Bizzy. The Forgehound doesn't come to Beth's.
+- **Vanika** once she wears your collar and lives aboard your ship (her **Come Aboard**). Not while she's in the Foundry or living with Bizzy. Her lines follow her cock (Her Cock button) and show her belly once her kits do (Vanika's Kits).
 - **Any other character** the game or another mod marks as a slave.
 - **Reaha never counts**, cured or not.
 
