@@ -1,4 +1,5 @@
 <img src="https://raw.githubusercontent.com/Techy-Nature/NestPatcher/main/docs/images/nestpatcher-logo.png" width="96" alt="NestPatcher logo: a nest with a barred brown feather">
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U6I1235HQM)
 
 # NestPatcher
 
