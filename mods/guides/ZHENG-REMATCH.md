@@ -119,10 +119,21 @@ Options > **TN Mod Settings** / **Android Mods** > **Zheng Shi Rematch**:
 | Setting | Choices | Default |
 | --- | --- | --- |
 | On/off | on, off | on |
-| How often | rare, normal, common | normal |
+| How often | rare, normal, common, very common | normal |
 | Wins before the mines | 2, 3, 5 | 3 |
 | Losses before the bad end | 2, 3, 5, never | 3 |
 | Collared pictures | Nest's art, game art | Nest's art |
+
+**How often**, against the game's own encounter rolls (the same on TiTS 0.9.169 to 0.9.171). On the foundry scaffold the Punk SecOp and the Corona Flamer are always in the roll, and the rats and Sophora join them in most saves; in the mines, after Maike's slaves are freed, it's Roz, the slavebreaker, two bored Jumper fights and Sophora:
+
+| How often | Foundry scaffold | Mines (and loose Vanika's ambush) |
+| --- | --- | --- |
+| Rare | about 13% (16% with only the SecOp and Flamer) | about 14% |
+| Normal | about 22% (27%) | about 25% |
+| Common | about 36% (43%) | about 40% |
+| Very common | about 65% (71%) | about 65% |
+
+That's the share of random encounters on those catwalks or tunnels that turn out to be the pair, once 8 in-game hours have passed since your last fight with them.
 
 The settings page also shows where your story stands.
 

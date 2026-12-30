@@ -11,9 +11,9 @@
  *     on where you are or on who you're fighting, in their own voices.
  *   - Followers earn XP from fights the same way Steele does and level up to 15. Steele
  *     picks their perks from their career tree: Dane, Feruze, Syri and Paige are
- *     Mercenaries, Penny mixes Smuggler and Mercenary, Anno and Shekka are Tech Specialists,
- *     Azra is a Smuggler, and the bots (Tika, Zero Plus) are Tech Specialists
- *     with a Healer track (levels 1 to 15).
+ *     Mercenaries, Penny mixes Smuggler and Mercenary, Anno, Shekka and Azra are Tech
+ *     Specialists (Azra can be switched back to Smuggler in the settings), and the bots
+ *     (Tika, Zero Plus) are Tech Specialists with a Healer track (levels 1 to 15).
  *   - Steele can hand them weapons, armor, shields and accessories (Accessory 2 too, with
  *     the Second Accessory mod). Dane gets a second-sword slot for his old shock blade.
  *   - Steele's level cap goes from 13 to 15, with two new perks per class at 14 and 15.
@@ -101,7 +101,9 @@
         KASE:     { name: "Kase",      careers: ["tech", "merc"], logo: "kase" },
         VARMINTPET: { get name() { return P(function () { return window.chars.VARMINTPET.short; }, "") || "Varmint"; }, careers: ["merc"], logo: "letter", natural: ["claws", "claw", 4] },
         RAMIS:    { name: "Ramis",     careers: ["merc"],         logo: "letter", joinAtSteele: true },
-        AZRA:     { name: "Azra",      careers: ["smug"],         logo: "azra", joinAtSteele: true },
+        // Azra: Nest's ask, a Tech Specialist (Dec 30). She was a Smuggler before; the settings page
+        // can switch her back. Her fighting copy takes the matching game class too (setClass).
+        AZRA:     { name: "Azra",      get careers() { return azraCareer() === "smug" ? ["smug"] : ["tech"]; }, logo: "azra", joinAtSteele: true, setClass: true, oldCareer: "smug" },
         // Steph Irson (StephIrson mod). Nest's ask: Huntress (her own bow track, given by level) plus Mercenary picks.
         STEPH:    { name: "Steph",     careers: ["hunt", "merc"], logo: "steph", joinAtSteele: true, built: true },
         // Sophora (Sophora's Voice mod). Nest's ask: Merc/Assassin, keeping the specials she uses on Steele.
@@ -122,6 +124,41 @@
     function careersText(id) {
         var r = ROSTER[id]; if (!r) return "";
         return r.careers.map(function (c) { return CAREER_NAME[c]; }).join(" + ");
+    }
+    // Azra's career: "tech" (Tech Specialist, the default) or "smug" (Smuggler, as before Modv3.5).
+    function azraCareer() { return P(function () { return data().opts.azraCareer === "smug" ? "smug" : "tech"; }, "tech"); }
+    var AZRA_CAREERS = [["tech", "Tech Specialist"], ["smug", "Smuggler"]];
+    // The Careers line on the settings page and in the help text.
+    function careersSummary() {
+        var tech = ["Anno", "Shekka", "Olympia", "Wulfe", "Gianna"], smug = ["the Overqueen", "Kiro", "Sam", "the Slyveren slave"];
+        if (azraCareer() === "smug") smug.unshift("Azra"); else tech.push("Azra");
+        var and = function (a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a.join(""); };
+        return "Careers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; " +
+            and(tech) + " are Tech Specialists; " + cap(and(smug)) + " are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15.";
+    }
+    // When a crewmate's career changes (Azra), the perks picked for the old career are put away
+    // and the ones picked for the new career come back, so switching back and forth loses nothing.
+    // Levels with no pick for the new career open again for Steele to pick.
+    function careerKey(id) { return ROSTER[id] ? ROSTER[id].careers.join("+") : ""; }
+    function syncCareer(id, r) {
+        var ro = ROSTER[id];
+        if (!ro || !ro.oldCareer) return;
+        var now = careerKey(id);
+        if (!r.career) r.career = ro.oldCareer;        // saves from before the change: their picks are old-career picks
+        if (r.career === now) return;
+        r.perksBy = r.perksBy || {};
+        r.perksBy[r.career] = (r.perks || []).slice();
+        r.perks = (r.perksBy[now] || []).slice();
+        delete r.perksBy[now];
+        r.career = now;
+        var lv = Math.min(Number(r.lvl) || 0, MAX_LEVEL);
+        r.levelsOpen = [];
+        for (var n = 2; n <= lv; n++) {
+            var here = choicesAt(id, n);
+            if (here.length && !here.some(function (x) { return r.perks.indexOf(x.perkName) >= 0; })) r.levelsOpen.push(n);
+        }
+        r.granted = Math.max(Number(r.granted) || 1, lv);
+        dbg(ro.name + " is now " + careersText(id) + "; " + r.levelsOpen.length + " level(s) open to pick");
     }
     // The Overqueen (Mel’Ysolte, from the Overqueen Recruit mod) isn't one of the game's saved characters:
     // that mod builds her on demand, so this does the same.
@@ -181,10 +218,12 @@
         var r = d.f[id];
         if (!r) {
             r = d.f[id] = { lvl: 0, xp: 0, pts: 0, perks: [], gear: {}, mode: "own" };
+            if (ROSTER[id] && ROSTER[id].oldCareer) r.career = careerKey(id);
         }
         if (!Array.isArray(r.perks)) r.perks = [];
         if (!r.gear) r.gear = {};
         if (!r.mode) r.mode = "own";
+        if (ROSTER[id] && ROSTER[id].oldCareer && r.career !== careerKey(id) && perkTable().length) { syncCareer(id, r); save(); }
         return r;
     }
     function level(id) {
@@ -692,6 +731,8 @@
         }, null);
         if (!c) return null;
         c.__tnParty = id;
+        // The game's own class number, so class checks in the game's ability code see her career.
+        if (ROSTER[id].setClass) P(function () { c.characterClass = CAREER_CLASS[autoCareer(id)]; });
         var r = fol(id), lv = level(id), base = P(function () { return Number(src.level) || 1; }, 1);
         var gained = Math.max(0, lv - base);
         if (gained > 0) {
@@ -2947,11 +2988,12 @@
         MK.ensureStyle();
         var d = data();
         var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel (tap a filled box, then Interact to hear them), or with the Party button in the Codex (Log > Companions, the main page's bottom-left spot without Quest Helper, or the left bar under Wiki), where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
-            "<br><br>Careers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15.";
+            "<br><br>" + careersSummary();
         html += MK.status("Party now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + ".");
         html += MK.check("join", d.opts.join, "Join fights", d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.");
         html += MK.check("cap", d.opts.cap15, "Level cap 15", d.opts.cap15 ? "Steele can reach level 15 and pick the new level 14 and 15 perks." : "Steele stops at the game's level 13.");
         html += MK.check("crewRestore", d.opts.crewRestore !== false, "Crew use Tease Restore", d.opts.crewRestore !== false ? "With the Tease Restore mod on, your crewmates' teases follow its Classic hit chance and Ignore enemy lust defense switches, like yours." : "Your crewmates' teases use the current game's rules, even with Tease Restore on.");
+        html += MK.choose("azra", "<b>Azra's career</b>", AZRA_CAREERS, azraCareer(), "Azra fights as a " + (azraCareer() === "smug" ? "Smuggler" : "Tech Specialist") + ". The perks you pick for each career are kept, so switching back brings them back; levels with no pick for the new career open again for you to pick.");
         html += MK.choose("eitan", "<b>What Eitan calls Steele</b>", EITAN_NAMES, d.opts.eitanName || "auto", "Automatic has him say \"my mate\" only once you two have slept together, and \"buddy\" before that.");
         if (varmintAboard()) html += MK.choose("varmint", "<b>Your varmint is</b>", VARMINT_GENDERS, d.opts.varmintGender || "game", "Sets the words the game and your party use for your varmint.");
         else html += MK.status("<b>Your varmint:</b> once you bring a varmint aboard, you can pick its gender here.");
@@ -2960,6 +3002,12 @@
     }
     function oldBind(root) {
         if (!root || !root.querySelector) return;
+        var asel = root.querySelector("[data-tn-cp-azra]");
+        if (asel) asel.addEventListener("change", function () {
+            var d = data();
+            if (asel.value === "smug") d.opts.azraCareer = "smug"; else delete d.opts.azraCareer;
+            save(); fol("AZRA");
+        });
         var sel = root.querySelector("[data-tn-cp-eitan]");
         if (!sel) return;
         sel.addEventListener("change", function () {
@@ -2982,6 +3030,7 @@
             if (key === "join") { d.opts.join = !!v; save(); lastMsg = ""; }
             if (key === "cap") { d.opts.cap15 = !!v; save(); lastMsg = ""; }
             if (key === "crewRestore") { d.opts.crewRestore = !!v; save(); lastMsg = ""; }
+            if (key === "azra") { if (v === "smug") d.opts.azraCareer = "smug"; else delete d.opts.azraCareer; save(); fol("AZRA"); lastMsg = ""; }
             if (key === "eitan") { if (v === "auto") delete d.opts.eitanName; else d.opts.eitanName = v; save(); }
             if (key === "varmint") { if (v === "game") delete d.opts.varmintGender; else d.opts.varmintGender = v; save(); applyVarmintGender(); }
             MK.redraw(root, pageHtml(), pageHtmlBind);
@@ -2990,7 +3039,7 @@
     function pageHtmlButtons() {
         var d = data();
         var html = "Two crewmates can come along on adventures. Pick them in the Party row of your inventory's Current Equipment panel (tap a filled box, then Interact to hear them), or with the Party button in the Codex (Log > Companions, the main page's bottom-left spot without Quest Helper, or the left bar under Wiki), where you also hand them gear, pick their perks and hear what they think. In fights, the Party button gives them orders without using your turn." +
-            "\n\nCareers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; Anno, Shekka, Olympia, Wulfe and Gianna are Tech Specialists; Azra, the Overqueen, Kiro, Sam and the Slyveren slave are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15." +
+            "\n\n" + careersSummary() +
             "\n\nParty now: " + (partyIds().map(function (id) { return ROSTER[id].name + " (level " + level(id) + ")"; }).join(", ") || "nobody") + "." +
             "\n\n<b>Join fights: " + (d.opts.join ? "On" : "Off") + "</b>\n" + (d.opts.join ? "Your party fights beside you in ground fights." : "Your party stays out of fights.") +
             "\n\n<b>Level cap 15: " + (d.opts.cap15 ? "On" : "Off") + "</b>\n" + (d.opts.cap15 ? "Steele can reach level 15 and pick the new level 14 and 15 perks." : "Steele stops at the game's level 13.") +
@@ -3000,6 +3049,9 @@
         html += '<button type="button" data-mod-act="cap">Level cap 15: ' + (d.opts.cap15 ? "On" : "Off") + "</button>";
         html += '<button type="button" data-mod-act="crewRestore">Crew use Tease Restore: ' + (d.opts.crewRestore !== false ? "On" : "Off") + "</button>";
         html += '<button type="button" data-mod-act="home">Send everyone home</button>';
+        html += '<div style="margin-top:10px"><b>Azra\'s career:</b> <select data-tn-cp-azra="1">';
+        AZRA_CAREERS.forEach(function (o) { html += '<option value="' + o[0] + '"' + (o[0] === azraCareer() ? " selected" : "") + ">" + o[1] + "</option>"; });
+        html += "</select></div><div>The perks you pick for each career are kept, so switching back brings them back; levels with no pick for the new career open again for you to pick.</div>";
         var pick = d.opts.eitanName || "auto";
         html += '<div style="margin-top:10px"><b>What Eitan calls Steele:</b> <select data-tn-cp-eitan="1">';
         EITAN_NAMES.forEach(function (o) { html += '<option value="' + o[0] + '"' + (o[0] === pick ? " selected" : "") + ">" + o[1] + "</option>"; });

@@ -113,13 +113,20 @@
     function truce() { return stage() >= 4; }
 
     /* ---------- Settings (device-wide) ---------- */
-    var FREQ = { rare: [3, 1], normal: [6, 2], common: [12, 4] };   // [foundry weight, mines weight]
+    // [foundry scaffold weight, mines weight]. Shares against the game's own rolls (same in 0.9.169-0.9.171):
+    // Scaffold, with the Punk SecOp 8, Corona Flamer 8, rats 4 and Sophora 1 (Nest's saves): Rare 3/24 = 13%,
+    //   Normal 6/27 = 22%, Common 12/33 = 36%, Very common 39/60 = 65%. With only SecOp + Flamer: 16/27/43/71%.
+    // Mines after Maike's slaves are freed (Roz 1, slavebreaker 2, two bored Jumper fights 1 each, Sophora 1):
+    //   1/7 = 14%, 2/8 = 25%, 4/10 = 40%, 11/17 = 65%. Vanika's mines ambush uses the mines weight too.
+    var FREQ = { rare: [3, 1], normal: [6, 2], common: [12, 4], veryCommon: [39, 11] };
+    var FREQ_KEYS = ["rare", "normal", "common", "veryCommon"];
+    var FREQ_NAMES = { rare: "Rare", normal: "Normal", common: "Common", veryCommon: "Very common" };
     var WINS = [2, 3, 5], LOSSES = [2, 3, 5, 0];
     var settings = { freq: "normal", wins: 3, losses: 3, art: "nest" };
     function loadSettings() {
         P(function () {
             var s = JSON.parse(localStorage.getItem(STORE) || "{}");
-            if (FREQ[s.freq]) settings.freq = s.freq;
+            if (FREQ_KEYS.indexOf(s.freq) >= 0) settings.freq = s.freq;
             if (WINS.indexOf(s.wins) >= 0) settings.wins = s.wins;
             if (LOSSES.indexOf(s.losses) >= 0) settings.losses = s.losses;
             if (s.art === "nest" || s.art === "game") settings.art = s.art;
@@ -2541,12 +2548,12 @@
         if (window.flags && window.pc) L.push("<b>Vanika:</b> " + vanText());
         if (window.flags && window.pc) L.push("<b>This save:</b> " + stageText() + ". Won upstairs " + num("TN_ZR_WON_UP") + ", in the mines " + num("TN_ZR_WON_MINES") + ", lost " + num("TN_ZR_LOST") + ". Programmed collars: " + qty("ob") + ", blank: " + qty("blank") + "." + (num("TN_ZR_BIZZY_SHOWS") ? " Bizzy shows: " + num("TN_ZR_BIZZY_SHOWS") + (num("TN_ZR_WITH_BIZZY") === 1 ? "; they live with Bizzy now." : ".") : ""));
         if (MK) {
-            L.push({ mk: MK.choose("freq", "<b>How often</b>", [["rare", "Rare"], ["normal", "Normal"], ["common", "Common"]], settings.freq, "How often they show up on the scaffold or in the mines.") });
+            L.push({ mk: MK.choose("freq", "<b>How often</b>", FREQ_KEYS.map(function (k) { return [k, FREQ_NAMES[k]]; }), settings.freq, "How often they show up on the scaffold or in the mines.") });
             L.push({ mk: MK.choose("wins", "<b>Wins before the mines</b>", WINS.map(function (n) { return [String(n), String(n)]; }), String(settings.wins), "How many times you beat them on the scaffold before they fall back.") });
             L.push({ mk: MK.choose("losses", "<b>Losses before the bad end</b>", LOSSES.map(function (n) { return [String(n), n ? String(n) : "Never"]; }), String(settings.losses), "Counted across all your fights with them. Never = they never finish the collar.") });
             L.push({ mk: MK.choose("art", "<b>Collared pictures</b>", [["nest", "Nest’s art"], ["game", "Game art"]], settings.art, "Pictures of L.D.C., the Forgehound and Vanika once they’re collared.") });
         } else {
-            L.push("<b>How often:</b> " + cap(settings.freq) + "<button data-mod-act=\"freq\">Change</button>");
+            L.push("<b>How often:</b> " + FREQ_NAMES[settings.freq] + "<button data-mod-act=\"freq\">Change</button>");
             L.push("<b>Wins before the mines:</b> " + settings.wins + "<button data-mod-act=\"wins\">Change</button>");
             L.push("<b>Losses before the bad end:</b> " + (settings.losses || "Never") + "<button data-mod-act=\"losses\">Change</button>");
             L.push("<b>Collared pictures:</b> " + (settings.art === "nest" ? "Nest’s art" : "Game art") + "<button data-mod-act=\"art\">Change</button>");
@@ -2558,7 +2565,7 @@
         var MK = window.tnMenuKit;
         if (!MK || typeof MK.bind !== "function") return;
         MK.bind(root, function (key, v) {
-            if (key === "freq" && FREQ[v]) settings.freq = v;
+            if (key === "freq" && FREQ_KEYS.indexOf(v) >= 0) settings.freq = v;
             else if (key === "wins" && WINS.indexOf(Number(v)) >= 0) settings.wins = Number(v);
             else if (key === "losses" && LOSSES.indexOf(Number(v)) >= 0) settings.losses = Number(v);
             else if (key === "art" && (v === "nest" || v === "game")) settings.art = v;
@@ -2566,7 +2573,7 @@
         });
     }
     function onAct(act) {
-        if (act === "freq") { var k = ["rare", "normal", "common"]; settings.freq = k[(k.indexOf(settings.freq) + 1) % 3]; }
+        if (act === "freq") settings.freq = FREQ_KEYS[(FREQ_KEYS.indexOf(settings.freq) + 1) % FREQ_KEYS.length];
         if (act === "wins") settings.wins = WINS[(WINS.indexOf(settings.wins) + 1) % WINS.length];
         if (act === "losses") settings.losses = LOSSES[(LOSSES.indexOf(settings.losses) + 1) % LOSSES.length];
         if (act === "art") settings.art = settings.art === "nest" ? "game" : "nest";

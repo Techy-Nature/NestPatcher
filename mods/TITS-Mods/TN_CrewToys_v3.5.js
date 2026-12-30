@@ -137,7 +137,8 @@
             flag: "TN_ZR_TOY_BV", btn: "Viper", name: "the Blue Viper", Name: "The Blue Viper", tag: "BLUE\nVIPER",
             owned: function () { var S = window.tnSnakeCollar; return !!S && P(function () { return S.on(); }, false) && num("TN_VIPER_BOUGHT") === 1; },
             aboard: function () { var S = window.tnSnakeCollar; return !!S && P(function () { return S.crewCount() === 1; }, false); },
-            bust: function () { return "WALL_SLYVEREN"; },
+            // Nest's own pictures of her out of the wall, from Snake Collars when it has them.
+            bust: function () { var S = window.tnSnakeCollar; return S && typeof S.viperBust === "function" ? P(S.viperBust, "WALL_SLYVEREN") : "WALL_SLYVEREN"; },
             cock: function () { return false; }, vag: function () { return true; }
         },
         SLYV: {
