@@ -15,7 +15,8 @@
      No Myr's Land is done, she can go.
    - Mhen'ga homes (Nest's ask): Lys lives with the golds and helps on the colony's farm and in
      its gardens (the Field Farmhouse with Estallia's Court, else the Gold Myr Embassy; she can
-     be visited once the embassy opens). Briha gets a modest house of her own, west of
+     be visited once the embassy opens). Her day: watering 6-9 AM and 4-5 PM, weeding and breaking
+     ground 9 AM-4 PM in the rows closest to the gate, Briha's house 5 PM-midnight, asleep after. Briha gets a modest house of her own, west of
      Southwest Esbeth (shut until she lives there), walks Esbeth's west road for the town and is
      dancing again. Lys comes over in the evenings: Both of You at Briha's house.
    - Briha's Venom (Nest's ask): Talk > Venom starts it. Dr. Haswell (Xenogen, Esbeth) takes
@@ -363,6 +364,7 @@
         else para("Briha is on the porch, oiling her rifle and pretending not to watch the road for you.");
         var s = 0;
         window.addButton(s++, "Briha", function () { menu("briha"); }, "Briha", "Go and see Briha.");
+        if (lh && evening()) window.addButton(s++, "Lys", function () { menu("lys"); }, "Lys", "Lys is over from the farm for the evening.");
         if (lh && evening()) window.addButton(s++, "Both of You", function () { bothMenu(); }, "Both of You", "Spend time with both of them.");
         return false;
     }
@@ -375,15 +377,37 @@
     function farmOpen() { return !!roomObj(FARM) && P(function () { return window.tnEstalliaDoorsOpen && window.tnEstalliaDoorsOpen(); }, false); }
     function lysRoom() { return farmOpen() ? FARM : EMBASSY; }
     function lysOpen() { return P(function () { return window.myrOnMhenga(); }, false); }
-    function lysHere(idx) { return on() && home("lys") && lysOpen() && idx === lysRoom(); }
+    // Lys's day (Nest's schedule): 6-9 AM and 4-5 PM watering the garden plants in the rows nearest
+    // the gate, 9 AM-4 PM weeding and breaking up the empty ground for new beds, 5 PM-midnight at
+    // Briha's house (or on the farmhouse porch if Briha isn't home), midnight-6 AM asleep in the loft.
+    function hourNow() { return P(function () { return window.hours; }, 12); }
+    function lysShift() {
+        var h = hourNow();
+        if (h < 6) return "sleep";
+        if (h < 9) return "water";
+        if (h < 16) return "weed";
+        if (h < 17) return "water";
+        return cottageOpen() ? "briha" : "rest";
+    }
+    function lysWorking() { var sh = lysShift(); return sh === "water" || sh === "weed"; }
+    function lysHere(idx) { return on() && home("lys") && lysOpen() && idx === lysRoom() && lysShift() !== "briha"; }
     function lysPlaceName() { return lysRoom() === FARM ? "the Field Farmhouse, east of the Brood Fields" : "the Gold Myr Embassy in West Esbeth"; }
     function lysLine(idx) {
-        if (idx === FARM) return bloomed()
-            ? "Beside the farmhouse porch, a garden that wasn’t here before has exploded into bloom: tall sydranas line the fence in waves of blue and green, nodding heavy heads the size of your fist. Lys is out in the rows with the farm hands, or on her knees in the flowerbeds, all four hands busy, and she waves to you with two of them."
-            : "Beside the farmhouse porch, somebody has dug over a patch of ground and planted it in neat rows, each seedling with a little stick and a label in careful handwriting. Lys is out in the rows with the farm hands, all four hands busy, and she waves to you with two of them.";
-        return bloomed()
-            ? "Through the back doors of the hall you can see the colony’s kitchen garden, and the bed of tall blue-green sydranas Lys planted along its wall. Lys herself is out there among the herb rows with a basket on her hip, and she waves to you with two hands."
-            : "Through the back doors of the hall you can see the colony’s kitchen garden, where Lys is on her knees in the new beds, planting seedlings in neat rows. She waves to you with two hands.";
+        var sh = lysShift(), am = hourNow() < 12, fl = bloomed() ? "sydranas" : "seedlings";
+        if (idx === FARM) {
+            if (sh === "water") return am
+                ? "Out in the rows closest to the gate, where the farm meets the road, Lys is working her way down the garden plants with a watering can in each of her four hands, giving every stem its drink before the sun gets high. The morning mist is still lifting off the fields around her. She waves to you with a dripping can."
+                : "Out in the rows closest to the gate, Lys is making her last watering round of the day, four cans swinging, wetting down the plants the afternoon sun has wilted. The farm hands are already heading in, but she won’t until every row is done. She waves to you with a dripping can.";
+            if (sh === "weed") return pick([
+                "Out in the fields closest to the gate, Lys is on her knees between the rows, pulling weeds with all four hands and tossing them into a basket behind her without looking. Her back is gold with sun and dust. She sits up and waves when she sees you.",
+                "Past the last planted row by the gate, Lys is breaking up the bare, empty ground with a mattock, turning over the hard Mhen’ga clay so the colony can put in new beds. She leans on the handle and waves when she sees you, breathing hard and grinning."]);
+            if (sh === "rest") return "The fields by the gate are quiet for the night. Lys sits on the farmhouse porch with her boots off and her four hands wrapped around a mug, watching the " + fl + " by the porch sway in the dark. She waves you over.";
+            return "The farmhouse is dark and the fields by the gate are still. Up in the loft, Lys is asleep; her muddy boots sit by the door and her watering cans are lined up beside them, ready for six o’clock.";
+        }
+        if (sh === "water") return "Through the back doors of the hall you can see the colony’s kitchen garden. Lys is out there " + (am ? "doing the morning watering" : "doing the evening watering") + ", a can in each of her four hands, going plant by plant. She waves to you with a dripping can.";
+        if (sh === "weed") return "Through the back doors of the hall you can see the colony’s kitchen garden, where Lys is on her knees pulling weeds or breaking up the empty corner beds with a hoe for new planting. She waves to you with two dirty hands.";
+        if (sh === "rest") return "Lys is sitting on the back step of the hall with a mug, looking out at the dark kitchen garden. She waves you over.";
+        return "The hall is quiet. Lys is asleep in the colony’s back rooms; her watering cans sit lined up by the garden door, ready for six o’clock.";
     }
     var SLOTS_ROOM = [1, 2, 3, 4, 5, 7, 8, 9];
     function firstFreeIn(slots) {
@@ -397,7 +421,7 @@
         if (!lysHere(idx)) return;
         para(lysLine(idx));
         var sl = firstFreeIn(SLOTS_ROOM);
-        if (sl >= 0) window.addButton(sl, "Lys", function () { menu("lys"); }, "Lys", "Go and see Lys.");
+        if (sl >= 0) window.addButton(sl, "Lys", function () { menu("lys"); }, "Lys", lysShift() === "sleep" ? "Lys is asleep. You could wake her." : "Go and see Lys.");
     }
     function hookRooms() {
         var ok = true;
@@ -433,19 +457,28 @@
             out(k === "lys" ? pick(["Lys has filled the little window in her quarters with pots of seedlings, and she’s misting them with a spray bottle when you come in. She lights up when she sees you.", "You find Lys in the galley, teaching the hydroponics unit who’s boss. She wipes her hands on her shirt and comes over."])
                 : pick(["Briha is in her quarters doing sit-ups with her feet hooked under the bunk. She stops when she sees you and grins.", "You find Briha in the cargo hold, practicing a dance step with her eyes closed, counting under her breath. She stops when she hears you, but not quickly enough to hide that she was smiling."]));
         } else {
-            out(k === "lys" ? (bloomed() ? "Lys comes in from the rows when she sees you, with dirt to her elbows on all four arms and a sydrana tucked behind one ear." : "Lys comes in from the rows when she sees you, with dirt to her elbows on all four arms and a basket of tubers on her hip.")
+            out(k === "lys" ? lysGreet()
                 : "Briha comes around from the back of the house, a little out of breath, wiping her face with a towel. " + q("Hey there, soldier."));
         }
         window.clearMenu();
         window.addButton(0, "Talk", function () { talkMenu(k); }, "Talk", "Talk with " + NM[k] + ".");
         window.addButton(1, k === "lys" ? "Flowers" : (sweet() ? "Sweet Kiss" : "Red Kiss"), function () { if (k === "lys") sexLys(); else sexBriha(); }, k === "lys" ? "Among the Flowers" : (sweet() ? "Sweet Kiss" : "Red Kiss"), k === "lys" ? "Let Lys pull you down somewhere soft and green." : (sweet() ? "Let Briha kiss you with her new, sweet venom, and see where it goes." : "Let Briha put her venomous lipstick on you, and see where it goes."));
-        if (where(k) === "home") window.addButton(2, k === "lys" ? "Farm Work" : "Her Dance", function () { if (k === "lys") garden(); else dance(); }, k === "lys" ? "Farm Work" : "Watch Her Dance", k === "lys" ? "Help Lys on the colony’s farm and in her flower garden for a while." : "Sit on the porch and watch Briha practice.");
+        if (where(k) === "home" && k === "lys" && !lysWorking()) window.addDisabledButton(2, "Farm Work", "Farm Work", "Lys works the fields from 6 AM to 5 PM.");
+        else if (where(k) === "home") window.addButton(2, k === "lys" ? "Farm Work" : "Her Dance", function () { if (k === "lys") garden(); else dance(); }, k === "lys" ? "Farm Work" : "Watch Her Dance", k === "lys" ? "Help Lys on the colony’s farm and in her flower garden for a while." : "Sit on the porch and watch Briha practice.");
         if ((aboard(k) && aboard(o)) || (k === "briha" && home(k) && home(o) && lysOpen() && evening())) window.addButton(3, "Both of You", bothMenu, "Both of You", "Spend time with both of them.");
         if (k === "briha") questButton();
         if (where(k) === "ship") window.addButton(5, "Send Away", function () { sendAway(k); }, k === "lys" ? "Send to the Golds" : "Send to Her House", k === "lys" ? "Lys goes to live with the gold colony on Mhen’ga and helps on their farm. You can ask her back aboard there." : "Briha moves into her own house west of Southwest Esbeth on Mhen’ga. You can ask her back aboard there.");
         else if (roomFor(1)) window.addButton(5, "Join the Crew", function () { joinCrew(k); }, "Join the Crew", "Ask " + NM[k] + " to come aboard your ship.");
         else window.addDisabledButton(5, "Join the Crew", "Join the Crew", "Your ship has no free crew quarters.");
         window.addButton(14, "Back", window.mainGameMenu);
+    }
+    function lysGreet() {
+        var sh = lysShift(), fl = bloomed() ? " and a sydrana tucked behind one ear" : "";
+        if (sh === "water") return "Lys sets down her watering cans at the end of the row and comes over, her boots wet to the ankles" + fl + ".";
+        if (sh === "weed") return "Lys gets up from the rows when she sees you, with dirt to her elbows on all four arms" + fl + ".";
+        if (sh === "briha") return "Lys gets up from Briha’s porch steps, still in her work clothes, and comes over smiling.";
+        if (sh === "rest") return "Lys puts her mug down on the porch rail and scoots over to make room for you.";
+        return "Lys comes down the loft ladder in a blanket, yawning, her antennae flat and rumpled. " + q("Is something wrong? No? Then you just wanted to see me.") + " She smiles sleepily.";
     }
     function sendAway(k) {
         scene([k]);
@@ -552,7 +585,9 @@
     function garden() {
         scene(["lys"]);
         out("You roll up your sleeves and ask Lys what needs doing. She hands you a hoe and a sack of something that smells awful. " + q("Fertilizer. From the hive. Don’t ask."));
-        para("You spend the first part of the hour out in the colony’s fields with her and a gang of young farm hands, working down the rows of sweet tubers and honey-ferns, pulling weeds and hilling up the soil around the stems. Lys shows the girls how to tell a sick plant from a thirsty one by the curl of its leaves, and they listen to her like she’s their teacher, which you suppose she is now.");
+        para(lysShift() === "water"
+            ? "She swaps the hoe for a pair of watering cans instead. You spend the first part of the hour with her in the rows closest to the gate, filling cans at the pump and walking the garden plants one by one, sweet tubers, honey-ferns, beans on their poles, giving each a long drink at the roots. Lys shows the young farm hands how to tell a sick plant from a thirsty one by the curl of its leaves, and they listen to her like she’s their teacher, which you suppose she is now."
+            : "You spend the first part of the hour out in the fields closest to the gate with her and a gang of young farm hands, pulling weeds from between the rows, then taking turns with a mattock on the empty strip past the last row, breaking up the hard clay and raking it smooth so the colony can put in new beds. Lys shows the girls how to tell a weed from a seedling by the smell of a crushed leaf, and they listen to her like she’s their teacher, which you suppose she is now.");
         para(bloomed()
             ? "Then you follow her back to her flowerbeds, where the sydranas have come up tall and heavy-headed, and spend the rest of the hour tying up the stems that have started to bend. Twice a colony girl comes by for a bunch for the queen’s table, and Lys cuts it for her still kneeling in the dirt."
             : "Then you follow her back to her flowerbeds and spend the rest of the hour thinning seedlings and pressing new seeds into the dark, wet soil. Every now and then she stops just to pick up a handful of earth and squeeze it and smell it, like she still can’t believe it’s real.");
@@ -914,7 +949,7 @@
             sexLys: sexLys, sexBriha: sexBriha, sexBoth: sexBoth, garden: garden, dance: dance, talk: talk,
             sendAway: sendAway, joinCrew: joinCrew, roomFor: roomFor, canLeave: canLeave, colonyGone: colonyGone,
             friendly: friendly, gone: gone, st: st, bothMenu: bothMenu,
-            venomTalk: venomTalk, haswellAsk: haswellAsk, haswellPay: haswellPay, haswellVisit: haswellVisit,
+            venomTalk: venomTalk, lysShift: lysShift, lysWorking: lysWorking, lysGreet: lysGreet, haswellAsk: haswellAsk, haswellPay: haswellPay, haswellVisit: haswellVisit,
             haswellTonic: haswellTonic, drinkTonic: drinkTonic, sweet: sweet, tonicReady: tonicReady,
             lysRoom: lysRoom, lysOpen: lysOpen, cottageOpen: cottageOpen, hookRooms: hookRooms, onMhenga: onMhenga
         }
