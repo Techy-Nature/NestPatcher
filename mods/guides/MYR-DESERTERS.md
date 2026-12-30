@@ -1,7 +1,8 @@
 # Myr Deserters
 
 **Lys** (the gold myr deserter) and **Briha** (the red myr deserter) from No Myr's Land can leave
-Myrellion with Steele and start over on Mhen'ga, as crew or in a cottage of their own in Esbeth.
+Myrellion with Steele and start over on Mhen'ga: as crew, or Lys on the gold colony's farm and
+Briha in a little house of her own in Esbeth. Dr. Haswell can make Briha's venom non-addictive.
 
 Files: `TN_MyrDeserters_v3.5.mod` and `TN_MyrDeserters_v3.5.js` (the last two lines of
 `enabled.txt`). Nothing to delete. Checked against TiTS 0.9.169 and 0.9.171.
@@ -45,32 +46,63 @@ Fly to Mhen'ga. When you land at Esbeth's hangar, they come up out of the hold.
 
 ## Landing at Esbeth
 
-Flahne signs over an empty prospector's cottage at the southwest bend of town (for a jar of honey
-from the colony and fresh flowers for her desk). Each deserter picks, one at a time:
+A couple of Estallia's farm girls meet Lys on the road and tell her the colony is short of hands.
+Flahne signs an empty prospector's house at the southwest bend of town over to Briha. Each deserter
+picks, one at a time:
 
 - **Crew:** she stays aboard your ship. She counts toward your crew capacity, so this is greyed out
   when your ship has no free crew quarters.
-- **Esbeth:** she moves into **Sydrana Cottage**.
+- **The Golds** (Lys): she goes to live with the gold colony and works their farm.
+- **Her House** (Briha): she moves into her own house in Esbeth.
 
-## Sydrana Cottage
+## Lys on the colony's farm
 
-A new spot **west of Southwest Esbeth** on Mhen'ga. The path is shut until one of them lives there.
+Lys lives with the golds and helps on their farm and in their gardens, with a bed of sydranas (blue-
+green flowers from home) that blooms three days after she moves in.
 
-- **Lys** grows sydranas (blue-green flowers from home) and sells cut flowers to Esbeth and the
-  colony. The garden blooms three days after she moves in. **Garden**: help her for an hour.
-- **Briha** walks Esbeth's west road for the town and is dancing again. **Her Dance**: watch her.
-- Buttons: **Lys**, **Briha**, and **Both of You** when both live there.
+- **With Estallia's Court:** she's at the **Field Farmhouse** (east of the Brood Fields).
+- **Without it:** she's at the **Gold Myr Embassy** in West Esbeth, in the kitchen garden out back.
+
+The room gets a **Lys** button (the first free of slots 1 to 4). You can visit her once the colony
+has settled in, which the game marks two days after it lands. Her menu: **Talk**, **Flowers**,
+**Farm Work** (an hour in the fields and her flower beds) and **Join the Crew**.
+
+## Briha's House
+
+A spot **west of Southwest Esbeth** on Mhen'ga. The path is shut until Briha lives there.
+
+- Briha walks Esbeth's west road for the town and is dancing again. **Her Dance**: watch her.
+- Lys planted the window box and comes over from the farm in the evenings (5 PM to midnight). Then
+  the house has **Both of You**, and so does Briha's own menu.
+
+## Briha's Venom (quest)
+
+Briha's red myr venom hooks whoever she kisses, and she hates that. Dr. Haswell can fix it.
+
+1. Briha: **Talk > Venom**. She tells you why, and Steele suggests Dr. Haswell.
+2. Go to Dr. Haswell's office in Esbeth (west of the Xenogen front desk). Once you've met him, the
+   office has **Briha's Venom**. He brushes you off until you press **Grease Palms**:
+   **10,000 credits** (greyed if you have less).
+3. Briha's menu: **Dr. Haswell** walks her over to his lab. Briha has to be at her house, or aboard
+   while you're on Mhen'ga (greyed elsewhere). He swabs her spit, a little too excited about it.
+4. Wait **3 days**, then go back to his office: **Briha's Tonic**.
+5. Briha's menu: **The Tonic**. She drinks it, and the lipstick comes off for good. **Kiss Her**
+   goes straight to her sex scene.
+
+After that, **Red Kiss** is **Sweet Kiss**: her spit is the aphrodisiac now. Her kisses (Sweet Kiss,
+Both of You, and her Venom talk) raise your lust by 50 and give **Briha's Sweet Venom** (lust up)
+for 8 hours. It never counts toward the game's myr venom addiction or withdrawal.
 
 ## On your ship
 
-Crew list: **Lys** and **Briha** buttons, each with **Talk** (4 topics), sex, **Both of You** when
-both are aboard, and **Send Away** (she moves to Sydrana Cottage). At the cottage, **Join the Crew**
-brings her back aboard if you have room.
+Crew list: **Lys** and **Briha** buttons, each with **Talk** (4 topics, plus **Venom** for Briha),
+sex, **Both of You** when both are aboard, and **Send Away** (Lys goes to the colony, Briha to her
+house). From their homes, **Join the Crew** brings her back aboard if you have room.
 
 ## Scenes
 
-- **Flowers** (Lys): "Among the Flowers", in her garden or her seedling-filled quarters.
-- **Red Kiss** (Briha): her red myr venom lipstick, then her bed.
+- **Flowers** (Lys): "Among the Flowers", in the farm's rows or her seedling-filled quarters.
+- **Red Kiss / Sweet Kiss** (Briha): her venom, then her bed.
 - **Both of You**: the two of them together.
 
 Each has cock, pussy and neither versions and is at least ten paragraphs, with taur and naga lines.
@@ -86,14 +118,17 @@ camp).
 
 **Android Mods** or **TN Mod Settings > Myr Deserters**: on/off and where each one is now.
 
-Switched off (or the mod removed), both are back in No Myr's Land as the game has them, the cottage
-path shuts and they don't count as crew. Their flags stay in your save (`TN_MD_LYS`,
-`TN_MD_BRIHA`: 1 crew, 2 cottage, 3 riding to Mhen'ga), so turning it back on puts them where
-they were.
+Switched off (or the mod removed), both are back in No Myr's Land as the game has them, the path to
+Briha's house shuts and they don't count as crew. Their flags stay in your save (`TN_MD_LYS`,
+`TN_MD_BRIHA`: 1 crew, 2 living on Mhen'ga, 3 riding to Mhen'ga; `TN_MD_VQ`: Briha's Venom, 5 when
+done), so turning it back on puts them where they were.
+
+Older saves from the first version: a deserter who lived in Sydrana Cottage keeps her place. Lys
+is now with the colony, and Briha keeps the house (same spot, same room id).
 
 ## Works with
 
 - **Estallia's Hangar**: its airfield pickup gets the same **Next** to the deserters.
-- **Estallia's Court**: the cottage sits under the Field Farmhouse's corner of town and doesn't touch
-  the court's rooms.
+- **Estallia's Court**: Lys lives and works at its Field Farmhouse. Briha's house sits under the
+  farm's corner of town and doesn't touch the court's rooms.
 - Other crew mods: they share the crew list buttons up to slot 13 and the crew count.
