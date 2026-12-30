@@ -78,8 +78,8 @@ Her day (game time), in the fields closest to the gate onto West Esbeth:
 | Midnight to 6 AM | Asleep in the farmhouse loft (her button wakes her) |
 
 **Farm Work** is an hour helping her with whatever she's doing (watering, or weeding and breaking
-ground), then her flower beds. It passes 60 minutes and changes nothing else. It's greyed outside
-6 AM to 5 PM.
+ground), then her flower beds. It passes 60 minutes and changes nothing else. It only shows from
+6 AM to 5 PM, while she's in the fields.
 
 ## Briha's House
 

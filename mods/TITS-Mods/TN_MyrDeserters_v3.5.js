@@ -463,8 +463,8 @@
         window.clearMenu();
         window.addButton(0, "Talk", function () { talkMenu(k); }, "Talk", "Talk with " + NM[k] + ".");
         window.addButton(1, k === "lys" ? "Flowers" : (sweet() ? "Sweet Kiss" : "Red Kiss"), function () { if (k === "lys") sexLys(); else sexBriha(); }, k === "lys" ? "Among the Flowers" : (sweet() ? "Sweet Kiss" : "Red Kiss"), k === "lys" ? "Let Lys pull you down somewhere soft and green." : (sweet() ? "Let Briha kiss you with her new, sweet venom, and see where it goes." : "Let Briha put her venomous lipstick on you, and see where it goes."));
-        if (where(k) === "home" && k === "lys" && !lysWorking()) window.addDisabledButton(2, "Farm Work", "Farm Work", "Lys works the fields from 6 AM to 5 PM.");
-        else if (where(k) === "home") window.addButton(2, k === "lys" ? "Farm Work" : "Her Dance", function () { if (k === "lys") garden(); else dance(); }, k === "lys" ? "Farm Work" : "Watch Her Dance", k === "lys" ? "Help Lys on the colony’s farm and in her flower garden for a while." : "Sit on the porch and watch Briha practice.");
+        // Nest's ask: Farm Work only shows while Lys is in the fields (6 AM to 5 PM).
+        if (where(k) === "home" && !(k === "lys" && !lysWorking())) window.addButton(2, k === "lys" ? "Farm Work" : "Her Dance", function () { if (k === "lys") garden(); else dance(); }, k === "lys" ? "Farm Work" : "Watch Her Dance", k === "lys" ? "Help Lys on the colony’s farm and in her flower garden for a while." : "Sit on the porch and watch Briha practice.");
         if ((aboard(k) && aboard(o)) || (k === "briha" && home(k) && home(o) && lysOpen() && evening())) window.addButton(3, "Both of You", bothMenu, "Both of You", "Spend time with both of them.");
         if (k === "briha") questButton();
         if (where(k) === "ship") window.addButton(5, "Send Away", function () { sendAway(k); }, k === "lys" ? "Send to the Golds" : "Send to Her House", k === "lys" ? "Lys goes to live with the gold colony on Mhen’ga and helps on their farm. You can ask her back aboard there." : "Briha moves into her own house west of Southwest Esbeth on Mhen’ga. You can ask her back aboard there.");
