@@ -39,7 +39,7 @@ Urbolg's workstation stays empty for three days after he hands his collar over, 
 1. Once she wears your collar, her booth menu has **Buy Her**. Cherry sells you her contract
    for **50,000 credits**. You need a free crew slot on your ship.
 2. She comes out of the wall and joins your crew. She counts toward your crew capacity.
-3. On the ship, **Crew > Blue Viper** has **Talk**, **Suck Me**, **Tongue**, **Breed Her** and
+3. On the ship, **Crew > Blue Viper** has **Talk**, **Suck Me**, **Tongue**, **Breed Viper** and
    **Send Away**.
 4. **Send Away** has her wait for you at Cherry's, on a bench by her old alcove. Press **Blue
    Viper** there and then **Come Aboard** to bring her back (needs a free crew slot).
@@ -50,13 +50,14 @@ Urbolg's workstation stays empty for three days after he hands his collar over, 
 Both vipers can carry your eggs: the Blue Viper once she's on your crew, and your slavebreaker
 once she's on your crew with obedience 33 or more. You need a cock.
 
-1. Press **Breed Her**: **Crew > Blue Viper**, or **Crew > Slavebreaker** (the button is
-   after **Kick Her Out**).
+1. Press **Breed Viper** in **Crew > Blue Viper** to breed the Blue Viper, or **Breed Slave**
+   in **Crew > Slavebreaker** (after **Kick Her Out**) to breed your slavebreaker. Each snake
+   has her own button and tooltip.
 2. Each time there's a chance she catches: 50% at normal fertility, rising to 75% at triple
    fertility or more (Priapin, rut and the like). The **Virile** perk gives 75% straight away.
    None while you're sterile or on Sterilex (the button says so). You can try as often as you
    like.
-3. After **3 days** it shows. **Breed Her** goes grey and says which day she's on.
+3. After **3 days** it shows. Her button (**Breed Viper** or **Breed Slave**) goes grey and says which day she's on.
 4. At **14 days** her menu has **Laying!**. Be there and she lays one egg. If you're away, she
    lays it on her own a day later. Either way the egg goes to the nursery on Tavros and
    Briget emails you.
@@ -96,7 +97,7 @@ count:
 
 Turn **Snake Collars** off in the mod menu and the game acts as it was written: the Blue Viper's
 booth is the game's again, Urbolg's extra button goes away and she leaves your crew list.
-**Breed Her** goes away too, and the egg clock stops (no laying or hatching) until you turn it
+**Breed Viper** and **Breed Slave** go away too, and the egg clock stops (no laying or hatching) until you turn it
 back on. Every collar and flag is kept, so she's back when you turn it on again.
 
 ## Flags (for the Save Editor)
