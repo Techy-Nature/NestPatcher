@@ -18,16 +18,16 @@ NestPatcher puts mods (`.mod` patch files and `.js` scripts) into **Trials in Ta
 
 | You are on | Use | Guide |
 |---|---|---|
-| Windows 10/11 | `NestPatcher_v2.7.exe` from [Releases](../../releases): double-click for the panel, or run it with flags in a terminal | [Guide_GUI_v2.0.md](docs/Guide_GUI_v2.0.md), [Guide_Windows_v2.0.md](docs/Guide_Windows_v2.0.md) |
-| Linux, Steam Deck | `NestPatcher_v2.7-x86_64.AppImage` from [Releases](../../releases) (same: panel without flags, command line with them) | [Guide_GUI_v2.0.md](docs/Guide_GUI_v2.0.md), [Guide_Linux_v2.0.md](docs/Guide_Linux_v2.0.md) |
+| Windows 10/11 | `NestPatcher_v2.8.exe` from [Releases](../../releases): double-click for the panel, or run it with flags in a terminal | [Guide_GUI_v2.0.md](docs/Guide_GUI_v2.0.md), [Guide_Windows_v2.0.md](docs/Guide_Windows_v2.0.md) |
+| Linux, Steam Deck | `NestPatcher_v2.8-x86_64.AppImage` from [Releases](../../releases) (same: panel without flags, command line with them) | [Guide_GUI_v2.0.md](docs/Guide_GUI_v2.0.md), [Guide_Linux_v2.0.md](docs/Guide_Linux_v2.0.md) |
 | macOS (TiTS.app, or only the Windows game) | `NestPatcher_v2.3_macOS.zip` from [Releases](../../releases): unzip, open `NestPatcher.app` | [Guide_Mac_v2.0.md](docs/Guide_Mac_v2.0.md) |
 | Make a **Mac app** or **Linux AppImage** of the patched game, or of a game with the mod list (mods go inside) | **Make Mac app** / **Make AppImage** in the panel, or `--export-mac` / `--export-appimage`. On an Android tablet: the same panel in Termux, `bash termux/start-panel.sh` | [Guide_Export_Mac_AppImage_v2.0.md](docs/Guide_Export_Mac_AppImage_v2.0.md) |
-| Android, no Termux (app) | `NestPatcher_Android_App_v1.7.apk` from [Actions](../../actions) or [Releases](../../releases) | [Guide_Android_App_v1.0.md](docs/Guide_Android_App_v1.0.md) |
+| Android, no Termux (app) | `NestPatcher_Android_App_v1.8.apk` from [Actions](../../actions) or [Releases](../../releases) | [Guide_Android_App_v1.0.md](docs/Guide_Android_App_v1.0.md) |
 | Android (Termux, extracted APK) | `NestPatcher_TiTS_Android_v2.2.js` from [Releases](../../releases) (`pkg install nodejs`) | [BUILDING_TITS_ANDROID_MODDED_v2.0.md](docs/BUILDING_TITS_ANDROID_MODDED_v2.0.md) |
 | Android: unpack the TiTS APK, then pack, sign and install the modded one | `unzip`, `zip`, `zipalign`, `apksigner` in Termux | [EXTRACTING_TITS_ANDROID_APK_v2.0.md](docs/EXTRACTING_TITS_ANDROID_APK_v2.0.md), then [BUILDING_TITS_ANDROID_MODDED_v2.0.md](docs/BUILDING_TITS_ANDROID_MODDED_v2.0.md) |
-| Play with mods picked from a list when the game starts, game files untouched (**mod loader**) | Windows/Linux: `NestPatcher_v2.7` with `--install-loader`. Android: the app's **Game APK** tab, or `node loader/android/make_apk.js` in Termux | [INSTALL-Modv3.2.md](mods/guides/INSTALL-Modv3.2.md), details in [loader/README.md](loader/README.md) |
+| Play with mods picked from a list when the game starts, game files untouched (**mod loader**) | Windows/Linux: `NestPatcher_v2.8` with `--install-loader`. Android: the app's **Game APK** tab, or `node loader/android/make_apk.js` in Termux | [INSTALL-Modv3.2.md](mods/guides/INSTALL-Modv3.2.md), details in [loader/README.md](loader/README.md) |
 
-Newest versions: **NestPatcher 2.7** (one program for Windows, Linux and macOS), the Termux script **2.2** and the **Android app 1.7**. See [What's new](#whats-new) and [Updating](#updating).
+Newest versions: **NestPatcher 2.8** (one program for Windows, Linux and macOS), the Termux script **2.2** and the **Android app 1.8**. See [What's new](#whats-new) and [Updating](#updating).
 
 Nothing to install: the Windows, Linux and macOS programs have Node.js built in. The Termux script needs `pkg install nodejs`. (Versions before 2.0 were Python scripts; they are kept in `reference/python/`.)
 
@@ -57,6 +57,11 @@ If you used the Windows zip **through Wine/Proton on Linux**, switch to the Linu
 3. **Test my mods**, then **Patch the game**. `nestmods/backup` stays as it is: it holds the game's clean files, not the mods.
 
 ## What's new
+
+**NestPatcher 2.8, Android app 1.8 (Termux script stays 2.2):**
+- **Android app sees folder changes:** the app now reads your mods folder again each time you come back to it and before each build, so a `CORE` folder (or any mod) copied in with a file manager while the app was open is picked up. Before, it kept using the folder list from when it was opened, and an APK could be built without the Core mods.
+- The **Mods** tab says when the mods folder has no `CORE` folder, and the **Game APK** log says how many Core files came from it.
+- NestPatcher 2.8 for Windows, Linux and macOS works the same as 2.7.
 
 **NestPatcher 2.7, Android app 1.7, Termux script 2.2:**
 - **Clearer stop when a game was modded before:** when a mod's change isn't found because that game file already has the mod in it, and there is no clean copy of it in `nestmods/backup`, the log now names those game files after the `MISS` lines and says what to do: put a clean copy of the game back (unzip or install it again into a new, empty folder), then patch again. Your mods folder can stay as it is.
@@ -158,7 +163,7 @@ The newest TN mod pack (Modv3.2, for TiTS 0.9.169) is in [`mods/`](mods/): the m
 - Everything runs on Node.js 18+ with no npm packages. `loader/engine.js` is the one patch engine (patchers, in-game loader, Android). `src/` holds the patcher (`patcher.js`), its front ends (`cli.js`, `gui.js`, `mac.js`, `android.js`) and the Mac app / AppImage export (`export.js`). `node src/build.js` glues them into the single-file scripts in `patchers/` (built, not committed). **Edit `src/`.** Plan and status: [docs/NODE_PORT.md](docs/NODE_PORT.md).
 - `loader/` is the mod loader (desktop and Android) and `loader/engine.js`, a JavaScript port of the patch engine that gives byte-identical results. See [`loader/README.md`](loader/README.md) and [`loader/DESIGN.md`](loader/DESIGN.md).
 - `node packaging/build_native.js` builds the downloads into `dist/` from Linux: the `.exe` (icon and version info by `packaging/pe_resources.js`), the AppImage, the universal, ad-hoc signed `NestPatcher.app`, and the Termux script. It downloads a pinned, checksum-checked Node.js for each system.
-- Tests run on a tiny fake game, so no TiTS files are needed, against a built script or a native program: `node tests/smoke_test.js patchers/NestPatcher_Linux_v2.7.js` (or `dist/NestPatcher_v2.7.exe`). Also `test_cli_extras.js`, `test_gui.js`, `test_android_patcher.js`, `test_export.js`, `test_windows_running.js` / `test_linux_running.js` / `test_mac_running.js`, and `macsign_check.js` for the Mac signatures; `tests/mac_real_check.sh` checks them on a real Mac. `loader/difftest.js` compares the engine with the old Python one.
+- Tests run on a tiny fake game, so no TiTS files are needed, against a built script or a native program: `node tests/smoke_test.js patchers/NestPatcher_Linux_v2.8.js` (or `dist/NestPatcher_v2.8.exe`). Also `test_cli_extras.js`, `test_gui.js`, `test_android_patcher.js`, `test_export.js`, `test_windows_running.js` / `test_linux_running.js` / `test_mac_running.js`, and `macsign_check.js` for the Mac signatures; `tests/mac_real_check.sh` checks them on a real Mac. `loader/difftest.js` compares the engine with the old Python one.
 - GitHub Actions runs the tests on Windows and Linux for every push, builds the downloads, checks the `.exe` on real Windows, builds the Android app, and publishes a release by itself (tag `v<version>`, named `Patchers_v<version>`) the first time a new version from `src/config.js` reaches main.
 - `reference/python/` is the old Python code (patchers, sources, tests, bundles), kept for comparison. Nothing there is built or shipped.
 - `android/` is the Android app: a web page (`android/app/src/main/assets/www`) in a WebView, running the shared engine (`loader/engine.js`) and APK plan (`loader/android/apk-plan.js`), which Gradle copies in at build time. The Kotlin side reads and writes the folders picked in Android's picker, builds and signs the modded TiTS APK (`apksig`) and installs it. CI builds it with `gradle assembleRelease`.

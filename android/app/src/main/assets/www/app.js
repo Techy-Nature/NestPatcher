@@ -43,6 +43,9 @@ const F = {
     mkdirs: (p) => call("fs", "mkdirs", p, ""),
     copy: (a, b) => call("fs", "copy", a, b),
     rename: (a, b) => call("fs", "rename", a, b),
+    // Drop the app's remembered folder listings, so files added or removed in another app (a file
+    // manager, Termux) since the last look are seen.
+    forget: () => call("fs", "forget", "", ""),
     join: (...parts) => parts.join("/").replace(/\/+/g, "/"),
     dirname: (p) => p.replace(/\/[^/]*$/, "") || "/",
 };
@@ -134,6 +137,7 @@ function modsBase() {
 }
 
 function needMods() {
+    F.forget();
     const m = modsBase();
     if (!m) { tab("mods"); throw new Error("Pick your mods folder first (Mods tab)."); }
     return m;
@@ -155,8 +159,10 @@ function loadMods() {
     const set = E.modSet(mods, F);
     const files = set.files.slice().sort();
     const notes = $("mods-notes");
-    notes.textContent = E.strayLines(set.strays).join("\n");
-    notes.hidden = !set.strays.length;
+    const lines = E.strayLines(set.strays);
+    if (!set.coreDir) lines.unshift("No " + E.CORE_DIR + " folder in this mods folder, so the Core mods won't load. Put the " + E.CORE_DIR + " folder inside it (" + mods.replace(/^\/mods/, state.mods || "your mods folder") + "/" + E.CORE_DIR + ").");
+    notes.textContent = lines.join("\n");
+    notes.hidden = !lines.length;
     const enabled = F.join(mods, "enabled.txt");
     const text = F.isFile(enabled) ? E.decode(F.read(enabled), { sig: true }) : null;
     rows = E.modRows(text, files);
@@ -384,6 +390,10 @@ $("build-apk").onclick = guard(async () => {
     const plan = PLAN.plan({ names, index, hashes, apkName: info.file, modFiles: picked.modFiles, enabled: picked.enabled });
     log("Game scripts started by the loader: " + plan.scripts.join(", "));
     log("Bundled mods: " + picked.modFiles.length + " files" + (picked.enabled ? " + enabled.txt" : ""));
+    const coreCount = modSet.coreDir ? Object.keys(modSet.paths).filter((n) => modSet.paths[n].startsWith(F.join(mods, modSet.coreDir) + "/")).length : 0;
+    log(modSet.coreDir ? "Core mods from the " + modSet.coreDir + " folder: " + coreCount + " files (in the count above)"
+        : "No " + E.CORE_DIR + " folder in the mods folder: the Core mods aren't in this build.");
+    for (const line of E.strayLines(modSet.strays)) log("NOTE: " + line);
     const files = plan.files.map((f) => (f.from === "mods" ? { name: f.name, from: "path", path: modSet.paths[f.file] || F.join(mods, f.file) } : f));
     building = true;
     busy("Building the APK…");
@@ -461,7 +471,7 @@ $("clear-log").onclick = () => { logLines.length = 0; $("log").textContent = "";
 // Answers from the app
 // ---------------------------------------------------------------------------------------------
 function refresh() {
-    try { refreshState(); loadMods(); }
+    try { F.forget(); refreshState(); loadMods(); }
     catch (err) { log("ERROR: " + err.message); }
 }
 

@@ -28,7 +28,7 @@ TITS-Modding/
 
 ## 1. Install the app
 
-1. Get `NestPatcher_Android_App_v1.7.apk` from the repo's **Releases**, or from the newest green **Test and build** run in **Actions** (download **nestpatcher-android-apk** and unzip it).
+1. Get `NestPatcher_Android_App_v1.8.apk` from the repo's **Releases**, or from the newest green **Test and build** run in **Actions** (download **nestpatcher-android-apk** and unzip it).
 2. Tap the APK. If Android says it can't install apps from this source, tap **Settings**, turn on **Allow from this source**, go back and tap **Install**.
 3. If Play Protect warns about an unknown app, tap **More details**, then **Install anyway**. This happens because the app isn't from the Play Store.
 
@@ -104,6 +104,11 @@ Install the new APK over the old one. Your folder choices and signing key stay.
 - **Game folder:** unpack the new game into the folder, then patch. The app notices the old backups belong to the old TiTS, moves them to `backup-old-<date>` (keeping clean copies of files the update didn't change) and makes fresh ones. Delete that folder once the game works.
 - A `MISS` line after an update means that mod doesn't fit the new TiTS yet. Turn it off, or get a newer version of it.
 
+## What changed in app 1.8
+
+- The app reads your folders again when you come back to it and before each build, so files you copied in with a file manager (like the `CORE` folder) show up without picking the folder again.
+- The **Mods** tab says when the mods folder has no `CORE` folder, and the **Game APK** log says how many Core files came from it.
+
 ## What changed in app 1.7
 
 - When a mod's change isn't found because the game file already has the mod in it and there's no clean copy in the backup folder, the log names those game files and says to start again from a clean game.
@@ -149,7 +154,7 @@ Install the new APK over the old one. Your folder choices and signing key stay.
 
 - The app is a web page inside the app (a WebView). The page runs the patch engine, `loader/engine.js`, and works out what goes into the modded APK with `loader/android/apk-plan.js`, the same files the PC tools use.
 - The app's Kotlin side only does what a page can't: read and write the folders you picked, copy the APK's entries unchanged into the new APK, sign it (with Android's own `apksig` library) and install it.
-- The desktop builds are Kotlin too (`android/app/src/main/java/.../desktop`), a port of the PC export (`src/export.js`, `loader/install.js`) including the Mac signing and the AppImage packing. It is plain JVM code, so `node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.7.js` runs it on a PC (through `android/desktop-test`) and checks it makes the same Mac app and AppImage as the PC export.
+- The desktop builds are Kotlin too (`android/app/src/main/java/.../desktop`), a port of the PC export (`src/export.js`, `loader/install.js`) including the Mac signing and the AppImage packing. It is plain JVM code, so `node tests/test_android_desktop.js patchers/NestPatcher_Linux_v2.8.js` runs it on a PC (through `android/desktop-test`) and checks it makes the same Mac app and AppImage as the PC export.
 
 ## Signing (for whoever looks after the repo)
 
