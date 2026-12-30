@@ -65,7 +65,21 @@ green flowers from home) that blooms three days after she moves in.
 
 The room gets a **Lys** button (the first free of slots 1 to 4). You can visit her once the colony
 has settled in, which the game marks two days after it lands. Her menu: **Talk**, **Flowers**,
-**Farm Work** (an hour in the fields and her flower beds) and **Join the Crew**.
+**Farm Work** and **Join the Crew**.
+
+Her day (game time), in the fields closest to the gate onto West Esbeth:
+
+| Time | Lys |
+| --- | --- |
+| 6 to 9 AM | Watering the garden plants |
+| 9 AM to 4 PM | Weeding, and breaking up the empty ground for new beds |
+| 4 to 5 PM | Watering again |
+| 5 PM to midnight | At Briha's house (on the farmhouse porch if Briha is aboard your ship) |
+| Midnight to 6 AM | Asleep in the farmhouse loft (her button wakes her) |
+
+**Farm Work** is an hour helping her with whatever she's doing (watering, or weeding and breaking
+ground), then her flower beds. It passes 60 minutes and changes nothing else. It only shows from
+6 AM to 5 PM, while she's in the fields.
 
 ## Briha's House
 
@@ -73,7 +87,7 @@ A spot **west of Southwest Esbeth** on Mhen'ga. The path is shut until Briha liv
 
 - Briha walks Esbeth's west road for the town and is dancing again. **Her Dance**: watch her.
 - Lys planted the window box and comes over from the farm in the evenings (5 PM to midnight). Then
-  the house has **Both of You**, and so does Briha's own menu.
+  the house has a **Lys** button and **Both of You**, and so does Briha's own menu.
 
 ## Briha's Venom (quest)
 
