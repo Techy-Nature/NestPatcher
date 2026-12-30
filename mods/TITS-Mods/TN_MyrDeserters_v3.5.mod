@@ -7,7 +7,8 @@ Author: Claude for Neston
 #   - If the colony is already on Mhen'ga, their No Myr's Land menu gets "Mhen'ga?": Steele offers
 #     to fly them both there to begin a new life.
 # This file adds the hooks the .js needs:
-#   - a cottage west of Southwest Esbeth on Mhen'ga ("Sydrana Cottage"), shut until they live there
+#   - Briha's house west of Southwest Esbeth on Mhen'ga ("Briha's House"; its room id is still
+#     SYDRANA COTTAGE so older saves keep their place), shut until she lives there
 #   - the Mhen'ga ship hangar lets the .js show their landing scene when they ride with you
 #   - the "Mhen'ga?" button on the deserters' friendly menu
 #   - No Myr's Land stops rolling the deserter encounter once both have left
@@ -18,7 +19,7 @@ Author: Claude for Neston
 Replace [content_mhenga.js]:
 @@d@@.moveMinutes=2,@@d@@.addFlags(@@r@@.tb.OUTDOOR,@@r@@.tb.PUBLIC),@@t@@.addRoom(@@d@@);var @@c@@=new @@G@@.du;@@c@@.index="SOUTH ESBETH 1"
 With:
-@@d@@.moveMinutes=2,@@d@@.addFlags(@@r@@.tb.OUTDOOR,@@r@@.tb.PUBLIC),@@t@@.addRoom(@@d@@);var tnMdC=new @@G@@.du;tnMdC.index="SYDRANA COTTAGE",tnMdC.name="Sydrana Cottage",tnMdC.moveMinutes=1,tnMdC.runOnEnter=function(){return window.tnMyrDesCottage?window.tnMyrDesCottage():(output("A little cottage with its shutters closed."),!1)},tnMdC.addFlags(@@r@@.tb.OUTDOOR,@@r@@.tb.NPC),@@d@@.west||(tnMdC.east=@@d@@,@@d@@.west=tnMdC,@@d@@.westLockedCondition=function(){return!(window.tnMyrDesCottageOpen&&window.tnMyrDesCottageOpen())&&"SYDRANA COTTAGE"!==getCurrentLocation()}),@@t@@.addRoom(tnMdC);var @@c@@=new @@G@@.du;@@c@@.index="SOUTH ESBETH 1"
+@@d@@.moveMinutes=2,@@d@@.addFlags(@@r@@.tb.OUTDOOR,@@r@@.tb.PUBLIC),@@t@@.addRoom(@@d@@);var tnMdC=new @@G@@.du;tnMdC.index="SYDRANA COTTAGE",tnMdC.name="Briha’s House",tnMdC.moveMinutes=1,tnMdC.runOnEnter=function(){return window.tnMyrDesCottage?window.tnMyrDesCottage():(output("A little house with its shutters closed."),!1)},tnMdC.addFlags(@@r@@.tb.OUTDOOR,@@r@@.tb.NPC),@@d@@.west||(tnMdC.east=@@d@@,@@d@@.west=tnMdC,@@d@@.westLockedCondition=function(){return!(window.tnMyrDesCottageOpen&&window.tnMyrDesCottageOpen())&&"SYDRANA COTTAGE"!==getCurrentLocation()}),@@t@@.addRoom(tnMdC);var @@c@@=new @@G@@.du;@@c@@.index="SOUTH ESBETH 1"
 
 Replace [content_mhenga.js]:
 @@o@@.index="SHIP HANGAR",@@o@@.name="Ship Hangar",@@o@@.runOnEnter=function(){return output(
