@@ -24,7 +24,8 @@
    - Vanika after that fight: with a programmed collar on you (Urbolg makes a third once the pets are
      collared), you choose Collar Her or Let Her Go. Let go (or with no collar), she hides in the
      mines with a few loyalists; a day later Sophora's scouts find her ("Vanika's Back" at the HQ,
-     plus a mines ambush when random encounters are on). Beat her there to collar her. Collared, she
+     and she joins the mines' random encounters at the How often weight, so she can ambush you
+     there). Beat her there to collar her. Collared, she
      waits in the Foundry ("Vanika"): sex, talk, Come Aboard / Send Back, Free Her, Crew Toys, and
      her own show on Bizzy's stream. Sophora's "Vanika Now" talk follows what you did.
    - Vanika's Kits (TN_VanikaPups_v3.5.js), when loaded: her Kits?/Family button (slot 9, or 8 in
