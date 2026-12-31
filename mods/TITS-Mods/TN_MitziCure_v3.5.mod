@@ -2,8 +2,8 @@ Name: Mitzi's Cure
 Author: Claude for Neston
 # TN_MitziCure - NestPatcher mod (TiTS 0.9.169 and 0.9.171), Modv3.5
 # Needs TN_MitziCure_v3.5.js (the scenes). Load this .mod first, then the .js.
-# An optional cure for Mitzi's Dumbfuck, Soak and Gush addictions (Dr. Lessau on Uveto and three
-# gabilani gene samples from Gabtown on Dhaal), her backstory, kids with Steele, and what happened
+# An optional cure for Mitzi's Dumbfuck, Soak and Gush addictions (Dr. Lessau on Uveto and gene
+# samples from two gabilani women on Dhaal or Tarkus), her backstory, kids with Steele, and what happened
 # to the pirates who drugged her. This file adds the hooks the .js needs:
 #   - Mitzi's crew greeting: once she's cured, the .js shows its own greeting
 #   - Mitzi's crew menu: Cure, Make Love and Family buttons; Give Gush / Give Soak grey out once cured

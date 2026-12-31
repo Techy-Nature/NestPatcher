@@ -6,9 +6,12 @@
    gabilani genes in place of Amber's samples:
    - Talk > A Cure? (once you know about her drug use). She'll try, for you.
    - Dr. Lessau (Steele Tech biotech, Uveto) > Mitzi’s Cure: he can tailor a gene therapy, but he
-     needs three healthy gabilani gene samples. Gabtown on Dhaal (the Stacks) has gabilani:
-     Gwon at GabMart Threadz, an old mechanic in the Groundfloor Stores and a noodle cook in the
-     Commercial District each give one (a Gene Sample button there).
+     needs gene samples from two healthy gabilani women. Any two of these will do:
+     Gwon at GabMart Threadz on Dhaal, the old mechanic in the Groundfloor Stores apartments on
+     Dhaal (a Gene Sample button in both rooms), Una at the Arbetz Travel Agency on Tarkus (her
+     opening hours, once you've met her), and Lumi on Tarkus or the gabilani chemist on Dhaal,
+     who each offer an Ask for Sample choice when you run into them (once you've met them).
+     Una and Lumi aren't there if Tarkus was destroyed.
    - Back at Lessau's: 15,000 credits (placeholder price), then 14 days to grow the therapy. A log
      line tells you when it's ready; collect it from him.
    - Mitzi's crew menu > Cure. She sleeps it off and wakes up clear-headed: the Dumbfuck, Soak and
@@ -48,7 +51,12 @@
     var BREW_DAYS = 14;
     var ROOM_SLOTS = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13];
     var MOD_CHILDREN = 36956, MOD_CHILD = 66376, MOD_STATS = 31317;
-    var SPOTS = { GABMART: 1, "DHAAL P31": 2, "DHAAL P29": 4 };
+    /* Sample bits: 1 Gwon, 2 the mechanic, 8 Una, 16 Lumi, 32 the gabilani chemist (4 was a
+       noodle cook in a test build; it no longer counts). Two from any of them. */
+    var SPOTS = { GABMART: 1, "DHAAL P31": 2, "ARBETZ MAIN": 8 };
+    var ROOM_FULL = { GABMART: "UOND EPHINE.DHAAL.GABMART", "DHAAL P31": "UOND EPHINE.DHAAL.DHAAL P31", "ARBETZ MAIN": "INGNAM.TARKUS.ARBETZ MAIN" };
+    var BITS = [1, 2, 8, 16, 32];
+    var NEED = 2;
 
     /* ---------- Helpers ---------- */
     function P(fn, d) { try { var v = fn(); return v === undefined ? d : v; } catch (err) { return d; } }
@@ -111,7 +119,13 @@
     function cured() { return stage() >= 5; }
     function samples() { return num("TN_MZ_SAMPLES"); }
     function hasSample(bit) { return (samples() & bit) === bit; }
-    function sampleCount() { var s = samples(), n = 0; [1, 2, 4].forEach(function (b) { if ((s & b) === b) n++; }); return n; }
+    function sampleCount() { var s = samples(), n = 0; BITS.forEach(function (b) { if ((s & b) === b) n++; }); return n; }
+    function tarkusGone() { return P(function () { return window.flags.TARKUS_DESTROYED !== undefined; }, false); }
+    function samplePlaces() {
+        return tarkusGone()
+            ? "Gwon at GabMart Threadz and the old mechanic in the Groundfloor Stores apartments, both in the Stacks on Dhaal, or the gabilani chemist if you run into her there"
+            : "Gwon at GabMart Threadz or the old mechanic in the Groundfloor Stores apartments in the Stacks on Dhaal, Una at the Arbetz Travel Agency on Tarkus, or Lumi on Tarkus and the gabilani chemist on Dhaal if you run into them";
+    }
     function ready() { return stage() === 3 && now() >= num("TN_MZ_READY"); }
     function knowsDrugs() { return num("MITZI_FAV_DRUG") === 1; }
     function home() { return num("TN_MZ_HOME") === 1; }
@@ -309,22 +323,24 @@
             "You tell Lessau about Mitzi: a gabilani girl the pirates on Tarkus pumped full of Dumbfuck until it stuck, and the Soak and Gush she picked up afterwards. You ask whether Steele Tech can undo it.",
             "The chimera listens without interrupting, the scaled fingers of one hand tapping slowly against the desk. When you finish, he pulls up a holo of a brain and turns it over in the air. " + q("Dumbfuck isn’t subtle. It rewires the reward pathways and then sits on top of them. With enough doses it stops being a drug and starts being the architecture. Soak and Gush only add more floors to a bad building."),
             q("I can’t just flush it out,") + " he says. " + q("What I can do is tailor a retroviral therapy that rebuilds the damaged pathways from a healthy template. The template has to be gabilani. Her neurology is too particular for anything else to take, and I have exactly no gabilani tissue in this facility."),
-            q("Three samples,") + " he goes on, holding up three fingers. " + q("Healthy adults, unrelated to her and to each other, and clean of anything stronger than caf. A cheek swab each is plenty.") + " He slides a small case across the desk: three sterile swab kits in foam. " + q("Tarkus is... not an option these days. But there’s a gabilani community in the Stacks on Dhaal. The locals call it Gabtown. Start there."),
+            q("Two samples,") + " he goes on, holding up two fingers. " + q("From healthy adult gabilani women. She’s a woman, and the template should match her as closely as it can. Unrelated to her and to each other, and clean of anything stronger than caf. A cheek swab each is plenty.") + " He slides a small case across the desk: two sterile swab kits in foam. " + (tarkusGone()
+                ? q("Tarkus is... not an option these days. But there’s a gabilani community in the Stacks on Dhaal. The locals call it Gabtown. Start there.")
+                : q("Tarkus is their homeworld, what’s left of it, and there’s a gabilani community in the Stacks on Dhaal as well. The locals call it Gabtown. Either will do.")),
             q("Bring me the samples and I’ll need " + money(PRICE) + " credits for the lab time. Then two weeks to grow it."),
-            "<b>You need three healthy gabilani gene samples from Gabtown on Dhaal: try GabMart Threadz, the Groundfloor Stores and the Commercial District in the Stacks.</b>"
+            "<b>You need gene samples from two healthy gabilani women: try " + samplePlaces() + ".</b>"
         ));
         setF("TN_MZ_STAGE", 2);
-        log("Collect three gabilani gene samples in Gabtown, in the Stacks on Dhaal, for Mitzi’s cure.");
+        log("Collect gene samples from two gabilani women for Mitzi’s cure: " + samplePlaces() + ".");
         addButton(0, "Next", lessauBack);
     }
     function lessauReturn() {
         var n = sampleCount();
         var poor = P(function () { return pc.credits < PRICE; }, true);
-        lessauScreen(n < 3
-            ? para("Lessau glances up. " + q("Mitzi’s samples?") + " You show him the case. " + (n === 0 ? "All three kits are still sealed." : n === 1 ? "One kit is used, two are still sealed." : "Two kits are used, one is still sealed.") + " " + q("Gabtown, in the Stacks on Dhaal,") + " he reminds you. " + q("I need all three before I can start."))
-            : para("You set the case on Lessau’s desk, all three kits used and labelled. He opens it, checks each seal with a claw, and nods. " + q("Good. Three donors, no relation. This I can work with."),
+        lessauScreen(n < NEED
+            ? para("Lessau glances up. " + q("Mitzi’s samples?") + " You show him the case. " + (n === 0 ? "Both kits are still sealed." : "One kit is used, one is still sealed.") + " " + q("Two gabilani women, no relation,") + " he reminds you. " + q("I need both before I can start."), "<b>Try " + samplePlaces() + ".</b>")
+            : para("You set the case on Lessau’s desk, both kits used and labelled. He opens it, checks each seal with a claw, and nods. " + q("Good. Two donors, no relation. This I can work with."),
                 q("The lab time is " + money(PRICE) + " credits,") + " he says. " + q("Then two weeks to grow the therapy. I’ll send word when it’s ready.")));
-        if (n >= 3) {
+        if (n >= NEED) {
             if (poor) addDisabledButton(0, "Pay", "Pay", "You need " + money(PRICE) + " credits.");
             else addButton(0, "Pay", lessauPay, "Pay " + money(PRICE), "Pay for the lab time. The therapy takes " + BREW_DAYS + " days to grow.");
             addButton(1, "Not Now", lessauBack);
@@ -363,7 +379,7 @@
             var slot = firstFree([4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
             if (slot < 0) return;
             if (s === 1) addButton(slot, "Mitzi’s Cure", lessauAsk, "Mitzi’s Cure", "Ask Lessau whether Steele Tech can undo Mitzi’s addictions.");
-            else if (s === 2) addButton(slot, "Mitzi’s Cure", lessauReturn, "Mitzi’s Cure", sampleCount() >= 3 ? "Bring Lessau the three gabilani gene samples." : "You have " + sampleCount() + " of 3 gabilani gene samples.");
+            else if (s === 2) addButton(slot, "Mitzi’s Cure", lessauReturn, "Mitzi’s Cure", sampleCount() >= NEED ? "Bring Lessau the two gabilani gene samples." : "You have " + sampleCount() + " of " + NEED + " gabilani gene samples.");
             else if (s === 3 && !ready()) addButton(slot, "Mitzi’s Cure", lessauWait, "Mitzi’s Cure", "Ask how the therapy is coming along.");
             else if (s === 3) addButton(slot, "Mitzi’s Cure", lessauCollect, "Mitzi’s Cure", "Collect Mitzi’s gene therapy.");
         });
@@ -371,9 +387,15 @@
 
     /* ---------- Gabtown gene samples ---------- */
     function sampleDone(bit) {
+        var had = sampleCount();
         setF("TN_MZ_SAMPLES", samples() | bit);
-        if (sampleCount() >= 3) log("You have all three gabilani gene samples. Take them to Dr. Lessau on Uveto.");
+        if (had < NEED && sampleCount() >= NEED) log("You have both gabilani gene samples. Take them to Dr. Lessau on Uveto.");
     }
+    function sampleLine() {
+        var n = sampleCount();
+        return "<b>Gene sample: " + Math.min(n, NEED) + " of " + NEED + "." + (n >= NEED ? " Take them to Dr. Lessau on Uveto." : "") + "</b>";
+    }
+    function canSample(bit) { return on() && stage() === 2 && sampleCount() < NEED && !hasSample(bit); }
     function sampleScreen(text, bust, nm) {
         clearMenu();
         clearOutput();
@@ -390,7 +412,7 @@
             "You explain: a gabilani girl from the station over Tarkus, taken by pirates and dosed with Dumbfuck until it rewired her. A doctor at Steele Tech can rebuild her, but only from a healthy gabilani template.",
             "Gwon’s needle stops. Her face goes very still, and then very cold, the way it does for the zaika gangs. " + q("Pirates,") + " she says. " + q("Of course it was pirates.") + " She holds out her hand for the kit without another word, swabs her own cheek with practiced efficiency, and seals it back up.",
             q("Tell her a tailor on Dhaal says hello,") + " she says, handing it back. " + q("And if you ever find the ones who did it, bring them by. I have a rug that needs finishing."),
-            "<b>Gene sample: " + sampleCount() + " of 3.</b>"
+            sampleLine()
         ), function () { var g = window.gwon; if (g && typeof g.showAll === "function") g.showAll(); else showBust("GWON"); });
     }
     function sampleMechanic() {
@@ -400,32 +422,104 @@
             "You crouch down and tell her what you need, and why. A gabilani from the orbital station, a Tech Wizard once, drugged stupid by pirates. A doctor who needs a healthy gabilani template to put her back together.",
             "That gets her to look up. She squints at you for a long time. " + q("Station brat, huh? Smart ones, up there. Always building things they shouldn’t.") + " She wipes her hands on a rag that makes them dirtier. " + q("We lost a lot of good minds when Tarkus went sideways. Fine. Stick your little brush in. Don’t you dare get my spit in the bike."),
             "She grumbles through the whole swab, and then, as you’re sealing it, adds without looking at you: " + q("When she’s better, you tell her there’s a mechanic in the Stacks who could use a smart pair of hands. Pays in noodles and insults."),
-            "<b>Gene sample: " + sampleCount() + " of 3.</b>"
+            sampleLine()
         ), null, "MECHANIC");
     }
-    function sampleCook() {
-        sampleDone(4);
-        sampleScreen(para(
-            "There’s a narrow noodle counter tucked between two glowing signs, the kind of place with four stools and a hand-lettered sign that says <i>LOCALS</i> in a way that means <i>not you</i>. The gabilani behind the counter, a stocky fellow with a cleaver and a scar across his nose, watches you sit down anyway.",
-            q("We’re out of whatever you want,") + " he says.",
-            "You order whatever he’s got, and while it steams you tell him what you’re after. He snorts. " + q("Steele Tech wants goblin DNA. Sure. That’s how it starts.") + " But he keeps listening, and when you get to the pirates and the needle, the cleaver comes down on the board a little harder than the scallions need.",
-            q("I had a cousin on that station,") + " he says finally. " + q("Haven’t heard from her since the tether.") + " He holds out his hand for the kit, does the swab himself, and slides it back across the counter with your bowl. " + q("Eat. You look like you skip meals. And the noodles are on the house, but only this once."),
-            "<b>Gene sample: " + sampleCount() + " of 3.</b>"
-        ), null, "NOODLE COOK");
+    function unaHere() {
+        return P(function () {
+            return !tarkusGone() && window.flags.UNA_MET !== undefined && typeof window.arbetzActiveHours === "function" && window.arbetzActiveHours() && !pc.hasKeyItem("Arbetz Travel Agency Memebership");
+        }, false);
     }
-    var SAMPLE_FN = { GABMART: sampleGwon, "DHAAL P31": sampleMechanic, "DHAAL P29": sampleCook };
-    var SAMPLE_TIP = { GABMART: "Ask Gwon for a gene sample for Mitzi’s cure.", "DHAAL P31": "Ask one of the locals on the apartment stoops for a gene sample for Mitzi’s cure.", "DHAAL P29": "Try the little noodle counter for a gene sample for Mitzi’s cure." };
+    function sampleUna() {
+        sampleDone(8);
+        sampleScreen(para(
+            "Una is behind the agency’s front desk, stamping something with the weary violence of a woman who has stamped a great many somethings today. She looks up as you approach and arranges her face into her professional smile. " + q("[pc.name]. What can the Arbetz Travel Agency do for you, dear? Please say it’s a booking."),
+            "It isn’t. You set the swab kit on her desk and explain: a gabilani girl from the station, a Tech Wizard, caught by pirates and dosed with Dumbfuck until it rewired her. A Steele Tech doctor who can rebuild her from a healthy gabilani woman’s genes.",
+            "Una looks at the kit for a long moment. " + q("You want to swab a Baroness.") + " She says it the way someone else might say <i>you want to lick a Baroness</i>. " + q("I have a title older than your company, [pc.name]. I have a crest.") + " Then her eyes flick to the window, toward the brown smear of sky where the station hangs, and the smile thins out into something tired and real.",
+            q("The station sends its brightest down to us, you know. The Decree makes sure of it. And every so often one of them doesn’t come back up.") + " She takes the kit, unseals it with two neat fingers, and swabs her own cheek with the brisk efficiency of someone who would rather this be over. " + q("There. Don’t tell anyone at High Command, they’ll want me to do it for every charity drive on the planet."),
+            "She hands it back, sealed and labelled in her own sharp handwriting. " + q("And when your girl is better, dear, she’s welcome to a membership. On the house. Once.") + " A pause. " + q("Twice, if she brings you."),
+            sampleLine()
+        ), function () { showBust("UNA"); showName("UNA"); });
+    }
+    function lumiBust() { P(function () { var L = window.lumi; if (L && typeof L.bustString === "function") showBust(L.bustString(false, false)); else showBust("LUMI"); showName("LUMI"); }); }
+    function sampleLumi(orig, self, args) {
+        sampleDone(16);
+        sampleScreen(para(
+            "You hold up the swab kit before Lumi can get a word out. She stops, blinks at it, and then breaks into a delighted grin. " + q("Oh, now <i>this</i> is new. You want a sample from <i>me</i>? Usually it’s the other way around!"),
+            "You tell her what it’s for. A gabilani girl from the station, Mitzi, caught by pirates and pumped full of Dumbfuck until it stuck. A Steele Tech doctor who needs a healthy gabilani woman to rebuild her from.",
+            "The grin fades a little as you talk. Lumi’s ears dip, then come back up, and she taps the kit thoughtfully against her chin. " + q("Dumbfuck. Ugh. That stuff’s a sledgehammer. No finesse at all.") + " She pops the seal with a practiced flick. " + q("A retroviral rebuild off a donor template, huh? That’s actually really elegant. Your doctor knows his stuff."),
+            "She swabs her own cheek, then pauses, eyes the swab, and swabs the other side too. " + q("For luck. And for science.") + " She seals it and hands it over with a wink. " + q("You tell your girl a fellow gabilani says hi. And if she wants a job when she’s better, I could always use an assistant who knows what she’s doing. Real lab work! Mostly. Okay, some of it."),
+            "She waves you off with both hands and bounces back toward her gear, already muttering about template fidelity and whether a retrovirus could be made to fit a nanosuit. You tuck the sealed kit away carefully. It feels a lot heavier than a cheek swab should.",
+            sampleLine()
+        ), lumiBust);
+        P(function () { if (typeof window.lumiDisable === "function") window.lumiDisable(1); });
+    }
+    function chemistName() { return P(function () { return window.flags.GABICHEM_NAMEDROPPED !== undefined; }, false) ? "Nusha" : "the gabilani chemist"; }
+    function chemistBust() { P(function () { showBust("GABILANI_CHEMIST"); showName(window.flags.GABICHEM_NAMEDROPPED !== undefined ? "NUSHA" : "GABILANI\nCHEMIST"); }); }
+    function sampleChemist() {
+        var nm = chemistName();
+        sampleDone(32);
+        sampleScreen(para(
+            "You hold the swab kit up between you like a flag of truce. " + (nm === "Nusha" ? "Nusha" : "The chemist") + " stops mid-swagger, her needle-gun still braced on her shoulder, and pops her bubble with a loud snap. " + q("What’s that, then? You bringing me presents now, love?"),
+            "You explain. A gabilani girl from the station, a Tech Wizard, caught by pirates on Tarkus and dosed with Dumbfuck and Soak until they stuck. A Steele Tech doctor who can rebuild her, but only from a healthy gabilani woman’s genes.",
+            "Her amber eyes go sharp and interested in a way that has nothing to do with you. " + q("A Dumbfuck <i>reversal</i>? Off a donor template?") + " She lowers the gun. " + q("Love, do you know how many people have tried to unbake that cake? It rewires the whole reward loop. If your doctor can pull that off, that’s data I would sell my own mother for.") + " She snatches the kit, swabs her cheek, and pauses. " + q("Pirates did it, you said?"),
+            "You nod. She makes a disgusted little noise. " + q("Amateurs. Dosing without consent, without dose curves, without <i>notes</i>. That’s not chemistry, that’s vandalism.") + " She seals the kit and slaps it back into your hand. " + q("Fine. Take it. But when she’s better, I want the paper. Every number."),
+            "She’s gone back into the steam before you can tell her that you probably can’t promise that.",
+            sampleLine()
+        ), chemistBust);
+    }
+    function sampleOffer(title, intro, bust, ask, tip, carryOn) {
+        clearMenu();
+        clearOutput();
+        P(function () { bust(); });
+        output(intro);
+        addButton(0, "Ask for Sample", ask, "Ask for Sample", tip);
+        addButton(1, "Carry On", carryOn, "Carry On", "Let the meeting go the way it usually would.");
+    }
+    function hookEncounters() {
+        var done = true;
+        [["encounterLumi", 16], ["encounterGabiChemist", 32]].forEach(function (pair) {
+            var key = pair[0], bit = pair[1];
+            var orig = window[key];
+            if (typeof orig !== "function") { done = false; return; }
+            for (var fn = orig, i = 0; fn && i < 50; fn = fn.__tnOriginal, i++) if (fn[MARK]) return;
+            var w = function () {
+                var self = this, args = arguments;
+                var go = function () { return orig.apply(self, args); };
+                var want = P(function () {
+                    if (!canSample(bit)) return false;
+                    if (bit === 16) return !tarkusGone() && flags.LUMI_HAS_MET === 1 && flags.AMBER_CURED !== 3 && flags.AMBER_CURED !== 4;
+                    return flags.GABICHEM_MET !== undefined;
+                }, false);
+                if (!want) return go();
+                if (bit === 16) {
+                    sampleOffer("Lumi", "Your wonderings are interrupted by a familiar voice from behind you: " + q("Oh, hi there, [pc.name]! Fancy meeting you again!") + " It’s Lumi, the chubby orange gabilani tech, beaming at you in her nanosuit with one hand resting on the odd gun at her belt.\n\nYou still have a sealed swab kit from Dr. Lessau in your pack. Lumi’s a healthy gabilani woman, and she collects samples for a living.",
+                        lumiBust, sampleLumi, "Ask Lumi for a gene sample for Mitzi’s cure.", function () { clearOutput(); clearMenu(); go(); });
+                } else {
+                    var nm = chemistName();
+                    sampleOffer(nm, "Amber eyes glint at you from an alley, and " + (nm === "Nusha" ? "Nusha" : "the gabilani chemist") + " swaggers out of the shadows with her monstrous needle-gun propped on her shoulder, blowing a glowing orange bubble. " + q("There you are, love. I’ve got a fresh batch that’s dying to meet you.") + "\n\nYou still have a sealed swab kit from Dr. Lessau in your pack. Whatever else she is, she’s a healthy gabilani woman.",
+                        chemistBust, sampleChemist, "Ask her for a gene sample for Mitzi’s cure instead of fighting.", function () { clearOutput(); clearMenu(); go(); });
+                }
+                return true;
+            };
+            w[MARK] = true; w.__tnOriginal = orig;
+            window[key] = w;
+        });
+        return done;
+    }
+    var SAMPLE_FN = { GABMART: sampleGwon, "DHAAL P31": sampleMechanic, "ARBETZ MAIN": sampleUna };
+    var SAMPLE_TIP = { GABMART: "Ask Gwon for a gene sample for Mitzi’s cure.", "DHAAL P31": "Ask one of the locals on the apartment stoops for a gene sample for Mitzi’s cure.", "ARBETZ MAIN": "Ask Una for a gene sample for Mitzi’s cure." };
     function roomExtra(idx) {
-        if (!on() || stage() !== 2) return;
         var bit = SPOTS[idx];
-        if (!bit || hasSample(bit)) return;
+        if (!bit || !canSample(bit)) return;
+        if (idx === "ARBETZ MAIN" && !unaHere()) return;
         var slot = firstFree(ROOM_SLOTS);
         if (slot < 0) return;
         addButton(slot, "Gene Sample", SAMPLE_FN[idx], "Gene Sample", SAMPLE_TIP[idx]);
     }
     function roomObj(idx) {
         /* The game needs the full name here: a short one it can't place falls back to the ship's boarding ramp. */
-        var r = P(function () { return window.findRoomByName("UOND EPHINE.DHAAL." + idx); }, null);
+        var r = P(function () { return window.findRoomByName(ROOM_FULL[idx]); }, null);
         return r && r.index === idx ? r : null;
     }
     function hereIs(idx) {
@@ -444,7 +538,7 @@
             var orig = r.runOnEnter;
             var w = function () {
                 var res = orig.apply(this, arguments);
-                if (hereIs(idx)) P(function () { roomExtra(idx); });
+                if (!res && hereIs(idx)) P(function () { roomExtra(idx); });
                 return res;
             };
             w[MARK] = true; w.__tnOriginal = orig;
@@ -1025,7 +1119,7 @@
         if (home()) return "Mitzi went home to the Gabilani Station";
         if (s === 0) return knowsDrugs() ? "Not started (Talk > A Cure? in her crew menu)" : "Not started (learn about her drug use first)";
         if (s === 1) return "Asked her; talk to Dr. Lessau on Uveto";
-        if (s === 2) return "Collecting gene samples in Gabtown on Dhaal: " + sampleCount() + " of 3";
+        if (s === 2) return "Collecting gene samples from two gabilani women: " + Math.min(sampleCount(), NEED) + " of " + NEED;
         if (s === 3) return ready() ? "Therapy ready at Dr. Lessau’s" : "Therapy growing, " + Math.max(1, Math.ceil((num("TN_MZ_READY") - now()) / DAY)) + " days left";
         if (s === 4) return "Cure in hand; give it to her from her crew menu";
         return "Cured";
@@ -1035,7 +1129,7 @@
         var L = [];
         var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
         if (MK) MK.ensureStyle();
-        L.push("Cure Mitzi’s Dumbfuck, Soak and Gush addictions: Talk > A Cure? on your ship, then Dr. Lessau on Uveto, three gabilani gene samples from Gabtown on Dhaal (GabMart Threadz, Groundfloor Stores, Commercial District) and " + money(PRICE) + " credits. Once she’s cured she can tell you her past, have kids with you, and ask about the pirates.");
+        L.push("Cure Mitzi’s Dumbfuck, Soak and Gush addictions: Talk > A Cure? on your ship, then Dr. Lessau on Uveto, gene samples from two gabilani women (Gwon or the mechanic in Gabtown on Dhaal, Una or Lumi on Tarkus, or the gabilani chemist on Dhaal) and " + money(PRICE) + " credits. Once she’s cured she can tell you her past, have kids with you, and ask about the pirates.");
         L.push("<b>Cure:</b> " + stageText());
         L.push("<b>Kids:</b> " + (agreed() ? (paused() ? "Agreed, taking a break" : "Agreed, trying") : "Not yet") + (pregnant() ? "; pregnant, day " + pregDay() + " of " + Math.round(term() / DAY) + (count() > 1 ? ", twins" : "") + (held() ? " (paused)" : "") + (told() ? "" : " (she hasn’t told you yet)") : "") + "; " + kids() + " born");
         if (MK) L.push({ mk: MK.choose("term", "<b>Pregnancy length</b>", TERMS.map(function (d) { return [String(d), d + " days"]; }), String(settings.termDays), "For her next pregnancy.") });
@@ -1044,7 +1138,7 @@
         else L.push("<b>Pregnant pictures:</b> " + (settings.art ? "On" : "Off (game pictures)") + "<button data-mod-act=\"art\">" + (settings.art ? "Use Game Pictures" : "Use Pregnant Pictures") + "</button>");
         if (MK) L.push({ mk: MK.choose("other", "<b>Other outfits</b>", OTHER.map(function (k) { return [k, OTHER_NAMES[k]]; }), settings.other, "The pregnant picture for outfits without one of their own (cow, librarian, nun, yoga pants, zipsuit).") });
         else L.push("<b>Other outfits:</b> " + OTHER_NAMES[settings.other] + " (for outfits without a pregnant picture of their own)<button data-mod-act=\"other\">Change</button>");
-        L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"samples\">Give 3 Samples</button><button data-mod-act=\"curenow\">Cure Her Now</button><button data-mod-act=\"agree\">She Agrees to Kids</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Give Birth Now</button><button data-mod-act=\"comeback\">Bring Her Back Aboard</button>");
+        L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"samples\">Give 2 Samples</button><button data-mod-act=\"curenow\">Cure Her Now</button><button data-mod-act=\"agree\">She Agrees to Kids</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Give Birth Now</button><button data-mod-act=\"comeback\">Bring Her Back Aboard</button>");
         if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
@@ -1054,7 +1148,7 @@
             id: MOD_ID,
             name: NAME,
             author: "Claude for Neston",
-            description: "An optional cure for Mitzi’s Dumbfuck, Soak and Gush addictions (Dr. Lessau and Gabtown gene samples), her backstory, kids with Steele, and what happened to the pirates. Off = no new buttons and no new pregnancies.",
+            description: "An optional cure for Mitzi’s Dumbfuck, Soak and Gush addictions (Dr. Lessau and gene samples from two gabilani women), her backstory, kids with Steele, and what happened to the pirates. Off = no new buttons and no new pregnancies.",
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
@@ -1064,7 +1158,7 @@
                 if (act === "art") { settings.art = !settings.art; saveSettings(); P(refreshBusts); return true; }
                 if (act === "other") { settings.other = OTHER[(OTHER.indexOf(settings.other) + 1) % OTHER.length]; saveSettings(); P(refreshBusts); return true; }
                 if (!window.flags) return true;
-                if (act === "samples") { if (stage() < 2) setF("TN_MZ_STAGE", 2); setF("TN_MZ_SAMPLES", 7); }
+                if (act === "samples") { if (stage() < 2) setF("TN_MZ_STAGE", 2); setF("TN_MZ_SAMPLES", 3); }
                 if (act === "curenow") cure();
                 if (act === "agree") { if (!cured()) cure(); setF("TN_MZ_KIDS_OK", 1); setF("TN_MZ_PAUSED", undefined); }
                 if (act === "conceive" && !pregnant()) conceive();
@@ -1087,13 +1181,13 @@
         tarkusPath: tarkusPath,
         settings: settings,
         _test: { cure: cure, conceive: conceive, giveBirth: giveBirth, tick: tick, news: news, bellyLine: bellyLine, pageHtml: pageHtml, swapName: swapName, showing: showing, hookRooms: hookRooms,
-            cureAsk: cureAsk, lessauAsk: lessauAsk, lessauReturn: lessauReturn, lessauPay: lessauPay, lessauWait: lessauWait, lessauCollect: lessauCollect,
-            sampleGwon: sampleGwon, sampleMechanic: sampleMechanic, sampleCook: sampleCook, giveCure: giveCure, wakeUp: wakeUp, herPast: herPast, kidsTalk: kidsTalk,
+            cureAsk: cureAsk, unaHere: unaHere, lessauAsk: lessauAsk, lessauReturn: lessauReturn, lessauPay: lessauPay, lessauWait: lessauWait, lessauCollect: lessauCollect,
+            sampleGwon: sampleGwon, sampleMechanic: sampleMechanic, sampleUna: sampleUna, sampleLumi: sampleLumi, sampleChemist: sampleChemist, hookEncounters: hookEncounters, giveCure: giveCure, wakeUp: wakeUp, herPast: herPast, kidsTalk: kidsTalk,
             familyMenu: familyMenu, makeLove: makeLove, pirates: pirates, piratesTruth: piratesTruth, piratesLie: piratesLie, goHome: goHome, goHomeEnd: goHomeEnd, refreshBusts: refreshBusts }
     };
 
     var tries = 0;
-    function install() { hookGame(); hookPictures(); return hookRooms(); }
+    function install() { hookGame(); hookPictures(); var e = hookEncounters(); return hookRooms() && e; }
     function boot() {
         P(install);
         if (!register() && tries++ < 120) setTimeout(boot, 500);

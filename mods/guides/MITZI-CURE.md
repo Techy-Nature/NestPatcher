@@ -15,16 +15,26 @@ You need Mitzi on your crew and to have heard about her drug habit (her Talk > *
 
 1. **Mitzi > Talk > A Cure?** Steele offers to look for a cure, and she's scared but wants to try.
 2. **Uveto, Steele Tech (Dr. Lessau) > Mitzi's Cure.** Lessau can rewrite the parts of her brain
-   chemistry the drugs rewired, but he needs healthy gabilani genes to build from. He gives you
-   three sample kits.
+   chemistry the drugs rewired, but he needs healthy gabilani genes to build from: two gabilani
+   women, unrelated, to match her. He gives you two sample kits.
 
-## The three gene samples (Dhaal, Gabtown)
+## The two gene samples
 
-Each place gets a **Gene Sample** button while you still need its sample:
+Any **two** of these gabilani women will do. Each one is offered only while you still need a sample,
+and only once she has given one.
 
-- **GabMart Threadz:** Gwon, the tailor.
-- **Groundfloor Stores** (the apartment stoops in the Stacks, east of GabMart): an old gabilani mechanic.
-- **Commercial District:** the little noodle counter's cook.
+- **Gwon** at GabMart Threadz in Gabtown on Dhaal: **Gene Sample** button.
+- **An old gabilani mechanic** at the Groundfloor Stores apartments (the stoops in the Stacks, east of
+  GabMart) on Dhaal: **Gene Sample** button. She's a fallback, so the quest still works if you
+  haven't met anyone else.
+- **Una** at the Arbetz Travel Agency on Tarkus (the place with the pool), during its opening hours
+  (9 AM to 9 PM), once you've met her: **Gene Sample** button in her menu.
+- **Lumi**, the gabilani tech on Tarkus, when you run into her (once you've met her): **Ask for
+  Sample** or **Carry On** (her usual meeting).
+- **The gabilani chemist** (Nusha) in the Stacks on Dhaal, when you run into her (once you've met
+  her): **Ask for Sample** or **Carry On** (her usual meeting).
+
+If Tarkus was destroyed, Una and Lumi aren't there any more, so the Dhaal three are your options.
 
 ## Paying and the wait
 
@@ -92,7 +102,7 @@ Commanders hail you, you dock, walk her to her apartment, and say goodbye. **She
 - **Pregnancy length:** 90, 120, 180 (default) or 270 days.
 - **Pregnant pictures:** on by default.
 - **Other outfits:** Pink latex dress (default), Game picture, Nude, School outfit, Lingerie with horns.
-- **Testing** buttons (they change your save): Give 3 Samples, Cure Her Now, She Agrees to Kids, Make
+- **Testing** buttons (they change your save): Give 2 Samples, Cure Her Now, She Agrees to Kids, Make
   Her Pregnant, Skip 14 Days, Give Birth Now, Bring Her Back Aboard.
 
 ## Before removing the mod
