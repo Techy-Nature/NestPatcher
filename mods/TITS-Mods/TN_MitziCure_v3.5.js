@@ -10,8 +10,10 @@
      Gwon at GabMart Threadz, Qailla at her hardlight shop or the old mechanic in the Groundfloor
      Stores apartments on Dhaal (a Gene Sample button in each, Qailla once met), Una at the Arbetz Travel Agency on Tarkus (her
      opening hours, once you've met her), and Lumi on Tarkus or the gabilani chemist on Dhaal,
-     who each offer an Ask for Sample choice when you run into them (once you've met them).
-     Una and Lumi aren't there if Tarkus was destroyed.
+     who each offer an Ask for Sample choice when you run into them (once you've met them),
+     the female vacationer in the LG-BT walker on Tarkus (Gene Sample on the win menu), and
+     Jezzy near Narc's corner on Dhaal (Gene Sample on her menu, with TN_JezzyStreets_v3.5.js).
+     Una, Lumi and the vacationers aren't there if Tarkus was destroyed.
    - Back at Lessau's: 15,000 credits (placeholder price), then 14 days to grow the therapy. A log
      line tells you when it's ready; collect it from him.
    - Mitzi's crew menu > Cure. She sleeps it off and wakes up clear-headed: the Dumbfuck, Soak and
@@ -55,7 +57,7 @@
        noodle cook in a test build; it no longer counts). Two from any of them. */
     var SPOTS = { GABMART: 1, "DHAAL P31": 2, "ARBETZ MAIN": 8 };
     var ROOM_FULL = { GABMART: "UOND EPHINE.DHAAL.GABMART", "DHAAL P31": "UOND EPHINE.DHAAL.DHAAL P31", "ARBETZ MAIN": "INGNAM.TARKUS.ARBETZ MAIN" };
-    var BITS = [1, 2, 8, 16, 32, 64];
+    var BITS = [1, 2, 8, 16, 32, 64, 128, 256];
     var NEED = 2;
 
     /* ---------- Helpers ---------- */
@@ -122,9 +124,16 @@
     function sampleCount() { var s = samples(), n = 0; BITS.forEach(function (b) { if ((s & b) === b) n++; }); return n; }
     function tarkusGone() { return P(function () { return window.flags.TARKUS_DESTROYED !== undefined; }, false); }
     function samplePlaces() {
+        var jz = P(function () { return !!window.tnJezzyStreets && window.flags.NARC_DUNG_ENDING !== undefined; }, false);
+        var dhaal = "Gwon at GabMart Threadz, Qailla at her hardlight shop or the old mechanic in the Groundfloor Stores apartments, all in the Stacks on Dhaal";
+        var met = tarkusGone()
+            ? ["the gabilani chemist on Dhaal"]
+            : ["Lumi on Tarkus", "the gabilani chemist on Dhaal"];
+        if (jz) met.push("Jezzy near Narc’s corner on Dhaal");
+        var meet = met.length > 1 ? met.slice(0, -1).join(", ") + " and " + met[met.length - 1] : met[0];
         return tarkusGone()
-            ? "Gwon at GabMart Threadz, Qailla at her hardlight shop or the old mechanic in the Groundfloor Stores apartments, all in the Stacks on Dhaal, or the gabilani chemist if you run into her there"
-            : "Gwon at GabMart Threadz, Qailla at her hardlight shop or the old mechanic in the Groundfloor Stores apartments in the Stacks on Dhaal, Una at the Arbetz Travel Agency on Tarkus, or Lumi on Tarkus and the gabilani chemist on Dhaal if you run into them";
+            ? dhaal + ", or " + meet + " if you run into " + (met.length > 1 ? "them" : "her")
+            : dhaal + ", Una at the Arbetz Travel Agency on Tarkus, the female vacationer in the LG-BT walker on Tarkus once you beat it, or " + meet + " if you run into them";
     }
     function ready() { return stage() === 3 && now() >= num("TN_MZ_READY"); }
     function knowsDrugs() { return num("MITZI_FAV_DRUG") === 1; }
@@ -533,6 +542,112 @@
         };
         w[MARK] = true; w.__tnOriginal = orig;
         window.qaillaShopInteriorDescAndOptions = w;
+        return true;
+    }
+    /* ---------- The female vacationer: Gene Sample on the LG-BT's victory menu ---------- */
+    function menuButtons() {
+        var b = P(function () { return window.ui.state.buttons; }, null), out = [];
+        if (!b || typeof b.length !== "number") return out;
+        for (var i = 0; i < b.length; i++) if (b[i] && b[i].title) out.push({ slot: i, title: String(b[i].title), btn: b[i] });
+        return out;
+    }
+    function putBack(list) {
+        list.forEach(function (m) {
+            if (m.title === "Gene Sample") return;
+            if (m.btn.disabled) addDisabledButton(m.slot, m.title, m.btn.ttH, m.btn.ttB, m.btn.ttF);
+            else addButton(m.slot, m.title, m.btn.func, m.btn.ttH, m.btn.ttB, m.btn.ttF);
+        });
+    }
+    function sampleVacationer(menu) {
+        sampleDone(128);
+        clearMenu();
+        clearOutput();
+        P(function () { showBust("LGBT"); showName("GABILANI\nVACATIONERS"); });
+        writer();
+        output(para(
+            "You leave them to their slap fight long enough to haul yourself up the walker’s scorched leg and rap your knuckles on the synth-glass bubble. Both gabilani freeze mid-swing. The female, who has a fistful of her partner’s ear, lets go of it with as much dignity as she can manage and pops the hatch a crack. " + q("If this is about the raskvel, we have a waiver."),
+            "You hold up the swab kit instead. She squints at it, then at you, then back at it, and her long ears tilt with suspicion. You tell her what it’s for: a gabilani girl off the station, a Tech Wizard, caught by pirates on this very rock and dosed with Dumbfuck and Soak until it stuck. A Steele Tech doctor can rebuild her, but only from a healthy gabilani woman’s genes.",
+            "The suspicion drains out of her face all at once. " + q("Off the <i>station</i>? One of ours?") + " She glances at the male, who has stopped rubbing his ear to listen. " + q("I thought those stories were just stories. You hear things, back in orbit. People going down for work and not coming back up.") + " She takes the kit, pops the seal, and swabs her cheek with the brisk, no-nonsense motions of someone who very much wants to be useful for once this holiday.",
+            "She hands it back sealed and, after a moment, shoves a drink-sticky credit chit into your hand along with it. " + q("For her. When she’s home. Tell her the Ollivaine-Tevrik family says welcome back.") + " The male mutters that it was <i>his</i> chit, and she elbows him without looking.",
+            "You climb back down with the sample tucked safely away. Above you the bubble fogs up again as the argument resumes, though this time you could swear you hear the word <i>pirates</i> more than once, and neither of them sounds like they’re enjoying the trip any more.",
+            sampleLine()
+        ));
+        P(function () { processTime(5 + rnd(5)); });
+        putBack(menu);
+    }
+    function isLGBT(cc) {
+        return P(function () {
+            return Array.prototype.some.call(cc.hostiles || [], function (h) {
+                return (h.getClassName && h.getClassName() === "LGBTPilots") || h.short === "gabilani vacationers";
+            });
+        }, false);
+    }
+    function wrapLGBTVictory() {
+        var CM = window.CombatManager, cc = CM && CM.combatContainer;
+        if (!cc || cc[MARK] || typeof cc.victoryFunction !== "function" || !isLGBT(cc)) return;
+        cc[MARK] = true;
+        var orig = cc.victoryFunction;
+        cc.victoryFunction = function () {
+            var r = orig.apply(this, arguments);
+            P(function () {
+                if (window.CombatManager.combatContainer !== cc || !canSample(128)) return;
+                var menu = menuButtons();
+                if (!menu.length) return;
+                var used = {};
+                menu.forEach(function (m) { used[m.slot] = true; });
+                var slot = -1;
+                for (var i = 1; i < 14; i++) if (!used[i]) { slot = i; break; }
+                if (slot < 0) return;
+                addButton(slot, "Gene Sample", function () { sampleVacationer(menu); }, "Gene Sample", "Ask the female gabilani for a gene sample for Mitzi’s cure.");
+            });
+            return r;
+        };
+    }
+    /* ---------- Jezzy (TN_JezzyStreets): Gene Sample on her menu near Narc's corner ---------- */
+    function sampleJezzy(back, ctx) {
+        sampleDone(256);
+        clearMenu();
+        clearOutput();
+        P(function () { showBust("JEZZY"); showName("\nJEZZY"); });
+        writer();
+        output(para(
+            "You pull out the swab kit. Jezzy eyes it like it might bite her. " + q("The fuck is that? If you’re a cop, you gotta tell me. That’s the law."),
+            "You tell her what it’s for: a gabilani girl off the station, caught by pirates and pumped full of Dumbfuck and Soak until they stuck, and a Steele Tech doctor who needs a healthy gabilani woman’s genes to rebuild her from.",
+            "For once, Jezzy doesn’t have a smart answer ready. Her mouth works for a second. " + q("Dumbfuck. Fuckin’ pirates and their fuckin’ Dumbfuck.") + " She snatches the kit out of your hand. " + q("I sold a lotta shit in my time, okay? But I never sold that. That ain’t a high, that’s a lobotomy you pay for."),
+            "She swabs her cheek with angry little scrapes, seals the kit, and shoves it back at you. " + (ctx && ctx.won ? q("There. Now we’re even for the knee thing. Sort of.") : q("There. Free sample. Don’t tell the doc I gave somethin’ away for free, he’ll have a stroke.")),
+            "You tuck it away. Jezzy scowls at the street for a moment longer, then mutters, " + q("Hope she gets her head back.") + " She says it quietly, like she doesn’t want anyone to hear it, least of all you.",
+            sampleLine()
+        ));
+        P(function () { processTime(5); });
+        addButton(0, "Next", function () { P(back); });
+    }
+    function hookJezzy() {
+        var L = window.tnJezzyExtras = window.tnJezzyExtras || [];
+        for (var i = 0; i < L.length; i++) if (L[i] && L[i][MARK]) return true;
+        var add = function (slot, back, ctx) {
+            if (!canSample(256)) return;
+            addButton(slot, "Gene Sample", function () { sampleJezzy(back, ctx); }, "Gene Sample", "Ask Jezzy for a gene sample for Mitzi’s cure.");
+        };
+        add[MARK] = true;
+        L.push(add);
+        return true;
+    }
+    var lgbtHooked = false;
+    function hookLGBT() {
+        if (lgbtHooked) return true;
+        if (window.tnEvents && typeof window.tnEvents.on === "function") {
+            window.tnEvents.on("combatStart", function () { P(wrapLGBTVictory); }, { owner: "TN_MitziCure" });
+            lgbtHooked = true;
+            return true;
+        }
+        var CM = window.CombatManager;
+        if (!CM || typeof CM.beginCombat !== "function") return false;
+        for (var fn = CM.beginCombat, i = 0; fn && i < 50; fn = fn.__tnOriginal, i++) if (fn[MARK]) { lgbtHooked = true; return true; }
+        var orig = CM.beginCombat;
+        var w = function () { P(wrapLGBTVictory); return orig.apply(this, arguments); };
+        w[MARK] = true; w.__tnOriginal = orig;
+        CM.beginCombat = w;
+        lgbtHooked = true;
         return true;
     }
     var SAMPLE_FN = { GABMART: sampleGwon, "DHAAL P31": sampleMechanic, "ARBETZ MAIN": sampleUna };
@@ -1210,12 +1325,12 @@
         settings: settings,
         _test: { cure: cure, conceive: conceive, giveBirth: giveBirth, tick: tick, news: news, bellyLine: bellyLine, pageHtml: pageHtml, swapName: swapName, showing: showing, hookRooms: hookRooms,
             cureAsk: cureAsk, unaHere: unaHere, lessauAsk: lessauAsk, lessauReturn: lessauReturn, lessauPay: lessauPay, lessauWait: lessauWait, lessauCollect: lessauCollect,
-            sampleGwon: sampleGwon, sampleMechanic: sampleMechanic, sampleUna: sampleUna, sampleLumi: sampleLumi, sampleChemist: sampleChemist, sampleQailla: sampleQailla, hookEncounters: hookEncounters, giveCure: giveCure, wakeUp: wakeUp, herPast: herPast, kidsTalk: kidsTalk,
+            sampleGwon: sampleGwon, sampleMechanic: sampleMechanic, sampleUna: sampleUna, sampleLumi: sampleLumi, sampleChemist: sampleChemist, sampleQailla: sampleQailla, sampleJezzy: sampleJezzy, sampleVacationer: sampleVacationer, hookEncounters: hookEncounters, giveCure: giveCure, wakeUp: wakeUp, herPast: herPast, kidsTalk: kidsTalk,
             familyMenu: familyMenu, makeLove: makeLove, pirates: pirates, piratesTruth: piratesTruth, piratesLie: piratesLie, goHome: goHome, goHomeEnd: goHomeEnd, refreshBusts: refreshBusts }
     };
 
     var tries = 0;
-    function install() { hookGame(); hookPictures(); var e = hookEncounters(); var qa = hookQailla(); return hookRooms() && e && qa; }
+    function install() { hookGame(); hookPictures(); var e = hookEncounters(); var qa = hookQailla(); var lg = hookLGBT(); hookJezzy(); return hookRooms() && e && qa && lg; }
     function boot() {
         P(install);
         if (!register() && tries++ < 120) setTimeout(boot, 500);

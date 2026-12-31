@@ -35,8 +35,14 @@ and only once she has given one.
   Sample** or **Carry On** (her usual meeting).
 - **The gabilani chemist** (Nusha) in the Stacks on Dhaal, when you run into her (once you've met
   her): **Ask for Sample** or **Carry On** (her usual meeting).
+- **The female gabilani vacationer** in the LG-BT walker on Tarkus: beat the walker and pick
+  **Gene Sample** on the win menu. The fight's other choices stay as they were.
+- **Jezzy**, after Narc's quest, when she turns up in the streets near Narc's corner on Dhaal
+  (needs [Jezzy on the Streets](JEZZY-STREETS.md)): **Gene Sample** on her menu, after a fight or a
+  friendly meeting.
 
-If Tarkus was destroyed, Una and Lumi aren't there any more, so the four on Dhaal are your options.
+If Tarkus was destroyed, Una, Lumi and the vacationers aren't there any more, so the ones on Dhaal
+are your options.
 
 ## Paying and the wait
 
