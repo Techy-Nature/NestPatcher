@@ -5,6 +5,7 @@
 #  2. The end of Azra's Myrellion expedition, the captive path            -> tnInsanityEvent("azraCaptive")
 #  3. Walking from room to room: extra minutes (depression, the headache)  -> tnInsanityStep(minutes)
 #  4. The left stat panel: INSANITY beside TAINT, paired like PHY | INT     -> tnInsanityRow(React, StatBar, taintRow, condensed)
+#  5. Tarkus: the gabilani vacationers' LG-BT hood ornament loss (every time) -> tnInsanityEvent("hoodOrnament")
 
 Rep [content_vesperia.js]:
 addButton(e++,"Touch Fluffy",
@@ -25,3 +26,8 @@ Rep [main.js]:
 @@l@@.createElement(@@l@@.Fragment,null,this.colL(@@e@@,@@t@@),this.colR(@@e@@,@@t@@)),@@T@@.dI.entryViewed("Taint")?@@l@@.createElement(@@I@@,{statName:"TAINT",statTitle:"Taint",smallBar:!0,highBad:!0,barMinValue:@@e@@.taintMin(),barMaxValue:@@e@@.taintMax(),barValue:@@e@@.taint(),rawValue:@@e@@.taintRaw,modValue:@@e@@.taintMod,canToggleAltText:!0}):@@l@@.createElement(@@I@@,{statName:" ",smallBar:!0,forceValue:" "})
 W:
 @@l@@.createElement(@@l@@.Fragment,null,this.colL(@@e@@,@@t@@),this.colR(@@e@@,@@t@@)),(function(x){return"function"==typeof window.tnInsanityRow?window.tnInsanityRow(@@l@@,@@I@@,x,@@t@@):x})(@@T@@.dI.entryViewed("Taint")?@@l@@.createElement(@@I@@,{statName:"TAINT",statTitle:"Taint",smallBar:!0,highBad:!0,barMinValue:@@e@@.taintMin(),barMaxValue:@@e@@.taintMax(),barValue:@@e@@.taint(),rawValue:@@e@@.taintRaw,modValue:@@e@@.taintMod,canToggleAltText:!0}):@@l@@.createElement(@@I@@,{statName:" ",smallBar:!0,forceValue:" "}))
+
+Rep [content_tarkus.js]:
+IncrementFlag("HOOD_ORNAMENTED")
+W:
+IncrementFlag("HOOD_ORNAMENTED"),"function"==typeof window.tnInsanityEvent&&window.tnInsanityEvent("hoodOrnament")
