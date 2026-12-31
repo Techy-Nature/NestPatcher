@@ -81,6 +81,15 @@ With L.D.C. collared, Vanika takes the Jumpers for herself.
 
 **After that:** bored Jumpers in the mines and foundry leave you alone, Jumper interceptors stop hunting your ship, and Vanika is gone from the HQ. With Sophora's Voice's **Bored Jumpers don't fight** setting on, the friendly ones still come by for their win scenes (no fight).
 
+**The Jumper Interceptor in the truce** (setting, default **Races you**): she still finds your ship in space, as often as she would anyway (the game's 1 in 10 flight roll, her share of each region's pirates, and her days away after each meeting), but she challenges you to a race through the rocks instead of a fight.
+
+- **Bet 1,000:** the winner gets 1,000 credits (greyed out if you have less).
+- **Just Race:** for bragging rights, no money.
+- **Not Today:** she pouts and flies off.
+- Who wins: your d20 plus the game's own space-race score (ship speed/10 + agility/5 + reflexes/5, the same roll as Tyros's race) against her d20 + 20 + half your level, so a better ship helps and she keeps up as you level. Neston T's save (level 14) wins about half.
+- After any of the three she's away for 2 days (longer after Peacekeeper arrests, like the game's own).
+- **Stays away** turns her off for the whole truce, as before.
+
 ### Collar Vanika
 
 Exiling her doesn't stop her, so you can collar her too.

@@ -20,7 +20,10 @@
      at the Jumper HQ (needs Sophora's Voice, with Sophora's voice restored). You can only take the
      gang from her with Sophora fighting beside you (Crew Party): Sophora takes the Jumpers back
      and orders them never to attack you again. From then on bored Jumpers in the mines and
-     foundry leave you alone, and Jumper interceptors stop hunting your ship.
+     foundry leave you alone, and Jumper interceptors stop hunting your ship. With the "Jumper
+     Interceptor in the truce" setting on Races you (the default, Nest's ask), the interceptor still
+     finds you in space now and then, but challenges you to a race through the rocks instead of a
+     fight: bet 1,000 credits, race just for fun, or say not today. Stays away = she never shows.
    - Vanika after that fight: with a programmed collar on you (Urbolg makes a third once the pets are
      collared), you choose Collar Her or Let Her Go. Let go (or with no collar), she hides in the
      mines with a few loyalists; a day later Sophora's scouts find her ("Vanika's Back" at the HQ,
@@ -34,12 +37,13 @@
    - Crew toys: sharing the pets with the crew is its own mod now, TN_CrewToys_v3.5.js. This file
      gives it window.tnZhengRematch.pets and shows its "Crew Toys" button in the pets' menu.
    Settings: Options > TN Mod Settings > "Zheng Shi Rematch": on/off, how often, wins before the
-   mines, losses before the bad end, which pictures.
+   mines, losses before the bad end, which pictures, the Jumper Interceptor in the truce.
    Flags (saved): TN_ZR_STAGE (1 foundry, 2 mines, 3 collared, 4 truce), TN_ZR_MET, TN_ZR_WON_UP,
    TN_ZR_WON_MINES, TN_ZR_LOST, TN_ZR_LAST, TN_ZR_CAPTURE, TN_ZR_PET_VISITS, TN_ZR_VANIKA,
    TN_ZR_FREED, TN_ZR_ABOARD, TN_ZR_VANIKA_GONE (1 let go/loose, 2 collared), TN_ZR_VAN_PLACE
    (unset Foundry, 1 aboard, 2 with Bizzy), TN_ZR_VAN_EXILE, TN_ZR_VAN_FREED, TN_ZR_VAN_VISITS,
-   TN_ZR_VAN_HUNTS, TN_ZR_VAN_SEX, TN_ZR_VAN_SHOWS, TN_ZR_VAN_COLLARED. */
+   TN_ZR_VAN_HUNTS, TN_ZR_VAN_SEX, TN_ZR_VAN_SHOWS, TN_ZR_VAN_COLLARED, TN_ZR_ICPT_RACES,
+   TN_ZR_ICPT_WINS, TN_ZR_ICPT_LAST (1 she won, 2 Steele won). */
 (function () {
     "use strict";
     if (window.tnZhengRematch) return;
@@ -122,7 +126,9 @@
     var FREQ_KEYS = ["rare", "normal", "common", "veryCommon"];
     var FREQ_NAMES = { rare: "Rare", normal: "Normal", common: "Common", veryCommon: "Very common" };
     var WINS = [2, 3, 5], LOSSES = [2, 3, 5, 0];
-    var settings = { freq: "normal", wins: 3, losses: 3, art: "nest" };
+    var ICPT_KEYS = ["race", "away"];
+    var ICPT_NAMES = { race: "Races you", away: "Stays away" };
+    var settings = { freq: "normal", wins: 3, losses: 3, art: "nest", icpt: "race" };
     function loadSettings() {
         P(function () {
             var s = JSON.parse(localStorage.getItem(STORE) || "{}");
@@ -130,6 +136,7 @@
             if (WINS.indexOf(s.wins) >= 0) settings.wins = s.wins;
             if (LOSSES.indexOf(s.losses) >= 0) settings.losses = s.losses;
             if (s.art === "nest" || s.art === "game") settings.art = s.art;
+            if (ICPT_KEYS.indexOf(s.icpt) >= 0) settings.icpt = s.icpt;
         });
     }
     function saveSettings() { P(function () { localStorage.setItem(STORE, JSON.stringify(settings)); }); }
@@ -1977,10 +1984,108 @@
     function wrapInterceptors() {
         var orig = window.interceptorsAvailable;
         if (typeof orig !== "function" || orig[MARK]) return !!orig;
-        var w = function () { if (modOn() && truce()) return false; return orig.apply(this, arguments); };
+        // During the truce she's off, unless the "Jumper Interceptor in the truce" setting is on
+        // Races you (Nest's ask): then the game's own rules decide when she turns up (its 1 in 10
+        // flight roll, her place in each region's pirate list, and her days away after each meeting),
+        // and the encounter itself becomes the race below.
+        var w = function () { if (modOn() && truce() && settings.icpt !== "race") return false; return orig.apply(this, arguments); };
         w[MARK] = true; w.__tnOriginal = orig;
         window.interceptorsAvailable = w;
         return true;
+    }
+    function racing() { return modOn() && truce() && settings.icpt === "race"; }
+    function wrapInterceptorFight() {
+        var orig = window.jumperInterceptorEncounter;
+        if (typeof orig !== "function" || orig[MARK]) return !!orig;
+        var w = function () { if (racing()) return icptRaceIntro(); return orig.apply(this, arguments); };
+        w[MARK] = true; w.__tnOriginal = orig;
+        window.jumperInterceptorEncounter = w;
+        return true;
+    }
+
+    /* ---------- The truce: the Jumper Interceptor races you instead (Nest's ask) ---------- */
+    var RACE_BET = 1000, RACE_DAYS = 2;
+    function icptBust() { P(function () { window.showJumperInterceptorBust(false); }); P(function () { showName("Jumper Interceptor"); }); }
+    function mf(m, f2) { return P(function () { return pc.mf(m, f2); }, m); }
+    function shipName() { return P(function () { return pc_ship.short; }, "your ship"); }
+    // Steele: the game's own space race roll with Tyros (d20 + ship speed/10 + agility/5 + reflexes/5).
+    // Her: d20 + 20 + half Steele's level, so she keeps up as Steele's ship gets better (Tyros's fixed
+    // 27 is a sure win for a late-game ship). Neston T (level 14, base 27): about half.
+    function raceScore() {
+        var sp = P(function () { return Math.round(pc_ship.speed() / 10); }, 0);
+        var ag = P(function () { return Math.round(pc_ship.agility() / 5); }, 0);
+        var rf = P(function () { return Math.round(pc.reflexes() / 5); }, 0);
+        var lvl = P(function () { return pc.level; }, 1);
+        return { base: sp + ag + rf, roll: R(20), her: 20 + Math.floor(lvl / 2) + R(20) };
+    }
+    // Her days away after a race, like the game's own after each meeting (longer after arrests).
+    function icptAway(days) {
+        var mult = [1, 2, 4, 8][Math.min(3, num("JUMPER_INTERCEPTORS_ARRESTED"))] || 1;
+        setF("JUMPER_INTERCEPTORS_ENCOUNTERED", 1);
+        setF("JUMPER_INTERCEPTORS_DISABLED_TS", now() + days * 24 * 60 * mult);
+    }
+    function icptRaceIntro() {
+        clearOutput(); icptBust();
+        P(function () { out(blockHeader("Jumper Interceptor")); });
+        P(function () { setF("JUMPER_INTERCEPTOR_ACTIVE", 2); });
+        var races = num("TN_ZR_ICPT_RACES"), T = [];
+        T.push("A collision alarm goes off, then three more on top of it. Something fast is closing on the " + shipName() + " from behind, a ball of engine glow with no ident, the way every Jumper interceptor has come at you before. Your hand is already on the weapons switch when you notice hers are cold. No lock, no shields up. She just swings out wide and slides in beside you, matching your speed so close you can read the white ‘Jumper’ painted down her flank.");
+        if (!races) {
+            T.push("Your comm lights up. A tall-eared laquine lounges in her pilot’s seat, glossy blue zipsuit, the usual vacuum-sealed bulge at her groin, and both paws held up where you can see them. " + q("Whoa, whoa, easy on the trigger, " + mf("handsome", "gorgeous") + "! Not a raid! Not a raid!"));
+            T.push(q("Boss lady’s orders,") + " she says, rolling her eyes so hard her ears flop. " + q("Sophora says nobody hunts Steele’s ship. And trust me, nobody wants to find out what she does to whoever tries. So here I am. Not hunting you. Do you know how boring it is out here with nothing to chase?"));
+            T.push("She leans in until her nose nearly fills the screen, grinning. " + q("But she didn’t say a thing about <b>racing</b> you. There’s a rock field up ahead, and a dead beacon on the far side of it. First one to the beacon wins. A thousand credits says my baby leaves your engines in the dust. Or we do it for bragging rights, if you’re scared.") + " She pats her console like it’s a pet. " + q("Well?"));
+        } else {
+            var last = num("TN_ZR_ICPT_LAST");
+            T.push("The comm lights up before you’ve finished swearing. It’s the same laquine pilot, blue zipsuit, ears up, already grinning. " + (last === 2 ? q("Steele! I’ve been tuning her since last time. You got lucky, and I’m gonna prove it.") : last === 1 ? q("Steele! Back for another lesson?") : q("Steele! You owe me a race.")));
+            T.push(q("Same deal as always. Rocks up ahead, beacon on the other side, first one there wins. A thousand on it, or just for fun. Sophora’s orders still stand, so I’m not gonna shoot you. I’m just gonna <b>beat</b> you."));
+        }
+        out(paras(T));
+        P(function () { processTime(3 + R(3)); });
+        clearMenu();
+        if (credits() >= RACE_BET) addButton(0, "Bet 1,000", function () { icptRace(true); }, "Race for 1,000 Credits", "Race her through the rocks. The winner gets 1,000 credits.");
+        else addDisabledButton(0, "Bet 1,000", "Race for 1,000 Credits", "You don’t have 1,000 credits to bet.");
+        addButton(1, "Just Race", function () { icptRace(false); }, "Race Just for Fun", "Race her through the rocks for bragging rights. No money changes hands.");
+        addButton(14, "Not Today", icptDecline, "Not Today", "Turn her down and fly on.");
+        return true;
+    }
+    function icptRace(bet) {
+        clearOutput(); icptBust();
+        var sc = raceScore(), won = sc.base + sc.roll >= sc.her;
+        bump("TN_ZR_ICPT_RACES");
+        if (won) bump("TN_ZR_ICPT_WINS");
+        setF("TN_ZR_ICPT_LAST", won ? 2 : 1);
+        var T = [];
+        T.push(bet ? "You key over a thousand-credit escrow and watch her match it. " + q("Ooh, a gambler,") + " she purrs. " + q("I like you more already.") : q("Bragging rights it is,") + " she says. " + q("Don’t cry when I tell everyone at the HQ."));
+        T.push("She sends you the beacon’s coordinates, and both ships drift to a stop at the edge of the field: a slow, grinding river of rock, some of it no bigger than your fist and some of it bigger than Tavros’s docking arms. A countdown pops up on your screen in big pink numbers. She made it herself, you’re sure of it. 3. 2. 1.");
+        T.push("<b>GO!</b>");
+        T.push("Her interceptor jumps off the line like it was fired out of a gun. Whatever she has bolted to that frame, it’s all engine. You throw the throttle forward and the " + shipName() + " " + (sc.base >= 14 ? "keeps right on her tail through the first stretch, close enough to feel her wash rattle your hull." : "falls behind straight away, her glow shrinking ahead of you as she dives into the rocks."));
+        if (won) {
+            T.push("Then the rocks close in, and speed stops being the whole story. She takes the wide, open lanes, where she can open up her engines. You take the narrow ones. Your proximity alarms never stop screaming. You cut between two tumbling slabs with room to spare on neither side, skim so close to a third that something scrapes your belly plating, and come out of the dust cloud ahead of her.");
+            T.push("Her voice crackles over the comm. " + q("No. No no no, where did you even <i>come</i> from?!") + " She pours everything she has into the last stretch, and her glow swells in your rear sensors, closer, closer, but the beacon flashes under your nose first. A dead satellite blinking away, the only witness. <b>You win.</b>");
+            T.push("When she comes on screen again, she’s sprawled back in her seat with her ears flat and her arms crossed. " + q("Okay. Fine. You can fly. Don’t tell the girls.") + " A pause, then a grin creeps back. " + q("That was the most fun I’ve had in a month, Steele. I want a rematch."));
+            if (bet) { P(function () { pc.credits += RACE_BET; }); T.push("The escrow clears with a cheerful ping. <b>You won 1,000 credits!</b>"); }
+        } else {
+            T.push("Then the rocks close in, and she flies them like she was born there. She doesn’t slow down at all. She just tips her interceptor on its side and slips through gaps you would swear are too small for a shuttle. You thread after her as best you can, alarms screaming, a fist-sized rock bouncing off your canopy hard enough to make you flinch. Every time you think you’ve gained on her, she finds another gap.");
+            T.push("By the time you clear the dust, her glow is already parked beside the beacon, a dead satellite blinking away, the only witness. <b>She wins.</b>");
+            T.push("The comm opens on her doing a victory wiggle in her seat. " + q("Told ya! Ohhh, that felt good. Don’t feel bad, " + mf("stud", "sweetness") + ". Nobody beats this girl in the rocks.") + " She blows you a kiss. " + q("You were pretty good, though. Come find me again sometime and try."));
+            if (bet) { P(function () { pc.credits = Math.max(0, pc.credits - RACE_BET); }); T.push("The escrow clears with a smug little ping. <b>You lost 1,000 credits.</b>"); }
+        }
+        T.push("Her interceptor flips around and kicks off between the stars, and you turn the " + shipName() + " back on course.");
+        out(paras(T));
+        icptAway(RACE_DAYS);
+        P(function () { processTime(25 + R(10)); });
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+    }
+    function icptDecline() {
+        clearOutput(); icptBust();
+        out(paras(["You shake your head. Not today.",
+            q("Booooring,") + " she groans, sliding down in her seat until only her ears are showing over the console. Then they pop back up. " + q("Fine. Fine! But I’ll find you again, Steele. And next time you’re gonna say yes.") + " She sticks her tongue out at you and the screen goes dark.",
+            "Her interceptor peels away and is gone between the stars a moment later. You turn back on course."]));
+        icptAway(RACE_DAYS);
+        P(function () { processTime(2 + R(2)); });
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
     }
 
     /* ---------- Bizzy's shows: your pets on her stream ---------- */
@@ -2493,6 +2598,7 @@
         if (!done.foundry) done.foundry = P(hookFoundry, false);
         if (!done.procs) done.procs = TRUCE_PROCS.map(function (n) { return P(function () { return wrapProc(n); }, false); }).every(Boolean);
         if (!done.icpt) done.icpt = P(wrapInterceptors, false);
+        if (!done.icptRace) done.icptRace = P(wrapInterceptorFight, false);
         if (!done.ev && window.tnEvents && typeof window.tnEvents.on === "function") {
             window.tnEvents.on("button", function () { if (!allDone()) P(installAll); return null; }, { owner: MOD_ID });
             done.ev = true;
@@ -2503,7 +2609,7 @@
         }
         return allDone();
     }
-    function allDone() { return !!(done.items && done.shop && done.foundry && done.procs && done.icpt && done.ev && done.bizEv); }
+    function allDone() { return !!(done.items && done.shop && done.foundry && done.procs && done.icpt && done.icptRace && done.ev && done.bizEv); }
 
     /* ---------- Settings page ---------- */
     function kitPage(MK, L) {
@@ -2515,6 +2621,7 @@
         if (buf.length) o += MK.text(buf.join("\n"));
         return MK.page(o);
     }
+    var ICPT_HELP = "After Sophora takes the Jumpers back. Races you: the Jumper Interceptor still finds your ship in space, as often as she would anyway, but challenges you to a race (bet 1,000 credits or just for fun) instead of a fight. Stays away: she never shows up again.";
     var STAGES = ["Not started", "Hunting you on the foundry scaffold", "Hiding in the mines with Jumper help", "Collared; Vanika holds the gang", "Sophora holds the gang; Jumpers leave you alone"];
     // Stage 0 covers two cases: the first fights aren't done yet, or they are and the pair simply
     // hasn't caught up with you yet. Saves that beat L.D.C. and the Forgehound long before this mod
@@ -2552,11 +2659,13 @@
             L.push({ mk: MK.choose("wins", "<b>Wins before the mines</b>", WINS.map(function (n) { return [String(n), String(n)]; }), String(settings.wins), "How many times you beat them on the scaffold before they fall back.") });
             L.push({ mk: MK.choose("losses", "<b>Losses before the bad end</b>", LOSSES.map(function (n) { return [String(n), n ? String(n) : "Never"]; }), String(settings.losses), "Counted across all your fights with them. Never = they never finish the collar.") });
             L.push({ mk: MK.choose("art", "<b>Collared pictures</b>", [["nest", "Nest’s art"], ["game", "Game art"]], settings.art, "Pictures of L.D.C., the Forgehound and Vanika once they’re collared.") });
+            L.push({ mk: MK.choose("icpt", "<b>Jumper Interceptor in the truce</b>", ICPT_KEYS.map(function (k) { return [k, ICPT_NAMES[k]]; }), settings.icpt, ICPT_HELP) });
         } else {
             L.push("<b>How often:</b> " + FREQ_NAMES[settings.freq] + "<button data-mod-act=\"freq\">Change</button>");
             L.push("<b>Wins before the mines:</b> " + settings.wins + "<button data-mod-act=\"wins\">Change</button>");
             L.push("<b>Losses before the bad end:</b> " + (settings.losses || "Never") + "<button data-mod-act=\"losses\">Change</button>");
             L.push("<b>Collared pictures:</b> " + (settings.art === "nest" ? "Nest’s art" : "Game art") + "<button data-mod-act=\"art\">Change</button>");
+            L.push("<b>Jumper Interceptor in the truce:</b> " + ICPT_NAMES[settings.icpt] + "<button data-mod-act=\"icpt\">Change</button>");
         }
         if (MK) return kitPage(MK, L);
         return L.join("\n");
@@ -2569,6 +2678,7 @@
             else if (key === "wins" && WINS.indexOf(Number(v)) >= 0) settings.wins = Number(v);
             else if (key === "losses" && LOSSES.indexOf(Number(v)) >= 0) settings.losses = Number(v);
             else if (key === "art" && (v === "nest" || v === "game")) settings.art = v;
+            else if (key === "icpt" && ICPT_KEYS.indexOf(v) >= 0) settings.icpt = v;
             saveSettings();
         });
     }
@@ -2577,6 +2687,7 @@
         if (act === "wins") settings.wins = WINS[(WINS.indexOf(settings.wins) + 1) % WINS.length];
         if (act === "losses") settings.losses = LOSSES[(LOSSES.indexOf(settings.losses) + 1) % LOSSES.length];
         if (act === "art") settings.art = settings.art === "nest" ? "game" : "nest";
+        if (act === "icpt") settings.icpt = ICPT_KEYS[(ICPT_KEYS.indexOf(settings.icpt) + 1) % ICPT_KEYS.length];
         saveSettings();
         return true;
     }
@@ -2639,6 +2750,7 @@
             vanCollared: vanCollared, vanAboard: vanAboard, vanLoose: vanLoose, vanFound: vanFound, vanNeedsCollar: vanNeedsCollar, vanAmbushOk: vanAmbushOk, pushVanika: pushVanika, vanikaNowLines: vanikaNowLines, vanText: vanText,
             bizShowVanika: bizShowVanika, vanStayChoice: vanStayChoice, vanLetStay: vanLetStay, vanTakeBack: vanTakeBack, hqButtons: hqButtons, ldcHqLine: ldcHqLine, bizCapDone: bizCapDone,
             urbolgCollar: urbolgCollar, urbolgPay: urbolgPay, eligible: eligible, installAll: installAll, done: done, qty: qty, give: give,
+            icptRaceIntro: icptRaceIntro, icptRace: icptRace, icptDecline: icptDecline, raceScore: raceScore, racing: racing,
             hasWhip: hasWhip, hasNet: hasNet, settings: settings, state: function () { return st; }, makeLdc: makeLdc, ldcAI: ldcAI,
             pageHtml: pageHtml, stageText: stageText, onAct: onAct, register: register, classes: classes,
             petButtons: petButtons }
