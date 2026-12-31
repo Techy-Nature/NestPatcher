@@ -2629,10 +2629,10 @@
         }
         return found;
     }
+    // Look has no Gear button (Nest's ask, Dec 30): gear is changed in Party > their name > Gear.
     function lookButtons(id) {
         window.clearMenu();
-        window.addButton(0, "Gear", function () { gearScene(id); }, "Gear", "See and change " + ROSTER[id].name + "’s gear.");
-        window.addButton(1, "Interact", function () { partyTalk(id); }, "Interact", "Hear what " + ROSTER[id].name + " thinks of where you are.");
+        window.addButton(0, "Interact", function () { partyTalk(id); }, "Interact", "Hear what " + ROSTER[id].name + " thinks of where you are.");
         window.addButton(13, "Inventory", function () { window.showInventory({ force: true }); }, "Inventory", "Back to your inventory.");
         window.addButton(14, "Back", function () { window.mainGameMenu(); });
     }
