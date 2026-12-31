@@ -111,6 +111,8 @@ TN_HeatRutCycle_v3.3.js
 TN_Cumpressionine_v3.3.js
 TN_FisiHeatCycle_v3.3.mod
 TN_FisiHeatCycle_v3.3.js
+TN_FisiKits_v3.5.mod
+TN_FisiKits_v3.5.js
 TN_CleanWipes_v3.3.js
 TN_TITSI_v3.2.mod
 TN_ClothingSlot_v3.2.mod

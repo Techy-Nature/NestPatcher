@@ -1,12 +1,12 @@
 /* TN Reaha's Family for Trials in Tainted Space (Modv3.3, checked against 0.9.169).
    Written by Claude for Neston. Needs TN_ReahaFamily_v3.3.mod (the hooks in the game's scenes).
 
-   Once Reaha is cured, on your crew and free of her debt to you, she can have Steele's children,
+   Once Reaha is cured, on your crew and free of her debt to you, she can have Steele's calves,
    and (Amazon Reaha) Steele can have hers.
 
-   - Children? talk: Reaha's Talk menu (slot 7). She talks about her mother, the "brood mare" of
+   - Calves? talk: Reaha's Talk menu (slot 7). She talks about her mother, the "brood mare" of
      Tee's ranch, and the sisters who never knew their fathers, and about why she'd still like a
-     family with you: one where the kids know who their parents are. "Yes, Let’s" = she skips
+     family with you: one where the calves know who their parents are. "Yes, Let’s" = she skips
      her next contraceptive shot (Beth had all her girls on them, and she never stopped).
      "Not Yet" = ask again any time.
    - Conception: only from Steele's own cock, only in her scenes that finish inside her pussy:
@@ -18,11 +18,11 @@
      the nursery, if she works there with Reaha's Nursery Job). From a third of the way along
      her belly shows: in her quarters, on the ship's crew list and in her Appearance.
    - Birth: off-screen at term (120 days by default, change it on the settings page), in the
-     Tavros nursery. The kids go into the game's own nursery (the Nursery Computer lists them,
-     one record per baby, human crossed with Steele's race, like Roxy's) and count toward the game's
+     Tavros nursery. The calves go into the game's own nursery (the Nursery Computer lists them,
+     one record per calf, filed under Reaha's name, half-bovine) and count toward the game's
      "sired" and "day care" stats. A log line tells you, and she tells you the news next time.
    - Our Family button (Talk menu slot 7 once she's agreed, and at the nursery milk bank, slot 4):
-     how she's doing, Our Kids (once there are some), and Take a Break / Try Again (she goes
+     how she's doing, Our Calves (once there are some), and Take a Break / Try Again (she goes
      back on, or off, her shots).
    - Pregnancy list mod (Pregnancy_v2.9.js) lists her pregnancy too, with pause and advance.
    - Settings: Options > TN Mod Settings (Android Mods) > "Reaha’s Family": status, pregnancy
@@ -30,7 +30,7 @@
      already under way isn't checked while it's off; if its due date passed meanwhile, she gives
      birth within a second of switching it back on.
    - After a birth she waits 30 days before she can conceive again.
-   - The other way round: Amazon Reaha can get Steele pregnant too. Same agreement (Children?),
+   - The other way round: Amazon Reaha can get Steele pregnant too. Same agreement (Calves?),
      same Take a Break. Only in her Get Fucked scene (her cock in Steele's pussy). This one is a
      real game pregnancy ("ReahaPregnancy"): the game's own chance roll (Steele's fertility and
      Reaha's cum, so Sterilex, birth control and the like stop it), Steele's belly grows, the
@@ -38,7 +38,7 @@
      as hers (the settings page). About two weeks in a log line says you're pregnant and Reaha
      reacts the next time you see her; the belly grows at a third, 60% and 85% of the way, with
      lactation at 60%. At term Steele gives birth (a scene of its own, the way the game does
-     Chance's), the kids go to the Tavros nursery (game child records, parent "Reaha") and count
+     Chance's), the calves go to the Tavros nursery (game child records, parent "Reaha") and count
      toward the game's "total births" and "day care" stats, and Reaha has something to say
      next time. While the mod is switched off Steele's pregnancy waits too.
      Before removing the mod, end any pregnancy of Steele's with it on the settings page (End
@@ -170,22 +170,31 @@
         return ok(theirs) ? theirs : d;
     }
     // One record per baby, the way the game does Roxy's and Feruze's: each with a parent name,
-    // a race (human crossed with Steele's), a gender and colours from both parents.
+    // a race (half-bovine, the game's own cross of a cow-girl and Steele), a gender and colours from both parents.
     function addNurseryKids(n, girls, born, carried) {
         var added = 0;
         try {
-            var cm = gameModule(36956), uc = gameModule(7417), cl = gameModule(66376);
+            var cm = gameModule(36956), cl = gameModule(66376);
+            // A registered unique-child record the game can load back from a save. Riya's: no scene in
+            // the game counts kids by that type (Roxy's, used before, is counted by Roxy's kid visits).
+            var reg = gameModule(54014);
+            var L = (reg && reg.yq && reg.yq.RegisteredClasses) || (window.Serialization && window.Serialization.RegisteredClasses) || {};
+            var busy = /^(Roxy|Aina|Amber|Briha|Edan|Haley|Sam|Sera|Zephyr|ZilCallgirl|Mirrin|Quaelle|Zaalt|Sela|Sylvie|TamTam|Ellie|Khorgan|Nusha)UniqueChild$/;
+            var K = L.RiyaUniqueChild || L[Object.keys(L).filter(function (k) { return /UniqueChild$/.test(k) && !busy.test(k); })[0]];
             if (!cm || !cm.kd || typeof cm.kd.addChild !== "function") throw new Error("no ChildManager");
-            var race = P(function () { return GLOBAL.TYPE_HUMAN; }, 0);
+            var race = P(function () { return GLOBAL.TYPE_BOVINE; }, 0);
             var r = window.reaha, p = window.pc;
             for (var i = 0; i < n; i++) {
                 var c;
-                if (uc && typeof uc.I === "function") {
-                    c = new uc.I();
+                if (typeof K === "function") {
+                    c = new K();
+                    c.Name = "";
+                    c.NumMale = 0; c.NumFemale = 0; c.NumIntersex = 0; c.NumNeuter = 0;
+                    ["originalRace", "skinTone", "lipColor", "nippleColor", "eyeColor", "hairColor", "furColor", "scaleColor", "chitinColor", "featherColor"].forEach(function (f) { c[f] = "NOT SET"; });
                     c.RaceType = race;
                     if (i < girls) c.NumFemale += 1; else c.NumMale += 1;
                     c.UniqueParent = "Reaha";
-                    P(function () { c.originalRace = c.hybridizeRace("human", p.originalRace, true) || "human"; });
+                    P(function () { c.originalRace = c.hybridizeRace("cow-girl", p.originalRace, true) || "half-bovine"; });
                     P(function () {
                         c.skinTone = pick(r.skinTone, p.skinTone, "pale");
                         c.lipColor = pick(r.lipColor, p.lipColor, "pink");
@@ -237,7 +246,15 @@
         dbg("Reaha gave birth to " + n + (added ? "" : " (nursery add failed)") + ".");
     }
 
+    // The game files Reaha as "human": her bovine ears, tail and horns lose out to her human face,
+    // legs and skin. She's a cow-girl (Nest's word), the name the game's own bovineRace() gives her.
+    function cowGirl() {
+        var r = window.reaha;
+        if (!r || r.originalRace !== "human") return;
+        r.originalRace = P(function () { return r.bovineRace(); }, "") || "cow-girl";
+    }
     function tick() {
+        P(function () { if (on()) cowGirl(); });
         try {
             if (!on() || !pregnant() || held()) return;
             if (P(function () { return inCombat(); }, false)) return;
@@ -280,14 +297,14 @@
             pcLog("Your period is late, so you pull out your Codex and run a quick medical scan. A couple of minutes later the result comes up: <b>you’re pregnant</b>" + (twins ? ", <b>with twins</b>" : "") + ". The father is listed as a human with heavy New Texan gene-mods. Reaha. You should tell her the next time you see her.");
             P(function () { pc.addPregnancyBellyMod(slot, 3, true); });
         } else if (st === 2) {
-            pcLog("Your [pc.belly] has started to round out, a soft little swell that your hands keep finding on their own. Reaha’s " + (twins ? "twins are" : "baby is") + " making " + (twins ? "themselves" : "itself") + " known.");
+            pcLog("Your [pc.belly] has started to round out, a soft little swell that your hands keep finding on their own. Reaha’s " + (twins ? "twins are" : "calf is") + " making " + (twins ? "themselves" : "itself") + " known.");
             P(function () { pc.addPregnancyBellyMod(slot, 10, true); });
         } else if (st === 3) {
-            pcLog("You’re very obviously pregnant now, your belly round and heavy with Reaha’s " + (twins ? "twins" : "child") + "." + P(function () { return pc.hasBreasts() ? " Your [pc.breastsNoun] have been aching and swelling too, and this morning you found them beading with [pc.milkNoun]. Some of Reaha must have rubbed off on you." : ""; }, ""));
+            pcLog("You’re very obviously pregnant now, your belly round and heavy with Reaha’s " + (twins ? "twins" : "calf") + "." + P(function () { return pc.hasBreasts() ? " Your [pc.breastsNoun] have been aching and swelling too, and this morning you found them beading with [pc.milkNoun]. Some of Reaha must have rubbed off on you." : ""; }, ""));
             P(function () { pc.addPregnancyBellyMod(slot, 15, true); });
             P(function () { if (pc.hasBreasts()) pc.boostLactation(10); });
         } else if (st === 4) {
-            pcLog("Your belly is huge and taut now, and the little kicks have turned into proper thumps. You’re close to term with Reaha’s " + (twins ? "twins" : "baby") + ". Any day now.");
+            pcLog("Your belly is huge and taut now, and the little kicks have turned into proper thumps. You’re close to term with Reaha’s " + (twins ? "twins" : "calf") + ". Any day now.");
             P(function () { pc.addPregnancyBellyMod(slot, 15, true); });
         }
     }
@@ -335,7 +352,7 @@
         var n = num("TN_RF_PC_LAST_COUNT") || 1, girls = num("TN_RF_PC_LAST_GIRLS");
         var who = n === 1 ? (girls ? "a little girl" : "a little boy") : babyWord(n, girls);
         output(para(
-            "A deep, rolling ache low in your belly stops you in your tracks. Then another, closer than the last. Your water breaks a moment later, and there’s no more wondering: Reaha’s " + (n > 1 ? "twins are" : "baby is") + " coming, right now.",
+            "A deep, rolling ache low in your belly stops you in your tracks. Then another, closer than the last. Your water breaks a moment later, and there’s no more wondering: Reaha’s " + (n > 1 ? "twins are" : "calf is") + " coming, right now.",
             "You get yourself somewhere safe and call the Tavros nursery’s emergency line. Their medical staff stay with you every step of the way, and the next few hours are a blur of breathing and pushing and swearing.",
             "And then you’re holding " + who + ", pink and wrinkly and furious about the whole business" + (n > 1 ? ", both of them squalling in perfect stereo" : "") + ". You count fingers and toes. Strawberry-blonde fuzz, or near enough. You laugh, a little shakily.",
             (onShip() ? "Reaha is there by the end of it, hair a mess, tears streaming, both hands gripping one of yours. " : "Reaha’s on the comm before it’s even over, crying so hard she can barely talk. ") + say("You did it,") + " she sniffles. " + say("Look at them. Look at what we made."),
@@ -359,7 +376,7 @@
         h._pregnancyQuantityMinimum = 1;
         h._pregnancyQuantityMaximum = 2;
         h._pregnancyChildType = GLOBAL.CHILD_TYPE_LIVE;
-        h._pregnancyChildRace = GLOBAL.TYPE_HUMAN;
+        h._pregnancyChildRace = GLOBAL.TYPE_BOVINE;
         h._onSuccessfulImpregnation = function (father, mother, slot, me) {
             m.k.defaultOnSuccessfulImpregnation(father, mother, slot, me);
             var d = mother.pregnancyData[slot];
@@ -382,10 +399,10 @@
         h.pregBellyFragment = function (c, slot) {
             var p = pcProgress(), twins = pcCount() > 1;
             if (!pcKnows()) return "Your belly is a touch softer than it used to be.";
-            if (p < 0.33) return "You’re pregnant with Reaha’s " + (twins ? "twins" : "child") + ", though it doesn’t show yet.";
-            if (p < 0.6) return "Your belly has started to round out with Reaha’s " + (twins ? "twins" : "child") + ".";
-            if (p < 0.85) return "Your belly is round and heavy with Reaha’s " + (twins ? "twins" : "child") + "; anyone can see you’re pregnant.";
-            return "Your belly is huge and taut with Reaha’s " + (twins ? "twins" : "child") + ". You’re due any day now.";
+            if (p < 0.33) return "You’re pregnant with Reaha’s " + (twins ? "twins" : "calf") + ", though it doesn’t show yet.";
+            if (p < 0.6) return "Your belly has started to round out with Reaha’s " + (twins ? "twins" : "calf") + ".";
+            if (p < 0.85) return "Your belly is round and heavy with Reaha’s " + (twins ? "twins" : "calf") + "; anyone can see you’re pregnant.";
+            return "Your belly is huge and taut with Reaha’s " + (twins ? "twins" : "calf") + ". You’re due any day now.";
         };
         m.f.insertNewHandler(h);
         P(function () { if (window.EventFunctorMap && !window.EventFunctorMap.has(BIRTH_EVENT)) window.EventFunctorMap.set(BIRTH_EVENT, pcBirthScene); });
@@ -434,18 +451,18 @@
         if (n === 1) return girls ? "daughter" : "son";
         if (girls === n) return n === 2 ? "twin girls" : "daughters";
         if (girls === 0) return n === 2 ? "twin boys" : "sons";
-        return n === 2 ? "twins, a girl and a boy" : "children";
+        return n === 2 ? "twins, a girl and a boy" : "calves";
     }
     function childrenTalkText() {
         return para(
-            "You sit down on the edge of Reaha’s bed and, when she’s done fussing with her milker, ask her something you’ve been wondering about for a while: whether she ever thinks about having kids. Maybe even with you.",
-            "Reaha freezes with one hand on the hose. " + say("Kids?") + " she squeaks. Her tail swishes once, hard, and then goes very still. " + say("Like, </i>babies<i>? Mine? With </i>you<i>?"),
+            "You sit down on the edge of Reaha’s bed and, when she’s done fussing with her milker, ask her something you’ve been wondering about for a while: whether she ever thinks about having calves. Maybe even with you.",
+            "Reaha freezes with one hand on the hose. " + say("Calves?") + " she squeaks. Her tail swishes once, hard, and then goes very still. " + say("Like, </i>calves<i>? Mine? With </i>you<i>?"),
             "She sets the milker down and folds her hands in her lap, chewing on her lower lip. For a while she doesn’t say anything at all.",
-            say("You know what my mom was like,") + " she says at last. " + say("Tee’s best dairy girl. Bull after bull after bull, and a new baby every time the water board slipped up on the birth control. Six of us, and I don’t think she could’ve told you which bull was whose daddy if you’d paid her. I swore up and down I’d never end up like that. Just a big, dumb, happy cow pumping out calves for whoever was handy.") + " She laughs, small and a little bitter. " + say("And then look where I ended up anyway, right? Beth had all of us girls on the monthly shot, and I still get it at the med bay every month out of habit. Never had a reason to stop."),
+            say("You know what my mom was like,") + " she says at last. " + say("Tee’s best dairy girl. Bull after bull after bull, and a new calf every time the water board slipped up on the birth control. Six of us, and I don’t think she could’ve told you which bull was whose daddy if you’d paid her. I swore up and down I’d never end up like that. Just a big, dumb, happy cow pumping out calves for whoever was handy.") + " She laughs, small and a little bitter. " + say("And then look where I ended up anyway, right? Beth had all of us girls on the monthly shot, and I still get it at the med bay every month out of habit. Never had a reason to stop."),
             "She glances up at you, and then down again, cheeks going pink.",
-            say("But... that’s the thing. It wasn’t the babies I hated. It was that nobody ever </i>stayed<i>. My sisters and me, we grew up with a hundred uncles and no dads. If I had a kid... I’d want them to know exactly who their mom and dad are. I’d want them to know their mom chose to have them. Sober. Not in debt to anybody. Not because some patch told her to.") + " Her voice wobbles. " + say("And I’d want it to be with somebody who pulled me out of the gutter when they didn’t have to."),
+            say("But... that’s the thing. It wasn’t the calves I hated. It was that nobody ever </i>stayed<i>. My sisters and me, we grew up with a hundred uncles and no dads. If I had a calf... I’d want them to know exactly who their mom and dad are. I’d want them to know their mom chose to have them. Sober. Not in debt to anybody. Not because some patch told her to.") + " Her voice wobbles. " + say("And I’d want it to be with somebody who pulled me out of the gutter when they didn’t have to."),
             nurseryJobOn() && atNursery() ? say("I’m already at the nursery every day anyway. I’d get to see them grow up right there.") :
-                say("There’s that nursery of yours on Tavros. Real nice one. The kids would be safe there, and I could see them whenever we’re docked. Maybe more, if you ever wanted me working there.") + " She tugs at a lock of hair. " + say("I’ve thought about it. Just a little."),
+                say("There’s that nursery of yours on Tavros. Real nice one. The calves would be safe there, and I could see them whenever we’re docked. Maybe more, if you ever wanted me working there.") + " She tugs at a lock of hair. " + say("I’ve thought about it. Just a little."),
             say("So, um.") + " Reaha takes a deep breath and looks you right in the eye, as brave as you’ve ever seen her. " + say("Do you actually mean it? ‘Cause if you do... I think I’d like that. A lot.")
         );
     }
@@ -492,7 +509,7 @@
     function appearanceLine() {
         if (!told() || progress() < 0.33) return "";
         var p = progress(), twins = count() > 1;
-        return "<b>She’s pregnant with your " + (twins ? "twins" : "child") + "</b>, " + (p < 0.6 ? "and her belly has just started to show." : p < 0.85 ? "and her belly is round and heavy with it." : "and her belly is huge and taut; she’s due any day now.");
+        return "<b>She’s pregnant with your " + (twins ? "twins" : "calf") + "</b>, " + (p < 0.6 ? "and her belly has just started to show." : p < 0.85 ? "and her belly is round and heavy with it." : "and her belly is huge and taut; she’s due any day now.");
     }
     function crewLine() {
         if (!told() || progress() < 0.33) return "";
@@ -503,11 +520,11 @@
         var names = (girls ? girls + (girls === 1 ? " daughter" : " daughters") : "") + (girls && boys ? " and " : "") + (boys ? boys + (boys === 1 ? " son" : " sons") : "");
         var last = num("TN_RF_LAST_COUNT") || 1;
         var stage;
-        if (age < 60 * DAY) stage = "The newest " + (last > 1 ? "ones are" : "one is") + " still tiny. Reaha says the nurse droids keep trying to give " + (last > 1 ? "them" : "the baby") + " formula and she keeps telling them " + say("absolutely not, I’ve got this covered") + ", and then laughs until she snorts.";
+        if (age < 60 * DAY) stage = "The newest " + (last > 1 ? "ones are" : "one is") + " still tiny. Reaha says the nurse droids keep trying to give " + (last > 1 ? "them" : "the calf") + " formula and she keeps telling them " + say("absolutely not, I’ve got this covered") + ", and then laughs until she snorts.";
         else if (age < 365 * DAY) stage = "They’re crawling now and getting into everything. Reaha shows you a video of one of them pulling a nurse droid’s sensor stalk with great determination.";
         else stage = "They’re walking and babbling and growing like weeds. Reaha has started reading to them at bedtime whenever she can, and shows you a picture of " + (n > 1 ? "them" : "your little one") + " in a pair of tiny cowboy boots she swears she didn’t buy.";
         return para(
-            "You ask about the kids, and Reaha lights up at once. Out comes her codex, and the pictures follow: " + names + ", safe and sound in the Tavros nursery.",
+            "You ask about the calves, and Reaha lights up at once. Out comes her codex, and the pictures follow: " + names + ", safe and sound in the Tavros nursery.",
             stage,
             say("I used to be so scared I’d turn into my mom,") + " she says quietly, when she’s shown you every picture twice. " + say("Turns out I just turned into a mom. That’s different. That’s really different.")
         );
@@ -525,7 +542,7 @@
     function pcBirthNewsText() {
         var n = num("TN_RF_PC_LAST_COUNT") || 1;
         return para(
-            "Reaha practically tackles you, then remembers herself and turns it into the gentlest hug in the galaxy. " + say("How are you feeling? Are you okay? You look okay. You look amazing.") + " She pulls back far enough to grin at you. " + say("I’ve been to see " + (n > 1 ? "them" : "the baby") + " like six times already. The nurse droids know my name now."),
+            "Reaha practically tackles you, then remembers herself and turns it into the gentlest hug in the galaxy. " + say("How are you feeling? Are you okay? You look okay. You look amazing.") + " She pulls back far enough to grin at you. " + say("I’ve been to see " + (n > 1 ? "them" : "the calf") + " like six times already. The nurse droids know my name now."),
             say("Thank you,") + " she says, quieter, forehead against yours. " + say("For " + (n > 1 ? "them" : "our little one") + ". For all of it.")
         );
     }
@@ -533,7 +550,7 @@
         if (!pcTold() || pcProgress() < 0.33) return "";
         var p = pcProgress();
         if (p < 0.6) return "Reaha’s eyes keep drifting to the swell of your belly, and every so often she reaches over to rest a hand on it, like she’s making sure it’s still there.";
-        if (p < 0.85) return "Reaha fusses over you the moment you walk in: a pillow behind your back, a glass of something cold, her hand on your round belly waiting for a kick. " + say("Hi, baby,") + " she coos at it. " + say("It’s your mom. Your other mom. The cow one.");
+        if (p < 0.85) return "Reaha fusses over you the moment you walk in: a pillow behind your back, a glass of something cold, her hand on your round belly waiting for a kick. " + say("Hi, little calf,") + " she coos at it. " + say("It’s your mom. Your other mom. The cow one.");
         return "Reaha can barely let you out of her sight now that you’re so close to term. " + say("If anything happens, you call me,") + " she says for the fifth time. " + say("I’ll run. I can run. I’ll figure out how to run with these.");
     }
 
@@ -562,7 +579,7 @@
             setF("TN_RF_OK", 1);
             setF("TN_RF_PAUSED", undefined);
             scene(yesText());
-        }, "Yes, Let’s", "Tell her you want children with her. She’ll stop getting her contraceptive shots.");
+        }, "Yes, Let’s", "Tell her you want calves with her. She’ll stop getting her contraceptive shots.");
         addButton(1, "Not Yet", function () { scene(notYetText()); }, "Not Yet", "Tell her you need more time. You can ask again whenever you like.");
     }
     function familyMenu() {
@@ -583,20 +600,20 @@
         }
         if (pcTold()) {
             var q = pcProgress();
-            lines.push("You’re " + (q < 0.33 ? "in your first trimester" : q < 0.66 ? "in your second trimester" : "in your third trimester") + " with Reaha’s " + (pcCount() > 1 ? "twins" : "child") + ", and she wants to hear about every single twinge.");
+            lines.push("You’re " + (q < 0.33 ? "in your first trimester" : q < 0.66 ? "in your second trimester" : "in your third trimester") + " with Reaha’s " + (pcCount() > 1 ? "twins" : "calf") + ", and she wants to hear about every single twinge.");
         }
-        if (kids()) lines.push("You have " + kids() + " " + (kids() === 1 ? "child" : "children") + " together in the Tavros nursery.");
+        if (kids()) lines.push("You have " + kids() + " " + (kids() === 1 ? "calf" : "calves") + " together in the Tavros nursery.");
         output(para.apply(null, lines));
         var b = 0;
-        if (kids()) addButton(b++, "Our Kids", function () { scene(kidsText(), familyMenu); }, "Our Kids", "Ask Reaha how your children are doing.");
+        if (kids()) addButton(b++, "Our Calves", function () { scene(kidsText(), familyMenu); }, "Our Calves", "Ask Reaha how your calves are doing.");
         if (!pregnant()) {
             if (paused()) addButton(b++, "Try Again", function () {
                 setF("TN_RF_PAUSED", undefined);
-                scene(para("You tell Reaha you’d like to try for a baby again.", "Her tail swishes so hard it thumps the bed. " + say("Then I’m skipping my next shot.") + " She leans in and kisses you, slow and warm. " + say("Thanks, [pc.name].")), familyMenu);
+                scene(para("You tell Reaha you’d like to try for a calf again.", "Her tail swishes so hard it thumps the bed. " + say("Then I’m skipping my next shot.") + " She leans in and kisses you, slow and warm. " + say("Thanks, [pc.name].")), familyMenu);
             }, "Try Again", "She stops getting her contraceptive shots again.");
             else addButton(b++, "Take a Break", function () {
                 setF("TN_RF_PAUSED", 1);
-                scene(para("You tell Reaha you’d like to wait a while before trying for " + (kids() ? "another" : "a baby") + ".", "She nods. " + say("Sure thing. I’ll swing by the med bay for a shot.") + (amazon() ? " She pats the bulge in her lap. " + say("Something for this guy, too, so you’re safe.") : "") + " She squeezes your hand. " + say("Just tell me when you’re ready. No rush.")), familyMenu);
+                scene(para("You tell Reaha you’d like to wait a while before trying for " + (kids() ? "another" : "a calf") + ".", "She nods. " + say("Sure thing. I’ll swing by the med bay for a shot.") + (amazon() ? " She pats the bulge in her lap. " + say("Something for this guy, too, so you’re safe.") : "") + " She squeezes your hand. " + say("Just tell me when you’re ready. No rush.")), familyMenu);
             }, "Take a Break", "Ask her to go back on her contraceptive shots for now.");
         }
         addButton(14, "Back", goBack);
@@ -613,8 +630,8 @@
     function familyButton(slot, back) {
         if (!on() || !eligible()) return;
         backTo = back || null;
-        if (!agreed()) addButton(slot, "Children?", childrenTalk, "Children?", "Ask Reaha whether she’d ever want to have kids. With you.");
-        else addButton(slot, "Our Family", familyMenu, "Our Family", told() || pcTold() ? "Talk with Reaha about the baby." : kids() ? "Talk with Reaha about your family." : "Talk with Reaha about the family you’re hoping for.");
+        if (!agreed()) addButton(slot, "Calves?", childrenTalk, "Calves?", "Ask Reaha whether she’d ever want to have calves. With you.");
+        else addButton(slot, "Our Family", familyMenu, "Our Family", told() || pcTold() ? "Talk with Reaha about the calf." : kids() ? "Talk with Reaha about your family." : "Talk with Reaha about the family you’re hoping for.");
     }
 
     /* ---------- Hooks called by the .mod ---------- */
@@ -671,7 +688,7 @@
             return [{
                 id: "Reaha",
                 label: "Reaha",
-                type: "Reaha (your " + (count() > 1 ? "twins" : "baby") + ")",
+                type: "Reaha (your " + (count() > 1 ? "twins" : "calf") + ")",
                 quantity: count(),
                 total: term(),
                 left: Math.max(0, term() - elapsed()),
@@ -764,6 +781,20 @@
     // (window.autobind) and that copy never looks at the class again. A loaded save makes a new
     // Reaha, so this runs every second and hooks each new one.
     var hookedReaha = null;
+    // The Nursery Computer heads each unique family "Children by <parent>"; Reaha's are calves.
+    function hookNurseryTitle() {
+        var o = window.output;
+        if (typeof o !== "function") return false;
+        for (var w0 = o, i = 0; w0 && i < 500; w0 = w0.__tnOriginal, i++) if (w0.__tnReahaCalves) return true;
+        var w = function (text) {
+            if (typeof text === "string" && text.indexOf("Children by Reaha</u>") >= 0) arguments[0] = text.split("Children by Reaha</u>").join("Calves by Reaha</u>");
+            return o.apply(this, arguments);
+        };
+        w.__tnReahaCalves = true;
+        w.__tnOriginal = o;
+        window.output = w;
+        return true;
+    }
     function hookBust() {
         var r = window.reaha;
         if (!r) return false;
@@ -804,20 +835,20 @@
         var L = [];
         var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
         if (MK) MK.ensureStyle();
-        L.push("Once Reaha is cured and free of her debt to you, ask her Children? in her Talk menu. If she agrees, she can get pregnant from your cock in Milk Reaha (when you fit her) and Amazon Reaha’s Plow the Cow. She tells you about two weeks in, gives birth at term in the Tavros nursery, and the kids stay there. The other way round, Amazon Reaha can get you pregnant in Get Fucked (a normal game pregnancy, so your fertility and birth control count).");
+        L.push("Once Reaha is cured and free of her debt to you, ask her Calves? in her Talk menu. If she agrees, she can get pregnant from your cock in Milk Reaha (when you fit her) and Amazon Reaha’s Plow the Cow. She tells you about two weeks in, gives birth at term in the Tavros nursery, and the calves stay there. The other way round, Amazon Reaha can get you pregnant in Get Fucked (a normal game pregnancy, so your fertility and birth control count).");
         L.push("<b>Cured:</b> " + (cured() ? "Yes" : "Not yet"));
         L.push("<b>Debt freed:</b> " + (debtFree() ? "Yes" : "Not yet (she needs to be free of her debt to you)"));
         L.push("<b>Where she is:</b> " + (onShip() ? "On your ship" : atNursery() ? "Working at the Tavros nursery" : "Not on your crew"));
-        L.push("<b>Agreed to children:</b> " + (agreed() ? (paused() ? "Yes, taking a break" : "Yes") : "Not yet"));
+        L.push("<b>Agreed to calves:</b> " + (agreed() ? (paused() ? "Yes, taking a break" : "Yes") : "Not yet"));
         L.push("<b>Pregnant:</b> " + (pregnant() ? "Yes, day " + pregDay() + " of " + Math.round(term() / DAY) + (count() > 1 ? ", twins" : "") + (held() ? " (paused)" : "") + (told() ? "" : " (she hasn’t told you yet)") : "No"));
         L.push("<b>You pregnant with hers:</b> " + (pcPregnant() ? "Yes, " + Math.round(pcProgress() * 100) + "% of the way" + (pcCount() > 1 ? ", twins" : "") + (pcKnows() ? "" : " (you don’t know yet)") : "No") + (pcPregnant() ? "<button data-mod-act=\"pcend\">End Steele’s Pregnancy</button>" : ""));
-        L.push("<b>Children with Reaha:</b> " + kids() + (pcKids() ? " (" + pcKids() + " that you carried)" : ""));
+        L.push("<b>Calves with Reaha:</b> " + kids() + (pcKids() ? " (" + pcKids() + " that you carried)" : ""));
         if (MK) L.push({ mk: MK.choose("term", "<b>Pregnancy length</b>", TERMS.map(function (d) { return [String(d), d + " days"]; }), String(settings.termDays), "For the next pregnancy.") });
         else L.push("<b>Pregnancy length:</b> " + settings.termDays + " days (for the next pregnancy)<button data-mod-act=\"term\">Change Length</button>");
         if (MK) L.push({ mk: MK.check("pics", settings.pics, "<b>Pregnant pictures</b>", "Nest’s pregnant pictures once her belly shows: regular Reaha nude and in her suit, Amazon Reaha nude, in her cow bikini and in her suit; regular Reaha’s cow outfit keeps the game’s.") });
         else L.push("<b>Pregnant pictures:</b> " + (settings.pics ? "On" : "Off") + " (Nest’s pregnant pictures once her belly shows: regular Reaha nude and in her suit, Amazon Reaha nude, in her cow bikini and in her suit; regular Reaha’s cow outfit keeps the game’s)<button data-mod-act=\"pics\">" + (settings.pics ? "Turn Off" : "Turn On") + "</button>");
         L.push("<b>Testing</b> (changes your save):<button data-mod-act=\"agree\">Skip Talk: She Agrees</button><button data-mod-act=\"conceive\">Make Her Pregnant</button><button data-mod-act=\"skip\">Skip 14 Days</button><button data-mod-act=\"birth\">Give Birth Now</button><button data-mod-act=\"pcconceive\">Make Steele Pregnant</button><button data-mod-act=\"pcskip\">Steele: Skip 14 Days</button><button data-mod-act=\"pcbirth\">Steele Gives Birth Now</button>");
-        L.push("Removing this mod? Use End Steele’s Pregnancy first if you’re carrying Reaha’s children.");
+        L.push("Removing this mod? Use End Steele’s Pregnancy first if you’re carrying Reaha’s calves.");
         if (MK) return kitPage(MK, L);
         return L.join("\n");
     }
@@ -827,7 +858,7 @@
             id: MOD_ID,
             name: NAME,
             author: "Claude for Neston",
-            description: "Cured Reaha can have Steele’s children once she’s free of her debt and agrees, and Amazon Reaha can get Steele pregnant. Off = no new pregnancies and no Children?/Our Family buttons; a pregnancy under way waits until it’s back on.",
+            description: "Cured Reaha can have Steele’s calves once she’s free of her debt and agrees, and Amazon Reaha can get Steele pregnant. Off = no new pregnancies and no Calves?/Our Family buttons; a pregnancy under way waits until it’s back on.",
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
@@ -874,7 +905,7 @@
         if (!register() && tries++ < 120) setTimeout(boot, 500);
     }
     boot();
-    setInterval(function () { hookNursery(); if (!handler) P(ensureHandler); P(hookBust); tick(); }, 1000);
+    setInterval(function () { hookNursery(); P(hookNurseryTitle); if (!handler) P(ensureHandler); P(hookBust); tick(); }, 1000);
     dbg("loaded");
 })();
 
