@@ -19,7 +19,7 @@
      her belly shows: in her quarters, on the ship's crew list and in her Appearance.
    - Birth: off-screen at term (120 days by default, change it on the settings page), in the
      Tavros nursery. The calves go into the game's own nursery (the Nursery Computer lists them,
-     one record per calf, filed under Reaha's name, human crossed with Steele's race) and count toward the game's
+     one record per calf, filed under Reaha's name, half-bovine) and count toward the game's
      "sired" and "day care" stats. A log line tells you, and she tells you the news next time.
    - Our Family button (Talk menu slot 7 once she's agreed, and at the nursery milk bank, slot 4):
      how she's doing, Our Calves (once there are some), and Take a Break / Try Again (she goes
@@ -170,7 +170,7 @@
         return ok(theirs) ? theirs : d;
     }
     // One record per baby, the way the game does Roxy's and Feruze's: each with a parent name,
-    // a race (human crossed with Steele's), a gender and colours from both parents.
+    // a race (half-bovine, the game's own cross of a cow-girl and Steele), a gender and colours from both parents.
     function addNurseryKids(n, girls, born, carried) {
         var added = 0;
         try {
@@ -182,7 +182,7 @@
             var busy = /^(Roxy|Aina|Amber|Briha|Edan|Haley|Sam|Sera|Zephyr|ZilCallgirl|Mirrin|Quaelle|Zaalt|Sela|Sylvie|TamTam|Ellie|Khorgan|Nusha)UniqueChild$/;
             var K = L.RiyaUniqueChild || L[Object.keys(L).filter(function (k) { return /UniqueChild$/.test(k) && !busy.test(k); })[0]];
             if (!cm || !cm.kd || typeof cm.kd.addChild !== "function") throw new Error("no ChildManager");
-            var race = P(function () { return GLOBAL.TYPE_HUMAN; }, 0);
+            var race = P(function () { return GLOBAL.TYPE_BOVINE; }, 0);
             var r = window.reaha, p = window.pc;
             for (var i = 0; i < n; i++) {
                 var c;
@@ -194,7 +194,7 @@
                     c.RaceType = race;
                     if (i < girls) c.NumFemale += 1; else c.NumMale += 1;
                     c.UniqueParent = "Reaha";
-                    P(function () { c.originalRace = c.hybridizeRace("human", p.originalRace, true) || "human"; });
+                    P(function () { c.originalRace = c.hybridizeRace("cow-girl", p.originalRace, true) || "half-bovine"; });
                     P(function () {
                         c.skinTone = pick(r.skinTone, p.skinTone, "pale");
                         c.lipColor = pick(r.lipColor, p.lipColor, "pink");
@@ -246,7 +246,15 @@
         dbg("Reaha gave birth to " + n + (added ? "" : " (nursery add failed)") + ".");
     }
 
+    // The game files Reaha as "human": her bovine ears, tail and horns lose out to her human face,
+    // legs and skin. She's a cow-girl (Nest's word), the name the game's own bovineRace() gives her.
+    function cowGirl() {
+        var r = window.reaha;
+        if (!r || r.originalRace !== "human") return;
+        r.originalRace = P(function () { return r.bovineRace(); }, "") || "cow-girl";
+    }
     function tick() {
+        P(function () { if (on()) cowGirl(); });
         try {
             if (!on() || !pregnant() || held()) return;
             if (P(function () { return inCombat(); }, false)) return;
@@ -368,7 +376,7 @@
         h._pregnancyQuantityMinimum = 1;
         h._pregnancyQuantityMaximum = 2;
         h._pregnancyChildType = GLOBAL.CHILD_TYPE_LIVE;
-        h._pregnancyChildRace = GLOBAL.TYPE_HUMAN;
+        h._pregnancyChildRace = GLOBAL.TYPE_BOVINE;
         h._onSuccessfulImpregnation = function (father, mother, slot, me) {
             m.k.defaultOnSuccessfulImpregnation(father, mother, slot, me);
             var d = mother.pregnancyData[slot];

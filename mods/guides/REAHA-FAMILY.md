@@ -1,6 +1,6 @@
 # Reaha’s Family (TN_ReahaFamily_v3.3)
 
-Cured Reaha can have Steele’s calves once she’s free of her debt to you and agrees, and Amazon
+Cured Reaha (filed as a cow-girl while the mod is on; the game itself calls her human) can have Steele’s calves once she’s free of her debt to you and agrees, and Amazon
 Reaha can get Steele pregnant too. The calves go to the Tavros nursery. Checked against TiTS 0.9.169. Works with or without Reaha’s
 Nursery Job (`TN_ReahaNursery_v3.3`).
 
@@ -32,7 +32,7 @@ Nursery Job (`TN_ReahaNursery_v3.3`).
    her Appearance, and on the ship’s crew list.
 6. **Birth.** Off-screen at term (120 days unless you change it), in the Tavros nursery. A log
    line tells you, and she tells you all about it next time. Each calf gets its own nursery
-   record (parent Reaha, human crossed with Steele’s race, hair and eyes from either of you),
+   record (parent Reaha, half-bovine, hair and eyes from either of you),
    the way the game does Roxy’s and Feruze’s kids. They count toward the game’s “sired” and
    “day care” stats.
 7. **Our Family** (replaces Calves? once she’s agreed): how she’s doing, **Our Calves** once you
