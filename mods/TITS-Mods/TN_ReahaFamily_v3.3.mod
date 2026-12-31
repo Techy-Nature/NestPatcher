@@ -1,14 +1,14 @@
 Name: Reaha's Family
 Author: TN
 # TN_ReahaFamily (Modv3.3) - NestPatcher mod (TiTS 0.9.169). Desktop and Android.
-# Cured Reaha can have Steele's children once she's free of her debt and agrees (Children? in her
+# Cured Reaha can have Steele's calves once she's free of her debt and agrees (Calves? in her
 # Talk menu), and Amazon Reaha can get Steele pregnant. The kids go to the Tavros nursery.
 # Needs TN_ReahaFamily_v3.3.js (the scenes, the pregnancy and the switch). Without the .js file
 # the blocks below do nothing, so the game plays as usual.
 # @@x@@ is a NestPatcher wildcard, so each block matches the PC and Android builds.
 #
 #   Milk Reaha and Amazon Reaha's Plow the Cow: a conception roll when Steele cums inside her.
-#   Reaha's Talk menu: Children? / Our Family (slot 7).
+#   Reaha's Talk menu: Calves? / Our Family (slot 7).
 #   Her quarters' greeting: her news (pregnant, or the birth), or a line about her belly.
 #   Her Appearance (cured and Amazon): a line about her pregnancy once it shows.
 #   The ship's crew list: a few words about her belly once it shows.
@@ -28,7 +28,7 @@ processTime(35),pc.orgasm(),reaha.orgasm(),incrementFlag("SEXED_REAHA");var @@e@
 With:
 processTime(35),pc.orgasm(),reaha.orgasm(),incrementFlag("SEXED_REAHA"),window.tnReahaFamily&&window.tnReahaFamily.afterSex("plow");var @@e@@=0;pc.PQ()<80
 
-# ReahaFamily part 3 of 8: Children? / Our Family in Reaha's Talk menu (slot 7)
+# ReahaFamily part 3 of 8: Calves? / Our Family in Reaha's Talk menu (slot 7)
 Replace [content_tavros.js]:
 now you just need to convince Reaha to take it."),addButton(14,"Back",@@ub@@)}clearMenu(),addButton(0,"Milk Reaha"
 With:

@@ -38,7 +38,7 @@ perks, a Sterilex Band) she can't conceive. One roll per scene.
 ## Birth
 
 At term she gives birth at the Steele Tech nursery. You get a message right away, and the next time
-you see her she tells you all about it. The kits are filed in the nursery as feline, half-nekomata,
+you see her she tells you all about it. The Nursery Computer lists the kits under Fisianna's name as half-nekomata,
 with her orange-and-white hair and golden eyes (sometimes yours). Then **Our Kits** (slot 8) lets her
 show you pictures of them. She rests for **30 days** before she can conceive again.
 

@@ -52,7 +52,7 @@
     var PRICE = 15000;
     var BREW_DAYS = 14;
     var ROOM_SLOTS = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13];
-    var MOD_CHILDREN = 36956, MOD_CHILD = 66376, MOD_STATS = 31317;
+    var MOD_CHILDREN = 36956, MOD_CHILD = 66376, MOD_STATS = 31317, MOD_CLASSES = 54014;
     /* Sample bits: 1 Gwon, 2 the mechanic, 8 Una, 16 Lumi, 32 the gabilani chemist (4 was a
        noodle cook in a test build; it no longer counts). Two from any of them. */
     var SPOTS = { GABMART: 1, "DHAAL P31": 2, "ARBETZ MAIN": 8 };
@@ -217,18 +217,46 @@
         return false;
     }
     function sexOf() { return rnd(100) < 55 ? "girl" : "boy"; }
+    // A unique-child record, so the nursery files the kits under their mother's name with their mixed race.
+    // The game's plain UniqueChild isn't one it can load back from a save, so this borrows a registered one
+    // and wipes its details. Saved kits then load fine even without this mod.
+    function uniqueKit() {
+        return P(function () {
+            var reg = gameModule(MOD_CLASSES);
+            var L = (reg && reg.yq && reg.yq.RegisteredClasses) || (window.Serialization && window.Serialization.RegisteredClasses);
+            if (!L) return null;
+            // Riya's record: no scene in the game counts kids by that type, so these never pass as someone else's.
+            var busy = /^(Roxy|Aina|Amber|Briha|Edan|Haley|Sam|Sera|Zephyr|ZilCallgirl|Mirrin|Quaelle|Zaalt|Sela|Sylvie|TamTam|Ellie|Khorgan|Nusha)UniqueChild$/;
+            var K = L.RiyaUniqueChild;
+            if (!K) { var k = Object.keys(L).filter(function (n) { return /UniqueChild$/.test(n) && !busy.test(n); })[0]; K = k ? L[k] : null; }
+            if (!K) return null;
+            var c = new K();
+            c.Name = "";
+            c.NumMale = 0; c.NumFemale = 0; c.NumIntersex = 0; c.NumNeuter = 0;
+            ["originalRace", "skinTone", "lipColor", "nippleColor", "eyeColor", "hairColor", "furColor", "scaleColor", "chitinColor", "featherColor"].forEach(function (f) { c[f] = "NOT SET"; });
+            return c;
+        }, null);
+    }
     function addToNursery(list, born) {
         var added = 0;
         P(function () {
             var cm = gameModule(MOD_CHILDREN), cl = gameModule(MOD_CHILD);
-            if (!(cm && cm.kd && cl && cl.U && typeof cl.U.NewChild === "function")) return;
+            if (!(cm && cm.kd)) return;
             var race = (window.GLOBAL && GLOBAL.TYPE_GABILANI !== undefined) ? GLOBAL.TYPE_GABILANI : 18;
             list.forEach(function (sex) {
-                var c = P(function () { return cl.U.NewChild(race, 1, 1, sex === "boy" ? 100 : 0, sex === "girl" ? 100 : 0, 0, 0); }, null);
+                var c = uniqueKit();
+                if (c) {
+                    c.RaceType = race;
+                    c.UniqueParent = "Mitzi";
+                    if (sex === "boy") c.NumMale += 1; else c.NumFemale += 1;
+                    c.MaturationRate = 1;
+                } else if (cl && cl.U && typeof cl.U.NewChild === "function") {
+                    c = P(function () { return cl.U.NewChild(race, 1, 1, sex === "boy" ? 100 : 0, sex === "girl" ? 100 : 0, 0, 0); }, null);
+                }
                 if (!c) return;
                 P(function () { c.skinTone = "green"; c.hairColor = rnd(2) ? "purple" : pc.hairColor; c.eyeColor = rnd(2) ? "pink" : pc.eyeColor; });
                 c.BornTimestamp = born;
-                P(function () { c.originalRace = c.hybridizeRace(c.originalRace, pc.originalRace, true); });
+                P(function () { c.originalRace = c.hybridizeRace("gabilani", pc.originalRace, true); });
                 cm.kd.addChild(c);
                 added++;
             });

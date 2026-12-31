@@ -53,7 +53,7 @@
     var TERMS = [90, 120, 180, 270];
     var SLOTS = [7, 8, 9, 10];
     // Webpack modules in main.js (0.9.169): 36956 = ChildManager (kd), 66376 = Child (U), 31317 = StatTracking (s).
-    var MOD_CHILDREN = 36956, MOD_CHILD = 66376, MOD_STATS = 31317;
+    var MOD_CHILDREN = 36956, MOD_CHILD = 66376, MOD_STATS = 31317, MOD_CLASSES = 54014;
 
     /* ---------- Helpers ---------- */
     function P(fn, d) { try { var v = fn(); return v === undefined ? d : v; } catch (err) { return d; } }
@@ -165,18 +165,47 @@
         return false;
     }
 
+    // A unique-child record, so the nursery files the kits under their mother's name with their mixed race.
+    // The game's plain UniqueChild isn't one it can load back from a save, so this borrows a registered one
+    // and wipes its details. Saved kits then load fine even without this mod.
+    function uniqueKit() {
+        return P(function () {
+            var reg = gameModule(MOD_CLASSES);
+            var L = (reg && reg.yq && reg.yq.RegisteredClasses) || (window.Serialization && window.Serialization.RegisteredClasses);
+            if (!L) return null;
+            // Riya's record: no scene in the game counts kids by that type, so these never pass as someone else's.
+            var busy = /^(Roxy|Aina|Amber|Briha|Edan|Haley|Sam|Sera|Zephyr|ZilCallgirl|Mirrin|Quaelle|Zaalt|Sela|Sylvie|TamTam|Ellie|Khorgan|Nusha)UniqueChild$/;
+            var K = L.RiyaUniqueChild;
+            if (!K) { var k = Object.keys(L).filter(function (n) { return /UniqueChild$/.test(n) && !busy.test(n); })[0]; K = k ? L[k] : null; }
+            if (!K) return null;
+            var c = new K();
+            c.Name = "";
+            c.NumMale = 0; c.NumFemale = 0; c.NumIntersex = 0; c.NumNeuter = 0;
+            ["originalRace", "skinTone", "lipColor", "nippleColor", "eyeColor", "hairColor", "furColor", "scaleColor", "chitinColor", "featherColor"].forEach(function (f) { c[f] = "NOT SET"; });
+            return c;
+        }, null);
+    }
     function addToNursery(n, girls, born) {
         var added = false;
         P(function () {
             var cm = gameModule(MOD_CHILDREN), cl = gameModule(MOD_CHILD);
-            if (!(cm && cm.kd && cl && cl.U && typeof cl.U.NewChild === "function")) return;
+            if (!(cm && cm.kd)) return;
             var race = (window.GLOBAL && GLOBAL.TYPE_CANINE !== undefined) ? GLOBAL.TYPE_CANINE : 0;
             // One nursery entry for the girls and one for the boys, the way the game does litters.
             [[girls, 0, 100], [n - girls, 100, 0]].forEach(function (g) {
                 if (g[0] <= 0) return;
-                var c = cl.U.NewChild(race, 1, g[0], g[1], g[2], 0, 0);
+                var c = uniqueKit();
+                if (c) {
+                    c.RaceType = race;
+                    c.UniqueParent = "Anno";
+                    if (g[1]) c.NumMale += g[0]; else c.NumFemale += g[0];
+                    c.MaturationRate = 1;
+                } else if (cl && cl.U && typeof cl.U.NewChild === "function") {
+                    c = cl.U.NewChild(race, 1, g[0], g[1], g[2], 0, 0);
+                }
+                if (!c) return;
                 c.BornTimestamp = born;
-                P(function () { c.originalRace = c.hybridizeRace(c.originalRace, pc.originalRace, true); });
+                P(function () { c.originalRace = c.hybridizeRace(huskar() ? "huskar" : "ausar", pc.originalRace, true); });
                 P(function () { c.furColor = huskar() ? "white" : anno.furColor; });
                 P(function () { if (anno.eyeColor) c.eyeColor = anno.eyeColor; });
                 cm.kd.addChild(c);
