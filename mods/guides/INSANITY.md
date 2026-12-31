@@ -28,8 +28,10 @@ lives in **Codex > Extras**, which comes from Dane Crew's Codex hook.
 | Azra's captors pumping you full of venom (end of her Myrellion quests) | +1.5 |
 | Tarkus being destroyed | +3 |
 | The nuke going off on Myrellion | +3 |
+| The gabilani vacationers on Tarkus making Steele their LG-BT's hood ornament (after losing to them) | +5, every time |
 
-The one-time events count once per save. Anything that already happened before you installed
+The one-time events count once per save. The hood ornament counts every time it happens, on top of
+the points for losing the fight. Anything that already happened before you installed
 the mod is left out.
 
 ## What lowers it

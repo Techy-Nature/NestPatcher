@@ -7,8 +7,9 @@
    another headmate; the eleventh time is a bad end. Plurapack in Codex > Extras talks to them.
 
    Built on the PR 240 libraries: TN_Mind (meter), TN_Events (fights, sleep, wake screens,
-   buttons, flying), TN_MenuKit (settings). TN_Insanity_v3.4.mod adds three hooks: Mitch's
-   Coping button, Azra's captive scene, and slower steps. Words live in TN_InsanityText_v3.4.js,
+   buttons, flying), TN_MenuKit (settings). TN_Insanity_v3.4.mod adds five hooks: Mitch's
+   Coping button, Azra's captive scene, slower steps, the INS stat row, and the gabilani
+   vacationers' hood ornament loss on Tarkus (+5 every time). Words live in TN_InsanityText_v3.4.js,
    headmate names in TN_InsanityNames_v3.4.js. State per save: flags.TN_INS (JSON) and
    flags.TN_INS_X10 (the meter in tenths). Device settings: localStorage tn.insanity.v1. */
 (function () {
@@ -343,11 +344,15 @@
     }
 
     /* ---------- gains ---------- */
-    var EVENTS = { ziltraps: 1.5, zilFreed: 0.5, azraCaptive: 1.5, tarkus: 3, myrNuke: 3 };
+    var EVENTS = { ziltraps: 1.5, zilFreed: 0.5, azraCaptive: 1.5, tarkus: 3, myrNuke: 3, hoodOrnament: 5 };
+    // Events that count every time they happen (the rest count once per save).
+    var REPEATS = { hoodOrnament: true };
     function event(key) {
         var s = S(); if (!s || !modOn()) return;
-        if (s.once[key]) return;
-        s.once[key] = 1; save();
+        if (!REPEATS[key]) {
+            if (s.once[key]) return;
+            s.once[key] = 1; save();
+        }
         remember(key, "");
         add(EVENTS[key] || 0, key);
     }

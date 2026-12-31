@@ -44,6 +44,11 @@
             azraCaptive: [
                 "The captive’s eyes. Glassy, eager, wrong. Whoever was in there before has been worn down to a groove, and all that’s left wants one thing. You remember the venom smell in the air, sweet and cloying."
             ],
+            hoodOrnament: [
+                "Cables bite into your wrists. The wind on Tarkus whips past your bare skin while the LG-BT clanks along, and somewhere behind the glass two gabilani are laughing and fiddling with the controls. A camera drone hovers in your face. <i>What a splendid hood ornament.</i>",
+                "The gag in your mouth. The machines that wouldn’t stop. Hours of it, eighteen feet off the ground, while a cheerful little voice over the loudspeaker talked about how you’d make them the talk of Arbetz.",
+                "The winch whirring as it lowers you down. Your gear thrown out of a hatch around you like trash. You sat against that rock for a long time afterwards, and part of you is still sitting there."
+            ],
             noconPreg: [
                 "Your hand goes to your belly before you can stop it. You didn’t choose this. You didn’t choose any of it."
             ],
