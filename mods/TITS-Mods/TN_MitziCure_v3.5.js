@@ -7,8 +7,8 @@
    - Talk > A Cure? (once you know about her drug use). She'll try, for you.
    - Dr. Lessau (Steele Tech biotech, Uveto) > Mitzi’s Cure: he can tailor a gene therapy, but he
      needs gene samples from two healthy gabilani women. Any two of these will do:
-     Gwon at GabMart Threadz on Dhaal, the old mechanic in the Groundfloor Stores apartments on
-     Dhaal (a Gene Sample button in both rooms), Una at the Arbetz Travel Agency on Tarkus (her
+     Gwon at GabMart Threadz, Qailla at her hardlight shop or the old mechanic in the Groundfloor
+     Stores apartments on Dhaal (a Gene Sample button in each, Qailla once met), Una at the Arbetz Travel Agency on Tarkus (her
      opening hours, once you've met her), and Lumi on Tarkus or the gabilani chemist on Dhaal,
      who each offer an Ask for Sample choice when you run into them (once you've met them).
      Una and Lumi aren't there if Tarkus was destroyed.
@@ -55,7 +55,7 @@
        noodle cook in a test build; it no longer counts). Two from any of them. */
     var SPOTS = { GABMART: 1, "DHAAL P31": 2, "ARBETZ MAIN": 8 };
     var ROOM_FULL = { GABMART: "UOND EPHINE.DHAAL.GABMART", "DHAAL P31": "UOND EPHINE.DHAAL.DHAAL P31", "ARBETZ MAIN": "INGNAM.TARKUS.ARBETZ MAIN" };
-    var BITS = [1, 2, 8, 16, 32];
+    var BITS = [1, 2, 8, 16, 32, 64];
     var NEED = 2;
 
     /* ---------- Helpers ---------- */
@@ -123,8 +123,8 @@
     function tarkusGone() { return P(function () { return window.flags.TARKUS_DESTROYED !== undefined; }, false); }
     function samplePlaces() {
         return tarkusGone()
-            ? "Gwon at GabMart Threadz and the old mechanic in the Groundfloor Stores apartments, both in the Stacks on Dhaal, or the gabilani chemist if you run into her there"
-            : "Gwon at GabMart Threadz or the old mechanic in the Groundfloor Stores apartments in the Stacks on Dhaal, Una at the Arbetz Travel Agency on Tarkus, or Lumi on Tarkus and the gabilani chemist on Dhaal if you run into them";
+            ? "Gwon at GabMart Threadz, Qailla at her hardlight shop or the old mechanic in the Groundfloor Stores apartments, all in the Stacks on Dhaal, or the gabilani chemist if you run into her there"
+            : "Gwon at GabMart Threadz, Qailla at her hardlight shop or the old mechanic in the Groundfloor Stores apartments in the Stacks on Dhaal, Una at the Arbetz Travel Agency on Tarkus, or Lumi on Tarkus and the gabilani chemist on Dhaal if you run into them";
     }
     function ready() { return stage() === 3 && now() >= num("TN_MZ_READY"); }
     function knowsDrugs() { return num("MITZI_FAV_DRUG") === 1; }
@@ -506,6 +506,34 @@
             window[key] = w;
         });
         return done;
+    }
+    function sampleQailla() {
+        sampleDone(64);
+        sampleScreen(para(
+            "Qailla is polishing a hardlight mallet the size of her torso when you hold up the swab kit. She squints at it, then at you, and her tail curls into a curious question mark over her shoulder. " + q("That’s not a gem, Rusher. I don’t take swabs as payment."),
+            "You tell her it isn’t payment. It’s a favor. A gabilani girl from the station over Tarkus, a Tech Wizard, caught by pirates and dosed with Dumbfuck and Soak until they stuck. A Steele Tech doctor who can rebuild her, but only from a healthy gabilani woman’s genes.",
+            "The mallet goes down on the counter with a hum. Qailla leans across the photonic surface on her elbows, the jokes gone out of her face. " + q("Pirates. Course it was.") + " Her tail lashes once. " + q("Don’t mind this thing, by the way. Strictly a fashion choice, nothing in the blood. Your doctor’ll get pure goblin outta me, freckles and all."),
+            "She pops the seal herself, swabs her cheek with the speed of someone who has done a hundred delicate jobs with those small hands, and seals it again. " + q("There. Bespoke. One of a kind.") + " She grins and slides the kit back. " + q("And when your girl’s thinking straight again, you send her down here. A Tech Wizard who knows hardlight? I could teach her a thing or two. Or she could teach me."),
+            "You thank her, and she waves you off with the mallet. " + q("Go on. Go fix her. And if you meet those pirates, I’ve got a hammer that’d love to say hello."),
+            sampleLine()
+        ), function () { showBust("QAILLA"); showName("QAILLA"); });
+    }
+    function hookQailla() {
+        var orig = window.qaillaShopInteriorDescAndOptions;
+        if (typeof orig !== "function") return false;
+        for (var fn = orig, i = 0; fn && i < 50; fn = fn.__tnOriginal, i++) if (fn[MARK]) return true;
+        var w = function () {
+            var r = orig.apply(this, arguments);
+            P(function () {
+                if (window.flags.MET_QAILLA === undefined || !canSample(64)) return;
+                var slot = firstFree(ROOM_SLOTS);
+                if (slot >= 0) addButton(slot, "Gene Sample", sampleQailla, "Gene Sample", "Ask Qailla for a gene sample for Mitzi’s cure.");
+            });
+            return r;
+        };
+        w[MARK] = true; w.__tnOriginal = orig;
+        window.qaillaShopInteriorDescAndOptions = w;
+        return true;
     }
     var SAMPLE_FN = { GABMART: sampleGwon, "DHAAL P31": sampleMechanic, "ARBETZ MAIN": sampleUna };
     var SAMPLE_TIP = { GABMART: "Ask Gwon for a gene sample for Mitzi’s cure.", "DHAAL P31": "Ask one of the locals on the apartment stoops for a gene sample for Mitzi’s cure.", "ARBETZ MAIN": "Ask Una for a gene sample for Mitzi’s cure." };
@@ -1129,7 +1157,7 @@
         var L = [];
         var MK = window.tnMenuKit && typeof window.tnMenuKit.redraw === "function" ? window.tnMenuKit : null;
         if (MK) MK.ensureStyle();
-        L.push("Cure Mitzi’s Dumbfuck, Soak and Gush addictions: Talk > A Cure? on your ship, then Dr. Lessau on Uveto, gene samples from two gabilani women (Gwon or the mechanic in Gabtown on Dhaal, Una or Lumi on Tarkus, or the gabilani chemist on Dhaal) and " + money(PRICE) + " credits. Once she’s cured she can tell you her past, have kids with you, and ask about the pirates.");
+        L.push("Cure Mitzi’s Dumbfuck, Soak and Gush addictions: Talk > A Cure? on your ship, then Dr. Lessau on Uveto, gene samples from two gabilani women (Gwon, Qailla or the mechanic in Gabtown on Dhaal, Una or Lumi on Tarkus, or the gabilani chemist on Dhaal) and " + money(PRICE) + " credits. Once she’s cured she can tell you her past, have kids with you, and ask about the pirates.");
         L.push("<b>Cure:</b> " + stageText());
         L.push("<b>Kids:</b> " + (agreed() ? (paused() ? "Agreed, taking a break" : "Agreed, trying") : "Not yet") + (pregnant() ? "; pregnant, day " + pregDay() + " of " + Math.round(term() / DAY) + (count() > 1 ? ", twins" : "") + (held() ? " (paused)" : "") + (told() ? "" : " (she hasn’t told you yet)") : "") + "; " + kids() + " born");
         if (MK) L.push({ mk: MK.choose("term", "<b>Pregnancy length</b>", TERMS.map(function (d) { return [String(d), d + " days"]; }), String(settings.termDays), "For her next pregnancy.") });
@@ -1182,12 +1210,12 @@
         settings: settings,
         _test: { cure: cure, conceive: conceive, giveBirth: giveBirth, tick: tick, news: news, bellyLine: bellyLine, pageHtml: pageHtml, swapName: swapName, showing: showing, hookRooms: hookRooms,
             cureAsk: cureAsk, unaHere: unaHere, lessauAsk: lessauAsk, lessauReturn: lessauReturn, lessauPay: lessauPay, lessauWait: lessauWait, lessauCollect: lessauCollect,
-            sampleGwon: sampleGwon, sampleMechanic: sampleMechanic, sampleUna: sampleUna, sampleLumi: sampleLumi, sampleChemist: sampleChemist, hookEncounters: hookEncounters, giveCure: giveCure, wakeUp: wakeUp, herPast: herPast, kidsTalk: kidsTalk,
+            sampleGwon: sampleGwon, sampleMechanic: sampleMechanic, sampleUna: sampleUna, sampleLumi: sampleLumi, sampleChemist: sampleChemist, sampleQailla: sampleQailla, hookEncounters: hookEncounters, giveCure: giveCure, wakeUp: wakeUp, herPast: herPast, kidsTalk: kidsTalk,
             familyMenu: familyMenu, makeLove: makeLove, pirates: pirates, piratesTruth: piratesTruth, piratesLie: piratesLie, goHome: goHome, goHomeEnd: goHomeEnd, refreshBusts: refreshBusts }
     };
 
     var tries = 0;
-    function install() { hookGame(); hookPictures(); var e = hookEncounters(); return hookRooms() && e; }
+    function install() { hookGame(); hookPictures(); var e = hookEncounters(); var qa = hookQailla(); return hookRooms() && e && qa; }
     function boot() {
         P(install);
         if (!register() && tries++ < 120) setTimeout(boot, 500);

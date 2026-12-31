@@ -24,6 +24,8 @@ Any **two** of these gabilani women will do. Each one is offered only while you 
 and only once she has given one.
 
 - **Gwon** at GabMart Threadz in Gabtown on Dhaal: **Gene Sample** button.
+- **Qailla** at her hardlight shop (Hardlight Hammers, Horticulture, and Help) in Gabtown on Dhaal,
+  once you've met her: **Gene Sample** button.
 - **An old gabilani mechanic** at the Groundfloor Stores apartments (the stoops in the Stacks, east of
   GabMart) on Dhaal: **Gene Sample** button. She's a fallback, so the quest still works if you
   haven't met anyone else.
@@ -34,7 +36,7 @@ and only once she has given one.
 - **The gabilani chemist** (Nusha) in the Stacks on Dhaal, when you run into her (once you've met
   her): **Ask for Sample** or **Carry On** (her usual meeting).
 
-If Tarkus was destroyed, Una and Lumi aren't there any more, so the Dhaal three are your options.
+If Tarkus was destroyed, Una and Lumi aren't there any more, so the four on Dhaal are your options.
 
 ## Paying and the wait
 
