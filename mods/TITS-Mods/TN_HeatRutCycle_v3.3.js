@@ -10,6 +10,10 @@
    - Where: every J'ejune vending machine (Tavros merchant deck, Flahne's office on Mhen'ga,
      the Myrellion bar, Ellie's shop on New Texas, Uveto) sells the
      "HeatRutCycle pill" (inventory name "HeatRut"), 1,500 credits each.
+     Since Modv3.5 (Nest's ask) Lerris's TamaniCorp shop on Tavros and every adult ("XXX")
+     vending machine sell it too. Each shop prices it the way it prices the rest of its stock:
+     1,500 at the J'ejune machines, 1,800 at Lerris's (her 20% markup) and 1,875 at the XXX
+     machines (their 25% markup).
    - Use it from your inventory. Each pack holds a pink pill that starts a cycle and a blue
      one that ends it, so using a pack does one of these:
        Take It        Steele gets the game's own Heat Cycle perk (with a pussy) and/or Rut Cycle
@@ -43,11 +47,11 @@
      as text: key:nextHeat:heatEnd:nextRut:rutEnd times in game minutes, ";" between them).
    - Settings (Android Mods / TN Mod Settings > "HeatRutCycle", saved on this device): the pace,
      the Sterilex pause, and a list of who's cycling and when the next heat/rut comes.
-   - Turned off (Android switch): the vending machines stop selling it, crew cycles stop
+   - Turned off (Android switch): the shops and vending machines stop selling it, crew cycles stop
      ticking (they pick up again when it's back on), and Steele's perks act as the game wrote
      them. Steele's perks are the game's own, so they also stay if you ever remove this mod.
 
-   No .mod file: the pill joins the J'ejune machines' stock at runtime, so there's nothing for a
+   No .mod file: the pill joins those shops' stock at runtime, so there's nothing for a
    game update to break. */
 (function () {
     "use strict";
@@ -62,6 +66,8 @@
     var STORE = "tn.heatRutCycle.v1";
     var HOUR = 60, DAY = 1440;
     var VENDORS = ["J'ejune", "J’ejune"];
+    // Modv3.5, Nest's ask: also the adult ("XXX") vending machines and Lerris's TamaniCorp shop.
+    var ADULT_MACHINES = ["XXX"];
 
     // Behemoth = the game's own numbers for the crystal (createHeatPerk(20, 72), createRutPerk(24, 72)).
     var PACES = {
@@ -418,8 +424,19 @@
     })(0);
 
     // ---------------------------------------------------------------------------
-    // J'ejune vending machines: add the pill to their stock
+    // Shops that sell the pill: J'ejune vending machines, the adult ("XXX") vending machines
+    // and Lerris's TamaniCorp shop on Tavros (Modv3.5, Nest's ask)
     // ---------------------------------------------------------------------------
+    function isTamaniShop(keeper) {
+        if (!keeper) return false;
+        if (window.lerris && keeper === window.lerris) return true;
+        return P(function () { return String(keeper.short) === "Lerris"; }, false);
+    }
+    function sellsPill(keeper) {
+        if (!keeper) return false;
+        var race = P(function () { return String(keeper.originalRace || ""); }, "");
+        return VENDORS.indexOf(race) >= 0 || ADULT_MACHINES.indexOf(race) >= 0 || isTamaniShop(keeper);
+    }
     // True if fn, or any wrapper below it (followed through __tnOriginal), carries this mod's
     // mark. Several mods wrap the same game function and re-check every few seconds; checking
     // only the top one made them wrap each other forever (stack overflow after a long session).
@@ -434,8 +451,7 @@
         var wrapped = function (opts) {
             try {
                 var keeper = opts && opts.shopkeeper;
-                var race = keeper ? keeper.originalRace : "";
-                if (modOn() && VENDORS.indexOf(race) >= 0 && opts.items && typeof opts.items.push === "function") {
+                if (modOn() && sellsPill(keeper) && opts.items && typeof opts.items.push === "function") {
                     var C = itemClass();
                     if (C && opts.items.indexOf(C) < 0) opts.items.push(C);
                 }

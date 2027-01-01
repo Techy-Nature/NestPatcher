@@ -72,6 +72,13 @@ Mhen'ga, and while the mod is switched off.
 - The kids call Steele by the game's parent title, so the Steele Pronouns mod's choice carries
   through (they/them when Steele is androgynous or the mod is set to **Always they**).
 
+## Picture
+
+Estallia's sex scenes (**Breed Her**, **Honey Tits**, **Her Tongue**) and her part of the **Myr Orgy**
+show the nude Estallia picture Nest sent, stored inside `TN_EstalliaCourt_v3.3.js` and shown through
+the game's custom art. If you set your own custom art for it, yours stays. If the picture can't load,
+the game's own nude Estallia shows.
+
 ## Settings
 
 Options > TN Mod Settings > **Estallia's Court**:

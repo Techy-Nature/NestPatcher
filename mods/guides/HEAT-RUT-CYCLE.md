@@ -14,6 +14,16 @@ Every J'ejune vending machine sells the **HeatRutCycle pill** (inventory name **
 - Ellie's shop, New Texas
 - Uveto
 
+Since Modv3.5 (Nest's ask) two more places sell it. Each prices it like the rest of its stock:
+
+- **Lerris's TamaniCorp shop** on Tavros (**Lerris** > **Shop**): 1,800 credits (her shop adds 20%).
+- Every **adult ("XXX") vending machine**: 1,875 credits (those machines add 25%). They're on the
+  Tavros merchant deck by Beth's, in the back of Burt's on Mhen'ga, in the bar on Tarkus, by the
+  stocks on New Texas, in the room where Fazian performs on Myrellion, in the lounge on Uveto
+  Station, and by the gloryhole stall on Canadia Station.
+
+With the Supply And Demand perk, the game takes 5% off at all of them, as it does for anything else.
+
 ## Using it
 
 1. Open your inventory and use **HeatRut**.
