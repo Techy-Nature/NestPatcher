@@ -599,14 +599,14 @@
     function eatOut() {
         var pc = PC(), a = A();
         head(false);
-        out("Azra is bent over her workbench, peering through the eyepiece of a scanner and murmuring numbers into her codex. She doesn’t notice you until you’re right behind her, and she certainly doesn’t notice you sinking to your [pc.knees] until your hands are on her thighs.");
-        out("\n\n" + say("[pc.name]? What are you...") + " She looks down, sees where your face is, and goes scarlet. " + say("Oh. <i>Oh.</i> I-I’m in the middle of a culture count!"));
-        out("\n\nYou tell her to keep counting.");
+        out("Azra is bent over her workbench, peering through the eyepiece of a scanner and murmuring numbers into her codex. She doesn’t notice you until you’re right behind her, and she certainly doesn’t notice you sinking to your [pc.knees] until your hands are on her thighs. Her tail swishes idly behind her, and her wings are folded tight in concentration. You take a second to enjoy the view.");
+        out("\n\n" + say("[pc.name]? What are you...") + " She looks down, sees where your face is, and goes scarlet. " + say("Oh. <i>Oh.</i> I-I’m in the middle of a culture count!") + " You tell her to keep counting.");
         out("\n\nShe makes a sound halfway between a laugh and a squeak, but she doesn’t tell you to stop. Instead, she " + (P(function () { return a.inSteelesuit(); }, false) ? "peels the jumpsuit down to her knees" : "unbuckles her crotch guard and lets it thump to the floor") + " and spreads her feet a little wider. Her bare mound is right in front of you, smooth and golden, the lips already puffy and slick. The peachy scent of her rolls over you, and you can see the little tendrils inside stirring in anticipation.");
         out("\n\nYou start slow, with one long lick from the bottom of her slit all the way up to her clit. Above you, the counting stops. " + say("Forty... forty-one... forty-") + " You do it again, and Azra’s knees wobble. " + say("Forty-<i>something</i>."));
         out("\n\nThe tendrils come out to meet your [pc.tongue] the moment you slide it inside her. They coil around it, curious and slippery, and everywhere they touch leaves behind a warm, tingling buzz. Your lips go hot, then your cheeks, and a flush of arousal sinks all the way down your body. Azra’s venom is just as potent from this end. You lap at her harder, chasing the taste of her, and the tendrils squeeze back as if they’re trying to pull you deeper.");
         out("\n\nShe gives up on the scanner. One hand braces against the bench and the other buries itself in your [pc.hairNoun], holding you exactly where she wants you. " + say("Right there. Don’t you dare move from right there.") + " Her wings flare, knocking a rack of empty vials over with a clatter that neither of you pays the slightest attention to. Now that there’s nothing hanging in the way, her clit is right there for the taking, and you suck it between your lips while your tongue keeps working inside her.");
-        out("\n\nAzra comes with a long, musical cry, her thighs clamping around your head and her pussy pulsing against your mouth. Slick floods over your chin, sweet and heady, and the tendrils wring your tongue in rhythmic little squeezes as she rides it out, grinding down against your face until her legs finally give out and she sits back heavily on her stool.");
+        out("\n\nYou lose track of time down there. Her thighs tremble against your cheeks, and her tail lashes from side to side behind her, thumping against the leg of the bench. Every so often she gasps a number that has nothing to do with anything. The venom has you burning all over, your own arousal aching and neglected, and you don’t care in the least. All that matters is the taste of her and the way she shakes.");
+        out("\n\nAzra comes with a long, musical cry, her thighs clamping around your head and her pussy pulsing against your mouth. Slick floods over your chin, sweet and heady, and the tendrils wring your tongue in rhythmic little squeezes as she rides it out, grinding down against your face until her legs finally give out and she sits back heavily on her stool. Her wings shudder and fold around you both, shutting out the lab. For a long moment all you can hear is her ragged breathing above you.");
         P(function () { processTime(25); });
         P(function () { pc.girlCumInMouth(a); });
         P(function () { pc.changeLust(30); });
@@ -619,8 +619,8 @@
         head(true);
         out("When you finally emerge, Azra hauls you up into her lap and kisses you deeply, not caring in the slightest that your face is still glazed with her. " + say("Mmm. I taste like peaches,") + " she murmurs against your lips, then laughs, breathless. " + say("I lost count. I’m going to have to start the whole tray over."));
         out("\n\n" + say("Worth it?") + " you ask.");
-        out("\n\nShe nuzzles her angular snout into your neck and wraps her wings around you both. " + say("Ask me again after I’ve recounted.") + " Her tail thumps happily against the floor. " + say("Yes. Obviously yes."));
-        out("\n\nYou stay tangled up with her a while longer before she finally shoos you out so she can get some actual work done. Your lips are still tingling when you go.");
+        out(" She nuzzles her angular snout into your neck and wraps her wings around you both. " + say("Ask me again after I’ve recounted.") + " Her tail thumps happily against the floor. " + say("Yes. Obviously yes."));
+        out("\n\nYou stay tangled up with her a while longer before she finally shoos you out so she can get some actual work done. Your lips are still tingling when you go. She makes you promise to come back when she isn’t in the middle of anything important, then changes her mind and says to come back when she is. You grin the whole way down the corridor.");
         P(function () { processTime(15); });
         P(function () { IncrementFlag("AZRA_SEXED"); });
         P(function () { window.azraSexCooldown(1440); });
@@ -640,12 +640,12 @@
         if (first) {
             out("Azra’s eyes drop to your crotch as you undress, and she puts on her scientist’s face, the one she wears at the microscope. " + say(MD.n() > 2 ? "Fascinating. " + MD.word(MD.n()).charAt(0).toUpperCase() + MD.word(MD.n()).slice(1) + " of them." : "Fascinating. Two of them.") + " She tilts her angular snout. " + say("You know, I’ve borne a great many eggs. I’m <i>quite</i> sure I could take two at once.") + " A beat. " + say("Purely in the interest of science, of course."));
             out("\n\nYou ask her whether science wants them in her pussy or her ass.");
-            out("\n\nThe gold of her cheeks goes a deep, rosy bronze. " + say("...Both,") + " she says. " + say("Science wants both."));
+            out(" The gold of her cheeks goes a deep, rosy bronze. " + say("...Both,") + " she says. " + say("Science wants both."));
         } else {
-            out("Azra sees your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and lets out a happy little chirp, already shrugging out of her clothes. " + say("Another experiment?") + " she asks, and pulls you toward her bed by the hand.");
+            out("Azra sees your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and lets out a happy little chirp, already shrugging out of her clothes. " + say("Another experiment?") + " she asks, and pulls you toward her bed by the hand. She’s clearly been thinking about the last time.");
         }
         out("\n\nShe climbs onto the bed on her hands and knees and spreads her wings over you like a tent, tail lifting high out of the way. Her peach-scented pussy is already glistening between her thick golden thighs, the tendrils inside stirring at the scent of you" + (hers ? ", her own cock hanging heavy and half-hard beneath her" : "") + ". " + say("There’s lubricant in the drawer,") + " she says over her shoulder. " + say("Use a lot. That’s not a request."));
-        out("\n\nYou use a lot. Then you " + (P(function () { return pc.isTaur(); }, false) ? "rear up over her, settle your forelegs on the bed on either side of her," : (P(function () { return pc.isNaga(); }, false) ? "coil up behind her, lifting yourself until your hips are level with hers," : "kneel behind her,")) + " and line up both: your " + MD.ck(x) + " against her pussy, and your " + MD.ck(y) + " against the tight ring of her ass.");
+        out("\n\nYou use a lot. Then you " + (P(function () { return pc.isTaur(); }, false) ? "rear up over her, settle your forelegs on the bed on either side of her," : (P(function () { return pc.isNaga(); }, false) ? "coil up behind her, lifting yourself until your hips are level with hers," : "kneel behind her,")) + " and line up both: your " + MD.ck(x) + " against her pussy, and your " + MD.ck(y) + " against the tight ring of her ass. Her tail curls around your waist, tugging you closer. She glances back at you, golden eyes bright with impatience.");
         out("\n\nHer pussy takes you first, with a wet, hungry pull, and the tendrils are on your " + MD.ckh(x) + " the instant you’re inside, coiling and squeezing and pumping their warm venom into you. Your " + MD.ck(y) + " throbs in sympathy, harder than it has any right to be, and you push it into her ass while you can still think straight. She resists, then opens all at once, and Azra lets out a long, quavering trill that rattles the feathers of her wings. You keep pressing until you’re buried in both of her, and you can feel your shafts grinding together through the thin wall between.");
         if (!DD.fitA || !DD.fitB) out("\n\nIt’s too much, and she takes it anyway. Her claws shred the sheets and her whole tail quivers. " + say("I have pushed out eggs bigger than... no, I haven’t. I haven’t. Oh, my stars. Don’t stop."));
         if (extra) out("\n\nThat still leaves " + MD.others(DD) + ". Azra reaches back, finds " + MD.s(DD, "it", "them") + " without looking, and wraps her long, clever fingers around " + MD.s(DD, "it", "as many as she can hold") + ". " + say("No specimen left behind,") + " she gasps.");
@@ -660,9 +660,10 @@
         head(true);
         out("You start to move, and the venom does the rest. Every stroke through her pussy drags you through another warm, buzzing squeeze of tendrils, and the heat of it spreads down both of your shafts until you’re fucking her harder than you meant to. Azra doesn’t mind. She shoves back against you, meeting every thrust, and her wings beat against the air hard enough to blow the pillows off the bed.");
         out("\n\n" + say("Yes. Yes, my stud. Fill me up. Fill me <i>everywhere</i>."));
+        out("\n\nYou settle into a rhythm that fills her twice over with every thrust, pussy and ass in turn and then both at once. Azra’s trills climb higher and higher until they crack. Her tail lashes against your side, and the feathers of her wings shiver with every stroke. Sweat beads on her golden skin and runs down the curve of her spine. Neither of you is going to last long like this, and neither of you wants to.");
         if (hers) out("\n\nHer own cock is swinging under her, rock-hard now and dribbling a long, sticky rope onto the sheets with every stroke. You reach under her and wrap your hand around it, and she makes a noise like a kettle.");
         if (knot) out("\n\nYour knot starts to swell at the base of your " + MD.ck(x) + ". Azra feels it catch on her lips and moans, rocking back to take it. " + say("Do it. Tie us together. I want every drop."));
-        out("\n\nShe comes first, with a shriek she muffles into the mattress. Her pussy and her ass both clamp down on you at once, and the tendrils go wild, squeezing and stroking and flooding you with venom, and you don’t stand a chance. You slam into her to the hilt and cum, pumping her pussy and her ass full of [pc.cum] at the same time" + (hers ? ", while her cock sprays all over her sheets" : "") + (extra ? ", and " + MD.others(DD) + " " + MD.s(DD, "erupts", "erupt") + " in her fist, painting the small of her back" : "") + ".");
+        out("\n\nShe comes first, with a shriek she muffles into the mattress. Her pussy and her ass both clamp down on you at once, and the tendrils go wild, squeezing and stroking and flooding you with venom, and you don’t stand a chance. You slam into her to the hilt and cum, pumping her pussy and her ass full of [pc.cum] at the same time" + (hers ? ", while her cock sprays all over her sheets" : "") + (extra ? ", and " + MD.others(DD) + " " + MD.s(DD, "erupts", "erupt") + " in her fist, painting the small of her back" : "") + ". Your vision whites out at the edges.");
         out("\n\nAfterwards she curls up around you, wings and tail and all, and refuses to let you go" + (knot ? ", not that you could if you wanted to" : "") + ". " + say("Results,") + " she murmurs sleepily, a hand on her full belly, " + say("conclusive. We should replicate them. Often."));
         P(function () { processTime(30); });
         P(function () { a.loadInCunt(pc, 0); });
@@ -687,14 +688,14 @@
         if (e < 0) e = P(function () { return pc.smallestCockIndex(); }, 0);
         P(function () { pc.defaultCockIndex = e; });
         head(true);
-        out("Nothing restores the body and the mind quite like a long night in the comfortable embrace of another, so awareness announces itself with the return of crisp, well-rested sensations. One of those sensations stands out above the others: a warm, slick weight settling over your hips.");
-        out("\n\n" + say("Good morning,") + " Azra coos. You open your eyes to find her straddling you, her wings half-spread like a canopy and her nighty already discarded somewhere on the floor. She rocks her hips slowly, and the heat you feel sliding along your [pc.cock " + e + "] is her bare, smooth mound, already wet, gliding up and down your shaft without letting you inside.");
+        out("Nothing restores the body and the mind quite like a long night in the comfortable embrace of another, so awareness announces itself with the return of crisp, well-rested sensations. One of those sensations stands out above the others: a warm, slick weight settling over your hips. You keep your eyes closed a moment longer to enjoy it. Then the weight shifts, and you can’t pretend to sleep anymore.");
+        out("\n\n" + say("Good morning,") + " Azra coos. You open your eyes to find her straddling you, her wings half-spread like a canopy and her nighty already discarded somewhere on the floor. She rocks her hips slowly, and the heat you feel sliding along your [pc.cock " + e + "] is her bare, smooth mound, already wet, gliding up and down your shaft without letting you inside. Her feathers are still mussed from sleep.");
         if (P(function () { return pc.isBimbo(); }, false)) out("\n\n" + say("Ooh, it totally is now,") + " you giggle, rocking up into her without a second thought.");
         else if (P(function () { return pc.isBro(); }, false)) out("\n\n" + say("Getting there,") + " you grunt, grabbing her hips.");
         else if (P(function () { return pc.isNice(); }, false)) out("\n\n" + say("Good morning yourself,") + " you answer, smiling up at her.");
         else if (P(function () { return pc.isMischievous(); }, false)) out("\n\n" + say("I’ll say,") + " you reply, glancing down to where she’s grinding on you.");
         else out("\n\n" + say("So you claim. Convince me."));
-        out("\n\n" + say("I thought you might like waking up this way,") + " she says, a little shy despite everything. " + say("Now that there’s nothing of mine poking you in the back.") + " She reaches down between her thighs, lines you up, and sinks onto you with a long, shuddering sigh.");
+        out(" " + say("I thought you might like waking up this way,") + " she says, a little shy despite everything. " + say("Now that there’s nothing of mine poking you in the back.") + " She reaches down between her thighs, lines you up, and sinks onto you with a long, shuddering sigh.");
         out("\n\nShe’s soaked, and she takes you slowly, an inch at a time, until she’s sitting fully in your lap. The tendrils inside her waste no time. They wrap around your [pc.cock " + e + "] in slippery, squeezing coils, and their venom blooms through you in a warm rush that pulls you from sleepy to rock-hard in a heartbeat. Azra feels you swell inside her and moans, her claws curling against your [pc.chest].");
         out("\n\nThen she rides you. There’s no hurry in it. She rolls her wide hips in long, lazy circles, her heavy breasts swaying above you, and every time she sinks all the way down she grinds her clit against you and lets out a soft little chirp. You run your hands up her thighs, over the smooth place where her cock used to be, and she shivers so hard her wings rattle. " + say("Still sensitive there,") + " she gasps. " + say("Everything is. Don’t stop."));
         P(function () { pc.changeLust(40); });
@@ -707,9 +708,8 @@
         var pc = PC(), a = A();
         head(true);
         out("You don’t stop. You grab her hips and start meeting her, thrusting up as she comes down, and her lazy rhythm falls apart into something hungrier. The bed creaks. Azra braces her hands on the headboard, her breasts swinging right over your face, and you catch a golden nipple in your mouth and suck on it until she wails.");
-        out("\n\nShe comes first. Her pussy clamps down on you like a fist, the tendrils inside thrashing wildly, and she rides through it with her head thrown back and her wings flared wide, squirting hot slick over your hips and belly. The venom pouring off her tendrils hits you all at once, and you don’t stand a chance. You pull her down hard and cum deep inside her, " + (P(function () { return pc.cumQuality() > 0; }, false) ? "pumping your virile seed into your mate the way a good stud should" : "pumping everything you have into her") + ", while she squeezes and milks you through every pulse.");
-        out("\n\nWhen it’s over, she collapses on top of you in a warm heap of golden skin and feathers and refuses to move for a long time. " + say("Best way to wake up,") + " she murmurs into your neck. " + say("I’m doing this again. You can’t stop me."));
-        out("\n\nYou don’t try.");
+        out("\n\nShe comes first. Her pussy clamps down on you like a fist, the tendrils inside thrashing wildly, and she rides through it with her head thrown back and her wings flared wide, squirting hot slick over your hips and belly. The venom pouring off her tendrils hits you all at once, and you don’t stand a chance. You pull her down hard and cum deep inside her, " + (P(function () { return pc.cumQuality() > 0; }, false) ? "pumping your virile seed into your mate the way a good stud should" : "pumping everything you have into her") + ", while she squeezes and milks you through every pulse. It goes on and on, wave after wave.");
+        out("\n\nWhen it’s over, she collapses on top of you in a warm heap of golden skin and feathers and refuses to move for a long time. " + say("Best way to wake up,") + " she murmurs into your neck. " + say("I’m doing this again. You can’t stop me.") + " You don’t try.");
         P(function () { processTime(25); });
         P(function () { a.loadInCunt(pc, 0); });
         P(function () { pc.orgasm(); });
@@ -720,9 +720,9 @@
     function bedMorning() {
         var pc = PC();
         head(false);
-        out("You doze off again and wake to the feeling of a warm, damp cloth sliding over your naked body. Azra is sitting on the edge of the bed, dressed now, cleaning you off with the efficiency of a woman who has done this for small, squirming children and sees no reason to change her technique for a grown stud.");
+        out("You doze off again and wake to the feeling of a warm, damp cloth sliding over your naked body. Azra is sitting on the edge of the bed, dressed now, cleaning you off with the efficiency of a woman who has done this for small, squirming children and sees no reason to change her technique for a grown stud. She hums to herself as she works. You let her.");
         out("\n\n" + say("Good morning again, sleepyhead.") + " She kisses your nose. " + say("I made breakfast. Pan-fried kaelpen petals and suulan aelmeal. Up you get."));
-        out("\n\nThe meal is certainly flavorful, if not quite what your taste buds are used to, and Azra watches you eat it with the satisfied air of someone who has accomplished everything she set out to do this morning. When you’re done, she leaves you with a smile, a kiss, and an extra sway in her hips as she heads back to her lab.");
+        out("\n\nThe meal is certainly flavorful, if not quite what your taste buds are used to, and Azra watches you eat it with the satisfied air of someone who has accomplished everything she set out to do this morning. When you’re done, she leaves you with a smile, a kiss, and an extra sway in her hips as she heads back to her lab. You sit there a while after she’s gone, still warm all over. Some mornings are better than others, and this one was very good.");
         P(function () { processTime(60); });
         P(function () { pc.energy(5); });
         P(function () { IncrementFlag("AZRA_SEXED"); });
@@ -826,6 +826,10 @@
         _ask: askRemove,
         _askRegrow: askRegrow,
         _eatOut: eatOut,
+        _eatOutEnd: eatOutEnd,
+        _doubleDick2: function () { doubleDick2(); },
+        _bed2: bed2,
+        _bedMorning: bedMorning,
         _doubleDick: function () { doubleDick(); },
         _hookOutput: hookOutput,
         _hookBust: hookBust,
