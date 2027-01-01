@@ -54,10 +54,12 @@
     }
 
     /* overrides = { taur: {index: text}, naga: {index: text} } */
-    function bodySay(paragraphs, overrides) {
+    /* v3.5: adds[i] is text put after paragraph i, whichever body version it is; text that
+       starts with "\n\n" makes a new paragraph there. */
+    function bodySay(paragraphs, overrides, adds) {
         var o = (overrides && overrides[body()]) || {};
         var out = [];
-        for (var i = 0; i < paragraphs.length; i++) out.push(o.hasOwnProperty(i) ? o[i] : paragraphs[i]);
+        for (var i = 0; i < paragraphs.length; i++) out.push((o.hasOwnProperty(i) ? o[i] : paragraphs[i]) + ((adds && adds[i]) || ""));
         say(out);
     }
 
@@ -564,6 +566,12 @@
                 4: "There’s no slow start with Feruze. Held up in your coils, she can’t buck, so she grinds instead, rolling her hips in tight circles, wings beating the air so hard it gusts around you both. Her claws rake your back. You squeeze, and she yells something that might be a word in a language you don’t know, and might just be noise.",
                 7: "When it’s over you sag down into a heap of your own coils with her still wrapped up in them, her wings folded over you both like a tent. She’s laughing quietly, chest shaking against yours. <i>“Fuck. Yeah. That’s what I needed. And I didn’t even have to stand up.”</i>"
             }
+        }, {
+            0: " She watches you the whole time with a hungry grin.",
+            3: " She’s so wet you can hear it with every move. Her crest feathers shiver against you, and the tingle spreads.",
+            4: "\n\nShe changes the angle every few minutes, like she’s hunting for something. Her hips tilt, her legs shift, her wings beat in a new rhythm, and every time she finds a spot she likes, she lets you know, loudly. Sweat beads on her gold scales and runs in little rivers down her belly. The venom has you burning all over. Every move she makes drags another groan out of you.",
+            6: " For a long moment the whole world is just heat and pressure and the sound of her laughing breathlessly. Then the aftershocks hit, and you shudder through every one.",
+            7: " Her heartbeat is loud and slow under you.\n\nEventually she stretches, long and lazy, and every scale on her body shimmers with it. <i>“Don’t go anywhere,”</i> she mumbles. <i>“Give me ten minutes.”</i> You’re not sure whether she means to sleep or to go again, and you’re not sure you mind either way. She’s snoring softly before you can ask."
         });
         bumpSexed();
         flags.TN_FERUZE_CREAMPIES = (flags.TN_FERUZE_CREAMPIES || 0) + 1;
@@ -586,22 +594,26 @@
         if (first) {
             t.push((WHERE === "ship" ? "Feruze has her armor halfway off before the cabin door shuts" : "On the empty platform, Feruze has her armor halfway off before you’ve stopped walking") + ", and then she gets a look at what’s under your gear and freezes with it bunched around her knees. <i>“Huh,”</i> she says. <i>“" + (MD.n() > 2 ? MD.word(MD.n()).charAt(0).toUpperCase() + MD.word(MD.n()).slice(1) + "? You’re packing " + MD.word(MD.n()) : "Two? You’re packing two") + ", Steele?”</i>");
             t.push("Then she grins, all teeth, and kicks the armor the rest of the way off. <i>“Good. I’ve got two holes and neither of ‘em’s busy.”</i>");
+            t[t.length - 2] += " " + t.pop();
         } else {
-            t.push((WHERE === "ship" ? "Feruze is out of her armor before the cabin door shuts" : "Feruze shoves you against a graffiti-covered pillar and peels out of her armor in one rough motion") + ". She eyes your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and licks her lips. <i>“Both again. Don’t you dare go easy on me.”</i>");
+            t.push((WHERE === "ship" ? "Feruze is out of her armor before the cabin door shuts" : "Feruze shoves you against a graffiti-covered pillar and peels out of her armor in one rough motion") + ". She eyes your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and licks her lips. <i>“Both again. Don’t you dare go easy on me.”</i> Her tail is already lashing.");
         }
         t.push("She drops onto her hands and knees on the " + furn + " and spreads her dark wings out over " + (WHERE === "ship" ? "it" : "them") + " like a blanket, gold-scaled ass up in the air and tail lashing. Her pussy is already soaked, and her tight back hole twitches when you run your thumb over it. She looks back over her shoulder, and her crest feathers brush your arm. Your skin tingles, and the venom goes straight to your groin: " + (MD.n() > 2 ? "every one of your cocks stands" : "both of your cocks stand") + " up so hard it aches.");
-        t.push("<i>“That’s for stamina,”</i> she purrs. <i>“You’re gonna need it.”</i>");
-        if (body() === "taur") t.push("You rear up and bring your forelegs down on either side of her, and she reaches back between her own legs to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
-        else if (body() === "naga") t.push("You coil around her legs and hips and lift her right where you want her, and she reaches back to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
-        else t.push("You grab her hips, and she reaches back between her own legs to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
-        t.push("<i>“Now,”</i> she snarls, and shoves back onto both of you.");
-        t.push("Her pussy takes your " + MD.ckh(a) + " in one hungry gulp. Her ass fights for a second, then gives all at once, and you sink into both of her at the same time. Feruze howls loud enough to echo around " + place() + ", wings beating so hard the air gusts around you.");
+        var lineUp = "<i>“That’s for stamina,”</i> she purrs. <i>“You’re gonna need it.”</i> ";
+        if (body() === "taur") t.push(lineUp + "You rear up and bring your forelegs down on either side of her, and she reaches back between her own legs to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+        else if (body() === "naga") t.push(lineUp + "You coil around her legs and hips and lift her right where you want her, and she reaches back to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+        else t.push(lineUp + "You grab her hips, and she reaches back between her own legs to line you up herself: your " + MD.ck(a) + " to her pussy, your " + MD.ck(b) + " to her ass.");
+        t[t.length - 1] += " <i>“Now,”</i> she snarls, and shoves back onto both of you.";
+        t.push("Her pussy takes your " + MD.ckh(a) + " in one hungry gulp. Her ass fights for a second, then gives all at once, and you sink into both of her at the same time. Feruze howls loud enough to echo around " + place() + ", wings beating so hard the air gusts around you. For a second neither of you can move at all.");
+        t.push("She gives you a moment to feel it, both of her holes squeezing and fluttering around you in turn. Then she rolls her hips, slowly, testing. The stretch makes her shiver from her crest down to the tip of her tail. <i>“Okay,”</i> she breathes. <i>“Okay. Now move.”</i>");
         if (!d.fitA || !d.fitB) t.push("You’re stretching her past anything she’s used to, and she doesn’t care. <i>“Don’t you fucking stop,”</i> she growls, claws gouging the " + furn + ". <i>“I can take it. I can take </i>anything<i>.”</i>");
         if (extra) t.push("That still leaves " + MD.others(d) + ". Feruze’s thick tail wraps around " + MD.s(d, "it", "them") + ", scales slick and warm, and squeezes in time with the rest of her. <i>“Mine too,”</i> she pants. <i>“All of it’s mine.”</i>");
         t.push("There’s no slow start with Feruze. She slams back against every thrust, and you give it to her as hard as you can, both shafts pounding into her until the " + furn + " is banging and she’s yelling things that might be words in a language you don’t know, and might just be noise. The venom keeps you hard no matter how close you get. Every time you think you’re about to go, both of her holes ripple around you and pull you right back from the edge.");
+        t.push("You lose track of time. The venom burns through you in waves, and every wave makes you want her harder. Feruze meets all of it with a fierce, delighted snarl, pushing back onto you until your hips slap against her ass with every thrust. Her scales are slick with sweat, and her wings keep knocking things over around " + place() + ". She doesn’t care, and neither do you.");
         if (knot) t.push("Your knot swells at the base of your " + MD.ck(a) + ", and you ram it into her. Feruze’s howl cracks into a laugh. <i>“Oh, fuck yes. Lock it in.”</i>");
-        t.push("She cums twice, back to back, both holes clamping down on you so hard you see stars. On the third she finally lets you go, and you bury yourself in her to the hilt and flood her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "erupts", "erupt") + " in the coils of her tail and paint" + MD.s(d, "s", "") + " her back" : "") + ".");
+        t.push("She cums twice, back to back, both holes clamping down on you so hard you see stars. On the third she finally lets you go, and you bury yourself in her to the hilt and flood her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(d) + " " + MD.s(d, "erupts", "erupt") + " in the coils of her tail and paint" + MD.s(d, "s", "") + " her back" : "") + ". It goes on and on, her wings shuddering with every pulse. You’re not sure you’ve ever cum this hard.");
         t.push("Afterwards she sprawls face-down across the " + furn + " with you collapsed on top of her" + (knot ? ", still tied," : "") + " and her wings folded over you both. Her whole body is shaking with laughter. <i>“Fuck,”</i> she says into the " + (WHERE === "ship" ? "mattress" : "wood") + ". <i>“Fuck. Every merc I know is gonna be jealous and I can’t tell a single one of ‘em.”</i>");
+        t.push("Eventually she rolls onto her side and pulls you in against her chest. Her breasts are warm and soft, and her heartbeat is still going fast under your cheek. She runs her claws lightly through your [pc.hair], and the last of the venom makes it tingle. You could fall asleep like this, and you very nearly do.");
         say(t);
         bumpSexed();
         IncrementFlag("TN_FERUZE_DD");
@@ -637,10 +649,16 @@
             },
             naga: {
                 1: "<i>“Oh, you want <b>that</b>,”</i> she purrs as you wind your tail around her. <i>“Good. I like that.”</i> You lift her in your coils until her hips line up with your slit, and she wraps her legs around your tail to hold herself there, her pussy kissing your [pc.vagina], hot and slick and already swollen.",
-                2: "Then she grinds. Feruze is strong, and she uses all of it, hauling herself along your tail in long, hard strokes that drag her lips over your [pc.clit] and back again. Her crest falls forward against your chest as she moves, and everywhere the feathers touch, your skin starts to tingle and burn.",
+                2: "Then she grinds. Feruze is strong, and she uses all of it, hauling herself along your tail in long, hard strokes that drag her lips over your [pc.clit] and back again. Her crest falls forward against your chest as she moves, and everywhere the feathers touch, your skin starts to tingle and burn. She grins at you, all teeth.",
                 4: "Her wings flare out and start beating, each stroke rocking her hips into you harder, and your coils tighten around her without you meaning them to. The sound of wet skin on wet scales fills " + place() + ". She’s growling now, teeth bared, staring at you with her orange eyes half shut.",
                 7: "Eventually you both slump down into a pile of your coils, one of her wings draped over you like a blanket. <i>“Fuck, that’s good,”</i> she mumbles into your shoulder. <i>“You’re like a big warm hug that fucks. Gonna need a nap. And then I’m gonna need that again.”</i>"
             }
+        }, {
+            0: " She’s grinning like she already knows how this ends. Then she kisses you hard, all teeth and tongue.",
+            3: " Her orange eyes are bright with mischief.",
+            4: " You grab her thigh with both hands and hang on.\n\nYou find a rhythm together, slick and steady, her hips rolling into yours and yours rolling back. Every time her clit slides over yours, you both gasp at once. The venom has your whole body singing, and even her breath on your skin feels like too much. Somewhere in the middle of it she reaches for your hand and squeezes hard. You squeeze back just as hard.",
+            5: " It just keeps going.",
+            7: " Her wing twitches every so often as she drifts.\n\nYou lie there together for a long while, listening to each other breathe. Her scales are warm against your skin, and the tingle of the venom slowly fades to a pleasant buzz. Every so often she snickers to herself about nothing. It’s the most relaxed you’ve ever seen her."
         });
         bumpSexed();
         processTime(30);
@@ -669,7 +687,7 @@
                 1: "She reaches up and pulls your gear free herself, eager, then lets out a low whistle at [pc.cockBiggest]. <i>“Oh, I can work with that.”</i> She shakes her crest, and the feathers swish across your belly. Heat floods your groin, and you go from hard to aching in seconds.",
                 2: "She wraps those tits around you. It’s like being swallowed by something warm and soft that happens to have a heartbeat. Her scales are smooth and slick on one side, ridged on the other, and when she starts moving them up and down, your forelegs nearly buckle.",
                 3: "<i>“Fuck my tits, Steele,”</i> she growls from somewhere beneath you. <i>“Don’t be shy.”</i> So you don’t. You rock your hips, and she presses tighter, and each time your [pc.cockHeadBiggest] pokes out the top, she licks it with a long, flat tongue that’s rougher than you expected.",
-                5: "When you cum, she’s ready. She hugs your cock between her tits and holds it there while you pump [pc.cum] all over her chest and chin. You can’t see any of it, but you can hear her laughing, and she keeps squeezing until you’re totally spent.",
+                5: "When you cum, she’s ready. She hugs your cock between her tits and holds it there while you pump [pc.cum] all over her chest and chin. You can’t see any of it, but you can hear her laughing, and she keeps squeezing until you’re totally spent. Your forelegs shake the whole time.",
                 6: "She crawls out from under you, dripping, and shows off the results. <i>“Messy,”</i> she says, admiring herself. She drags a finger through the mess and licks it off, eyes on yours. <i>“I like messy.”</i>"
             },
             naga: {
@@ -677,6 +695,11 @@
                 2: "She leans in and wraps those tits around you. It’s like being swallowed by something warm and soft that happens to have a heartbeat. Her scales slide against yours, smooth and slick, and when she starts moving them up and down, your coils clench tight around her knees.",
                 5: "When you cum, she’s ready. She smothers you between her tits and holds you there while you pump [pc.cum] all over her chest and chin. Some hits her in the face. She doesn’t care, just laughs, and keeps squeezing until you’re totally spent and slumping down into your own coils."
             }
+        }, {
+            2: " Her heartbeat thuds against you through all that softness.",
+            3: "\n\nShe gets into it fast. She bounces her chest on you, then squeezes and twists, then goes slow and tight until you’re shaking. Every so often she stops altogether just to watch your face, and laughs when you whine. It’s obvious she loves being in charge of this. You’re in no state to argue.",
+            4: " Her crest keeps brushing your hips, and every touch leaves you more sensitive. You can’t stop your hips from chasing her.\n\nHer tongue keeps finding you at the top of every stroke, rough and wet and teasing. The venom has you so sensitive that every lick makes your hips jerk. She hums, pleased, and the vibration goes right through her chest and into you. You can feel yourself getting close, and so can she. She squeezes tighter.",
+            6: " She makes no move to clean up.\n\nYou stay there a while, catching your breath, while she leans her head against you. Her wings rustle lazily behind her. <i>“Same time tomorrow?”</i> she asks, only half joking. You tell her you’ll think about it, and she laughs like she already knows the answer."
         });
         bumpSexed();
         processTime(25);
@@ -713,6 +736,12 @@
                 4: "Feruze talks the whole time. <i>“Good. Deeper. Yeah, right there, don’t you dare stop.”</i> Her tail lashes. Your tail lashes back, and coils up around her legs on instinct, holding her down on your face. <i>“Oh, fuck, yes, do that,”</i> she gasps. You couldn’t get up if you wanted to. You don’t want to.",
                 6: "When she finally climbs off, your face is soaked and your jaw aches and your tail is still tangled around her ankle. She flops down on your coils and pats your cheek. <i>“Best seat on the ship,”</i> she says. <i>“Reserving it.”</i>"
             }
+        }, {
+            1: " You can feel the heat coming off her before she even touches you. Her wings half spread for balance.",
+            3: "\n\nShe takes her time. Some strokes she grinds down hard and slow, smothering you in her, and some she lifts up just enough to let you breathe before sinking back down. Her juices run down your chin and over your cheeks. Every so often she reaches back and squeezes whatever part of you she can reach, as if to check you’re still under there.",
+            4: "\n\nThe weight of her is incredible. Her thighs press warm against your ears until all you can hear is your own heartbeat and her muffled moans. Every time she rocks forward, the feathers of her crest drag over you again and the venom hits harder. You’re burning everywhere she touches. It’s the best kind of helpless.",
+            5: " You lose count of how many times she cums after that.",
+            6: " She sounds completely serious.\n\nYou lie there side by side for a while, sticky and content. She traces idle circles on your chest with one claw. <i>“You know you’ve got a talent, right?”</i> she says. You tell her you’ve had a lot of practice lately, and she barks a laugh so loud it echoes."
         });
         bumpSexed();
         processTime(25);
