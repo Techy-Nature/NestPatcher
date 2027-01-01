@@ -263,6 +263,7 @@
     for (var di = 0; di < DOC.length; di++) { ROWS[DOC[di][0]] = DOC[di]; LINES.push(DOC[di][0]); }
     var COND = {};  // doc line of a "// condition" -> predicate (filled in roo_2+)
     var FLAV = {};  // doc line -> extra paragraph after it (Steele's body lines, filled in roo_7)
+    var MORE = {};  // doc line -> { add: our sentences after William's, after: [our paragraphs] } (roo_7b, longer scenes)
     function M() { return true; }
 
     /* Render doc lines a..b. Condition lines with a COND entry switch paragraphs on/off; other notes are skipped. */
@@ -275,9 +276,11 @@
             var r = ROWS[n];
             if (r[1] === 1) { if (COND[n]) on = !!COND[n](); continue; }
             if (!on || (skip && skip.indexOf(n) >= 0)) continue;
-            var t = txt(r[2], n);
+            var mo = MORE[n];
+            var t = txt(mo && mo.add ? r[2] + " " + mo.add : r[2], n);
             if (t.trim()) out.push(t.trim());
             if (FLAV[n]) { var fv = FLAV[n](); if (fv) out.push(txt(fv, 0).trim()); }
+            if (mo && mo.after) for (var mj = 0; mj < mo.after.length; mj++) { var mt = txt(mo.after[mj], 0).trim(); if (mt) out.push(mt); }
         }
         return out;
     }

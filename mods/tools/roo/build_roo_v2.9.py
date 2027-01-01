@@ -11,7 +11,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "TITS-Mods", "TN_RooCrew_v3.2.js")
 PARTS = ["roo_1_engine.js", "roo_2_keys.js", "roo_3_recruit.js", "roo_4_crew_talk.js", "roo_5_orders.js",
-         "roo_6_affection.js", "roo_7_sex.js", "roo_8_events.js", "roo_9_boot.js"]
+         "roo_6_affection.js", "roo_7_sex.js", "roo_7b_more.js", "roo_8_events.js", "roo_9_boot.js"]
 
 HEADER = """/* TN Roo Crew v2.9 (Techy-Nest, 2026-11-09)
    Roo, the bunny-eared kaithrit blackjack dealer on Zheng Shi, as a crew member.
