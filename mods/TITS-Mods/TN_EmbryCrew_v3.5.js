@@ -2,15 +2,15 @@
    Embry, the simii waitress at the Myrellion bar, can join Steele's crew.
 
    - Nest's ask: the option only comes up once Embry is fully female (her third treatment done,
-     and she didn't keep her cock), and she only joins if Yammi is aboard as your ship's cook.
-     She needs food to serve, after all!
+     and she didn't keep her cock). She first needed Yammi aboard as your ship's cook, so she'd
+     have food to serve; since she now runs a bar aboard, Nest dropped that (Jan 1).
    - "Join the Crew" shows in Embry's bar menu (Myrellion DMZ bar) once she's fully female. It's
-     greyed out until you're at least friends, until Yammi cooks on your ship, and while your
-     crew quarters are full.
+     greyed out until you're at least friends, and while your crew quarters are full.
    - While she's aboard, the bar's "Waitress" button calls Dishasha, the older kaithrit waitress,
      who serves the same drinks.
    - On the ship: an "Embry" button in the crew list. Her menu: Talk, A Meal (she serves you one
-     of Yammi's meals, once a day, for the game's "Home Cooking" rest bonus), Sex (lovers only,
+     of Yammi's meals, once a day, for the game's "Home Cooking" rest bonus, while Yammi cooks
+     aboard), Drinks (her ship's bar, below), Sex (lovers only,
      like the game) and Send Away (back to her cabin on the Capella and her job at the bar; "Join
      the Crew" at the bar brings her back).
    - Sex, in her bunk on your ship (Nest's ask): Blowjob, Cunnilingus, Anilingus, Breast Massage,
@@ -19,8 +19,20 @@
      scenes at the bar and the Capella by JimThermic, set in her bunk on your ship instead, and
      each one runs at least ten paragraphs of four to six sentences. Her scenes at the bar and on
      the Capella are unchanged, for when she's not on your crew.
-   - If Yammi leaves your crew later, Embry stays aboard; A Meal waits until there's a cook again.
-   - Flags (in your save): TN_EMBRY_CREW (1 = aboard), TN_EMBRY_MEAL_DAY, TN_EMBRY_SHIP_SEX.
+   - Drinks (Nest's ask), only while the ship is parked, never mid-fight: her bar's own six drinks
+     at the bar's prices, six house drinks made up for her bar, and Specials: Hard Lemonade (lemons
+     from the Snugglé plantation after Darnock's reward, or the myr on Mhen'ga), Hard Eggnog
+     (Yuletide), Honey Wine, AdoraLemonade (Valentine's, Canadia visited, a milky or extra virile
+     source), AdorEggnog (Yuletide, Canadia visited, a source), AdoraSmoothie (the plantation or
+     myr fruit, a source) and an Adorahol shot (Canadia visited, Reaha or bimbo Penny aboard, or
+     Steele's own stock). Adorahol drinks give the game's "Adorahol" effect, like Kally's.
+     A source is Reaha, bimbo Penny, a milky crewmate, or one whose cock has cum quality 2+ or
+     1,000+ mL loads (not the varmint, Bess or Gianna). Stock Up: a milky or extra virile Steele
+     can give her 5 large or huge cum bubbles (lasts 7 days, then restock) or open the Tavros
+     nursery's milk stores to her (needs a nursery visit; lasts until you close them).
+   - Without Yammi, A Meal is greyed and her lines that mention Yammi change to the bar.
+   - Flags (in your save): TN_EMBRY_CREW (1 = aboard), TN_EMBRY_MEAL_DAY, TN_EMBRY_SHIP_SEX,
+     TN_EMBRY_BUBBLES_UNTIL (game minute the bubble stock runs out), TN_EMBRY_NURSERY_MILK.
      Her sex scenes also set the game's own flags (GOTTEN_AN_EMBRY_BJ, SEXED_EMBRY and the rest).
 
    Needs TN_EmbryCrew_v3.5.mod. Toggle: Android Mods / TN Mod Settings > "Embry Crew".
@@ -112,7 +124,6 @@
     function joinTip() {
         if (rel() < 1) return "Embry has no interest in you right now.";
         if (rel() < 2) return "You two don’t know each other well enough yet.";
-        if (!yammiCooks()) return "Embry would need a ship’s cook aboard first. A waitress needs food to serve, after all! (Yammi, as your ship’s cook.)";
         if (!roomFor(1)) return "Your ship has no free crew quarters.";
         return "";
     }
@@ -122,13 +133,14 @@
         if (slot < 0) return;
         var why = joinTip();
         if (why) window.addDisabledButton(slot, "Join the Crew", "Join the Crew", why);
-        else window.addButton(slot, "Join the Crew", offer, "Join the Crew", "Ask Embry to come work on your ship. Yammi cooks, and Embry serves.");
+        else window.addButton(slot, "Join the Crew", offer, "Join the Crew", yammiCooks() ? "Ask Embry to come work on your ship. Yammi cooks, and Embry serves." : "Ask Embry to come work on your ship. She can run a little bar in your galley.");
     }
     function offer() {
         scene(false);
         out("You ask Embry if she’s ever thought about working somewhere other than the bar. She tilts her head, her pink tail curling into a question mark behind her. " + q("W-what, like another bar? I like it here, mostly. The tips have been really good, and Dishasha is nice to me.") + " You tell her you mean your ship.");
-        para("You explain that you’ve got a real galley on board, and a real cook in it. Yammi makes food that could put half the restaurants on Myrellion out of business, and the crew eats it off whatever plate is closest. What your ship doesn’t have is anybody who knows how to serve it. " + q("Oh,") + " Embry says, and then again, quieter, " + q("Oh."));
-        para("She hugs her notepad to her chest. " + gl("She pushes her glasses up her nose, which she only does when she’s thinking very hard.", "She chews her lip, which she only does when she’s thinking very hard.") + " " + q("I’d be, um, the ship’s waitress? On a real starship? With a real chef?") + " She looks around the noisy bar, and then back at you, and her blue eyes are shining. " + q("I-I’ve never been anywhere but Omorii and here."));
+        if (yammiCooks()) para("You explain that you’ve got a real galley on board, and a real cook in it. Yammi makes food that could put half the restaurants on Myrellion out of business, and the crew eats it off whatever plate is closest. What your ship doesn’t have is anybody who knows how to serve it. " + q("Oh,") + " Embry says, and then again, quieter, " + q("Oh."));
+        else para("You explain that you’ve got a galley on board and a crew who could use a drink at the end of a long day, and nobody to pour one. She could set up a little bar in there, with her own menu and her own bottles. What your ship doesn’t have is anybody who knows how to run one. " + q("Oh,") + " Embry says, and then again, quieter, " + q("Oh."));
+        para("She hugs her notepad to her chest. " + gl("She pushes her glasses up her nose, which she only does when she’s thinking very hard.", "She chews her lip, which she only does when she’s thinking very hard.") + " " + q(yammiCooks() ? "I’d be, um, the ship’s waitress? On a real starship? With a real chef?" : "I’d be, um, the ship’s bartender? On a real starship? My own bar?") + " She looks around the noisy bar, and then back at you, and her blue eyes are shining. " + q("I-I’ve never been anywhere but Omorii and here."));
         para("From behind the counter, Dishasha has clearly been listening to every word. The older kaithrit leans on her elbows and waves a rag at Embry. " + q("Go on, dear. Go see the stars. I managed this floor by myself for ten years before you came along, and I can manage it again.") + " Embry squeaks, and then she’s hugging you so hard your ribs creak.");
         window.clearMenu();
         window.addButton(0, "Welcome Her", welcome, "Welcome Her", "Embry packs her things on the Capella and moves into a cabin on your ship.");
@@ -145,7 +157,8 @@
         F()[KEY] = 1;
         out("Embry takes the rest of her shift off, and you walk her across the tarmac to the grounded Capella. It takes her an hour to pack her cabin, and most of that is her rock collection, which she wraps one stone at a time in her spare uniforms. Her sewing machine goes in its own case. Her notebooks go in a bag she won’t let you carry.");
         para("On your ship, you show her the empty crew cabin and tell her it’s hers. She stands in the doorway for a long moment, looking at the bare bunk and the bare shelf, and then she starts unpacking with quick, excited hands. By the time you look in again there’s a pink quilt on the bunk and a row of polished rocks on the shelf. Her uniform hangs on the back of the door, ironed flat.");
-        para("Then she goes to find the galley. You hear Yammi’s delighted shriek from halfway down the corridor, and a string of rapid questions about plates and portions and whether Embry can carry four bowls at once. Embry can, it turns out. She can carry six.");
+        if (yammiCooks()) para("Then she goes to find the galley. You hear Yammi’s delighted shriek from halfway down the corridor, and a string of rapid questions about plates and portions and whether Embry can carry four bowls at once. Embry can, it turns out. She can carry six.");
+        else para("Then she goes to find the galley. She takes one look at the empty counter by the wall and asks if she can have it for a bar. Before you’ve finished saying yes, she’s lining up bottles and writing out a drinks menu in pink ink, with a little drawing beside every drink.");
         para("<b>Embry has joined your crew!</b>");
         time(90);
         dbg("joined");
@@ -220,12 +233,14 @@
     function crewButtons() {
         window.clearMenu();
         window.addButton(0, "Talk", talkMenu, "Talk", "Talk with Embry.");
-        if (!yammiCooks()) window.addDisabledButton(1, "A Meal", "A Meal", "There’s no cook aboard right now, so Embry has nothing to serve but sandwiches.");
+        if (!yammiCooks()) window.addDisabledButton(1, "A Meal", "A Meal", "There’s no cook aboard right now, so Embry has nothing to serve but drinks. Yammi needs to be aboard as your ship’s cook.");
         else if (num(F().TN_EMBRY_MEAL_DAY) === day() && day() > 0) window.addDisabledButton(1, "A Meal", "A Meal", "You’ve already eaten today. Embry won’t let you have seconds until tomorrow.");
         else window.addButton(1, "A Meal", meal, "A Meal", "Have Embry serve you one of Yammi’s meals.");
         if (lovers()) window.addButton(2, "Sex", sexMenu, "Sex", "Take Embry to her bunk.");
         else if (rel() < 1) window.addDisabledButton(2, "Sex", "Sex", "She has no interest in sex with you.");
         else window.addDisabledButton(2, "Sex", "Sex", "You don’t have that kind of relationship with her. Her romance happens at the bar, so send her back there for it.");
+        if (parked()) window.addButton(3, "Drinks", drinksMenu, "Drinks", "Have a drink at the little bar Embry runs in your galley.");
+        else window.addDisabledButton(3, "Drinks", "Drinks", "Embry won’t pour while you’re in the middle of a fight or a race. You have to be parked. Drunk piloting is way worse than drunk driving!");
         window.addButton(5, "Send Away", sendAway, "Send Away", "Embry goes back to her cabin on the Capella and her job at the bar. You can ask her back with Join the Crew.");
         window.addButton(14, "Back", window.mainGameMenu);
     }
@@ -239,7 +254,10 @@
         scene(false);
         out("You tell Embry you just want to talk for a bit. She sits down beside you, her tail curling around your wrist. " + q("O-okay! What about?"));
         window.clearMenu();
-        for (var i = 0; i < TOPICS.length; i++) window.addButton(i, TOPICS[i].label, (function (t) { return function () { talk(t.id); }; })(TOPICS[i]), TOPICS[i].label, TOPICS[i].tip);
+        for (var i = 0; i < TOPICS.length; i++) {
+            if (TOPICS[i].id === "yammi" && !yammiCooks()) window.addDisabledButton(i, TOPICS[i].label, TOPICS[i].label, "Yammi isn’t aboard right now.");
+            else window.addButton(i, TOPICS[i].label, (function (t) { return function () { talk(t.id); }; })(TOPICS[i]), TOPICS[i].label, TOPICS[i].tip);
+        }
         window.addButton(14, "Back", menu);
     }
     function talk(id) {
@@ -295,6 +313,240 @@
         next();
     }
 
+    /* ---------- Drinks: her bar in your galley (Nest's ask) ---------- */
+    var WEEK = 7 * 24 * 60;
+    var NOT_SOURCES = { VARMINTPET: 1, BESS: 1, GIANNA: 1, EMBRY: 1 };
+    function stamp() { return num(P(function () { return window.GetGameTimestamp(); }, 0)); }
+    function parked() {
+        if (P(function () { return window.inShipCombat(); }, false) === true) return false;
+        if (P(function () { return window.inGroundCombat(); }, false) === true) return false;
+        return P(function () { return window.InShipInterior(); }, true) !== false;
+    }
+    function canadiaVisited() { return num(F().CANADA_UNLOCKED) >= 2; }
+    function yule() { return P(function () { return window.isChristmas(); }, false) === true; }
+    function valentines() { return P(function () { return window.isValentines(); }, false) === true; }
+    function plantationFruit() { return F().PQ_REWARD_DISPASSION !== undefined || F().PQ_REWARD_PLUMPKIN !== undefined || F().PQ_REWARD_PEPRIKA !== undefined; }
+    function myrFarm() { return P(function () { return window.myrOnMhenga(); }, false) === true; }
+    function fruit() { return plantationFruit() || myrFarm(); }
+    function farmName() {
+        if (plantationFruit() && myrFarm()) return "Snugglé and Myr farms";
+        return myrFarm() ? "Myr farms" : "Snugglé farm";
+    }
+    function reahaAboard() { return P(function () { return window.reaha.isCrew(); }, false) === true; }
+    function bimboPenny() { return P(function () { return window.penny.isCrew() && window.penny.isBimbo(); }, false) === true; }
+    function milkyOrVirile(c) {
+        if (!c) return false;
+        if (P(function () { return c.isLactating(); }, false) === true) return true;
+        if (P(function () { return c.hasCock(); }, false) !== true) return false;
+        return num(P(function () { return c.cumQuality(); }, 0)) >= 2 || num(P(function () { return c.cumQ(); }, 0)) >= 1000;
+    }
+    function crewSource() {
+        var keys = P(function () { return window.crewOnboard(); }, []) || [];
+        for (var i = 0; i < keys.length; i++) {
+            if (NOT_SOURCES[keys[i]]) continue;
+            var c = P(function () { return window.chars[keys[i]]; }, null);
+            if (milkyOrVirile(c)) return true;
+        }
+        return false;
+    }
+    function bubblesLeft() { return Math.max(0, num(F().TN_EMBRY_BUBBLES_UNTIL) - stamp()); }
+    function steeleStock() { return bubblesLeft() > 0 || F().TN_EMBRY_NURSERY_MILK === 1; }
+    function adoraSource() { return reahaAboard() || bimboPenny() || crewSource() || steeleStock(); }
+    function pcSource() { return milkyOrVirile(PC()); }
+
+    function adorahol(levels) {
+        for (var i = 0; i < levels; i++) P(function () {
+            var pc = PC();
+            if (pc.hasStatusEffect("Adorahol")) pc.addStatusValue("Adorahol", 1, 1);
+            else pc.createStatusEffect("Adorahol", 1, 0, 0, 0, false, "Icon_Wine", "You’re feeling more affectionate than you otherwise would...", false, 0, window.GLOBAL.STATUS_LUST_UP);
+        });
+    }
+
+    var HOUSE = [
+        { name: "Galley Lager", cost: 8, pct: 5, tip: "A pale, crisp lager that Embry keeps ice cold in the galley fridge. Nothing fancy, just cold and wet. 5% alcohol content.",
+            sip: "The lager is so cold it fogs the glass, and it goes down easily. It tastes faintly of bread and nothing else, which is exactly what you wanted." },
+        { name: "Dockside Stout", cost: 10, pct: 8, tip: "A thick black stout from a brewery on Tavros station, with a creamy tan head. 8% alcohol content.",
+            sip: "The stout is dark and heavy, with a taste like coffee and burnt sugar. Embry draws a little heart in the foam with a toothpick before she hands it over." },
+        { name: "Simii Sunrise", cost: 15, pct: 11, tip: "Embry’s own cocktail, layered pink and orange like a sunrise on Omorii. Fruity, sweet and stronger than it looks. 11% alcohol content.",
+            sip: "The cocktail is sweet and tart at once, and the pink layer tastes like berries. Embry watches you take the first sip with her hands clasped under her chin, waiting for your verdict." },
+        { name: "Nebula Sour", cost: 16, pct: 14, tip: "A glowing blue sour with a frothy white top, served in a coupe glass. 14% alcohol content.",
+            sip: "The sour glows a soft blue in the galley lights. It’s sharp and citrusy, and the froth on top leaves a white line on your lip that Embry giggles at." },
+        { name: "Cherry Bomb", cost: 10, pct: 20, shot: true, tip: "A shot of cherry liqueur dropped into a glass of fizzy cola. Drink it fast! 20% alcohol content.",
+            sip: "The shot glass plunks into the cola and the whole thing foams up at once. You knock it back before it overflows, and it tastes like candy with a kick behind it." },
+        { name: "Ramp Rider", cost: 12, pct: 25, shot: true, tip: "A shot of spicy cinnamon whiskey, named for the first drink a crew takes once the boarding ramp is down. 25% alcohol content.",
+            sip: "The whiskey tastes like red candy for half a second, and then the cinnamon burns all the way down. You slap the glass on the counter and cough while Embry pats your back." }
+    ];
+    var SPECIALS = [
+        { name: "Hard Lemonade", cost: 12, pct: 15, tip: "On the rocks- the best kind. Lemons are grown on Mhen’ga. 15% alcohol content.",
+            why: function () { return fruit() ? "" : "Embry has no lemons. She needs fruit from Mhen’ga: the Snugglé plantation’s produce after Darnock’s reward, or Estallia’s myr farming there."; },
+            sip: "The lemonade is tart and cold and full of ice that clinks against your teeth. You can barely taste the alcohol, which is exactly the danger of it." },
+        { name: "AdoraLemonade", cost: 24, pct: 21, adora: 2, tip: "On ice, and served with a little heart-shaped straw. Enjoy it while you can! 21% adorahol content.",
+            why: function () {
+                if (!valentines()) return "Only during the Valentine’s Day season.";
+                if (!canadiaVisited()) return "Embry doesn’t know how to make adorahol yet. You need to have visited Canadia Station.";
+                if (!adoraSource() && !pcSource()) return "You or someone on your crew must be milky or extra virile.";
+                return "";
+            },
+            sip: "The lemonade is pink, and the heart-shaped straw is pink, and Embry is blushing pink as she hands it over. It tastes sweet and sour and warm all at once, and the warmth settles low in your belly and stays there." },
+        { name: "Hard Eggnog", cost: 14, pct: 20, tip: "Only available during the Yuletide Holidays, so enjoy it while you can! 20% alcohol content.",
+            why: function () { return yule() ? "" : "Only during the Yuletide holidays."; },
+            sip: "The eggnog is thick and creamy, dusted with nutmeg, and it has a lot more rum in it than the recipe calls for. Embry is wearing a little pair of felt reindeer antlers while she serves it." },
+        { name: "Honey Wine", cost: 30, pct: 30, energy: 40, tip: "This is what it sounds like, though thankfully it’s less of a shot this time and more of a wine glass, that you can slowly enjoy. 30% alcohol content, and gives you quite a bit of energy...",
+            why: function () { return ""; },
+            sip: "The honey wine is golden and thick, and you take your time with it, swirling it around the glass between sips. By the bottom of the glass you feel warm, loose and wide awake." },
+        { name: "AdorEggnog", cost: 40, pct: 42, adora: 3, lust: 25, tip: "Love the Holidays? You’ll drink this up and feel amazingly loving! If a little horny... 42% adorahol content.",
+            why: function () {
+                if (!yule()) return "Only during the Yuletide holidays.";
+                if (!canadiaVisited()) return "Embry doesn’t know how to make adorahol yet. You need to have visited Canadia Station.";
+                if (!adoraSource()) return "Embry needs Reaha, or another sufficiently milky or virile crewmate, aboard. You can also stock her yourself.";
+                return "";
+            },
+            sip: "The eggnog is rich and sweet and spiced, and there’s something else underneath it that makes your whole body go warm and soft. By the time the cup is empty you want to hug everyone on your ship, and you’re thinking about more than hugging." },
+        { name: "AdoraSmoothie", cost: 18, pct: 10, adora: 1, tip: function () { return "A fruity smoothie, fruits imported from Mhen’ga’s " + farmName() + " and adorahol added. 10% adorahol content."; },
+            why: function () {
+                if (!fruit()) return "Embry has no fruit. She needs fruit from Mhen’ga: the Snugglé plantation’s produce after Darnock’s reward, or Estallia’s myr farming there.";
+                if (!adoraSource()) return "Embry needs Reaha, or another milky or sufficiently virile crewmate, aboard. You can also stock her yourself.";
+                return "";
+            },
+            sip: "The smoothie is thick and cold and tastes like three kinds of fruit you can’t name. It goes down sweet, and a gentle, fond warmth follows it." },
+        { name: "Adorahol", cost: 25, pct: 25, adora: 2, shot: true, tip: "A shot of adorahol, the way Kally makes it at Canadia Station. 25% adorahol content.",
+            why: function () {
+                if (!canadiaVisited()) return "Embry doesn’t know how to make adorahol yet. You need to have visited Canadia Station.";
+                if (!(reahaAboard() || bimboPenny() || steeleStock())) return "Embry needs Reaha or bimbo Penny aboard, or you can stock her yourself.";
+                return "";
+            },
+            sip: "The adorahol is creamy and sweet and goes down in one smooth swallow. A moment later a warm, fond glow spreads through your chest, and everyone on your ship seems a little more lovable." }
+    ];
+    function tipOf(d) { return typeof d.tip === "function" ? d.tip() : d.tip; }
+
+    function drinksOpen() {
+        var e = E();
+        window.clearOutput();
+        P(function () { window.clearBust(); });
+        P(function () { e.header(false); });
+        P(function () { window.showName("EMBRY"); });
+        P(function () { window.author("Neston"); });
+    }
+    function drinksMenu() {
+        drinksOpen();
+        out("Embry ducks behind the little bar she’s set up in the galley and ties on her apron. " + q(pick(["What’ll it be, [pc.name]? The first one’s on the house! Just kidding, it isn’t.", "Welcome to the bar! It’s a very small bar, but it’s a very good one.", "Thirsty? I just restocked!"])));
+        if (adoraSource() && canadiaVisited()) para("A chilled bottle of adorahol sits on the shelf behind her, with a pink heart drawn on the label.");
+        window.clearMenu();
+        window.addButton(0, "Bar Drinks", barDrinks, "Bar Drinks", "The drinks from her old bar on Myrellion.");
+        window.addButton(1, "House Drinks", function () { listMenu(HOUSE, "House Drinks"); }, "House Drinks", "Drinks and shots Embry came up with for her bar on your ship.");
+        window.addButton(2, "Specials", function () { listMenu(SPECIALS, "Specials"); }, "Specials", "Lemonade, eggnog, honey wine and adorahol drinks. Some are seasonal.");
+        window.addButton(3, "Stock Up", stockMenu, "Stock Up", "Give Embry what she needs to make adorahol herself.");
+        window.addButton(14, "Back", menu);
+    }
+    function priceTip(tip, cost) { return tip + " Price: " + num(cost) + " credits."; }
+    function canPay(cost) { return num(P(function () { return PC().credits; }, 0)) >= num(cost); }
+    function barDrinks() {
+        var e = E(), list = P(function () { return e.getDrinks(); }, {}) || {}, slot = 0;
+        drinksOpen();
+        out("Embry runs a finger down the menu from her old bar, which she copied out by hand. " + q("I have everything Dishasha has. Well, almost everything."));
+        window.clearMenu();
+        Object.keys(list).forEach(function (name) {
+            if (slot > 13) return;
+            var d = list[name];
+            var tip = P(function () { return d.desc; }, "") || "Buy this drink.";
+            if (canPay(d.cost)) window.addButton(slot, name, function () { pour({ name: name, cost: num(d.cost), alcohol: num(d.alcohol), drinkMe: d.drinkMe, game: true }); }, name, priceTip(tip, d.cost));
+            else window.addDisabledButton(slot, name, name, "You can’t afford this drink.");
+            slot++;
+        });
+        window.addButton(14, "Back", drinksMenu);
+    }
+    function listMenu(list, title) {
+        drinksOpen();
+        out(title === "Specials" ? "Embry points at the specials board, where she’s drawn each drink in colored chalk." : "Embry hands you the house menu, written in pink ink with a little drawing next to every drink.");
+        window.clearMenu();
+        for (var i = 0; i < list.length && i < 14; i++) (function (d, slot) {
+            var why = d.why ? d.why() : "";
+            if (why) window.addDisabledButton(slot, d.name, d.name, tipOf(d) + " " + why);
+            else if (!canPay(d.cost)) window.addDisabledButton(slot, d.name, d.name, "You can’t afford this drink.");
+            else window.addButton(slot, d.name, function () { pour(d); }, d.name, priceTip(tipOf(d), d.cost));
+        })(list[i], i);
+        window.addButton(14, "Back", drinksMenu);
+    }
+    function pour(d) {
+        drinksOpen();
+        out("You give Embry your order. " + q("Coming right up!") + " she says, and she mixes it with great concentration, her tongue poking out of the corner of her mouth. She slides " + (d.shot ? "the shot glass" : "the " + d.name) + " across the counter to you with a little flourish.");
+        if (d.sip) para(d.sip);
+        else para(d.shot ? "You knock it back in one go. Whew, that burns!" : "You spend the next few minutes nursing your drink, slowly sipping it down.");
+        P(function () { PC().imbibeAlcohol(d.game ? d.alcohol : num(d.pct) * 2); });
+        if (d.game) P(function () { if (typeof d.drinkMe === "function") d.drinkMe(); });
+        if (d.adora) adorahol(d.adora);
+        if (d.energy) P(function () { PC().energy(d.energy); });
+        if (d.lust) P(function () { PC().changeLust(d.lust); });
+        para("You tap your Codex against her reader to pay, and Embry drops the credits into a jar with “TIPS” written on it in pink glitter. " + (d.adora ? q("Be careful with that one. It makes people very huggy.") : q("Let me know if you want another!")));
+        P(function () { PC().credits -= num(d.cost); });
+        time(6);
+        next(drinksMenu);
+    }
+
+    /* Stock Up: Steele's own adorahol supply */
+    function bubbleCount() {
+        var inv = P(function () { return PC().inventory; }, null);
+        if (!inv || typeof inv.numberOfItemByClass !== "function") return 0;
+        return num(P(function () { return inv.numberOfItemByClass("LargeCumBubble"); }, 0)) + num(P(function () { return inv.numberOfItemByClass("HugeCumBubble"); }, 0));
+    }
+    function daysLeftText() {
+        var d = Math.ceil(bubblesLeft() / 1440);
+        return d <= 1 ? "about a day" : d + " days";
+    }
+    function stockMenu() {
+        drinksOpen();
+        out("You ask Embry what she needs to make adorahol on the ship. She turns pink. " + q("W-well. Kally at Canadia Station showed me how it’s made, and the main thing is a very, um, rich dairy. Milk, or, um, the other kind. From someone very milky or very virile.") + " She fiddles with her apron strings.");
+        var have = [];
+        if (reahaAboard()) have.push("Reaha");
+        if (bimboPenny()) have.push("Penny");
+        if (bubblesLeft() > 0) have.push("your bubbles, for " + daysLeftText());
+        if (F().TN_EMBRY_NURSERY_MILK === 1) have.push("the nursery’s milk stores");
+        if (crewSource() && !reahaAboard() && !bimboPenny()) have.push("a crewmate who helps out");
+        para(have.length ? "Right now she has enough from " + have.join(", ") + "." : "Right now she has nothing to make it with.");
+        if (!canadiaVisited()) para("She hasn’t learned the recipe yet, though. She’d need you to have visited Canadia Station first.");
+        window.clearMenu();
+        var src = pcSource();
+        var n = bubbleCount();
+        if (!src) window.addDisabledButton(0, "Bubbles", "Bubbles", "You’d need to be milky or extra virile to stock her yourself.");
+        else if (n < 5) window.addDisabledButton(0, "Bubbles", "Bubbles", "You need 5 large or huge cum bubbles. You have " + n + ".");
+        else window.addButton(0, "Bubbles", giveBubbles, "Bubbles", "Give Embry 5 large or huge cum bubbles. They last her a week, and then she needs more." + (bubblesLeft() > 0 ? " Her current stock lasts " + daysLeftText() + " more." : ""));
+        if (F().TN_EMBRY_NURSERY_MILK === 1) window.addButton(1, "Close Milk", closeMilk, "Close Milk", "Stop letting Embry draw from the Tavros nursery’s milk stores.");
+        else if (!src) window.addDisabledButton(1, "Nursery Milk", "Nursery Milk", "You’d need to be milky or extra virile to stock her yourself.");
+        else if (num(F().NURSERY_VISITED) < 1) window.addDisabledButton(1, "Nursery Milk", "Nursery Milk", "You haven’t visited your nursery on Tavros yet.");
+        else window.addButton(1, "Nursery Milk", openMilk, "Nursery Milk", "Let Embry order from the milk stores at your nursery on Tavros. It lasts until you close them to her.");
+        window.addButton(14, "Back", drinksMenu);
+    }
+    function giveBubbles() {
+        drinksOpen();
+        var left = 5;
+        ["LargeCumBubble", "HugeCumBubble"].forEach(function (cls) {
+            var have = num(P(function () { return PC().inventory.numberOfItemByClass(cls); }, 0));
+            var take = Math.min(have, left);
+            if (take > 0) { P(function () { PC().inventory.removeItemByClass(cls, take); }); left -= take; }
+        });
+        F().TN_EMBRY_BUBBLES_UNTIL = stamp() + WEEK;
+        out("You set five heavy, sloshing cum bubbles on the counter. Embry stares at them, then at you, and goes pink from her ears to her neck. " + q("Th-that’s. Wow. That’s a lot. Okay!") + " She carries them to the galley fridge one at a time, very carefully, with both hands.");
+        para(q("These should last me a week. I’ll tell you when I run low.") + " She labels the shelf “ADORAHOL, DO NOT DRINK” and then, after a moment’s thought, underlines the “NOT” twice.");
+        time(5);
+        next(stockMenu);
+    }
+    function openMilk() {
+        drinksOpen();
+        F().TN_EMBRY_NURSERY_MILK = 1;
+        out("You tell Embry she can order from the milk stores at your nursery on Tavros whenever she runs low. The staff there collect far more than the little ones drink. " + q("Really? The nursery’s milk?") + " She makes a note on her pad and draws a tiny bottle next to it.");
+        para(q("I’ll only take what I need for the bar. I promise. The babies come first!"));
+        time(5);
+        next(stockMenu);
+    }
+    function closeMilk() {
+        drinksOpen();
+        F().TN_EMBRY_NURSERY_MILK = undefined;
+        delete F().TN_EMBRY_NURSERY_MILK;
+        out("You tell Embry you’d rather the nursery kept its milk for now. She nods and crosses the note off her pad. " + q("Okay! I’ll make do."));
+        time(2);
+        next(stockMenu);
+    }
+
     /* ---------- Sex: her bunk ---------- */
     function sexMenu() {
         scene(false);
@@ -344,7 +596,7 @@
         t.push(first
             ? "Embry lets your softening cock slip from her lips and licks them, a thoughtful look on her face. Then she asks, completely serious, " + q("Is it supposed to taste this good?") + " You tell her it depends on the person, and she nods as if filing that away for later. " + q("Then I’m very lucky.")
             : "Embry lets your softening cock slip from her lips and licks them clean, looking very pleased with herself. " + q("I think I’m getting better at that.") + " You tell her she’s getting much better, and she nods as if filing that away for later. " + q("Good. I’ve been practicing on a banana."));
-        t.push("She climbs up " + bd("onto the bunk and curls into your side", "to sit on the edge of the bunk and lean against your flank", "into your coils and curls up against you") + ", her tail looping around your wrist. For a while the two of you just rest there in her little cabin, listening to the hum of the ship’s engines. She traces lazy shapes on your [pc.skinFurScales] and tells you about a customer at breakfast who tried to pay Yammi in compliments. Eventually you have to get up, and she kisses you at the door before she lets you go.");
+        t.push("She climbs up " + bd("onto the bunk and curls into your side", "to sit on the edge of the bunk and lean against your flank", "into your coils and curls up against you") + ", her tail looping around your wrist. For a while the two of you just rest there in her little cabin, listening to the hum of the ship’s engines. She traces lazy shapes on your [pc.skinFurScales] and tells you about " + (yammiCooks() ? "a customer at breakfast who tried to pay Yammi in compliments" : "a crewmate who tried to pay her bar tab in compliments") + ". Eventually you have to get up, and she kisses you at the door before she lets you go.");
         paras(t);
         F().GOTTEN_AN_EMBRY_BJ = 1;
         after(52);
@@ -369,7 +621,7 @@
         t.push("Embry sits up, her chin glistening, and wipes it with the back of her hand. " + (first
             ? q("Was that okay? Did I do it like they said?") + " You tell her it was better than okay, and she squeals and hugs her pillow. " + q("I have to tell them it worked!")
             : q("I think that was the best one yet.") + " You tell her you think so too, and she squeals and hugs her pillow. " + q("I’m going to be really smug at breakfast.")) + " Her tail is wagging so hard it smacks the wall.");
-        t.push("She crawls up " + bd("the bunk and snuggles into your side", "to lean against your flank", "into your coils and snuggles up") + ", smelling like you. For a while you rest together in her little cabin, her head on your [pc.chest] and her tail wrapped around your wrist. She tells you about the new dessert Yammi is trying and how she isn’t allowed to say what it is yet. Eventually you have to get up, and she kisses you at the door before she lets you go.");
+        t.push("She crawls up " + bd("the bunk and snuggles into your side", "to lean against your flank", "into your coils and snuggles up") + ", smelling like you. For a while you rest together in her little cabin, her head on your [pc.chest] and her tail wrapped around your wrist. She tells you about " + (yammiCooks() ? "the new dessert Yammi is trying" : "the new cocktail she’s inventing") + " and how she isn’t allowed to say what it is yet. Eventually you have to get up, and she kisses you at the door before she lets you go.");
         paras(t);
         F().GOTTEN_CUNNILINGUS_FROM_EMBRY = 1;
         after(52);
@@ -389,7 +641,7 @@
         t.push("You moan, and Embry takes that as the compliment it is. She spreads you wider and presses her face right in, her nose nestled against you. Her tongue flicks and circles and teases, warm and slick. " + gl("Her glasses press cool against your skin, knocked crooked and forgotten.", "Her long pink hair brushes your skin and tickles every time she moves."));
         t.push("Then she points her tongue and pushes. The tip slips past your ring, just a little, and you both gasp at the same time. She wriggles it deeper, tasting you from the inside, and the strange, filthy pleasure of it makes your whole body shiver. Her tail is swishing so fast behind her that it smacks the bunk frame.");
         t.push("Embry settles into a rhythm, thrusting her tongue in and out of your ass and pausing every so often to lick around the rim. One hand stays firm on your cheek to hold you open. The other one " + (hasCock() ? "finds your [pc.cock] and strokes it in time with her tongue." : hasPussy() ? "finds your [pc.vagina] and rubs it in time with her tongue." : "finds your taint and rubs little circles there in time with her tongue.") + " You can’t stop the noises coming out of you now.");
-        t.push("She pulls back just long enough to whisper. " + q("Don’t tell anyone I do this. Please. Especially not Yammi.") + " Then her tongue is back inside you before you can even answer. You’re pretty sure she’s enjoying this as much as you are.");
+        t.push("She pulls back just long enough to whisper. " + q("Don’t tell anyone I do this. Please. Especially not " + (yammiCooks() ? "Yammi" : "Dishasha") + ".") + " Then her tongue is back inside you before you can even answer. You’re pretty sure she’s enjoying this as much as you are.");
         t.push("The pleasure builds and builds, a deep, hot ache that starts in your ass and spreads everywhere. Embry licks faster, moaning against you, her hand working " + (hasCock() ? "your shaft" : hasPussy() ? "your folds" : "your taint") + " harder. You tip over the edge with a cry. " + (hasCock() ? "Your [pc.cock] pulses in her fist and splashes [pc.cum] across her quilt." : hasPussy() ? "Your [pc.vagina] clenches and spills [pc.girlCum] over her fingers." : "Your whole body clenches around her tongue in long, shuddering waves."));
         t.push("Embry rocks back on her heels, pink from her ears to her collar, and wipes her mouth. " + (first ? q("I can’t believe I did that. I can’t believe I liked it.") : q("I’m a very naughty waitress. I should get written up.")) + " She covers her face with her hands, but she’s grinning behind them.");
         t.push("She insists on brushing her teeth before she’ll kiss you, and she brushes for a very long time. Then she comes back and curls up against you, her tail looped around your wrist. You rest together listening to the ship hum, and she tells you it’s the best sound in the galaxy. Eventually you have to get up, and she kisses you at the door before she lets you go.");
@@ -443,7 +695,7 @@
         t.push("Then you start to move. You draw back slowly and sink in again, and Embry moans so loudly she slaps a hand over her mouth. You build up a steady rhythm, rocking her against the edge of the bunk. " + bd("The bunk frame creaks under you with every thrust.", "Your forelegs shift on the deck as you rock your powerful hindquarters into her.", "Your coils flex and tighten beneath you, driving each thrust home."));
         t.push("Soon she’s pushing back to meet you, her ass slapping against your hips. " + q("Harder. Please, harder.") + " You give her what she asks for. You reach around to rub her clit, and she bucks so hard she nearly knocks a rock off her shelf.");
         t.push("Embry cums first, with a high, broken squeal. Her ass clenches hard around your " + by3("cock", "toy", "toy") + " and her pussy drips onto the quilt. " + by3("The squeeze drags you over the edge right behind her, and you bury yourself deep and pump her full of [pc.cum].", "The toy grinds deep inside you as she bucks, and you cum with her, your [pc.vagina] clenching around your end of it.", "Watching her come apart in the mirror is almost enough for you, and you hold her hips and ride it out with her.") + " You stay locked together, panting, until the last shivers fade.");
-        t.push("You ease out of her slowly and help her onto the bunk. Embry flops onto her belly with her panties still around her knees and laughs, breathless and giddy. " + (virgin ? q("I’m not sure I can walk. I’m not sure I care.") : q("I’m not sure I can walk. Yammi’s going to ask why I’m waddling.")) + " You settle beside her, and she wriggles into your arms and stays there until the ship dims its lights.");
+        t.push("You ease out of her slowly and help her onto the bunk. Embry flops onto her belly with her panties still around her knees and laughs, breathless and giddy. " + (virgin ? q("I’m not sure I can walk. I’m not sure I care.") : q("I’m not sure I can walk. " + (yammiCooks() ? "Yammi’s" : "Everyone’s") + " going to ask why I’m waddling.")) + " You settle beside her, and she wriggles into your arms and stays there until the ship dims its lights.");
         paras(t);
         F().GOTTEN_TO_FUCK_EMBRYBUTT = 1;
         if (!hasCock()) F().SEEN_MONKEY_STRAPON = 1;
@@ -495,8 +747,8 @@
         return "at the Myrellion bar" + (why ? " (" + why.replace(/\.$/, "") + ")" : " (ask her: Join the Crew)");
     }
     function pageHtml() {
-        var html = "Embry, the simii waitress at the Myrellion bar, can join your crew. Once she’s fully female (her third treatment, without keeping her cock), her bar menu has <b>Join the Crew</b>. She only comes if Yammi is aboard as your ship’s cook: a waitress needs food to serve, after all!";
-        html += "\n\nAboard, she serves you one of Yammi’s meals once a day (<b>A Meal</b>), and her sex scenes happen in her bunk on your ship. While she’s gone, Dishasha waits the bar’s tables.";
+        var html = "Embry, the simii waitress at the Myrellion bar, can join your crew. Once she’s fully female (her third treatment, without keeping her cock), her bar menu has <b>Join the Crew</b>. She doesn’t need Yammi aboard: with a cook, she serves meals, and either way she runs a little bar in your galley.";
+        html += "\n\nAboard, she serves you one of Yammi’s meals once a day while Yammi cooks (<b>A Meal</b>), pours <b>Drinks</b> while the ship is parked, and her sex scenes happen in her bunk on your ship. While she’s gone, Dishasha waits the bar’s tables.";
         html += "\n\n<b>Embry:</b> " + P(status, "unknown");
         return html;
     }
@@ -506,7 +758,7 @@
             id: MOD_ID,
             name: NAME,
             author: "Claude for Neston",
-            description: "Embry joins your crew as the ship’s waitress once she’s fully female and Yammi cooks aboard. Her sex scenes happen in her bunk.",
+            description: "Embry joins your crew as the ship’s waitress and bartender once she’s fully female. Her sex scenes happen in her bunk.",
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
@@ -532,7 +784,10 @@
             "Embry is in the galley, carrying plates out of Yammi’s kitchen two and three at a time, her pink tail swishing behind her.",
             "Embry is setting the galley table, folding every napkin into a little swan whether anyone asked or not.",
             "Embry is in her cabin with the door open, humming over her sewing machine."
-        ]) : "Embry is in the galley, making sandwiches for everyone and trying not to look at Yammi’s empty stove.");
+        ]) : pick([
+            "Embry is behind the little bar she’s set up in the galley, polishing glasses and humming to herself.",
+            "Embry is in the galley, writing a new drink onto her menu board in pink chalk, her tail curled in thought."
+        ]));
     }
 
     /* ---------- Entry points for the .mod ---------- */
@@ -550,6 +805,8 @@
             menu: menu, talk: talk, meal: meal, sendAway: sendAway, sexMenu: sexMenu,
             bunkBlowjob: bunkBlowjob, bunkCunnilingus: bunkCunnilingus, bunkAnilingus: bunkAnilingus,
             bunkMassage: bunkMassage, bunkAnal: bunkAnal, bunkVaginal: bunkVaginal,
+            drinksMenu: drinksMenu, barDrinks: barDrinks, listMenu: listMenu, pour: pour, stockMenu: stockMenu, giveBubbles: giveBubbles, openMilk: openMilk, closeMilk: closeMilk,
+            HOUSE: HOUSE, SPECIALS: SPECIALS, adoraSource: adoraSource, parked: parked, bubbleCount: bubbleCount, bubblesLeft: bubblesLeft,
             fullyFemale: fullyFemale, yammiCooks: yammiCooks, joinTip: joinTip, aboard: aboard, roomFor: roomFor, tool: tool
         }
     };
