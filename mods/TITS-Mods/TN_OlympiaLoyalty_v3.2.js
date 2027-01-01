@@ -175,19 +175,20 @@
         clearOutput();
         head();
         if (first) {
-            o("Olympia’s golden eyes flick down to your " + (MD.n() > 2 ? "[pc.cocksLight]" : "pair of cocks") + " and go very bright. You can practically hear her running numbers. <i>“Captain,”</i> she says slowly, <i>“I have a hypothesis. If one cock puts me at sixty percent over baseline...”</i>");
-            p("<i>“Then " + (MD.n() > 2 ? "more" : "two") + " of me ought to do better,”</i> you finish for her.");
-            p("Her tail lashes once, hard enough to knock a wrench off the bench. <i>“For science,”</i> she agrees, already shrugging out of her coat.");
+            o("Olympia’s golden eyes flick down to your " + (MD.n() > 2 ? "[pc.cocksLight]" : "pair of cocks") + " and go very bright. You can practically hear her running numbers. <i>“Captain,”</i> she says slowly, <i>“I have a hypothesis. If one cock puts me at sixty percent over baseline...”</i> <i>“Then " + (MD.n() > 2 ? "more" : "two") + " of me ought to do better,”</i> you finish for her.");
+            p("Her tail lashes once, hard enough to knock a wrench off the bench. <i>“For science,”</i> she agrees, already shrugging out of her coat. Underneath, her scales gleam under the engine-room lights, and the plating over her hips is already warm to the touch. She tosses the coat over a chair without looking where it lands.");
         } else {
             o("Olympia sees the look on your face and the state of your " + (MD.n() > 2 ? "[pc.cocksLight]" : "twin cocks") + " and starts clearing the workbench before you say a word. <i>“Repeating the experiment, captain?”</i> Her eyes are already flaring gold. <i>“Good. My last results were... difficult to believe.”</i>");
+            p("She shrugs out of her lab coat and drops it on the floor, which is not like her at all. Her scales gleam under the engine-room lights, and the plating over her hips is already warm to the touch. She sweeps the last few tools off the bench with her tail. They clatter across the deck, and she doesn’t even look.");
         }
         if (b === "taur") p("She hops up onto the workbench and rolls onto her back, heels up, tail hanging off the edge. You rear up over her and plant your forelegs on either side, and she reaches down between you and lines you both up herself: your " + MD.ck(x) + " against her slick slit, your " + MD.ck(y) + " lower, against her tight, scaled pucker.");
         else if (b === "naga") p("Your coils get to her first, wrapping her waist and thighs and lifting all seven feet of her off the deck. She braces her tail against your scales and reaches down to line you both up herself: your " + MD.ck(x) + " against her slick slit, your " + MD.ck(y) + " lower, against her tight, scaled pucker.");
         else p("She bends over the workbench and plants both big hands flat on it, tail lifted high out of your way, and looks back over her shoulder at you. You line up both: your " + MD.ck(x) + " against her slick slit, your " + MD.ck(y) + " against her tight, scaled pucker.");
-        p("Her own lube is already dripping. She makes it on demand, and right now she’s demanding a lot of it. You push in, and both of her holes open for you at once, the rings of pleasure-nubs in her pussy rippling over your " + MD.ckh(x) + " while her ass squeezes your " + MD.ck(y) + " in one long, tight, silky clench.");
-        p("<i>“Ninety,”</i> Olympia chokes out. <i>“Ninety percent over... Captain, that’s </i>outside my rated tolerances<i>.”</i>");
-        if (!DD.fitA || !DD.fitB) p("You ask if she wants you to stop. <i>“Absolutely not,”</i> she says through her teeth, her claws scraping grooves into the bench. <i>“I was built to take punishment. Let me take this.”</i>");
-        if (extra) p("That still leaves " + MD.others(DD) + ". Olympia’s thick tail curls around " + MD.s(DD, "it", "them") + " without being asked, scales warm and smooth, squeezing in time with the rest of her. <i>“Can’t waste the data,”</i> she pants.");
+        o(" Her frill flutters as you press against her. <i>“Ready when you are,”</i> she says, her voice gone soft and eager.");
+        p("Her own lube is already dripping. She makes it on demand, and right now she’s demanding a lot of it. You push in, and both of her holes open for you at once, the rings of pleasure-nubs in her pussy rippling over your " + MD.ckh(x) + " while her ass squeezes your " + MD.ck(y) + " in one long, tight, silky clench. Olympia’s breath hitches. Her claws curl against the metal.");
+        p("<i>“Ninety,”</i> Olympia chokes out. <i>“Ninety percent over... Captain, that’s </i>outside my rated tolerances<i>.”</i> Her voice has gone staticky at the edges. You can feel her whole frame humming around you like an engine about to turn over.");
+        if (!DD.fitA || !DD.fitB) p("You ask if she wants you to stop. <i>“Absolutely not,”</i> she says through her teeth, her claws scraping grooves into the bench. <i>“I was built to take punishment. Let me take this.”</i> She pushes back another inch to prove it.");
+        if (extra) p("That still leaves " + MD.others(DD) + ". Olympia’s thick tail curls around " + MD.s(DD, "it", "them") + " without being asked, scales warm and smooth, squeezing in time with the rest of her. <i>“Can’t waste the data,”</i> she pants. The tip of her tail flicks with every squeeze.");
         processTime(15);
         pc.changeLust(40);
         next(doubleDick2);
@@ -197,12 +198,15 @@
         var knot = P(function () { return pc.hasKnot(x); }, false);
         clearOutput();
         head();
-        o("You start to move, and Olympia stops counting.");
-        p("She learns the rhythm fast, the way she learns everything, and then she starts meeting you on every stroke, slamming herself back onto both of your shafts until the whole workbench is rattling and the tools on it are dancing toward the edge. Every groan you let out lands on her like a jolt, and you can see it, her eyes flaring brighter and brighter gold, her frill fanning wide." + (olyCock() ? " Her foot-long draconic cock is swinging under her, rock-hard and drooling onto the deck." : ""));
-        p("<i>“Captain. Captain, I’m going to, I can’t hold the...”</i>");
-        if (knot) p("Your knot swells at the base of your " + MD.ck(x) + ", and you push it into her with one last hard thrust. Olympia’s whole body locks up around it.");
-        p("She roars. A proper dragon’s roar, loud enough to rattle the engine housing, and both of her holes clamp down on you like vices" + (olyCock() ? ", her cock spurting thick ropes of synthetic seed across the deck" : "") + ". That’s all it takes. You bury yourself in her to the hilt and cum, flooding her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(DD) + " " + MD.s(DD, "spurts", "spurt") + " all over her tail and the small of her back" : "") + ".");
+        o("You start to move, and Olympia stops counting. She learns the rhythm fast, the way she learns everything, and then she starts meeting you on every stroke, slamming herself back onto both of your shafts until the whole workbench is rattling and the tools on it are dancing toward the edge. Every groan you let out lands on her like a jolt, and you can see it, her eyes flaring brighter and brighter gold, her frill fanning wide." + (olyCock() ? " Her foot-long draconic cock is swinging under her, rock-hard and drooling onto the deck." : ""));
+        p("You lose track of time. There’s just the heat of her, the slick grip of both of her holes, and the wet slap of your hips against her scales. Her pleasure-nubs ripple faster and faster along your " + MD.ck(x) + ", like she’s learned exactly what you like and is turning it up. Sparks of static crackle across her frill. Somewhere under the bench a diagnostic light starts blinking red, and neither of you cares.");
+        var close = "<i>“Captain. Captain, I’m going to, I can’t hold the...”</i> You tell her she doesn’t have to hold anything. Her frill flares so wide it knocks a lamp askew. Every servo in her body seems to lock at once.";
+        if (knot) close += " Your knot swells at the base of your " + MD.ck(x) + ", and you push it into her with one last hard thrust. Olympia’s whole body locks up around it.";
+        p(close);
+        p("She roars. A proper dragon’s roar, loud enough to rattle the engine housing, and both of her holes clamp down on you like vices" + (olyCock() ? ", her cock spurting thick ropes of synthetic seed across the deck" : "") + ". That’s all it takes. You bury yourself in her to the hilt and cum, flooding her pussy and her ass with [pc.cum] at the same time" + (extra ? ", while " + MD.others(DD) + " " + MD.s(DD, "spurts", "spurt") + " all over her tail and the small of her back" : "") + ". It goes on and on, her body milking you for every last drop.");
+        p("The aftershocks keep hitting her for a long time. Every few seconds another shiver runs down her spine, and both of her holes flutter around you again. Her eyes flicker between gold and white like a screen that can’t decide what to show. You hold her hips and ride it out with her, until she finally goes still.");
         p("Afterwards she slumps against the bench" + (knot ? ", still tied to you," : "") + " and laughs, breathless and dazed. <i>“I lost the reading,”</i> she admits. <i>“Somewhere past a hundred and twenty. I’ll need to run the test again.”</i> She looks back at you, eyes still glowing. <i>“Many, many times. For accuracy, captain.”</i>");
+        p("It takes a while before either of you can move. " + (knot ? "When your knot finally slips free, " : "When you finally pull out, ") + "a slow trickle of [pc.cum] runs down her thighs and onto the deck. Olympia looks at the mess, then at the wrench she knocked off earlier, then at you. <i>“I’ll clean it up later,”</i> she decides, and leans back against you instead.");
         processTime(25);
         pc.orgasm();
         P(function () { olympia.orgasm(); return true; }, false);
@@ -499,7 +503,7 @@
     window.tnOlympiaWork = wrapWork;
     window.tnOlympiaTalkButtons = function () { try { talkButtons(); } catch (e) { dbg("talk buttons: " + e); } };
     window.tnOlympiaMenuButtons = function () { try { menuButtons(); } catch (e) { dbg("menu buttons: " + e); } };
-    window.tnOlympiaLoyalty = { on: active, free: free, gate: gate, shipKey: shipKey, testIt: testIt, _doubleDick: function () { doubleDick(); } };
+    window.tnOlympiaLoyalty = { on: active, free: free, gate: gate, shipKey: shipKey, testIt: testIt, _doubleDick: function () { doubleDick(); }, _doubleDick2: function () { doubleDick2(); } };
 
     function register() {
         if (window.tnModMenuActive !== true || typeof window.registerModMenu !== "function") return false;
