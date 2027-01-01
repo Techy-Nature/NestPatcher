@@ -712,14 +712,16 @@ Add Javascript:
         say([
             "The airlock hisses shut behind you, and Saen leads you straight to her cabin. She strips with quick, nervous hands, vest, shirt, and jeans all hitting the deck, then flops back on the bunk with her legs spread and her tails fluffed up to twice their size. " + q("Okay. Okay. I can do this."),
             dose === "Throbb"
-                ? "She pops the cap off the injector, presses it to the soft skin just above her [saendra.pussy], and hisses as it fires. " + q("Ooh, that’s cold. That’s... ohhh, that’s </i>warm<i> now.")
-                : "She tears open the box, swallows a dose, and chases it with a swig from the flask on her nightstand. " + q("Tastes like licorice and bad decisions,") + " she drawls, then shivers. " + q("Oh. Oh, it’s working already.")
+                ? "She pops the cap off the injector, presses it to the soft skin just above her [saendra.pussy], and hisses as it fires. " + q("Ooh, that’s cold. That’s... ohhh, that’s </i>warm<i> now.") + " She tosses the empty injector over her shoulder and lies back, breathing fast."
+                : "She tears open the box, swallows a dose, and chases it with a swig from the flask on her nightstand. " + q("Tastes like licorice and bad decisions,") + " she drawls, then shivers. " + q("Oh. Oh, it’s working already.") + " She sets the box aside and lies back, breathing fast."
         ]);
         output("\n\nYou " + kneel + " and wait with her. For a long moment nothing happens. Then Saen gasps and arches off the bed as the flesh above her clit swells, a bristly, cat-like cockhead pushing up and out, followed by inch after throbbing inch of shaft. " + q("Fuck, fuck, it feels so good,") + " she whimpers, both hands clutching the sheets. " + q("Hero, please, I need... I need..."));
         output("\n\nYou don’t need to be told twice, but you take a moment to look first. It’s a pretty thing, slender and flushed, the tip lined with soft little nubs, and it twitches every time she breathes. You trace one fingertip up the underside, base to tip, and Saen’s hips jerk clean off the bed. " + q("Oh, fuck me,") + " she gasps, half laughing. " + q("Is it always like that? Is that what you lot feel all the time?"));
         output("\n\nInstead of answering, you lean in and wrap your lips around her brand-new cock. Her whole body goes rigid. You take it slow, swirling your tongue around the nubbed tip and sliding down a little more with every bob of your head, and she makes a noise you’ve never heard from her before: high and shaky and completely undignified. Both of her tails thrash against the sheets.");
+        output("\n\nHer fingers find your [pc.hair] and tangle there, not pushing, just holding on. Every flick of your tongue over those soft nubs makes her thighs tremble around your head, and her [saendra.pussy] underneath is soaking the sheets. " + q("That’s... that’s not fair,") + " she gasps. " + q("How is it this good? Nobody told me it was this good."));
         output("\n\nIt’s the first blowjob of her life, and Saen lasts all of a minute. She grabs your head with both hands and floods your mouth with her very first load, yowling so loud that Valeria pops up just to check nobody is dying. " + q("Nobody’s dying!") + " Saen wheezes at the hologram. " + q("Go away!"));
         output("\n\nShe’s still hard when you let her slip free, and she stares down at herself like she can’t believe it. " + q("Again,") + " she pants. " + q("Slower this time. I want to actually feel it.") + " So you do it again, slower, while she strokes your [pc.hair] and talks you through what she likes as she figures it out herself: a little more tongue there, a little less teeth, oh, <i>yes</i>, right there. The second load takes her a good deal longer, and she spends every second of it moaning your name.");
+        output("\n\nWhen she finally lets you go, you crawl up the bunk beside her, and she turns to look at you with wide, dazed eyes. Her new cock lies heavy against her belly, still twitching with every heartbeat. She reaches down and gives it an experimental squeeze, then yelps and laughs at herself. " + q("Sensitive. Really, really sensitive. Okay. Noted."));
         if (dose === "Throbb") output("\n\nThe Throbb keeps her rock hard long after, and for a good while she can’t keep her hands off herself, giggling and stroking between kisses. " + q("Okay, I get it now,") + " she pants. " + q("I get why people get hooked on this stuff. Good thing it was a small dose."));
         output("\n\nAfterwards she pulls you up into her arms and holds you tight, tails curled around you both. " + q("I don’t know why I was so against this,") + " she murmurs, grinning down at her new cock. " + q("It’s like a huge fucking clit. Thanks, hero. I think.") + " She kisses you. " + q("Definitely thanks."));
         output("\n\n<b>(Saendra has a cock now.)</b>");
@@ -1255,24 +1257,24 @@ Add Javascript:
     T.sexOral = function () {
         show(true);
         say([
-            "You barely get the word out before Dane’s hauling you into your cabin by the collar. The hatch hisses shut behind you. " + q("Down,") + " he growls.",
+            "You barely get the word out before Dane’s hauling you into your cabin by the collar. The hatch hisses shut behind you, and he spins you around to face him with a hand on each shoulder. His crimson eyes rake over you, hungry and amused, and his tail gives one slow swish. " + q("Down,") + " he growls.",
             pick({
-                biped: "You drop to your knees on the deck. Two of his hands lock in your [pc.hair], the other two brace against the bulkhead above you, caging you in with a wall of white fur and muscle.",
-                taur: "You fold your forelegs down until your human half is low enough, your hindquarters still standing tall behind you. He steps up in front of you, two hands locking in your [pc.hair] while the other two brace against the bulkhead, framing you.",
-                naga: "You let your coils slump to the deck and sink down until your face is level with his belt. He grabs a fistful of your [pc.hair] with one hand and a thick loop of your tail with another, as if he’s worried you’ll slither off."
+                biped: "You drop to your knees on the deck. Two of his hands lock in your [pc.hair], the other two brace against the bulkhead above you, caging you in with a wall of white fur and muscle. From down here he looks enormous, all shoulders and arms and that smug, toothy grin. " + q("Good. Stay."),
+                taur: "You fold your forelegs down until your human half is low enough, your hindquarters still standing tall behind you. He steps up in front of you, two hands locking in your [pc.hair] while the other two brace against the bulkhead, framing you. Your forelegs tremble a little with the strain of holding the pose. He notices, and grins.",
+                naga: "You let your coils slump to the deck and sink down until your face is level with his belt. He grabs a fistful of your [pc.hair] with one hand and a thick loop of your tail with another, as if he’s worried you’ll slither off. Your coils shift restlessly around his boots, and he plants one foot on a loop of your tail to keep you still. " + q("Stay.")
             }),
-            "He shoves his cargo pants down with a lower hand, and his cock flops free, heavy and half-hard, smacking wetly against your cheek. Eighteen inches of flared horse cock, mottled pink and pale, with the fat swell of an ausar knot at its root. The smell of him hits you like a punch: musk, sweat, whiskey.",
-            q("Go on,") + " he purrs. " + q("You know what to do."),
-            "You lick him from knot to flare, tasting salt, and feel the whole length of him throb and fill against your tongue. By the time you reach the tip again he’s rock hard and drooling pre. You wrap your [pc.lips] around the flare and suck.",
+            "He shoves his cargo pants down with a lower hand, and his cock flops free, heavy and half-hard, smacking wetly against your cheek. Eighteen inches of flared horse cock, mottled pink and pale, with the fat swell of an ausar knot at its root. The smell of him hits you like a punch: musk, sweat, whiskey. " + q("Go on,") + " he purrs. " + q("You know what to do."),
+            "You lick him from knot to flare, tasting salt, and feel the whole length of him throb and fill against your tongue. By the time you reach the tip again he’s rock hard and drooling pre. You wrap your [pc.lips] around the flare and suck. Dane’s breath leaves him in a low, pleased rumble, and one of his hands slides down to cup the back of your head.",
             "Dane hisses through his teeth. " + q("Good. Now take it.") + " His grip tightens and he feeds himself into you, inch by inch, until his flare is crowding the back of your throat. You gag, eyes watering, and he just holds you there, rumbling with satisfaction. " + q("Breathe through your nose, cumdump."),
             pick({
                 biped: "Then he starts fucking your face in earnest, hips rolling, using your head like a toy. Your knees skid on the deck. His heavy balls slap your chin with every thrust.",
                 taur: "Then he starts fucking your face in earnest. Your whole tauric body rocks with every thrust, hooves scraping the deck as you fight to keep your balance. His heavy balls slap your chin.",
-                naga: "Then he starts fucking your face in earnest. Your coils writhe and knot themselves on the deck as he rolls his hips, using the grip on your tail to yank you onto his cock again and again."
-            }),
+                naga: "Then he starts fucking your face in earnest. Your coils writhe and knot themselves on the deck as he rolls his hips, using the grip on your tail to yank you onto his cock again and again. His heavy balls slap your chin."
+            }) + " Spit and pre run down your chin, and every thrust forces a wet, choking sound out of you that only seems to make him harder.",
+            "Between thrusts he pulls out just far enough to let you gasp for air, the flare resting on your tongue, and then shoves back in before you can catch your breath. His lower hands find your shoulders and hold you in place while his upper hands keep a fistful of hair each. You lose track of everything but the taste of him, the weight on your tongue and the steady slap of his balls against your chin. Somewhere above you he’s muttering, low and rough, telling you exactly how good your throat feels.",
             q("Look at you,") + " he snarls, voice gone rough. " + q("Fuckin’ made for this.") + " His thrusts get choppier, harder. The knot swells, bumping your lips. " + q("Gonna feed you. Swallow every drop."),
             "He buries himself to the knot and roars. Cum floods your throat in thick, hot ropes, so much of it so fast that you can’t swallow it all. It bubbles out around your lips and drips off your chin. He pulls back just enough to let the last few spurts paint your tongue, then pops free and smears the flare across your cheek for good measure.",
-            q("Fuck, you’re a good slut,") + " Dane pants, patting your head with an approving hand. He tucks himself away and saunters out, tail swishing, leaving you a dripping, panting mess on the deck."
+            q("Fuck, you’re a good slut,") + " Dane pants, patting your head with an approving hand. He lets you lick him clean first, watching with heavy-lidded eyes as you chase every last drop off his flare and knot. Then he tucks himself away and saunters out, tail swishing, leaving you a dripping, panting mess on the deck. Your jaw aches, your throat is raw, and you can still taste him every time you swallow."
         ]);
         try { pc.loadInMouth(dane); } catch (err) {}
         finish(30);
@@ -1284,38 +1286,35 @@ Add Javascript:
         var hw = holeWord(h);
         var open = pick({
             biped: [
-                "You barely clear the hatch before four hands are on you. Two seize your [pc.thighs] and two grab your waist, and suddenly your feet aren’t touching the deck anymore. Your back slams into the bulkhead.",
-                q("Legs around me,") + " Dane growls. You obey, locking your ankles behind his back, and feel his cock slap up against your " + (h === "pussy" ? "[pc.pussy]" : "[pc.butt]") + ", hot and heavy and already leaking."
+                "You barely clear the hatch before four hands are on you. Two seize your [pc.thighs] and two grab your waist, and suddenly your feet aren’t touching the deck anymore. Your back slams into the bulkhead hard enough to rattle the fittings. Dane’s muzzle is in your neck a second later, hot breath and teeth grazing your skin.",
+                q("Legs around me,") + " Dane growls. You obey, locking your ankles behind his back, and feel his cock slap up against your " + (h === "pussy" ? "[pc.pussy]" : "[pc.butt]") + ", hot and heavy and already leaking. He grinds it against you, slow and deliberate, letting you feel every inch of the flare and the fat swell of the knot behind it. " + q("Feel that? That’s all going in you.")
             ],
             taur: [
-                "You barely clear the hatch before four hands are on you. Two clamp on your flanks, hard enough to bruise, and the other two seize your human waist and shove your chest against the bulkhead.",
-                q("Stand still,") + " Dane growls against your ear.",
-                "He drags a cargo crate behind your hindquarters with his boot, scraping it across the deck, and steps up onto it. The weight of him settles across your rump, a slab of hot muscle and fur. " + q("There,") + " he purrs. " + q("Now you’re the right height to be useful.")
+                "You barely clear the hatch before four hands are on you. Two clamp on your flanks, hard enough to bruise, and the other two seize your human waist and shove your chest against the bulkhead. " + q("Stand still,") + " Dane growls against your ear. Your hooves skitter on the deck plating, and he gives your rump a warning slap until you settle.",
+                "He drags a cargo crate behind your hindquarters with his boot, scraping it across the deck, and steps up onto it. The weight of him settles across your rump, a slab of hot muscle and fur. " + q("There,") + " he purrs. " + q("Now you’re the right height to be useful.") + " His cock slaps down against your " + hw + ", hot and heavy and already leaking."
             ],
             naga: [
-                "Dane doesn’t wait for you to finish coiling. He grabs your upper body and pins you back to the wall, then reaches down with his lower arms and hauls your tail up around his hips, loop by loop, like he’s wrapping a grip on a blade.",
-                q("Squeeze,") + " he grunts.",
-                "You do, and his breath hitches. A slow, ugly grin spreads across his muzzle. " + q("Yeah,") + " he chuckles, low and pleased. " + q("That’ll do.")
+                "Dane doesn’t wait for you to finish coiling. He grabs your upper body and pins you back to the wall, then reaches down with his lower arms and hauls your tail up around his hips, loop by loop, like he’s wrapping a grip on a blade. " + q("Squeeze,") + " he grunts. You do, and his breath hitches.",
+                "A slow, ugly grin spreads across his muzzle. " + q("Yeah,") + " he chuckles, low and pleased. " + q("That’ll do.") + " His cock slaps up against your " + hw + ", hot and heavy and already leaking, and he grinds it there until you squirm."
             ]
         });
         say(open.concat([
-            "The flared tip of his cock finds your " + hw + " and pushes. You’re slick, but he’s <i>huge</i>, and for a long moment nothing gives. Then it does, all at once, and you cry out as the flare pops inside you and keeps going, stretching you wide around inch after thick inch.",
-            q("That’s it,") + " Dane rumbles. " + q("Open up. Take it like you mean it."),
+            "The flared tip of his cock finds your " + hw + " and pushes. You’re slick, but he’s <i>huge</i>, and for a long moment nothing gives. Then it does, all at once, and you cry out as the flare pops inside you and keeps going, stretching you wide around inch after thick inch. " + q("That’s it,") + " Dane rumbles. " + q("Open up. Take it like you mean it."),
             pick({
                 biped: "He starts fucking you against the wall, slow at first, then not slow at all. Every thrust lifts you higher against the bulkhead and drops you back down onto his cock. Two hands pin your wrists above your head. The other two keep your hips exactly where he wants them.",
                 taur: "He starts fucking you from behind, slow at first, then not slow at all. Every thrust shoves your human half harder into the bulkhead. Two hands knead your flanks like they owe him money; the other two pin your wrists to the wall above your head.",
                 naga: "He starts fucking you against the wall, slow at first, then not slow at all. Your coils tighten around his waist on their own, pulling him deeper with every thrust. He growls his approval and pins your wrists above your head with an upper hand."
-            }),
-            "The knot starts battering at your entrance, swelling with every stroke. " + q("You want it?") + " he snarls in your ear. " + q("Say it."),
-            q("Knot me,") + " you gasp.",
+            }) + " The bulkhead rattles with every stroke, and the sound of his hips slapping against you fills the cabin.",
+            "He keeps it up for a long time, long enough that you lose track of anything but the stretch and the heat and the rumble of his breathing in your ear. Every so often he slows, grinding deep, and lets you feel the flare drag along your insides on the way out. Then he slams back in, harder than before, and laughs at the noise you make. " + q("Loud,") + " he says. " + q("Good. Let the whole ship hear it."),
+            "The knot starts battering at your entrance, swelling with every stroke. " + q("You want it?") + " he snarls in your ear. " + q("Say it.") + " " + q("Knot me,") + " you gasp, and then, when he only grinds harder, " + q("Please, Dane. Knot me."),
             "He doesn’t need telling twice. One brutal thrust and the knot crams into your " + hw + ", locking you to him. You scream, and then you’re cumming so hard you see stars. " + pcCums(h),
-            "Dane follows a heartbeat later, buried to the hilt and howling. You feel every pulse: thick, scalding ropes flooding you, filling you until your belly feels tight and full, with nowhere to go because the knot keeps it all inside.",
+            "Dane follows a heartbeat later, buried to the hilt and howling. You feel every pulse: thick, scalding ropes flooding you, filling you until your belly feels tight and full, with nowhere to go because the knot keeps it all inside. He grinds against you through every pulse, muzzle buried in your neck, four hands holding you so tight you couldn’t pull away if you wanted to. By the time he’s finished, you’re trembling from head to toe.",
             pick({
                 biped: "He holds you there against the wall for a long time, both of you panting, his knot throbbing inside you. When it finally shrinks enough to pop free, he lowers you to the deck with surprising gentleness. Your legs don’t work.",
                 taur: "He stays draped over your back for a long time, panting into your hair, his knot throbbing inside you. When it finally shrinks enough to pop free, he steps off the crate and gives your rump a stinging slap. Your legs shake.",
-                naga: "He holds you there against the wall for a long time, both of you panting, your coils still wrapped around him. When the knot finally shrinks enough to pop free, he unwinds your tail, loop by loop, and lets you slump to the deck."
-            }),
-            q("Good,") + " he grunts, tucking himself back into his pants. " + q("Same time tomorrow.")
+                naga: "He holds you there against the wall for a long time, both of you panting, your coils still wrapped around him. When the knot finally shrinks enough to pop free, he unwinds your tail, loop by loop, and lets you slump to the deck. Your coils don’t work."
+            }) + " Neither of you says anything for a while; the ache he’s left behind says plenty.",
+            q("Good,") + " he grunts, tucking himself back into his pants. He looks you over, dripping and wrecked on the deck, and his tail gives a smug little wag. " + q("Real good.") + " He cracks his neck, all four shoulders rolling. " + q("Same time tomorrow.")
         ]));
         takeHole(h);
         finish(40);
@@ -1330,17 +1329,17 @@ Add Javascript:
             pick({
                 biped: "You climb into his lap, straddling him, and he grabs your [pc.hips] with his lower hands to line you up. His upper hands find your [pc.chest] and squeeze.",
                 naga: "You coil around the base of the chair, wrapping loop after loop of your tail around it and him, and lower yourself onto his lap. He grabs two fistfuls of your coils like reins and grins up at you."
-            }),
-            "He doesn’t let you take it slow. The second his flare is notched against your " + hw + ", he pulls you down. You sink inch after inch onto him, stretched impossibly wide, until you’re sitting on his knot with his cock buried so deep you can feel it in your belly.",
-            q("Ride,") + " he orders.",
+            }) + " His cock throbs against your belly, slick with pre, and he grins up at you like he already knows how this ends. " + q("Don’t keep me waiting, boss."),
+            "He doesn’t let you take it slow. The second his flare is notched against your " + hw + ", he pulls you down. You sink inch after inch onto him, stretched impossibly wide, until you’re sitting on his knot with his cock buried so deep you can feel it in your belly. For a moment you can’t move at all, just sit there trembling, full to bursting.",
+            q("Ride,") + " he orders. He gives your [pc.butt] a sharp slap with one lower hand to make the point, and his crimson eyes never leave your face. When you don’t move fast enough, he bucks his hips up once, hard, and you gasp. " + q("I said ride."),
             pick({
                 biped: "You ride. You bounce in his lap with his lower hands guiding your hips up and down and his upper hands playing with your [pc.nipples]. Every time you slam down, the knot kisses your " + hw + " and you whimper.",
                 naga: "You ride. Your coils flex and squeeze around him and the chair, lifting you up and dropping you back down. He hauls on your tail like reins, steering you, picking the pace. Every time you slam down, the knot kisses your " + hw + " and you whimper."
-            }),
-            q("Look at me,") + " Dane growls, grabbing your jaw. His crimson eyes burn into yours. " + q("Who’s fucking who?"),
-            q("You,") + " you moan. " + q("You’re fucking me."),
+            }) + " The chair creaks and scrapes across the galley deck with every bounce.",
+            "You find a rhythm and he lets you keep it for a while, rumbling approval low in his chest. His upper hands roam everywhere: your [pc.chest], your throat, the back of your neck, your face. He pulls you down into a rough, whiskey-flavored kiss and holds you there, tongue in your mouth, while his lower hands take over your hips and set the pace for you. It’s faster than yours, and deeper, and you moan into his muzzle.",
+            q("Look at me,") + " Dane growls, grabbing your jaw. His crimson eyes burn into yours. " + q("Who’s fucking who?") + " " + q("You,") + " you moan. " + q("You’re fucking me."),
             q("Damn right.") + " He grins, all teeth, and yanks you down hard. The knot slams inside you, and you come apart. " + pcCums(h),
-            "He’s right behind you, snarling into your neck as he fills you, pump after pump, until cum is leaking out around the knot and dripping down his balls onto the chair.",
+            "He’s right behind you, snarling into your neck as he fills you, pump after pump, until cum is leaking out around the knot and dripping down his balls onto the chair. He holds you down on the knot through every pulse, all four hands locked on you. You can feel your belly swell a little with how much he gives you. When it’s finally over, he slumps back in the chair with a satisfied groan.",
             "You stay tied in his lap for a long time. He drinks his whiskey over your shoulder like nothing happened, idly petting your back with a lower hand. When the knot finally lets go, he lifts you off and sets you aside like a coat. " + q("Thanks for the ride, boss.")
         ]);
         takeHole(h);
@@ -1352,7 +1351,7 @@ Add Javascript:
         show(true);
         var hw = holeWord(h);
         say([
-            "You find Dane in the cargo hold, shirtless and gleaming with sweat, halfway through a set of presses. " + q("Spot me,") + " he grunts. It isn’t a question.",
+            "You find Dane in the cargo hold, shirtless and gleaming with sweat, halfway through a set of presses. " + q("Spot me,") + " he grunts. It isn’t a question. His fur is dark with sweat, and the whole hold smells like him.",
             pick({
                 biped: "You stand over the bench and pretend to spot him. Mostly you watch. Four arms pump in perfect rhythm, every muscle in his chest and shoulders shifting under his fur. His cargo pants are doing absolutely nothing to hide how much he likes being watched.",
                 taur: q("Actually,") + " he says, eyeing your back. " + q("Hold still.") + " Before you can object, he swings himself up onto your tauric body and starts doing push-ups on your back. You stagger under his weight, hooves scraping the deck, as he counts off twenty, unbothered. " + q("Good bench. Bit wobbly."),
@@ -1363,11 +1362,13 @@ Add Javascript:
                 biped: "You bend over the weight bench. He grabs your hips with all four hands and spreads you open.",
                 taur: "You back your hindquarters up against the weight bench. He steps up onto it, which puts him at exactly the right height, and grabs your flanks.",
                 naga: "You drape your upper body over the bench, and he hauls your tail up around his waist until your " + hw + " is right where he wants it."
-            }),
+            }) + " The flare of his cock nudges against your " + hw + ", and he holds it there a moment, just to make you wait. Then he pushes in, slow and steady, stretching you around inch after thick inch until he’s buried to the knot. You groan into the bench as he bottoms out.",
             "He fucks you like it’s another set: steady, powerful, relentless, grunting with every rep. The bench creaks. Sweat drips off his chest onto your back. " + q("Count,") + " he orders.",
+            "It’s brutal and it’s methodical. He changes his grip every dozen strokes, upper hands on your shoulders, then your waist, then back to your " + pick({ biped: "hips", taur: "flanks", naga: "coils" }) + ", like he’s working different muscle groups. His breathing never changes, steady and controlled, even as yours falls apart into gasps. When you try to push back against him, he pins you flat and tuts. " + q("Bad form. Let me do the work."),
             q("One,") + " you gasp. " + q("Two. Three...") + " You lose count somewhere past thirty, when he starts pounding the knot against your " + hw + " with every thrust.",
             q("Lost count, huh?") + " he chuckles, low and dark. " + q("Guess I gotta start over.") + " And then he slams the knot home and you don’t care about counting anymore. " + pcCums(h),
-            "Dane roars, flooding you with heat. It goes on and on, until you swear he’s pumping a whole set’s worth of sweat and effort into you. When he’s done, he stays locked inside you, catching his breath, and slaps your " + pick({ biped: "[pc.butt]", taur: "flank", naga: "tail" }) + ". " + q("Good workout.")
+            "Dane roars, flooding you with heat. It goes on and on, until you swear he’s pumping a whole set’s worth of sweat and effort into you. When he’s done, he stays locked inside you, catching his breath, and slaps your " + pick({ biped: "[pc.butt]", taur: "flank", naga: "tail" }) + ". " + q("Good workout."),
+            "He stays draped over you for a while afterward, heavy and hot and breathing hard at last, his knot still throbbing inside you. One hand rubs slow circles into your lower back while another grabs his towel and mops his face. " + q("Best cool-down I’ve had all week,") + " he rumbles. When the knot finally lets go, he pulls out with a wet pop and tosses the towel over your head, laughing."
         ]);
         takeHole(h);
         finish(60);
@@ -1377,20 +1378,20 @@ Add Javascript:
     T.sexTail = function () {
         show(true);
         say([
-            "You don’t even have to ask. Your tail is already doing it for you, curling toward Dane’s crotch, its slick, puffy entrance drooling with need.",
+            "You don’t even have to ask. Your tail is already doing it for you, curling toward Dane’s crotch, its slick, puffy entrance drooling with need. It sways in the air between you like a hungry snake, and you can feel it clench and flutter on nothing. Dane watches it with a raised brow and a slowly spreading grin.",
             "Dane catches it in one hand before it reaches him and holds it up, examining the dripping lips with interest. " + q("Somebody’s hungry.") + " He slides a thick finger inside, and your whole body jolts. " + q("Real hungry."),
             pick({
-                biped: "He sits you down on the galley bench beside him, keeps your tail in his lap, and pulls out his cock.",
-                taur: "He hops up onto a crate behind you, so your tail drapes right across his lap, and pulls out his cock.",
-                naga: "He loops your coils across his lap, holding the very tip of your tail in his fist, and pulls out his cock."
-            }),
-            "He doesn’t put it in. Not right away. He rubs your tail-cunt up and down his length like a sex toy, smearing your slick all over his shaft, grinding the lips against his flare, until you’re squirming and begging and your tail is clenching on nothing.",
-            q("Please,") + " you whine.",
-            q("Please what?") + " he purrs.",
-            q("Please fuck my tail."),
-            "He laughs, low and pleased, and shoves your tail down onto his cock. It swallows him greedily, inch after inch, the ravenous flesh sucking and rippling around him. Pleasure crashes up your spine from a place that isn’t quite you, and you moan helplessly.",
-            "Dane milks himself with your tail, working it up and down his cock with two hands while he sips whiskey with another and pinches your [pc.nipples] with the last. When the knot pushes into your tail-cunt, it swells and locks, and both of you cum together. You feel his load pumping into your tail like a feeding tube, hot and endless, and your tail drinks every drop.",
-            q("Look at that,") + " he chuckles as your sated tail finally lets go, cum still drooling from its lips. " + q("Fed and happy. You’re welcome.")
+                biped: "He sits you down on the galley bench beside him and drapes your tail across his lap.",
+                taur: "He hops up onto a crate behind you, so your tail drapes right across his lap.",
+                naga: "He loops your coils across his lap, holding the very tip of your tail in his fist."
+            }) + " He works his pants down one-handed while he keeps the other three busy with you: one petting the base of your tail, one pumping slowly in and out of its dripping lips, one resting on your thigh. His cock flops out heavy and half-hard, and the moment your tail catches his scent it strains toward him so hard you whimper. " + q("Easy,") + " he chuckles.",
+            "He doesn’t put it in. Not right away. He rubs your tail-cunt up and down his length like a sex toy, smearing your slick all over his shaft, grinding the lips against his flare, until you’re squirming and begging and your tail is clenching on nothing. " + q("Please,") + " you whine. " + q("Please what?") + " he purrs. " + q("Please fuck my tail."),
+            "He makes you wait anyway. He drags the lips of your tail along his shaft from knot to flare and back again, slow enough that you can feel every vein, every ridge of his mottled skin. Each time the flare catches on your entrance he holds it there, letting your tail suck at the tip, then pulls it away. You’re shaking by the time he finally relents.",
+            "He laughs, low and pleased, and shoves your tail down onto his cock. It swallows him greedily, inch after inch, the ravenous flesh sucking and rippling around him. Pleasure crashes up your spine from a place that isn’t quite you, and you moan helplessly. It’s like nothing else, a second body’s worth of nerves lighting up all at once.",
+            "Dane takes his time learning what it likes. He twists your tail as he works it, pulls it almost off him and lets it swallow him back down, squeezes the base in his fist until you cry out. " + q("Huh,") + " he murmurs, fascinated. " + q("It’s like a cock sleeve that moans.") + " He says it like a compliment, and from the way your tail clenches around him, it takes it as one.",
+            "Dane milks himself with your tail, working it up and down his cock with two hands while he sips whiskey with another and pinches your [pc.nipples] with the last. When the knot pushes into your tail-cunt, it swells and locks, and both of you cum together. You feel his load pumping into your tail like a feeding tube, hot and endless, and your tail drinks every drop. Your whole body shudders with it, toes curling, back arching, while your tail pulses around his knot like it’s swallowing.",
+            q("Look at that,") + " he chuckles as your sated tail finally lets go, cum still drooling from its lips. " + q("Fed and happy. You’re welcome.") + " He gives the end of your tail an affectionate squeeze before he lets it go, and it curls lazily around his wrist as if it doesn’t want to leave.",
+            "You stay there with him for a while, boneless, your tail draped heavy across his thighs and still leaking his cum. Dane finishes his whiskey and pours himself another, idly stroking the length of your tail with his free hands like it’s a sleepy pet. Every so often it twitches at his touch, and you twitch with it. " + q("Should take it out for walks more often,") + " he says."
         ]);
         try { pc.loadInTailCunt(dane); } catch (err) {}
         finish(30);
@@ -1607,18 +1608,19 @@ Add Javascript:
                 biped: "You hook your arms under his knees and push them back toward his chest. Dane bares his teeth at you, but he doesn’t fight it. Much.",
                 taur: "He’s already face-down and spread under you. You step forward over him until your forelegs bracket his shoulders and your [pc.cocks] " + (pc.hasCocks() ? "hang" : "hangs") + " heavy against the small of his back.",
                 naga: "Your coils pull his legs apart and hold them there, wide open. Dane bares his teeth at you, but his cock twitches."
-            }),
-            q("Go slow,") + " he grunts. Then, quickly: " + q("Not because I need it. Because I don’t want to hear about it later."),
-            "You line your [pc.cock] up with his tight, pink hole and push. He’s <i>tight</i>, all muscle, and it takes a long, careful moment before he gives. When he does, he lets out a breathless, startled sound that you’re pretty sure he’s never made before in his life.",
-            q("Not a word,") + " he snarls.",
+            }) + " He’s still flushed and panting from the fight, fur mussed, and the Grav-Cuffs hum against the deck where they hold his wrists. His cock is rock hard and drooling, betraying him completely. You take a moment just to look at him like that, and he hates it.",
+            q("Go slow,") + " he grunts. Then, quickly: " + q("Not because I need it. Because I don’t want to hear about it later.") + " You promise nothing, and his ears flatten.",
+            "You line your [pc.cock] up with his tight, pink hole and push. He’s <i>tight</i>, all muscle, and it takes a long, careful moment before he gives. When he does, he lets out a breathless, startled sound that you’re pretty sure he’s never made before in his life. " + q("Not a word,") + " he snarls.",
+            "You give him a moment, because even Dane needs one. His breath comes in short, sharp huffs, and his tail lashes against " + pick({ biped: "the mat", taur: "your forelegs", naga: "your coils" }) + " while his body slowly stops fighting the stretch. You feel the exact moment he relaxes, a long shudder that runs all the way through him. " + q("Fine,") + " he mutters. " + q("Move, then."),
             pick({
                 biped: "You start to move. Slowly at first, then less slowly. Dane’s cuffed hands clench into fists. His cock bounces against his abs with every thrust, drooling pre into his fur, and his knot is swollen fat with nowhere to go.",
                 taur: "You start to move, rocking your whole tauric body against him. Dane grunts into the deck plating with every thrust, his cuffed hands clenching into fists. Beneath him, his cock is drooling a puddle onto the mat.",
                 naga: "You start to move, your coils squeezing his thighs in rhythm. Dane’s cuffed hands clench into fists. His cock bounces against his abs with every thrust, drooling pre into his fur."
-            }),
-            q("That all you got, Steele?") + " he growls, but his voice cracks halfway through, and his hips are pushing back to meet you.",
-            "It isn’t. You give it to him harder, and he swears, long and creative and in at least two languages, and then he’s cumming, untouched, splattering " + pick({ biped: "his own chest", taur: "the mat beneath him", naga: "his own chest and your coils" }) + " in thick white ropes. The way he clenches around you drags you right over the edge with him, and you bury your [pc.cock] deep and empty yourself into his ass.",
-            "For a long moment, neither of you moves.",
+            }) + " His ears are pinned flat, but he’s stopped glaring.",
+            q("That all you got, Steele?") + " he growls, but his voice cracks halfway through, and his hips are pushing back to meet you. You answer by grabbing his hips and driving in harder. The sound he makes this time is nothing like a growl. He bites it off at once, furious with himself.",
+            "You find the spot that makes him jump and you hit it again, and again, until all four of his cuffed hands are straining at the deck. Dane throws his head back, teeth bared, and swears through them in a long, steady stream. His knot is swollen so fat it looks painful, twitching with every stroke. Pre pours out of him in a steady trickle, and nobody is even touching him.",
+            "It isn’t all you’ve got, and you show him. You pick up the pace until you’re pounding him into the mat, and he swears, long and creative and in at least two languages, and then he’s cumming, untouched, splattering " + pick({ biped: "his own chest", taur: "the mat beneath him", naga: "his own chest and your coils" }) + " in thick white ropes. The way he clenches around you drags you right over the edge with him, and you bury your [pc.cock] deep and empty yourself into his ass. For a second the whole cargo hold is nothing but the sound of both of you gasping. His ass keeps milking you for a long time after, little aftershocks squeezing out every last drop.",
+            "For a long moment, neither of you moves. Dane lies there with his eyes shut, chest heaving, your cum leaking out of him onto the mat. His tail, traitor that it is, has started to wag. When you finally pull out, he grunts and doesn’t open his eyes.",
             "Then the cuffs click off, and four hands grab you at once. " + q("My turn,") + " Dane purrs. But he’s grinning, and his tail is wagging so hard it’s thumping the crates. " + q("...Tomorrow. My turn tomorrow. Gimme a minute.")
         ]);
         endFight(true, 30, true);
@@ -1633,21 +1635,23 @@ Add Javascript:
                 biped: "You swing a leg over his hips and settle above him. Dane glares up at you, cuffed to the deck, and his cock throbs against your [pc.butt].",
                 taur: "You turn around and back your hindquarters over him, slowly, until your " + hw + " hovers right over his cock. You have to crouch low on your hind legs to reach. Dane watches from between your legs, glaring.",
                 naga: "You coil around him, loop by loop, pinning him even tighter to the deck, and raise yourself up until your " + hw + " is poised over his cock."
-            })
+            }) + " The Grav-Cuffs hum against the deck, holding all four of his wrists flat, and he tests them once more out of sheer stubbornness. They don’t budge. His ears go flat, his lip curls back off his teeth, and his cock jumps anyway."
         ];
         if (nullo) lines.push(q("Really?") + " Dane drawls, eyeing your smooth, empty crotch. " + q("All that work to win, and you can’t even fuck me properly. Cute.") + " His cock twitches. " + q("Well, go on, then. Ride it like a good little cumdump, <i>boss</i>."));
-        else lines.push(q("Well?") + " he growls. " + q("You won. Get on with it."));
+        else lines.push(q("Well?") + " he growls. " + q("You won. Get on with it.") + " You take your time answering, just to watch his tail thump with impatience. " + q("Steele,") + " he warns.");
         lines = lines.concat([
-            "You take your time. You sink down onto his flare and stop, and he bucks up against the cuffs with a frustrated snarl, but he can’t do a thing about it. Inch by inch, at <i>your</i> pace, you take him into your " + hw + ", until you’re sitting just above his knot.",
-            q("Fuck,") + " he hisses. " + q("Fuck, Steele, quit teasing."),
+            "You take your time. You sink down onto his flare and stop, and he bucks up against the cuffs with a frustrated snarl, but he can’t do a thing about it. Inch by inch, at <i>your</i> pace, you take him into your " + hw + ", until you’re sitting just above his knot. He’s panting already, and you’ve barely started. " + q("Fuck,") + " he hisses. " + q("Fuck, Steele, quit teasing."),
+            "You don’t quit. You lift yourself until only the flare is inside you, hold it there, and sink back down slower than before. Dane’s hips buck up off the mat and the cuffs yank him right back down, and the snarl he lets out rattles the crates. You do it again. By the fifth time his whole body is trembling, and he’s stopped swearing and started growling your name.",
             pick({
                 biped: "You ride him slow. Then fast. Then slow again, just to watch his face. He snarls, he swears, he begs, almost, and when you finally decide you want the knot, you sink down and take it on your own terms.",
                 taur: "You rock your hindquarters on him slow, then fast, then slow again, just to hear him snarl. When you finally decide you want the knot, you sink down and take it on your own terms.",
                 naga: "Your coils squeeze him as you ride: slow, then fast, then slow again, just to watch his face. When you finally decide you want the knot, you sink down and take it on your own terms."
-            }),
-            "The knot locks inside you and you both cum at once. " + pcCums(h) + " Dane howls under you, hips jerking helplessly against the cuffs, and floods you with load after scalding load.",
-            nullo ? q("Not bad,") + " he pants afterward, still tied to you. " + q("For a Ken doll.") + " But his tail is thumping the deck." : q("Not bad,") + " he pants afterward, still tied to you. " + q("For a sore loser’s boss."),
-            "Then the cuffs click off, and four hands settle on your hips. He doesn’t throw you off. He just holds you there until the knot lets go. " + q("Enjoy it,") + " he rumbles. " + q("Next time, I win.")
+            }) + " His crimson eyes are glazed, his tongue is hanging out of his muzzle, and he’s never looked less like a man in charge of anything. Every time you clench around him, his knot throbs against you, begging.",
+            "The knot locks inside you and you both cum at once. " + pcCums(h) + " Dane howls under you, hips jerking helplessly against the cuffs, and floods you with load after scalding load. You grind down on the knot through all of it, refusing to give him an inch of say in how it ends.",
+            "It goes on for a long time. He’s tied to you and cuffed to the deck, so there’s nothing he can do but lie there and pump you full, groaning with every pulse. " + pick({ biped: "You lean forward over him, hands braced on his chest, and watch his face while he does it.", taur: "You look back over your shoulder at him and watch his face while he does it.", naga: "You lean forward over him, hands braced on his chest, and watch his face while he does it." }) + " He glares back at you the whole time, but it’s hard to look menacing with his tongue hanging out.",
+            (nullo ? q("Not bad,") + " he pants afterward, still tied to you. " + q("For a Ken doll.") + " But his tail is thumping the deck." : q("Not bad,") + " he pants afterward, still tied to you. " + q("For a sore loser’s boss.")) + " He flexes against the cuffs one more time, not really trying, and lets his head thump back against the mat. " + q("Don’t get used to it."),
+            "Then the cuffs click off, and four hands settle on your hips. He doesn’t throw you off. He just holds you there until the knot lets go. " + q("Enjoy it,") + " he rumbles. " + q("Next time, I win."),
+            "Eventually the knot goes down enough to slip free, and a flood of his cum follows it. Dane watches it drip down his own belly with a kind of grudging respect. He catches his breath, rolls his shoulders and flexes each of his freed hands in turn. " + q("Alright,") + " he admits. " + q("You earned that one.")
         ]);
         say(lines);
         takeHole(h);
@@ -1663,17 +1667,19 @@ Add Javascript:
                 biped: "You straddle him and sink down onto his cock, very pleased with yourself.",
                 taur: "You back your hindquarters over him and sink down onto his cock, very pleased with yourself.",
                 naga: "You coil around him and sink down onto his cock, very pleased with yourself."
-            }),
-            "You’re halfway down his cock, setting the pace, when all four of his hands close on you at once.",
-            q("Cute,") + " Dane purrs.",
+            }) + " He lets you, too, lying back with a lazy smile on his muzzle. Every inch you take makes him rumble low in his chest, appreciative. It’s almost suspicious how well he’s taking this.",
+            "You’re halfway down his cock, setting the pace, when all four of his hands close on you at once. " + q("Cute,") + " Dane purrs. His grip is iron, and his grin is enormous. You have just enough time to realize you’ve made a terrible mistake.",
             pick({
                 biped: "The world flips. Your back hits the mat, his weight slams down on top of you, and the knot you were teasing yourself with gets shoved home in one brutal thrust.",
                 taur: "He rolls out from under you, and before you can turn he’s up on a crate behind you, all four hands on your flanks, slamming the knot you were teasing yourself with home in one brutal thrust.",
                 naga: "He twists, and suddenly you’re the one pinned, your coils trapped under his weight, and the knot you were teasing yourself with gets shoved home in one brutal thrust."
-            }),
-            q("Should’ve brought cuffs, Steele,") + " he chuckles, low and dark, against your ear. " + q("Now be a good cumdump and take it."),
+            }) + " You cry out, stuffed full in an instant, and his laugh rumbles right through you. " + q("Should’ve brought cuffs, Steele,") + " he chuckles, low and dark, against your ear. " + q("Now be a good cumdump and take it."),
+            "He doesn’t give you time to adjust. He pulls back as far as the knot allows and slams in again, then again, four hands holding you exactly where he wants you. It’s nothing like the slow, smug ride you had planned; it’s fast and rough and completely his. Each thrust knocks a noise out of you that he clearly enjoys. " + q("Winner’s pace, huh?") + " he mocks.",
+            "You try to twist out from under him, once, on principle. He just tightens his grip and pins you harder, and the knot grinds against your " + hw + " as a warning. " + q("Nope,") + " he says cheerfully. " + q("You had your turn.") + " After that you stop trying, and he rewards you by going even harder.",
             "He ruts you into the floor. There’s no other word for it. Hard, fast, relentless, his knot tugging at your " + hw + " with every stroke, until you’re cumming so hard you forget you ever won anything. " + pcCums(h),
-            "He fills you up, groaning, and stays locked there, smug as anything. " + q("Technically,") + " he says, " + q("you won. Put it on the scoreboard.")
+            "He fills you up, groaning, and stays locked there, smug as anything. " + q("Technically,") + " he says, " + q("you won. Put it on the scoreboard.") + " He gives your " + pick({ biped: "[pc.butt]", taur: "flank", naga: "tail" }) + " a friendly slap for emphasis. You’re too busy twitching around his knot to argue.",
+            "It takes a long time for the knot to go down, and he spends all of it draped over you, warm and heavy and entirely too pleased with himself. His hands wander while you wait, stroking your back, your sides, your [pc.hair]. It’s almost sweet, if you ignore the running commentary about your sparring technique. By the time he finally slips free, you’ve heard about your footwork in more detail than you ever wanted.",
+            "He helps you up afterward, steadier on his feet than you are, and pats you on the shoulder. " + q("Here’s a tip,") + " he says. " + q("Next time you win a bet with me, make sure I can’t get up.") + " He winks at you, all teeth. " + q("Grav-Cuffs. Any decent shop has them.")
         ]);
         takeHole(h);
         endFight(true, 30, true);
@@ -1696,17 +1702,20 @@ Add Javascript:
         var h = hasV() ? (rand(2) === 0 ? "pussy" : "ass") : "ass", hw = holeWord(h);
         sparShow(true);
         say([
-            "You hit the mat, and before you can get up, Dane’s on you.",
+            "You hit the mat, and before you can get up, Dane’s on you. He moves faster than anything that big has a right to, and his weight lands on you like a dropped crate. The breath goes out of you in a whoosh. He laughs, delighted, right in your ear.",
             pick({
                 biped: "He flips you onto your belly and pins you there, two hands on your wrists, two on your hips, his knee spreading your legs.",
                 taur: "He grabs your human half and shoves it down to the mat, then climbs onto a crate behind you, two hands on your flanks, two pinning your wrists to the small of your back.",
                 naga: "He drops his whole weight on your coils, pinning them flat, and grabs your wrists in two hands while the other two haul your tail up around his waist."
-            }),
-            q("A bet’s a bet,") + " he purrs into your ear. " + q("Loser bottoms. Remember?"),
-            "His cock slaps against your " + hw + ", already hard and dripping. He doesn’t ask, and you don’t need him to. He shoves inside, flare and all, and you moan into the deck plating.",
+            }) + " " + q("A bet’s a bet,") + " he purrs into your ear. " + q("Loser bottoms. Remember?") + " You squirm, and he only grips you tighter.",
+            "His cock slaps against your " + hw + ", already hard and dripping. He doesn’t ask, and you don’t need him to. He shoves inside, flare and all, and you moan into the deck plating. It’s a lot, all at once, and for a second the whole world narrows to the stretch of him.",
             "He gives you a moment to adjust, which is more than you expected. His muzzle brushes your ear, and he rumbles, " + q("Good?") + " You push back against him by way of an answer, and he laughs, low and pleased. " + q("Thought so.") + " One of his lower hands slides under you to stroke you while the others keep you pinned, and you squirm against the mat as he starts to rock into you.",
-            "He ruts you into the floor, slow and deep at first, then hard and fast, grunting with every stroke. The knot hammers at you until it finally pops inside, and you scream as he ties you to him. " + pcCums(h),
-            "Dane roars and floods you, and then flops over you, a big, heavy, satisfied blanket of fur and muscle. " + q("Good game,") + " he pants. " + q("Want a rematch?")
+            "The pace picks up as you loosen around him. His hips roll in long, heavy strokes, and the hand beneath you keeps working you in time with them until you’re pushing back onto him without meaning to. " + q("Look at you,") + " he rumbles. " + q("Lost the fight and still winning.") + " His other hands shift their grip, pinning you down harder, and he sinks in a little deeper.",
+            "He ruts you into the floor, slow and deep at first, then hard and fast, grunting with every stroke. The knot hammers at you until it finally pops inside, and you scream as he ties you to him. Every muscle in your body clenches around him at once. " + pcCums(h),
+            "He doesn’t stop when you cum. He keeps going, rutting through your aftershocks with his knot locked tight, chasing his own finish with short, deep, grinding strokes. His growls turn to rough, broken pants, and all four of his hands clamp down on you at once. You feel him swell even further inside you, right at the edge.",
+            "Dane roars and floods you, and then flops over you, a big, heavy, satisfied blanket of fur and muscle. His knot throbs inside you with every aftershock, and you can feel his heart pounding against your back. " + q("Good game,") + " he pants. " + q("Want a rematch?"),
+            "You stay like that until the knot goes down, pinned under a big, smug, rumbling ausar. He noses at your neck, nips your ear, and tells you in great detail everything you did wrong in the fight. Somehow it’s hard to mind. When he finally pulls out, he rolls you over and hauls you up into a sitting position with one easy tug.",
+            q("Same time tomorrow?") + " he asks, grinning down at you. He already knows the answer, and he can tell you know he knows. You tell him yes anyway. He claps you on the back hard enough to rock you and goes off to find his shirt, whistling."
         ]);
         takeHole(h);
         endFight(false, 30, true);
