@@ -27,12 +27,18 @@
    - On the ship: "Lys" and "Briha" buttons in the crew list (Talk, sex, Both of You when both
      are aboard, Send Away). From their homes, "Join the Crew" brings one back aboard.
      They count toward your crew capacity while aboard.
+   - Straight aboard and back (Nest's ask, Jan 1): their friendly menu in No Myr's Land also has
+     "Join the Crew" (no Mhen'ga trip, colony gone or not). One who came aboard that way has
+     "No Myr's Land" in her crew menu to go back. TN Mod Settings > Myr Deserters has
+     "Bring Lys Aboard" / "Send Lys Back" (same for Briha): from wherever she is now (No Myr's
+     Land, her Mhen'ga home, or riding in the hold) to your crew, and back to that same place.
    - Once both have left Myrellion the deserter encounter stops showing up in No Myr's Land;
      with only one gone, the other still turns up there.
    - Sex: Lys "Among the Flowers", Briha "Red Kiss", and "Both of You". Each is at least ten
      paragraphs, with cock, pussy and neither versions and taur/naga lines.
    - Flags (in your save): TN_MD_LYS / TN_MD_BRIHA (1 = crew, 2 = living on Mhen'ga,
-     3 = riding with you to Mhen'ga; unset = No Myr's Land), TN_MD_FLIGHT (they came with the
+     3 = riding with you to Mhen'ga; unset = No Myr's Land), TN_MD_LYS_FROM /
+     TN_MD_BRIHA_FROM (where she was before coming aboard: "myr", "home" or "ride"), TN_MD_FLIGHT (they came with the
      colony), TN_MD_SETTLED_TS, TN_MD_SEX_LYS, TN_MD_SEX_BRIHA, TN_MD_SEX_BOTH, TN_MD_VQ
      (Briha's Venom: 1 asked, 2 paid Haswell, 3 sample taken, 4 tonic in hand, 5 done),
      TN_MD_VQ_TS.
@@ -50,6 +56,7 @@
     var NAME = "Myr Deserters";
     var MARK = "__tnMyrDeserters";
     var KEY = { lys: "TN_MD_LYS", briha: "TN_MD_BRIHA" };
+    var FROM_KEY = { lys: "TN_MD_LYS_FROM", briha: "TN_MD_BRIHA_FROM" };
     var NM = { lys: "Lys", briha: "Briha" };
     var BUST = { lys: "LYS", briha: "BRIHA" };
     var CREW = 1, HOME = 2, RIDE = 3;
@@ -112,6 +119,46 @@
     }
     function names(l) { return l.length === 2 ? "Lys and Briha" : NM[l[0]]; }
 
+    /* ---------- Straight aboard and back (Nest's ask, Jan 1) ---------- */
+    // Where she was before she came aboard: "myr" (No Myr's Land), "home" (Mhen'ga) or "ride".
+    function from(k) { return F()[FROM_KEY[k]]; }
+    function setFrom(k, v) { if (v === undefined) delete F()[FROM_KEY[k]]; else F()[FROM_KEY[k]] = v; }
+    function placeNow(k) { var s = st(k); return s === HOME ? "home" : s === RIDE ? "ride" : "myr"; }
+    // Why she can't come aboard right now, or "" when she can.
+    function boardBlock(k) {
+        if (!on()) return "Myr Deserters is switched off.";
+        if (aboard(k)) return NM[k] + " is already on your ship.";
+        if (onMyr(k)) {
+            if (!known(k)) return "You don’t know her name yet. Meet her in No Myr’s Land first.";
+            if (!friendly(k)) return NM[k] + " isn’t friendly with you yet (" + (k === "lys" ? "beat her five times" : "beat her five times, or have kids with her") + ").";
+            if (k === "briha" && brihaPregnant()) return "Briha won’t leave No Myr’s Land while she’s carrying your child. Ask again after the game’s hand-off scene.";
+        }
+        if (!roomFor(1)) return "Your ship has no free crew quarters.";
+        return "";
+    }
+    function board(k) {
+        setFrom(k, placeNow(k));
+        setSt(k, CREW);
+        dbg("board " + k + " from " + from(k));
+    }
+    // Where "back" takes her: the place she came aboard from (Mhen'ga for older saves).
+    function backPlace(k) { var f = from(k); return f === "myr" || f === "ride" ? f : "home"; }
+    function backName(k) {
+        var b = backPlace(k);
+        if (b === "myr") return "No Myr’s Land";
+        if (b === "ride") return "your cargo hold, riding to Mhen’ga";
+        return k === "lys" ? "the gold colony on Mhen’ga" : "her house on Mhen’ga";
+    }
+    function sendBack(k) {
+        var b = backPlace(k);
+        if (b === "myr") delete F()[KEY[k]];
+        else if (b === "ride") setSt(k, RIDE);
+        else { setSt(k, HOME); if (!num(F().TN_MD_SETTLED_TS)) F().TN_MD_SETTLED_TS = now(); }
+        setFrom(k, undefined);
+        dbg("back " + k + " to " + b);
+        return b;
+    }
+
     /* ---------- Body helpers ---------- */
     function body(o) {
         var pc = PC();
@@ -154,7 +201,7 @@
         window.addButton(1, two ? "Leave Them" : "Leave Her", function () { leaveAtPickup(l, flightNext); }, two ? "Leave Them" : "Leave Her", "Leave " + (two ? "them" : "her") + " in No Myr’s Land. You can still offer " + (two ? "them" : "her") + " a ride to Mhen’ga later.");
     }
     function takeAtPickup(l, flightNext) {
-        for (var i = 0; i < l.length; i++) setSt(l[i], RIDE);
+        for (var i = 0; i < l.length; i++) { setSt(l[i], RIDE); setFrom(l[i], undefined); }
         F().TN_MD_FLIGHT = 1;
         dbg("pickup: " + l.join("+") + " riding to Mhen'ga");
         flightNext();
@@ -179,16 +226,52 @@
         return -1;
     }
     function friendlyMenu(isGold) {
-        if (!on() || !colonyGone()) return;
+        if (!on()) return;
         var k = isGold ? "lys" : "briha";
         if (!onMyr(k) || !friendly(k) || !known(k)) return;
-        var slot = firstFree();
-        if (slot < 0) return;
-        if (k === "briha" && brihaPregnant()) {
-            window.addDisabledButton(slot, "Mhen’ga?", "Mhen’ga?", "Briha won’t go anywhere while she’s carrying your child. Ask her again after the baby comes.");
-            return;
+        var preg = k === "briha" && brihaPregnant();
+        var slot;
+        if (colonyGone()) {
+            slot = firstFree();
+            if (slot < 0) return;
+            if (preg) window.addDisabledButton(slot, "Mhen’ga?", "Mhen’ga?", "Briha won’t go anywhere while she’s carrying your child. Ask her again after the baby comes.");
+            else window.addButton(slot, "Mhen’ga?", function () { offer(k); }, "Mhen’ga?", "Tell her about the gold colony on Mhen’ga, and offer to fly her there to start over.");
         }
-        window.addButton(slot, "Mhen’ga?", function () { offer(k); }, "Mhen’ga?", "Tell her about the gold colony on Mhen’ga, and offer to fly her there to start over.");
+        // Nest's ask (Jan 1): straight aboard as crew, no Mhen'ga trip.
+        slot = firstFree();
+        if (slot < 0) return;
+        var why = boardBlock(k);
+        if (why) window.addDisabledButton(slot, "Join the Crew", "Join the Crew", why);
+        else window.addButton(slot, "Join the Crew", function () { joinFromMyr(k); }, "Join the Crew", "Ask " + NM[k] + " to come aboard your ship as crew, straight from here. You can send her back to No Myr’s Land from her crew menu.");
+    }
+    function joinFromMyr(k) {
+        scene([k]);
+        if (k === "lys") {
+            out("You ask Lys if she’d like to leave the wastes behind and come aboard your ship. Not as a passenger, as crew: a bunk of her own, meals that don’t come out of a ration tin, and nobody shooting at her when she goes out to look at the sky.");
+            para("Lys stares at you for a long moment with her black eyes very wide. Then all four of her hands go to the cloth pouch on her belt, the way they always do when she’s thinking, and the seeds inside rattle. " + q("A starship. Me.") + " She laughs, a small, surprised sound. " + q("Would there be somewhere to put pots? Just a few. I wouldn’t take up much room.") + " You tell her she can have every window you’ve got.");
+            para("She packs in about a minute, and most of that is the seeds: a sack of them, a little trowel, and a pressed flower inside a book she won’t let you look at yet. On the way back to your ship she keeps turning around to look at the ridge, like she expects it to call her back. It doesn’t. <b>Lys joins your crew.</b>");
+        } else {
+            out("You ask Briha if she wants out of No Myr’s Land. Not a ride somewhere, a place on your crew: a bunk, a locker for her rifle, and a ship that moves before the patrols find it.");
+            para("Briha squints her good eye at you for a while, like she’s looking for the trick. " + q("A red on an offworlder’s ship. You know what people are going to say.") + " You tell her you don’t much care what people say. She snorts, but her mouth twitches. " + q("...Yeah. Figured you didn’t.") + " She rubs the scar beside her heart without seeming to notice she’s doing it.");
+            para(q("Fine. Somebody’s got to watch your back out there.") + " She’s packed in less time than it takes you to say it: a rifle, a bedroll and a pair of worn dance shoes knotted together by the laces. She walks back to your ship a half-step behind you and to the left, the way a sergeant walks with an officer, and only stops doing it when you tell her to. <b>Briha joins your crew.</b>");
+        }
+        board(k);
+        time(30);
+        next();
+    }
+    function sendBackMyr(k) {
+        scene([k]);
+        var gs = P(function () { return window.game.gamestate; }, {}) || {};
+        var there = String(gs.currentLocation || "").indexOf("MYRELLION") >= 0 || String(gs.shipLocation || "").indexOf("MYRELLION") >= 0;
+        var away = there ? "" : " You’ll set her down at the edge of the wastes next time you’re on Myrellion.";
+        out(k === "lys" ? "You ask Lys if she’d like to go back to No Myr’s Land for a while." + away
+            : "You ask Briha if she’d like to go back to No Myr’s Land for a while." + away);
+        para(k === "lys" ? "She looks at the little pots lined up along her window, then nods. " + q("I’ll take a few with me. The sand could use something green in it.") + " She hugs you with all four arms. " + q("Come and find me out there. You know where.")
+            : q("Back to the sand and the bugs, huh?") + " She slings her rifle, upside down with the bolt pulled, the way she carried it the day you met her. " + q("Don’t leave it too long, soldier. I get bored out there."));
+        sendBack(k);
+        para("<b>" + NM[k] + " is back in No Myr’s Land.</b> You can meet her there again, and ask her aboard with <b>Join the Crew</b>.");
+        time(5);
+        next();
     }
     function offer(k) {
         var o = other(k), withO = canLeave(o);
@@ -218,7 +301,7 @@
     }
     function takeNow(l) {
         scene(l);
-        for (var i = 0; i < l.length; i++) setSt(l[i], RIDE);
+        for (var i = 0; i < l.length; i++) { setSt(l[i], RIDE); setFrom(l[i], undefined); }
         out(l.length === 2 ? "Lys and Briha follow you back to your ship, a careful three paces apart and not saying a word to each other. Lys carries a sack of seeds and a pressed flower in a book. Briha carries a rifle, a bedroll and a pair of worn dance shoes knotted together by the laces." : l[0] === "lys" ? "Lys follows you back to your ship with everything she owns: a sack of seeds, a little trowel, and a pressed flower inside a book." : "Briha follows you back to your ship with everything she owns: a rifle, a bedroll, and a pair of worn dance shoes knotted together by the laces.");
         para("You clear a corner of the cargo hold for " + (l.length === 2 ? "them" : "her") + ". It isn’t much, but it’s dry and safe, and nobody is going to shell it. <b>" + names(l) + " will ride with you until you next land on Mhen’ga.</b>");
         time(60);
@@ -325,9 +408,9 @@
         if (i >= l.length) { landed(l); return; }
         var k = l[i];
         window.clearMenu();
-        if (roomFor(1)) window.addButton(0, "Crew", function () { setSt(k, CREW); F().TN_MD_SETTLED_TS = now(); para(choseCrew(k)); decide(l, i + 1); }, "Crew: " + NM[k], "Ask " + NM[k] + " to stay aboard as part of your crew.");
+        if (roomFor(1)) window.addButton(0, "Crew", function () { setSt(k, CREW); setFrom(k, undefined); F().TN_MD_SETTLED_TS = now(); para(choseCrew(k)); decide(l, i + 1); }, "Crew: " + NM[k], "Ask " + NM[k] + " to stay aboard as part of your crew.");
         else window.addDisabledButton(0, "Crew", "Crew: " + NM[k], "Your ship has no free crew quarters. She can settle in Esbeth for now, and you can ask her aboard later.");
-        window.addButton(1, HOME_BTN[k], function () { setSt(k, HOME); F().TN_MD_SETTLED_TS = now(); para(choseHome(k)); decide(l, i + 1); }, HOME_BTN[k] + ": " + NM[k], k === "lys" ? "Lys goes to live with Estallia’s colony and helps on their farm and in their gardens." : "Briha moves into her own house, west of Southwest Esbeth.");
+        window.addButton(1, HOME_BTN[k], function () { setSt(k, HOME); setFrom(k, undefined); F().TN_MD_SETTLED_TS = now(); para(choseHome(k)); decide(l, i + 1); }, HOME_BTN[k] + ": " + NM[k], k === "lys" ? "Lys goes to live with Estallia’s colony and helps on their farm and in their gardens." : "Briha moves into her own house, west of Southwest Esbeth.");
         if (l.length > 1) para("<b>" + NM[k] + ":</b> crew, or " + (k === "lys" ? "the colony" : "her own house") + "?");
     }
     function choseCrew(k) {
@@ -467,7 +550,11 @@
         if (where(k) === "home" && !(k === "lys" && !lysWorking())) window.addButton(2, k === "lys" ? "Farm Work" : "Her Dance", function () { if (k === "lys") garden(); else dance(); }, k === "lys" ? "Farm Work" : "Watch Her Dance", k === "lys" ? "Help Lys on the colony’s farm and in her flower garden for a while." : "Sit on the porch and watch Briha practice.");
         if ((aboard(k) && aboard(o)) || (k === "briha" && home(k) && home(o) && lysOpen() && evening())) window.addButton(3, "Both of You", bothMenu, "Both of You", "Spend time with both of them.");
         if (k === "briha") questButton();
-        if (where(k) === "ship") window.addButton(5, "Send Away", function () { sendAway(k); }, k === "lys" ? "Send to the Golds" : "Send to Her House", k === "lys" ? "Lys goes to live with the gold colony on Mhen’ga and helps on their farm. You can ask her back aboard there." : "Briha moves into her own house west of Southwest Esbeth on Mhen’ga. You can ask her back aboard there.");
+        if (where(k) === "ship") {
+            // Lys can only go to the golds once the colony has left Myrellion.
+            if (k !== "lys" || colonyGone()) window.addButton(5, "Send Away", function () { sendAway(k); }, k === "lys" ? "Send to the Golds" : "Send to Her House", k === "lys" ? "Lys goes to live with the gold colony on Mhen’ga and helps on their farm. You can ask her back aboard there." : "Briha moves into her own house west of Southwest Esbeth on Mhen’ga. You can ask her back aboard there.");
+            if (from(k) === "myr") window.addButton(6, "No Myr’s Land", function () { sendBackMyr(k); }, "Back to No Myr’s Land", NM[k] + " goes back to No Myr’s Land, where she came aboard. You can ask her aboard again there.");
+        }
         else if (roomFor(1)) window.addButton(5, "Join the Crew", function () { joinCrew(k); }, "Join the Crew", "Ask " + NM[k] + " to come aboard your ship.");
         else window.addDisabledButton(5, "Join the Crew", "Join the Crew", "Your ship has no free crew quarters.");
         window.addButton(14, "Back", window.mainGameMenu);
@@ -483,8 +570,9 @@
     function sendAway(k) {
         scene([k]);
         setSt(k, HOME);
+        setFrom(k, undefined);
         if (!num(F().TN_MD_SETTLED_TS)) F().TN_MD_SETTLED_TS = now();
-        var away = P(function () { return window.getCurrentLocation(); }, "").indexOf("MHEN") >= 0 ? "" : " You’ll drop her at Esbeth next time you’re by.";
+        var away = onMhenga() ? "" : " You’ll drop her at Esbeth next time you’re by.";
         out(k === "lys" ? "You ask Lys if she’d mind going back to the colony on Mhen’ga for a while." + away
             : "You ask Briha if she’d mind holding down her house on Mhen’ga for a while." + away);
         para(k === "lys" ? q("The farm girls will be glad. They never water anything right.") + " She gathers up her seedlings, one pot in each hand. " + q("Come and see me. Bring me something that grows.")
@@ -495,7 +583,7 @@
     }
     function joinCrew(k) {
         scene([k]);
-        setSt(k, CREW);
+        board(k);
         out(k === "lys" ? "You ask Lys if she’d like to come back aboard. She’s packed in about a minute, and most of that is the seedlings. " + q("Somebody has to keep your ship alive.")
             : "You ask Briha if she wants to come back aboard. She’s already got her rifle. " + q("About time. The jungle was getting boring."));
         para("<b>" + NM[k] + " rejoins your crew.</b>");
@@ -909,11 +997,42 @@
         if (v === 4) return "give Briha the tonic (The Tonic in her menu)";
         return "done: her kisses are an aphrodisiac with no addiction";
     }
+    var lastMsg = "";
+    function moveLine(k) {
+        if (aboard(k)) return "<b>" + NM[k] + ":</b> Send Back takes her to " + backName(k) + ".";
+        var why = boardBlock(k);
+        return "<b>" + NM[k] + ":</b> " + (why ? "can’t come aboard yet: " + why : "Bring Aboard puts her on your crew now, and Send Back later takes her back to " + (placeNow(k) === "myr" ? "No Myr’s Land" : placeNow(k) === "ride" ? "your cargo hold, riding to Mhen’ga" : (k === "lys" ? "the gold colony on Mhen’ga" : "her house on Mhen’ga")) + ".");
+    }
+    function act(a) {
+        var k = a.indexOf("lys") === 0 ? "lys" : a.indexOf("briha") === 0 ? "briha" : null;
+        if (!k) return false;
+        if (/In$/.test(a)) {
+            var why = boardBlock(k);
+            if (why) { lastMsg = why; return true; }
+            board(k);
+            lastMsg = NM[k] + " is on your crew now. Find her in your ship’s crew list.";
+        } else if (/Out$/.test(a)) {
+            if (!aboard(k)) { lastMsg = NM[k] + " isn’t on your ship."; return true; }
+            var b = sendBack(k);
+            lastMsg = NM[k] + " is back " + (b === "myr" ? "in No Myr’s Land." : b === "ride" ? "in your cargo hold, riding to Mhen’ga." : (k === "lys" ? "with the gold colony on Mhen’ga." : "at her house on Mhen’ga."));
+        } else return false;
+        return true;
+    }
     function pageHtml() {
         var html = "Lys and Briha, the gold and red myr deserters from No Myr’s Land, can come with you. When you pick up Queen Estallia and her daughters for the Federation Quest, they turn up at your ship too. If the colony is already on Mhen’ga, their friendly menu has a <b>Mhen’ga?</b> button and Steele offers to fly them both there. When you land at Esbeth, each one picks: stay aboard as crew, or settle in. <b>Lys</b> goes to live with the gold colony and helps on their farm and in their gardens (the Field Farmhouse with Estallia’s Court, or the Gold Myr Embassy). <b>Briha</b> gets a small house of her own, west of Southwest Esbeth, and Lys comes over in the evenings.";
         html += "\n\nThey need to be friendly with you first (the game’s own Non-hostile), and you need to know their names.";
         html += "\n\n<b>Lys:</b> " + where2("lys") + "\n<b>Briha:</b> " + where2("briha");
         html += "\n<b>Briha’s Venom:</b> " + questLine();
+        if (on()) {
+            html += "\n\n<b>Move them (Nest’s ask):</b> bring either one aboard as crew from wherever she is now, and send her back to that same place later. No trip needed; she still needs to be friendly with you, and there has to be a free crew room.";
+            html += "\n" + moveLine("lys") + "\n" + moveLine("briha");
+            if (lastMsg) html += "\n\n" + lastMsg;
+            ["lys", "briha"].forEach(function (k) {
+                html += aboard(k) ? '<button type="button" data-mod-act="' + k + 'Out">Send ' + NM[k] + " Back</button>"
+                    : '<button type="button" data-mod-act="' + k + 'In">Bring ' + NM[k] + " Aboard</button>";
+            });
+        }
+        lastMsg = "";
         return html;
     }
     function register() {
@@ -926,7 +1045,7 @@
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
-            onAct: function () { return false; }
+            onAct: function (a) { return P(function () { return act(String(a || "")); }, false); }
         });
         return true;
     }
@@ -956,7 +1075,9 @@
             friendly: friendly, gone: gone, st: st, bothMenu: bothMenu,
             venomTalk: venomTalk, lysShift: lysShift, lysWorking: lysWorking, lysGreet: lysGreet, haswellAsk: haswellAsk, haswellPay: haswellPay, haswellVisit: haswellVisit,
             haswellTonic: haswellTonic, drinkTonic: drinkTonic, sweet: sweet, tonicReady: tonicReady,
-            lysRoom: lysRoom, lysOpen: lysOpen, cottageOpen: cottageOpen, hookRooms: hookRooms, onMhenga: onMhenga
+            lysRoom: lysRoom, lysOpen: lysOpen, cottageOpen: cottageOpen, hookRooms: hookRooms, onMhenga: onMhenga,
+            joinFromMyr: joinFromMyr, sendBackMyr: sendBackMyr, boardBlock: boardBlock, board: board, sendBack: sendBack, from: from,
+            friendlyMenu: friendlyMenu, act: act, pageHtml: pageHtml
         }
     };
     dbg("loaded");
