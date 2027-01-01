@@ -484,24 +484,24 @@
         var b = body();
         window.clearOutput();
         showAnno(true);
-        out("You catch Anno’s eye and let your gaze drift down to the bulge in her " + outfit() + ". She follows it, and a slow, wolfish grin spreads across her face.");
+        out("You catch Anno’s eye and let your gaze drift down to the bulge in her " + outfit() + ". She follows it, and a slow, wolfish grin spreads across her face. She sets down whatever she was doing without even looking at it. Her tail has already started to wag.");
         out("\n\n" + say("Oh? Is somebody hungry?") + " She hooks her thumbs into her " + outfit() + " and wriggles out of it, peeling it down over " +
             H("her heavy, fur-ringed breasts and soft belly", "her big, bouncy tits") + " and the wide curve of her hips until her new cock springs free. " +
-            inches() + " inches of " + color() + ", tapered " + race() + " meat slide out of its furry sheath, the swell of her knot just starting to show at the base, and her balls hang full and heavy beneath it.");
+            inches() + " inches of " + color() + ", tapered " + race() + " meat slide out of its furry sheath, the swell of her knot just starting to show at the base, and her balls hang full and heavy beneath it. She gives it a proud little wiggle, like she’s showing off a new haircut.");
         out("\n\n" + say("Lucky for you, I’ve got a bone for you, [pc.name],") + " she says, giving herself a slow stroke from knot to tip. " + say("A </i>big<i> one."));
-        out("\n\nYou groan at the pun. Anno only wags harder.");
+        out(" You groan at the pun. Anno only wags harder.");
         if (pcDressed()) out(" You strip off your gear while she kicks her " + outfit() + " the rest of the way off.");
         if (b === "taur") out("\n\nYou fold your forelegs beneath you and lower your front half to the deck until your face is level with her crotch.");
         else if (b === "naga") out("\n\nYou let your coils settle onto the deck and lower yourself until your face is level with her hips.");
         else out("\n\nYou sink to your knees in front of her.");
-        out(" Anno cups your chin in one hand and guides the pointed tip to your [pc.lips]. It’s hot, and it smells like her, musky and sweet with just a hint of the lab.");
+        out(" Anno cups your chin in one hand and guides the pointed tip to your [pc.lips]. It’s hot, and it smells like her, musky and sweet with just a hint of the lab. You take a moment just to breathe her in.");
         out("\n\nYou part your lips and she slides inside with a happy little sigh. The taper makes the first few inches easy, and you swirl your [pc.tongue] around her as she goes, tracing the ridge of a vein down the underside. Anno’s tail thumps against the bulkhead. " +
-            say("Ohhh, stars. That’s... okay, now I get why you like this so much, boss."));
+            say("Ohhh, stars. That’s... okay, now I get why you like this so much, boss.") + " She sounds half amazed and half delighted with herself.");
         out("\n\nShe rocks her hips in slow, shallow strokes, " + H("her soft belly brushing your forehead each time she bottoms out,", "her fingers stroking the back of your head,") +
-            " and before long a steady trickle of salty pre is coating your [pc.tongue]. You bob along her length, taking a little more each time, until your lips are kissing the swell of her knot. It’s getting bigger. You can feel it throb against your mouth, and Anno’s breathing goes ragged.");
+            " and before long a steady trickle of salty pre is coating your [pc.tongue]. You bob along her length, taking a little more each time, until your lips are kissing the swell of her knot. It’s getting bigger. You can feel it throb against your mouth, and Anno’s breathing goes ragged. You reach up and cup her balls, and she whines.");
         out("\n\n" + say("Nuh-uh,") + " she pants, and pulls back before it can catch behind your teeth. She slides out with a wet pop, a string of spit and pre still connecting her tip to your lips. " +
-            say("Not your mouth. That knot’s going somewhere it can </i>lock<i>."));
-        out("\n\nShe gives her spit-slick cock a playful slap against your cheek. " + say("So. Where do you want my bone, [pc.name]?"));
+            say("Not your mouth. That knot’s going somewhere it can </i>lock<i>.") + " Her chest is heaving, and her eyes have gone dark.");
+        out("\n\nShe gives her spit-slick cock a playful slap against your cheek. " + say("So. Where do you want my bone, [pc.name]?") + " Her knot is still swollen and twitching, and she doesn’t look like she can wait long. Neither can you.");
         window.clearMenu();
         if (pcVag()) window.addButton(0, "Pussy", function () { bonePussy(vagIndex()); }, "Pussy", "Let her knot your pussy.");
         else window.addDisabledButton(0, "Pussy", "Pussy", "You need a pussy for this.");
@@ -511,18 +511,18 @@
     function boneTail(where, i) {
         // shared climax and afterglow; where = "pussy" or "ass"
         var b = body(), hole = where === "pussy" ? "[pc.vagina " + i + "]" : "[pc.asshole]";
-        out("\n\nAnno’s thrusts lose their rhythm. " + say("Gonna... gonna knot you, [pc.name]. Ready?") + " She doesn’t wait for an answer. With one last, hard push, her swollen knot forces its way past your stretched " + (where === "pussy" ? "lips" : "ring") + " and pops inside, locking the two of you together.");
-        out("\n\nThe fullness is incredible. Her knot grinds against every sensitive spot you have, and when she cums a moment later, howling like the " + race() + " she is, you feel every hot, thick spurt flood into your " + (where === "pussy" ? "womb" : "bowels") + ". There’s nowhere for it to go with her knot plugging you up, so it just keeps filling you, rope after rope, until your [pc.belly] feels warm and tight.");
+        out("\n\nAnno’s thrusts lose their rhythm. " + say("Gonna... gonna knot you, [pc.name]. Ready?") + " She doesn’t wait for an answer. With one last, hard push, her swollen knot forces its way past your stretched " + (where === "pussy" ? "lips" : "ring") + " and pops inside, locking the two of you together. Your body gives way around it with a stretch that steals your breath.");
+        out("\n\nThe fullness is incredible. Her knot grinds against every sensitive spot you have, and when she cums a moment later, howling like the " + race() + " she is, you feel every hot, thick spurt flood into your " + (where === "pussy" ? "womb" : "bowels") + ". There’s nowhere for it to go with her knot plugging you up, so it just keeps filling you, rope after rope, until your [pc.belly] feels warm and tight. Anno’s whole body shakes against you with every pulse.");
         var c = "\n\nThat sends you over the edge too.";
         if (where === "pussy") c += " Your [pc.vagina " + i + "] clamps down hard on her knot, milking it as you shudder and squeal" + (pcCock() ? ", and your [pc.cocks] spray [pc.cum] all over " + (b === "naga" ? "your own coils" : "the sheets") + " beneath you." : ", [pc.girlCum] dripping around her shaft.");
         else if (pcCock()) c += " Your [pc.cocks] jerk and spray [pc.cum] all over " + (b === "naga" ? "your own coils" : "the sheets") + " without being touched, every pulse squeezing your ass tight around her knot" + (pcVag() ? ", while your empty pussy gushes [pc.girlCum] down your " + (b === "naga" ? "coils" : "thighs") + "." : ".");
         else if (pcVag()) c += " Your ass clenches tight around her knot, and your empty pussy gushes [pc.girlCum] down your " + (b === "naga" ? "coils" : "thighs") + ".";
         else c += " Your ass clenches tight around her knot as you shake through it.";
-        out(c);
+        out(c + " It rolls through you in long waves, each one pulling another pulse from her knot. You’re not sure how long it lasts.");
         if (b === "taur") out("\n\nAnno slumps forward over your back, her cheek pressed to your flank, still twitching inside you. " + say("Guess we’re stuck like this for a while,") + " she says, not sounding sorry at all. " + say("Twenty minutes, give or take. Ausar biology. Better get comfy, boss."));
         else if (b === "naga") out("\n\nAnno collapses onto your chest, " + H("her mane spilling over your face,", "her hair spilling over your face,") + " still twitching inside you, and you loosely wrap a few coils around her to keep her close. " + say("Guess we’re stuck like this for a while,") + " she says, not sounding sorry at all. " + say("Twenty minutes, give or take. Ausar biology."));
         else out("\n\nAnno flops down on top of you and rolls you both onto your sides, spooning you from behind, still twitching inside you. " + say("Guess we’re stuck like this for a while,") + " she says, not sounding sorry at all. " + say("Twenty minutes, give or take. Ausar biology."));
-        out("\n\nShe nuzzles into your neck, " + H("her soft belly pressed to your " + (b === "naga" ? "chest" : "back"), "her tail curling lazily over your " + (b === "naga" ? "coils" : "[pc.legs]")) + ". " + say("Good [pc.boyGirl],") + " she murmurs, and you can hear the grin in her voice. " + say("You took the whole bone."));
+        out("\n\nShe nuzzles into your neck, " + H("her soft belly pressed to your " + (b === "naga" ? "chest" : "back"), "her tail curling lazily over your " + (b === "naga" ? "coils" : "[pc.legs]")) + ". " + say("Good [pc.boyGirl],") + " she murmurs, and you can hear the grin in her voice. " + say("You took the whole bone.") + " You lean into her and close your eyes.");
         out("\n\nIt takes a while for her knot to go down. When it finally slips free with a lewd, wet pop, a river of " + race() + " cum follows it out of your " + hole + ". Anno looks down at the mess and laughs. " + say("Okay, maybe I overdid the ball size a </i>little<i>. Shower?"));
         P(function () { window.processTime(45 + Math.floor(Math.random() * 15)); return true; });
         P(function () { if (where === "pussy") window.pc.loadInCunt(window.anno, i); else window.pc.loadInAss(window.anno); return true; });
@@ -538,15 +538,15 @@
         var b = body();
         window.clearOutput();
         showAnno(true);
-        out("You tell her you want it in your pussy, and Anno’s tail goes wild.");
-        if (b === "taur") out("\n\nThere’s no bunk on the ship big enough for your tauric frame, so Anno drags a supply crate up behind you, climbs onto it, and grabs your flanks. You feel her slick tip slide between your hindquarters and settle against your [pc.vagina " + i + "].");
-        else if (b === "naga") out("\n\nYou sprawl back across her bunk, your coils spilling off onto the deck, and Anno settles between them, face to face with you. She lines her slick tip up with your [pc.vagina " + i + "] and grins down at you.");
-        else out("\n\nAnno pushes you down onto her bunk on your hands and knees and climbs up behind you, grabbing your [pc.hips]. You feel her slick tip slide along your folds before it settles against your [pc.vagina " + i + "].");
+        out("You tell her you want it in your pussy, and Anno’s tail goes wild. She’s on you before you can change your mind.");
+        if (b === "taur") out(" There’s no bunk on the ship big enough for your tauric frame, so Anno drags a supply crate up behind you, climbs onto it, and grabs your flanks. You feel her slick tip slide between your hindquarters and settle against your [pc.vagina " + i + "].");
+        else if (b === "naga") out(" You sprawl back across her bunk, your coils spilling off onto the deck, and Anno settles between them, face to face with you. She lines her slick tip up with your [pc.vagina " + i + "] and grins down at you.");
+        else out(" Anno pushes you down onto her bunk on your hands and knees and climbs up behind you, grabbing your [pc.hips]. You feel her slick tip slide along your folds before it settles against your [pc.vagina " + i + "].");
         out("\n\n" + say("Here comes the bone,") + " she says, and pushes in.");
-        out("\n\nThe taper spreads you open slowly, inch by inch, until she’s buried right up to the knot. Anno lets out a long, shaky breath. " + say("Oh, wow. You’re so </i>warm<i>. Is this what it’s always like for you?"));
+        out(" The taper spreads you open slowly, inch by inch, until she’s buried right up to the knot. Anno lets out a long, shaky breath. " + say("Oh, wow. You’re so </i>warm<i>. Is this what it’s always like for you?"));
         P(function () { window.pc.cuntChange(i, vol()); return true; });
         out("\n\nShe starts slow, but it doesn’t last. Her hips find a rhythm, then a faster one, and soon she’s pounding into you hard enough to make " + (b === "taur" ? "the crate creak beneath her" : "the bunk creak") + ", her heavy balls slapping against your [pc.clit] on every thrust. " +
-            H("Her huge, soft ass jiggles with every stroke, and ", "") + "her knot bumps against your lips each time she bottoms out, swelling bigger and bigger, until every push is a little stretch that makes you gasp.");
+            H("Her huge, soft ass jiggles with every stroke, and ", "") + "her knot bumps against your lips each time she bottoms out, swelling bigger and bigger, until every push is a little stretch that makes you gasp. You push back to meet her, and she growls her approval.");
         boneTail("pussy", i);
     }
 
@@ -554,16 +554,16 @@
         var b = body();
         window.clearOutput();
         showAnno(true);
-        out("You tell her you want it in your ass, and Anno lets out a delighted little growl.");
-        if (b === "taur") out("\n\nThere’s no bunk on the ship big enough for your tauric frame, so Anno drags a supply crate up behind you, climbs onto it, and grabs your flanks. You feel her slick tip press between your hindquarters, right against your [pc.asshole].");
-        else if (b === "naga") out("\n\nYou sprawl back across her bunk, your coils spilling off onto the deck, and Anno settles between them, face to face with you. She lifts your tail a little and lines her slick tip up with your [pc.asshole].");
-        else out("\n\nAnno pushes you down onto her bunk on your hands and knees and climbs up behind you, spreading your [pc.butt] with both hands. You feel her slick tip press right against your [pc.asshole].");
+        out("You tell her you want it in your ass, and Anno lets out a delighted little growl. She’s on you before you can change your mind.");
+        if (b === "taur") out(" There’s no bunk on the ship big enough for your tauric frame, so Anno drags a supply crate up behind you, climbs onto it, and grabs your flanks. You feel her slick tip press between your hindquarters, right against your [pc.asshole].");
+        else if (b === "naga") out(" You sprawl back across her bunk, your coils spilling off onto the deck, and Anno settles between them, face to face with you. She lifts your tail a little and lines her slick tip up with your [pc.asshole].");
+        else out(" Anno pushes you down onto her bunk on your hands and knees and climbs up behind you, spreading your [pc.butt] with both hands. You feel her slick tip press right against your [pc.asshole].");
         out("\n\n" + say("Good thing you got it nice and wet for me,") + " she says, rubbing a little more of her pre around your ring with her thumb. " + say("Here comes the bone."));
-        out("\n\nThe taper does most of the work. She eases in slowly, letting you stretch around her, until she’s buried right up to the knot. Anno lets out a long, shaky breath. " + say("Oh, stars, you’re </i>tight<i>."));
+        out(" The taper does most of the work. She eases in slowly, letting you stretch around her, until she’s buried right up to the knot. Anno lets out a long, shaky breath. " + say("Oh, stars, you’re </i>tight<i>."));
         P(function () { window.pc.buttChange(vol()); return true; });
         out("\n\nShe starts slow, but it doesn’t last. Her hips find a rhythm, then a faster one, and soon she’s pounding into you hard enough to make " + (b === "taur" ? "the crate creak beneath her" : "the bunk creak") + ", her heavy balls slapping against you on every thrust." +
             (pcCock() ? " Every stroke drags her tapered shaft over something deep inside you that makes your [pc.cocks] jump and drool." : "") +
-            " Her knot bumps against your ring each time she bottoms out, swelling bigger and bigger, until every push is a little stretch that makes you gasp.");
+            " Her knot bumps against your ring each time she bottoms out, swelling bigger and bigger, until every push is a little stretch that makes you gasp. You push back to meet her, and she growls her approval.");
         boneTail("ass", -1);
     }
 
@@ -660,6 +660,8 @@
         _askAdd: askAdd,
         _askRemove: askRemove,
         _giveBone: giveBone,
+        _bonePussy: bonePussy,
+        _boneAss: boneAss,
         _dickMenu: dickMenu,
         _page: pageHtml
     };
