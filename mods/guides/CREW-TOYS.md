@@ -16,6 +16,15 @@ Needs **Zheng Shi Rematch**, with L.D.C. and the Forgehound collared and aboard.
 
 - The same Crew Toy menu has **Share Viper** for the Blue Viper (needs Snake Collars, once you've bought her contract), **Share Slave** for your slavebreaker and **Share Reaha** for Reaha while she still owes you her debt, and **Share Vanika** for Vanika once Zheng Shi Rematch has her collared (**Keep ...** turns each off; her own menu's **Crew Toys** / **No Sharing** does the same). Each button is grey while she's off the ship, and Reaha's goes away once she's paid it all off. The same crewmates use them (Amazon Reaha never uses herself): a crewmate with a cock takes her, anyone can get her mouth (the slyverens' forked tongues, Reaha's lips), and with Amazon Reaha or Vanika a crewmate with a pussy can ride her cock (not Vanika once she's had it taken off; her scenes follow). Places: her own corner or cabin, the galley or the shower. **Watch** is 11 paragraphs, with taur positions.
 
+## Dane and Feruze
+
+Nest's ask: with **Dane Crew** and **Feruze Crew**, Dane and Feruze use the crew's toys too while they're aboard, always as the dominants and never as toys themselves. Each has their own scenes, in their own voice and body (11 paragraphs of 4 to 6 sentences each):
+
+- **Pets:** Dane knots L.D.C. (galley, his bunk, the shower), takes the Forgehound from a crate in the hold, or spit-roasts L.D.C. on the Forgehound's cock. Feruze rides L.D.C., rides the Forgehound on his back in the moving blankets, or takes both of them at once.
+- **The slyverens, Reaha and Vanika:** Dane knots her or has her mouth. Feruze sits on her face, or rides her cock where she has one (your slavebreaker or Reaha with a cock, Vanika with hers; never the Blue Viper).
+- **Steele:** while Steele is the game's Crew Toy, Dane can walk into your quarters and knot you (your pussy if you have one, your ass otherwise), and Feruze can join you in the shower (she rides your cock, or sits on your face if you have none). They join the game's own crew toy events, so they come about as often as the others. Dane's counts as sex with Dane (and as a pussy load for Dane's Pups); Feruze's counts as sex with Feruze, and her ride rolls for Feruze's Family.
+- If Dane or Feruze are the only crew the game's Crew Toy would let use you, the **Crew Toy** button still shows in your ship's menu, with its own **Let’s Do It** / **Maybe Not** (or **Take a Break**).
+
 ## Settings
 
 Options > **TN Mod Settings** / **Android Mods** > **Crew Toys**:
@@ -31,4 +40,4 @@ Off turns off every Share button and the walk-in scenes; your choices stay saved
 
 ## Saved flags
 
-`TN_ZR_PET_TOY`, `TN_ZR_TOY_BV`, `TN_ZR_TOY_SLYV`, `TN_ZR_TOY_REAHA` (1 = shared with the crew), `TN_ZR_PET_TOY_LAST` (game time of the last scene), `TN_ZR_PET_TOY_N` (scenes seen), `TN_ZR_PT_<crewmate>` (how often each crewmate has used them). They keep their `TN_ZR_` names so saves from before the split keep working.
+`TN_ZR_PET_TOY`, `TN_ZR_TOY_BV`, `TN_ZR_TOY_SLYV`, `TN_ZR_TOY_REAHA` (1 = shared with the crew), `TN_ZR_PET_TOY_LAST` (game time of the last scene), `TN_ZR_PET_TOY_N` (scenes seen), `TN_ZR_PT_<crewmate>` (how often each crewmate has used them), `TN_CT_STEELE_DANE` / `TN_CT_STEELE_FERUZE` (how often Dane and Feruze have used Steele). They keep their `TN_ZR_` names so saves from before the split keep working.

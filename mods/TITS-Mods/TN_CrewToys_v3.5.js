@@ -13,6 +13,10 @@
      in her own menu does the same).
    Each turns off with "Keep ...". Now and then, moving around the ship, you walk in on a crewmate
    using one of them: Watch (10+ paragraphs) or Leave Them.
+   Dane and Feruze (Nest's ask; with Dane Crew / Feruze Crew, while aboard) use the toys too, only
+   ever as the dominants, with their own scenes, and use Steele while Steele is the game's Crew
+   Toy (Dane in the quarters, Feruze in the shower). The Crew Toy button shows for them even when
+   the game lists nobody else. Flags TN_CT_STEELE_DANE / TN_CT_STEELE_FERUZE count those.
    Settings: Options > TN Mod Settings > "Crew Toys": on/off and how often.
    Flags (saved; named TN_ZR_ because this started inside Zheng Shi Rematch, so saves from then
    keep their choices): TN_ZR_PET_TOY, TN_ZR_TOY_BV, TN_ZR_TOY_SLYV, TN_ZR_TOY_REAHA, TN_ZR_TOY_VANIKA (1 = shared),
@@ -99,7 +103,10 @@
         ["WULFE", function (c) { return c.isDom(); }],
         ["PAULETTE", function (c) { return c.hasBelt(); }],
         ["REAHA", function (c) { return c.isAmazon(); }],
-        ["SHEKKA", function (c) { return c.hasCock(); }]
+        ["SHEKKA", function (c) { return c.hasCock(); }],
+        // Nest's ask: Dane and Feruze use the toys too, as the dominants (with Dane Crew and Feruze Crew).
+        ["DANE", function () { return dfAboard("DANE"); }],
+        ["FERUZE", function () { return dfAboard("FERUZE"); }]
     ];
     function petToyOn() { return num("TN_ZR_PET_TOY") === 1; }
     function toyUsers() {
@@ -206,6 +213,9 @@
     // Extra lines and buttons in the game's Crew Toy menu.
     function crewToyMenuExtra(orig) {
         P(orig);
+        if (dfAny()) out("\n\n" + (dfAboard("DANE") && dfAboard("FERUZE") ? "Dane and Feruze are on the list, too, and neither of them has ever asked permission for anything."
+            : dfAboard("DANE") ? "Dane is on the list, too. He doesn’t take orders in the bedroom, and he won’t be asking first."
+            : "Feruze is on the list, too. She’s already called the best seat on the ship."));
         var s = toyStatus();
         if (s !== "none") {
             var slot = freeSlot(2, 13);
@@ -234,7 +244,7 @@
     }
     function toyButtonEvent(slot, caption, fn) {
         if (caption !== "Crew Toy" || typeof fn !== "function" || fn.__tnZRToy) return null;
-        if (!anyToyTarget()) return null;
+        if (!anyToyTarget() && !dfAny()) return null;
         var w = function () { return crewToyMenuExtra(fn); };
         w.__tnZRToy = true;
         return { caption: caption, fn: w };
@@ -337,6 +347,7 @@
     function collarLine(pet) { return pet === "both" ? "Both of their collars glow a steady blue." : "The collar around " + (pet === "ldc" ? "L.D.C.’s" : "the Forgehound’s") + " throat glows a steady blue."; }
 
     function toyFind(t) {
+        if (isDF(t.key)) return dfToyFind(t);
         var T = [], N = t.n, p = t.p, top = t.role === "top";
         T.push({
             galley: "You’re on your way to the galley for a snack when you hear the table creaking, steady and insistent, and a breathless laugh you know.",
@@ -374,7 +385,7 @@
 
     function toyWatch(t) {
         clearOutput(); toyBust(t);
-        out(paras(t.role === "top" ? toyTopText(t) : toyRideText(t)));
+        out(paras(isDF(t.key) ? dfToyWatch(t) : t.role === "top" ? toyTopText(t) : toyRideText(t)));
         P(function () { processTime(25 + R(15)); });
         P(function () { pc.lust(20); });
         clearMenu();
@@ -644,6 +655,7 @@
     function qc(s) { return q(s.replace(/\.$/, ",")); }
     function sub(s, t) { return s.replace(/%N%/g, t.n).replace(/%HIM%/g, t.p.him); }
     function otherFind(t) {
+        if (isDF(t.key)) return dfOtherFind(t);
         var T = [], N = t.n, p = t.p, F = t.F;
         T.push({
             room: F.roomFind,
@@ -676,7 +688,7 @@
     }
     function otherWatch(t) {
         clearOutput(); otherBust(t);
-        out(paras(t.role === "top" ? otherTopText(t) : t.role === "oral" ? otherOralText(t) : otherRideText(t)));
+        out(paras(isDF(t.key) ? dfOtherWatch(t) : t.role === "top" ? otherTopText(t) : t.role === "oral" ? otherOralText(t) : otherRideText(t)));
         P(function () { processTime(25 + R(15)); });
         P(function () { pc.lust(20); });
         clearMenu();
@@ -767,6 +779,502 @@
         return T;
     }
 
+    /* ---------- Dane and Feruze (Nest's ask: they use the crew's toys, as the dominants) ---------- */
+    // With Dane Crew and Feruze Crew, both can use the shared toys (pets, the slyverens, Reaha,
+    // Vanika) with their own scenes, and Steele too while Steele is the game's Crew Toy: Dane in
+    // your quarters, Feruze in the shower. Neither is ever a toy.
+    function isDF(k) { return k === "DANE" || k === "FERUZE"; }
+    function dfAboard(k) {
+        if (!modOn()) return false;
+        var fn = k === "DANE" ? window.tnDaneAboard : window.tnFeruzeAboard;
+        if (typeof fn === "function") return P(fn, false) === true;
+        return P(function () { return window.chars[k].isCrew(); }, false) === true;
+    }
+    function dfAny() { return dfAboard("DANE") || dfAboard("FERUZE"); }
+    function dfNames() {
+        var L = [];
+        if (dfAboard("DANE")) L.push("Dane");
+        if (dfAboard("FERUZE")) L.push("Feruze");
+        return L.join(" and ");
+    }
+    var DF_FLOOR = { galley: "the deck", bunk: "his own sheets", shower: "the tiles", hold: "the deck", room: "the sheets" };
+    var DF_SHELF = { galley: "the counter", bunk: "the shelf above the bunk", shower: "the soap rack", room: "the shelf", hold: "a crate" };
+    var DF_SURF = { galley: "the table", bunk: "the mattress", shower: "the tiles", room: "the bed", hold: "the blankets" };
+
+    // Walking in on them with the pets.
+    function dfToyFind(t) {
+        var T = [], D = t.key === "DANE";
+        T.push({
+            galley: "You’re on your way to the galley for a snack when you hear the table creaking, steady and insistent, and a voice you know.",
+            bunk: "Passing the crew quarters, you notice the curtain on L.D.C.’s bunk is pulled halfway open, and the whole bunk is rocking on its bolts.",
+            shower: "Steam rolls out to meet you when you open the door to the shower, along with the slap of wet skin and a voice you know.",
+            hold: "The ring of the Forgehound’s hammer has stopped. In its place, from down in the cargo hold, comes a low, rumbling groan and the scrape of claws on the deck plating."
+        }[t.place]);
+        var what;
+        if (D) what = t.pet === "ldc"
+            ? "Dane has L.D.C. " + { galley: "bent over the galley table", bunk: "face down on his own bunk among all his shiny things", shower: "pinned against the tiles" }[t.place] + ", two of his four white-furred hands on the laquine’s narrow hips and his huge horse cock buried under that black tail."
+            : t.pet === "hound"
+            ? "Dane is standing on an upturned crate behind the Forgehound, his huge horse cock buried under the leithan’s heavy tail, all four of his arms hauling those armored hindquarters back onto him."
+            : "Dane has L.D.C. on his knees on a crate with his mouth full of the Forgehound’s cock, and he’s standing behind the laquine with his own huge horse cock buried under that black tail.";
+        else what = t.pet === "ldc"
+            ? "Feruze has L.D.C. flat on his back " + { galley: "on the galley table", bunk: "on his own bunk", shower: "on the shower floor" }[t.place] + ", riding his big laquine horsecock with her broad dark wings half spread for balance."
+            : t.pet === "hound"
+            ? "Feruze has the Forgehound on his back in a nest of moving blankets, all six legs in the air, and she’s riding his ridged leithan cock like she’s breaking in a new bike."
+            : "Feruze is riding L.D.C. on a pile of moving blankets with the Forgehound mounted over her from behind, one of them in each hole.";
+        T.push(what + " " + collarLine(t.pet));
+        T.push(D
+            ? "Dane glances at you over his shoulder and doesn’t stop. " + q(t.again ? "Boss. Back again? Pull up a crate." : "Boss. You said the crew could use them. I’m crew.")
+            : "Feruze spots you and doesn’t slow down one bit. " + q(t.again ? "Steele. Again? Get your own." : "Steele. Don’t look at me like that, you said the crew could borrow them."));
+        return T;
+    }
+    function dfToyWatch(t) {
+        if (t.key === "DANE") return t.pet === "ldc" ? dfDaneLdc(t) : t.pet === "hound" ? dfDaneHound(t) : dfDaneBoth(t);
+        return t.pet === "ldc" ? dfFeruzeLdc(t) : t.pet === "hound" ? dfFeruzeHound(t) : dfFeruzeBoth(t);
+    }
+    function dfDaneWatchLine(t) { return watchLine(t); }
+
+    function dfDaneLdc(t) {
+        var T = [], pl = t.place, fl = DF_FLOOR[pl];
+        T.push("Dane has L.D.C. " + { galley: "bent over the galley table, the laquine’s suit peeled down around his ankles", bunk: "face down across his own bunk, among all his shiny things, with the laquine’s suit shoved down around his knees", shower: "pinned against the shower tiles under the spray, the laquine’s suit kicked into a soggy heap by the drain" }[pl] + ". Two of Dane’s four hands are planted " + { galley: "on the table on either side of L.D.C.’s shoulders", bunk: "on the bunk’s frame on either side of L.D.C.’s ears", shower: "flat against the wet tiles on either side of L.D.C.’s head" }[pl] + ", and the lower pair are wrapped around those narrow hips, holding him exactly where Dane wants him. The big ausar hasn’t bothered with much more than shoving his cargo pants down his thighs. His white fur is bristling all along his shoulders, and the pale scar above his elbow stands out against muscle drawn as tight as a cable. L.D.C.’s black-furred tail is pinned flat against his back under one of those big hands, and he’s making small, breathless, delighted noises into his arm.");
+        T.push("Dane is in no hurry at all. He draws his hips back until the fat, flared head of his horse cock is all that’s left inside, and you can see every vein of the pale shaft shining wet. Then he sinks back in with one slow, unstoppable push, until the swell of his knot is pressed right up against L.D.C.’s rim. L.D.C.’s long ears fold flat and then shoot straight up again. " + q("Oh, fuck, babe, that is so much horse."));
+        T.push(q("Quiet,") + " Dane tells him, and the word comes out as a low growl. " + q("You talk too much. Take it.") + " He sets a rhythm after that, deep and heavy and completely even, like he’s got all shift and nowhere better to be. L.D.C. tries to push back to meet him and gets nowhere, because two of those big white hands have his hips and they don’t move an inch unless Dane wants them to. His own horsecock swings hard and heavy under him, drooling a long string of pre onto " + fl + ".");
+        T.push(ambient(pl) + " Dane doesn’t seem to notice any of it. His crimson eyes are fixed on the laquine under him, narrowed, watching every twitch and shiver like a fighter reading an opponent. Every so often his ivory ponytail swings forward over his shoulder, and he flicks it back without missing a stroke.");
+        T.push(watchLine(t) + " Dane spots you over his shoulder and doesn’t slow down for a second. " + q("Boss.") + " He nods at you once, the way he might if you’d walked in on him cleaning his gun, and goes right back to work.");
+        T.push("L.D.C. isn’t quiet for long, because he never is. " + q("Babe, your guy’s a machine,") + " he pants up at you, grinning, ears flopping with every thrust. " + q("Tell him to go faster. No, wait, don’t, I’ll die.") + " Dane’s answer is to reach around with his lower left hand and wrap it around L.D.C.’s horsecock, stroking him in time with his hips. The laquine stops talking at once, which you suspect was the whole point.");
+        T.push("Dane finally picks up the pace. His hips start to slam forward in short, brutal strokes, and every one of them drives that fat knot a little harder against L.D.C.’s hole. The laquine’s eyes go wide when he realizes what’s coming, and he lets out a yelp that turns into a long, wobbling moan halfway through. " + q("Breathe out,") + " Dane tells him, and then pushes, and the knot pops inside with a wet, obscene sound.");
+        T.push("That does it for L.D.C. He comes all over " + fl + ", his whole lean body shaking, his horsecock jerking in Dane’s fist and painting thick ropes of white everywhere. His collar flares bright blue with it, and his tail thrashes under Dane’s palm. Dane milks him through it with slow, firm strokes, and doesn’t let go until the laquine is whimpering.");
+        T.push("Dane isn’t far behind. He plants all four hands, lowers his head and growls, low and long, and you watch his heavy balls draw up tight as he empties himself into L.D.C. It goes on for a long time, pulse after pulse, with the knot keeping every drop right where Dane put it. L.D.C.’s belly actually starts to round out under him, and the laquine makes a dazed, happy little noise about it. " + q("Oh, wow, I’m so full."));
+        T.push("Tied together, there’s nowhere for either of them to go, so they stay where they are. Dane leans his weight on his upper arms and lets his breathing settle, his white fur damp and spiky with sweat. He absently scratches L.D.C. behind one long ear with his free hand, which turns the laquine to putty. " + q("Good,") + " Dane says, and that seems to be the highest praise he has.");
+        T.push("When the knot finally goes down, Dane pulls out in one long slide, and a thick flood of cum follows him down the backs of L.D.C.’s thighs. He tucks himself back into his cargo pants, still half hard, and gives the laquine’s rump a slap that makes him squeak. Then he walks past you toward the door, rolling his shoulders like he’s just come off a good workout. " + q("Thanks for the loaner, boss. Same time tomorrow.") + " Behind him, L.D.C. doesn’t even try to get up.");
+        return T;
+    }
+    function dfDaneHound(t) {
+        var T = [];
+        T.push("Dane has the Forgehound braced against the cargo racks, all six of the big leithan’s legs spread wide and planted on the deck plating. Dane stands on an upturned crate behind those armored hindquarters, which brings his hips to just the right height. Two of his four hands are sunk into the thick plates at the base of the Forgehound’s tail, holding it up and out of the way, and the other two grip the leithan’s flanks. His horse cock is buried deep under that heavy tail, right down to the swell of his knot. The Forgehound’s head hangs low between his shoulders, and the sound coming out of him is a rumble you can feel through your boots.");
+        T.push("Dane pulls back slow and pushes in slower, and the whole leithan shudders from his horns to the tip of his tail. The Forgehound is not a small creature, and Dane is not small either, and every inch of that thick white shaft disappears into him anyway. Dane grunts at the heat of it. " + q("Tight for a big guy,") + " he says, and it sounds almost like a compliment. The Forgehound only rumbles again, lower, and shifts his back legs a little wider.");
+        T.push("Then Dane starts to fuck him properly, the same way he does everything, with no wasted motion at all. His hips hit those armored plates hard enough to ring, a dull metallic thud on every stroke. The Forgehound takes it without complaint, the way he might take the heat of his own forge, steady and patient. His tail, pinned up under Dane’s hands, twitches harder each time Dane bottoms out. Down under his belly, his own thick, ridged shaft has slid free and hangs heavy and hard, dripping onto the deck.");
+        T.push(ambient("hold") + " The smell of hot iron mixes with the heavier musk of two big males going at it, and it’s strong enough to make your head swim a little. Dane’s ivory ponytail has come halfway loose, and the fur along his back is dark with sweat.");
+        T.push(watchLine(t) + " Dane glances back at you and jerks his chin at a crate by the wall without breaking his stroke. " + q("Sit if you’re staying, boss."));
+        T.push("The Forgehound is quiet for most of it, but not all of it. When Dane reaches under him with his lower right hand and wraps his fingers around that ridged leithan shaft, the Forgehound lifts his head and lets out a groan that echoes off the hull. Dane strokes him slow, twisting over every ridge, in no rush to let him finish. " + q("You’ll wait,") + " Dane tells him. The big leithan lowers his head again and waits.");
+        T.push("Dane’s rhythm finally breaks. He drives in harder, faster, all four arms working to haul those armored hindquarters back onto him, and his breath comes in harsh, short growls. You can see his knot swelling, fat and red at the base of his shaft, and every thrust grinds it against the leithan’s hole. The Forgehound plants all six legs and pushes back into it. With one last shove and a snarl, Dane forces it in, and the two of them lock together.");
+        T.push("The Forgehound comes the moment he feels it, with a rumbling roar that rattles the tools on their hooks. His ridged shaft pulses in Dane’s fist and splashes thick streams across the deck, more than seems possible, until there’s a puddle spreading under his belly. His collar glows bright enough to throw blue light across the hold. His legs tremble, all six of them, but he doesn’t fall.");
+        T.push("Dane follows him over with a long, low growl that’s almost a howl, his muzzle turned up at the ceiling. His hips grind forward in short jerks as he fills the Forgehound up, pump after pump, held in tight by the knot. It takes a long time, long enough that his growl fades into heavy breathing and then into something close to a sigh. He leans forward and rests his upper arms across the leithan’s broad back, catching his breath.");
+        T.push("They stay tied for a good while, neither of them in any hurry. Dane idly runs a hand over the heat-scarred plates of the Forgehound’s back, tracing old burns with his thumb. " + q("Good work,") + " he says, gruff and quiet. The Forgehound answers with a short grunt that might be the same thing in leithan. It’s the most either of them has said all day.");
+        T.push("When his knot finally goes down, Dane pulls free, steps off the crate and tugs his cargo pants back up over his hips. A thick stream of cum runs down the Forgehound’s hind legs, and the leithan just stands there, steaming, before he ambles back to his forge. Dane passes you on his way to the ladder and claps one big hand on your shoulder. " + q("Your smith’s got a spot on my sparring mat. Same time tomorrow.") + " Then he’s gone, and the ring of the hammer starts up again behind you.");
+        return T;
+    }
+    function dfDaneBoth(t) {
+        var T = [];
+        T.push("Dane has arranged things the way he likes them. L.D.C. is on his knees on a crate with his suit around his ankles and his mouth stretched around the Forgehound’s thick, ridged leithan cock, and Dane is standing behind the laquine with his own horse cock buried under that black-furred tail. The Forgehound stands braced over the next crate with all six legs planted, his head low, rumbling. Dane has one upper hand fisted in L.D.C.’s hair, steering him, and the other planted on the Forgehound’s armored shoulder for balance. His lower hands are on L.D.C.’s hips, and that’s where they stay. Both collars glow a steady blue, a little brighter every time Dane moves.");
+        T.push("Dane pushes forward, slow, and the push travels right through the laquine. It drives L.D.C. further down onto the Forgehound’s shaft, until his nose is pressed against leithan plates and his throat bulges. Then Dane pulls back, and L.D.C. slides back with him, gasping around the cock in his mouth, and then Dane pushes again. It’s a rhythm, and Dane is in charge of it. The two pets are just along for the ride.");
+        T.push(q("Breathe through your nose,") + " Dane tells L.D.C., not unkindly. " + q("You’re fine.") + " L.D.C. makes a muffled sound that might be agreement and might be a moan, and his ears flop with every stroke. The Forgehound rumbles down at him, one heavy hand coming to rest on the laquine’s head beside Dane’s. For a moment the two big males just look at each other over L.D.C.’s back, and the Forgehound gives a short nod.");
+        T.push(ambient("hold") + " Between the three of them, the crates creak and shift across the deck an inch at a time, and nobody seems to care. L.D.C.’s own horsecock is hard and swinging under him, dripping onto the crate.");
+        T.push(watchLine(t) + " Dane catches your eye and tilts his head at the scene in front of him, as if to say he’s got this handled. " + q("Your pets are well behaved, boss."));
+        T.push("Dane starts to pick up the pace, and the rhythm gets rougher. Each thrust slams L.D.C. forward onto the Forgehound’s cock, and each pullback drags him off it again, spit stringing from his lips. The Forgehound begins to move his own hips to meet him, just a little, the same steady beat he uses at his anvil. L.D.C. is caught right in the middle of it, pinned between two big males, and his eyes have gone glassy and happy. His hands are braced on the crate, fingers curled, and he isn’t even trying to hold himself up anymore.");
+        T.push("The Forgehound goes first. He plants all six legs, rumbles deep in his chest, and holds L.D.C.’s head down with that heavy hand while he comes. You watch the laquine’s throat work and work, swallowing as fast as he can, until some of it spills from the corners of his mouth. His collar flares bright. When the leithan finally lets him up, L.D.C. comes off his cock coughing and grinning, his chin shining.");
+        T.push(q("Oh, fuck, babe,") + " L.D.C. wheezes over his shoulder, and then Dane’s knot catches on his rim and his voice cracks into a yelp. Dane growls, holds his hips with all four hands, and pushes it in. L.D.C. comes the moment it pops inside him, his horsecock jerking untouched and painting the crate under him white. He shakes and whimpers through it, tail thrashing. Dane holds him still and lets him ride it out.");
+        T.push("Then it’s Dane’s turn. He leans over the laquine’s back, braces his upper hands on the Forgehound’s shoulders, and empties himself into L.D.C. with a long, rough growl. His hips twitch forward with every pulse, and the knot keeps all of it inside, until L.D.C.’s flat belly rounds out and he moans about it. The Forgehound watches the whole thing with his head tilted, heavy-lidded and patient. Dane finally lets out a breath and stays where he is.");
+        T.push("For a while the three of them just stay like that, tied and tangled. Dane scratches L.D.C. behind the ears with one hand, idly, and the laquine melts into a puddle of satisfied giggles. The Forgehound wanders back toward his forge once it’s clear he isn’t needed, and starts banking the coals. " + q("Good,") + " Dane rumbles, to nobody in particular.");
+        T.push("When the knot goes down, Dane pulls out and hauls his cargo pants back up over his hips, leaving L.D.C. slumped over the crate in a happy, dripping heap. He walks over to you, still breathing hard, his white fur damp and spiky. " + q("You’ve got good pets, boss,") + " he says, and jerks a thumb over his shoulder. " + q("Same time tomorrow.") + " Behind him, L.D.C. lifts one hand and gives you a wobbly thumbs up.");
+        return T;
+    }
+    function dfFeruzeLdc(t) {
+        var T = [], pl = t.place;
+        T.push("Feruze has L.D.C. flat on his back " + { galley: "on the galley table", bunk: "on his own bunk, among all his shiny things", shower: "on the shower floor, with the spray drumming down on both of them" }[pl] + ", his suit unzipped all the way down and his long ears spread out under his head. She’s straddling his hips, all eight feet of her, broad dark wings half spread for balance and her thick golden thighs clamped around his narrow waist. His big laquine horsecock is buried inside her right to the base, and she’s sitting on it like she owns it. Her tail curls lazily around one of his ankles. L.D.C. is staring up at her with the expression of a man who can’t believe his luck.");
+        T.push("Feruze rises up slow, until just the flared head of him is still inside her, and holds there. L.D.C. whines and tries to lift his hips to follow her. She puts one clawed hand flat on his chest and pushes him right back down. " + q("Flat. Good,") + " she tells him, and only then sinks all the way back down onto him.");
+        T.push("After that she rides him properly, hard and fast, her wings flaring wider with every drop of her hips. The slap of her thighs against his is loud enough to hear from the corridor. L.D.C. grabs at her hips with both hands and she lets him, for now. " + q("Yeah, right there, don’t you dare stop,") + " she growls down at him, baring a mouthful of sharp teeth. Nothing about L.D.C.’s face suggests he’s planning to stop.");
+        T.push(ambient(pl) + " Feruze’s crest feathers have puffed up and out around her head, and every time she tosses it, a faint sweet haze drifts off them. L.D.C. has been breathing that in for a while now, and it shows.");
+        T.push(watchLine(t) + " Feruze notices you in the doorway and doesn’t stop for a second. " + q("Steele. Your rabbit’s got a nice dick, so don’t make it weird."));
+        T.push("L.D.C. tries to flip them over once, with a cheeky grin and a twist of his hips. It doesn’t work. Feruze catches both his wrists in one big hand, pins them above his head, and leans down until her orange eyes are inches from his. " + q("Nice try,") + " she says, and bites him, not hard, right at the join of his neck and shoulder. L.D.C. melts.");
+        T.push("She picks up the pace after that, grinding down on him in hard, rolling circles, taking every inch of that big laquine cock and working it in a way that makes his eyes roll back. Her venom is doing its job, and he’s panting and whimpering, his hips twitching up helplessly under her. Feruze’s own breathing has gone rough. Her wings tremble and flare, and she throws her head back.");
+        T.push("Feruze comes first, because she wasn’t going to allow it any other way. She slams down on him one last time and locks her thighs, and a long, snarling moan tears out of her as she clenches around him. Her wings snap out to their full span and knock something off " + DF_SHELF[pl] + ". Her claws dig into L.D.C.’s chest just hard enough to leave marks.");
+        T.push("That’s more than L.D.C. can take. He yelps her name and comes hard, hips jerking up off " + DF_SURF[pl] + ", pumping load after load of laquine cum deep inside her. Feruze rides him right through it, slow and grinding, milking him dry with little rolls of her hips. His collar flares bright blue. By the time he’s done, cum is leaking out around his shaft and down over his balls.");
+        T.push("Feruze stays where she is for a while, sitting on him, catching her breath and looking very pleased with herself. L.D.C. just lies there under her, grinning stupidly up at the ceiling, ears flopped out to either side. " + q("You can sit on me any time,") + " he tells her. Feruze snorts and pats his cheek. " + q("I know."));
+        T.push("When she finally climbs off, a thick rope of cum follows her and splatters across L.D.C.’s thighs. She stretches, wings and all, enough to brush both walls, and then steps over him and heads for the door. On her way past you she pauses and gives you a long look from those orange eyes. " + q("Best seat on the ship after yours, Steele. Reserving it.") + " Then she’s gone, tail swaying.");
+        return T;
+    }
+    function dfFeruzeHound(t) {
+        var T = [];
+        T.push("Feruze has the Forgehound on his back in a nest of moving blankets, all six legs folded up and out of the way like some huge armored beetle, which is not a position you ever expected to see him in. She’s straddling his lower body with her thick golden thighs spread wide and her broad dark wings braced against two stacks of crates for balance. His thick, ridged leithan cock is buried inside her, and she’s already working her hips on it. Her claws are hooked under the edge of one of the plates on his chest. The Forgehound’s head is tipped back against the deck, and the sound he’s making is a long, low rumble that doesn’t stop.");
+        T.push("Feruze rides him slow at first, feeling out every ridge of that shaft as it drags in and out of her. You can see her work out what she likes, a roll of her hips here, a harder drop there. Each ridge that catches at her entrance makes her breath hitch, and her tail lashes. " + q("Hah. Yeah. This I like,") + " she mutters, mostly to herself.");
+        T.push("Once she has it figured out, she stops being gentle. She slams down on him, hard, over and over, her wings flaring out every time she rises and snapping in every time she falls. The Forgehound’s huge hands come up to grip her hips. Feruze lets him, for about three strokes, and then knocks them away and pins them to the blankets with her own. " + q("My pace,") + " she says. The leithan rumbles something that sounds like agreement.");
+        T.push(ambient("hold") + " Down here, Feruze’s venom has nowhere to go, and the sweet haze coming off her crest feathers hangs in the warm air like smoke. Even the Forgehound, who never seems to feel much of anything, is panting.");
+        T.push(watchLine(t) + " Feruze tips her head back and finds you on the ladder. " + q("Steele, your blacksmith’s got ridges. Nobody told me about the ridges."));
+        T.push("The Forgehound is stronger than he looks, and he looks very strong. He plants his legs and starts to thrust up into her, meeting every drop of her hips with the same steady rhythm he uses at his anvil. Feruze’s eyes go wide. " + q("Oh, you fucker,") + " she gasps, and then she’s laughing, and then she isn’t laughing anymore, just moaning.");
+        T.push("She leans forward over him, wings spreading to cover them both, and sinks her teeth into the leathery skin of his neck between two plates. The Forgehound shudders, rumbles louder, and pounds up into her faster. Her thighs are trembling now, and her tail has wrapped itself tight around one of his legs. You can hear the wet sound of it from across the hold.");
+        T.push("Feruze comes with a snarl muffled against his neck, her whole body going rigid and her wings snapping out so hard they knock a stack of crates flat. She clenches around him, grinding down, riding it out in long, shaking rolls of her hips. The Forgehound holds still for her through all of it. His collar glows a steady, patient blue.");
+        T.push("Then he comes too, with a roar that rattles every tool on its hooks. His hips lift her clean off the blankets as he buries himself to the hilt and unloads, thick hot pulses that flood her and spill out around his ridged shaft in a steady stream. Feruze groans and grinds down through every pulse. It goes on for a long time. By the end of it, the blankets under them are soaked.");
+        T.push("Feruze sits up on him afterwards, slick and sweaty and breathing hard, and looks down at the big leithan with something like respect. She knocks a knuckle against one of his chest plates. " + q("Not bad, smith,") + " she tells him. The Forgehound rumbles once and closes his eyes. You’re fairly sure that’s the happiest you’ve ever seen him.");
+        T.push("She climbs off him at last, wincing a little as the last of him slides out, and a thick stream of leithan cum runs down her golden thighs. She doesn’t bother to wipe it off. On the way up the ladder, she stops beside you and jerks her head back at the Forgehound. " + q("I’m borrowing him again, Steele. Don’t argue.") + " Then she climbs past you, wings folded tight, and leaves a trail of sweet haze behind her.");
+        return T;
+    }
+    function dfFeruzeBoth(t) {
+        var T = [];
+        T.push("Feruze has both of your pets at once, and from the look on her face, that was the plan all along. L.D.C. is flat on his back on a pile of moving blankets with his suit shoved down to his knees, and Feruze is straddling him, his big laquine horsecock buried in her pussy. Behind her, the Forgehound looms with his front legs braced on either side of her, his thick, ridged shaft buried in her ass. Feruze has her broad dark wings folded tight against her back to make room for him, and her claws are dug into the blankets on either side of L.D.C.’s head. Both collars glow a steady blue.");
+        T.push("For a moment none of them move, and you can see Feruze adjusting to it, her jaw tight and her crest feathers puffed out all the way. Then she lets out a long breath through her teeth. " + q("Okay. Move,") + " she orders. Both of them do, at once, and her eyes roll back.");
+        T.push("They find a rhythm between them, or rather Feruze finds one for them. L.D.C. thrusts up when the Forgehound pulls back, and the Forgehound drives in when L.D.C. pulls out, so she’s never empty for a second. Feruze rocks between them with her tail lashing. " + q("Good. Keep it like that. You, rabbit, faster,") + " she growls.");
+        T.push(ambient("hold") + " Feruze’s venom hangs thick in the air, sweet and heavy, and both of your pets are breathing it in with every stroke. L.D.C.’s eyes have gone glassy, and even the Forgehound is panting.");
+        T.push(watchLine(t) + " Feruze turns her head and fixes you with one orange eye. " + q("Steele. Stop staring and enjoy the show."));
+        T.push("L.D.C. can’t help himself, and starts to babble. " + q("Oh, fuck, I can feel him through you, babe, this is so weird, this is amazing,") + " he gasps. Feruze reaches down and shoves three fingers in his mouth to shut him up, and he sucks on them gratefully. The Forgehound rumbles something that might be a laugh. He puts one big hand on the back of Feruze’s neck and pushes in deeper.");
+        T.push("The pace gets rougher after that. The Forgehound drives into her harder, his armored hips thudding against her ass, and every thrust pushes her down onto L.D.C. until the laquine squeaks. Feruze takes all of it, moaning now, her wings trembling where they’re folded. Her thighs shake around L.D.C.’s waist. She’s close, and all three of them know it.");
+        T.push("Feruze comes with a snarl that turns into a howl, her wings snapping halfway open before she remembers the Forgehound and pins them shut again. She clenches down on both of them at once, hard, and that’s all L.D.C. can take. He yelps and floods her pussy, hips jerking up off the blankets, his collar flaring bright. She rides him through it, still shaking.");
+        T.push("The Forgehound is last. He holds her hips still with both of his huge hands, drives himself all the way in, and unloads with a roar that rattles the tools on their hooks. Feruze groans as he fills her ass, pulse after heavy pulse, until it overflows and runs down the backs of her thighs. She hangs there between them, pinned and stuffed and trembling. When he finally pulls out, she slumps forward onto L.D.C.’s chest.");
+        T.push("For a while nobody moves. L.D.C. lies under her, grinning up at the ceiling, one hand idly stroking the feathers of her wing. Feruze lets him, which might be the strangest thing you’ve seen all day. The Forgehound goes back to his forge and starts banking the coals, as if nothing happened. " + q("Don’t tell anybody I let you pet me,") + " Feruze mutters into L.D.C.’s chest.");
+        T.push("At last she peels herself off him and stands, wobbling a little, dripping from two holes and not the least bit embarrassed about it. She stretches, wings and all, and cracks her neck. On her way out, she stops beside you and gives you a long look. " + q("Your pets are good, Steele, both of them.") + " Then she heads for the ladder, leaving a trail of sweet haze and cum behind her.");
+        return T;
+    }
+
+    // Walking in on them with the slyverens, Reaha or Vanika.
+    var DF_BRACE = { room: "on either side of her", galley: "on the table", shower: "flat on the wet tiles" };
+    var DF_WHERE = function (F) { return { room: "on " + F.bed, galley: "across the galley table", shower: "on the shower floor" }; };
+    function dfOtherFind(t) {
+        var T = [], F = t.F, D = t.key === "DANE", pl = t.place;
+        T.push({
+            room: F.roomFind,
+            galley: "You’re on your way to the galley for a snack when you hear the table creaking, steady and insistent, and a voice you know.",
+            shower: "Steam rolls out to meet you when you open the door to the shower, along with wet, eager noises and a voice you know."
+        }[pl]);
+        var what;
+        if (D && t.role === "top") what = "Dane has " + F.n + " " + F.pos[pl] + ", and he’s buried in her " + t.hole + " with his huge horse cock, two of his four hands on her hips.";
+        else if (D) what = "Dane is " + { room: "sitting on the edge of " + F.bed, galley: "sitting on the galley table", shower: "sitting on the shower bench" }[pl] + " with his cargo pants around his knees, and " + F.n + " is " + (F.naga ? "coiled up" : "kneeling") + " between his knees with her lips stretched around his huge horse cock.";
+        else if (t.role === "oral") what = "Feruze is sitting on " + F.n + "’s face " + DF_WHERE(F)[pl] + ", her thick golden thighs clamped around her head and her wings half spread.";
+        else what = "Feruze has " + F.n + " on her back " + DF_WHERE(F)[pl] + " and is riding her " + t.tcock + ", wings half spread for balance.";
+        T.push(what + " " + (F.mark || (F.naga ? "The collar at her throat glows a soft, steady blue." : "Her cowbell clanks in time.")));
+        T.push(D
+            ? "Dane glances at you and doesn’t stop. " + q(t.again ? "Boss. Back again? Pull up a crate." : "Boss. You said the crew could use her. I’m crew.")
+            : "Feruze spots you and doesn’t slow down one bit. " + q(t.again ? "Steele. Again? Get your own." : "Steele. Don’t look at me like that, you said the crew could borrow her."));
+        return T;
+    }
+    function dfOtherWatch(t) {
+        if (t.key === "DANE") return t.role === "top" ? dfDaneTop(t) : dfDaneOral(t);
+        return t.role === "ride" ? dfFeruzeRide(t) : dfFeruzeOral(t);
+    }
+    // Per toy lines for Dane on top: react, tease, see, came, after (each a set number of sentences).
+    var DK_TOP = {
+        BV: {
+            react: function () { return "The Blue Viper is taking every inch of him, purring like she was made for it."; },
+            tease: function () { return q("Oh, you’re a big one, darling. Do try not to break me."); },
+            see: function () { return "The Blue Viper spots you over Dane’s shoulder, and her hood flares in delight. " + q("Master, your hound is ever so strong!"); },
+            came: function () { return "The tip of her tail lashes once across the deck and then curls tight around his ankle."; },
+            after: function () { return "The Blue Viper curls her tail around his leg and hums, pleased. " + q("Such a good dog,") + " she croons, and Dane only snorts."; }
+        },
+        SLYV: {
+            react: function (t) { return "Your slavebreaker is taking every inch of him, her claws dug into " + { room: "the bunk", galley: "the table", shower: "the tiles" }[t.place] + "."; },
+            tease: function () { return "Your slavebreaker hisses back at him, half outrage and half delight. " + q("Yes, yes, fine, just move."); },
+            see: function () { return "Your slavebreaker’s eyes find you in the doorway. " + q("I’m taking all of it, [slyv.pcTitle]."); },
+            came: function () { return "Her claws leave long white scratches where she’s holding on."; },
+            after: function () { return "Your slavebreaker twists to look past him to you. " + q("Was I good, [slyv.pcTitle]?"); }
+        },
+        REAHA: {
+            react: function () { return "Reaha is taking every inch of him and mooing happily about it, her eyes wide."; },
+            tease: function () { return q("Oh my gosh, you’re so big! Is it all going in?"); },
+            see: function () { return "Reaha spots you and waves, beaming, her whole body still rocking. " + q("Hi, he’s so strong!"); },
+            came: function (t) { return "Milk splashes across " + { room: "the sheets", galley: "the table", shower: "the tiles" }[t.place] + " in thick white streams."; },
+            after: function () { return "Reaha giggles up at him, dazed and dripping milk. " + q("You’re like a big, fluffy bull,") + " she tells him, and Dane looks mildly offended."; }
+        },
+        VANIKA: {
+            react: function () { return "Vanika is taking every inch of him, and cursing him out the whole time."; },
+            tease: function () { return q("Fuck, you’re huge, you fucking giant,") + " she snarls, and then moans right after it and ruins the effect. Her ears go red."; },
+            see: function () { return "Vanika glares at you over her shoulder, red to the tips of her ears. " + q("Happy now, boss?"); },
+            came: function () { return "Her long ears stand straight up and then flop, and her collar flares bright blue."; },
+            after: function () { return "Vanika glares back at him over her shoulder, flushed and panting. " + q("You’re a dick,") + " she tells him, and then pushes back against his knot anyway."; }
+        }
+    };
+    function dfDaneTop(t) {
+        var T = [], F = t.F, K = DK_TOP[t.toy], pl = t.place;
+        T.push("Dane has " + F.n + " " + F.pos[pl] + ", and he’s right up against her with his huge horse cock buried in her " + t.hole + ", right down to the swell of his knot. Two of his four white-furred hands are braced " + DF_BRACE[pl] + ", and the lower pair have her hips. " + F.hold(t) + " " + K.react(t) + " Dane hasn’t taken off anything but his cargo pants, and he doesn’t look like he plans to.");
+        T.push("Dane draws back slow, until only the fat, flared head of him is still inside her, and you can see just how much of that pale shaft she’s been holding. Then he pushes back in with one long, steady, unstoppable stroke, and doesn’t stop until his knot is pressed against her. " + K.tease(t) + " Dane doesn’t answer, beyond a low rumble in his chest.");
+        T.push(q("Hold still,") + " Dane tells her, and it isn’t a request. He sets a rhythm after that, deep and heavy and completely even, the way he hits a heavy bag. " + F.N + " tries to move with him and gets nowhere, because those big white hands on her hips don’t let her go anywhere Dane doesn’t want her. " + F.ripple + " The wet slap of it fills the room.");
+        T.push(otherAmbient(t) + " Dane’s ivory ponytail swings with every stroke, and the white fur along his shoulders has gone dark and spiky with sweat. His crimson eyes never leave her, narrowed and watchful, reading every twitch and shiver like a fighter reading an opponent. He doesn’t even seem to be breathing hard yet.");
+        T.push(otherWatchLine(t) + " Dane glances over at you and nods once, without breaking stroke. " + q("Boss."));
+        T.push(K.see(t) + " Dane just reaches up with one of his upper hands, wraps it around her collar and pulls, just enough to arch her back. That shuts her up nicely. Her breath goes short and sharp after that, and her hands scrabble for something to hold on to.");
+        T.push("Dane finally lets himself go. His hips start to slam forward in short, brutal strokes, and every one drives that fat knot harder against her. " + F.N + " realizes what’s coming a second before it happens, and her eyes go wide. " + q("Breathe out,") + " Dane growls, and pushes, and the knot pops inside her with a wet, obscene sound.");
+        T.push(F.N + " comes the moment it’s in. " + F.climax + ", clenching down so hard around him that Dane has to stop and hold on. " + K.came(t) + " Dane holds her there through all of it, four hands keeping her still.");
+        T.push("Dane isn’t far behind her. He lowers his head, plants his hands and growls, long and low, and you watch his heavy balls draw up tight as he empties himself into her. It goes on for a long time, pulse after pulse, and with the knot holding it in, there’s nowhere for any of it to go. Her belly swells a little under him, round and taut. Dane lets out a long breath through his teeth.");
+        T.push("Tied together, neither of them is going anywhere for a while, and Dane doesn’t seem to mind. He leans his weight on his upper arms and lets his breathing settle, and after a moment he " + F.pet + ". " + K.after(t) + " " + q("Good,") + " Dane says, which seems to be the highest praise he has.");
+        T.push("When the knot finally goes down, Dane pulls out in one long slide, and a thick flood of cum follows him. He tucks himself back into his cargo pants, still half hard, and gives her hip a pat on his way past. Then he stops beside you in the doorway, rolling his shoulders like he’s just come off a good workout. " + q("Thanks for the loaner, boss. Same time tomorrow.") + " Behind him, " + F.n + " doesn’t even try to get up.");
+        return T;
+    }
+    var DK_ORAL = {
+        BV: {
+            react: function () { return "The Blue Viper’s eyes are half closed, and she’s humming around the head of him, pleased as anything."; },
+            tongue: function () { return "Her long, forked tongue is wrapped around his shaft, coiling and squeezing along it while her lips work the flared head."; },
+            see: function () { return "The Blue Viper rolls her eyes toward you without stopping, and her hood fans out in greeting. Somehow she manages to look smug with her mouth full."; },
+            after: function () { return "The Blue Viper licks her lips and purrs up at him. " + q("What a lovely big dog you are,") + " she tells him, and Dane snorts."; }
+        },
+        SLYV: {
+            react: function () { return "Your slavebreaker’s eyes are fixed on his, wide and intent, and her tail is lashing slowly behind her."; },
+            tongue: function () { return "Her long, forked tongue is wrapped around his shaft like one of her own coils, squeezing and stroking while she works the flared head with her lips."; },
+            see: function () { return "Your slavebreaker’s eyes slide toward you and then back to Dane, and her tail tip flicks. She doesn’t stop for a second."; },
+            after: function () { return "Your slavebreaker looks past him to you. " + q("Was that good, [slyv.pcTitle]?"); }
+        },
+        REAHA: {
+            react: function () { return "Reaha’s eyes are wide and delighted, and her heavy breasts are resting on his thighs, leaking milk into his fur."; },
+            tongue: function () { return "She’s licking him in long, slow, broad strokes, humming happily around the flared head, like she has all the time in the world."; },
+            see: function () { return "Reaha spots you and waves with her free hand, beaming around a mouthful of horse cock. Her cowbell clanks cheerfully."; },
+            after: function () { return "Reaha licks her lips and beams up at him. " + q("You taste like a protein shake,") + " she tells him, and Dane looks like he doesn’t know what to do with that."; }
+        },
+        VANIKA: {
+            react: function () { return "Vanika’s ears are pinned flat with embarrassment, but her eyes are fixed on that cock like she’s starving."; },
+            tongue: function () { return "Her long, soft laquine tongue is wrapped around his shaft, and she’s bobbing on the flared head without a hint of a gag."; },
+            see: function () { return "Vanika spots you and goes red to the tips of her ears. She flips you off with her free hand without taking her mouth off him."; },
+            after: function () { return "Vanika wipes her mouth on her wrist and glares up at him. " + q("That was too much, you asshole,") + " she says, and then licks a drop off her knuckle."; }
+        }
+    };
+    function dfDaneOral(t) {
+        var T = [], F = t.F, K = DK_ORAL[t.toy], pl = t.place;
+        T.push("Dane is " + { room: "sitting on the edge of " + F.bed, galley: "sitting on the galley table with his legs spread", shower: "sitting on the shower bench with his back against the tiles" }[pl] + ", his cargo pants shoved down around his knees, and " + F.n + " is " + (F.naga ? "coiled up between his knees" : "kneeling between his knees") + ". His huge horse cock stands up out of his white fur like a fencepost, and she has both hands wrapped around it and her lips stretched around the flared head. Dane has his upper arms folded behind his head, easy as you please. His lower hands are resting on his thighs, and one of them keeps drifting over to the back of her head. " + K.react(t));
+        T.push(K.tongue(t) + " She works her way lower an inch at a time, but there’s a lot of him, and she can only get so far. Every time she pulls back up, her lips drag over the ridge of that flared head, and Dane’s breath catches. " + q("Slower,") + " he tells her, and she slows down.");
+        T.push("She wraps her hand around the thick swell of his knot and squeezes, and Dane’s hips twitch up off his seat. " + q("Good,") + " he growls. " + q("Keep doing that.") + " She keeps doing that, and his huge balls draw up a little. The fur along his belly bristles.");
+        T.push(otherAmbient(t) + " Dane doesn’t seem to notice any of it. His crimson eyes are half lidded and fixed on her, watching her work like he’s grading it. Now and then his ivory ponytail slips forward over his shoulder, and he shrugs it back without looking. He looks completely at ease.");
+        T.push(otherWatchLine(t) + " Dane notices you and lifts his chin in a lazy greeting. " + q("Boss. Come to check on the help?"));
+        T.push(K.see(t) + " Dane’s hand settles on the back of her head, not pushing yet, just letting her know it’s there. " + q("Eyes on me,") + " he tells her, and she looks up at him.");
+        T.push("Then the hand does push, slow and steady, and she takes him deeper. You watch her throat bulge around the head of him as Dane works her down onto his cock, an inch, then another. He holds her there for a long second, then lets her up, and she comes off him gasping with a string of spit still joining them. Dane gives her a moment to breathe. Then he does it again.");
+        T.push("Dane’s breathing gets rough. His lower hands grip his knees, and his hips start to rock up into her mouth in short, heavy thrusts. His knot swells in her fist, fat and red and twitching. " + q("Here it comes,") + " he warns her, gruff and low, which is more courtesy than most people would get from him.");
+        T.push("Dane comes with a long, rumbling growl, his head tipped back and all four hands clenched. He pulls her off just far enough to get the head of it on her tongue, and fills her mouth with thick, heavy pulses, more than she can swallow. It spills from the corners of her lips and runs down her chin and over her knuckles. " + F.N + " swallows as fast as she can and doesn’t stop until he does.");
+        T.push(sub(F.clean, t) + " Dane lets her, one hand resting on her head, his breathing slowly settling. " + K.after(t));
+        T.push("Finally he tucks himself back into his cargo pants and stands, all eight feet of him, and stretches until his joints crack. He gives " + F.n + " a pat on the head on his way past. At the door he stops beside you and jerks a thumb back at her. " + q("Good mouth. Same time tomorrow, boss.") + " Then he’s gone down the corridor, rolling his shoulders.");
+        return T;
+    }
+    var FK_ORAL = {
+        BV: {
+            react: function () { return "The Blue Viper’s long sapphire coils are curling and uncurling across the deck, twitching with every roll of Feruze’s hips."; },
+            tongue: function () { return "Her long, forked tongue is buried deep in Feruze’s pussy, and whatever its two tips are doing in there makes Feruze’s wings twitch every few seconds."; },
+            see: function () { return "The Blue Viper tries to say something, muffled and musical, and Feruze feels the hum of it right through her pussy. Her wings shiver."; },
+            came: function () { return "The Blue Viper’s coils thrash and then go still."; },
+            after: function () { return q("Good tongue, snake,") + " she tells her. " + q("Thank you, darling,") + " the Blue Viper manages, dreamy and breathless."; }
+        },
+        SLYV: {
+            react: function () { return "Your slavebreaker’s black coils are curling and lashing across the deck, and her claws are dug into Feruze’s golden thighs."; },
+            tongue: function () { return "Her long, forked tongue is buried in Feruze’s pussy, working in and out with the kind of patience that only comes from practice."; },
+            see: function () { return "Your slavebreaker makes a muffled hissing sound underneath her, and her tail lashes against the deck. It might be a protest, or it might be a compliment."; },
+            came: function () { return "Your slavebreaker’s claws leave long white scratches down Feruze’s thighs."; },
+            after: function () { return q("Good tongue,") + " she tells her. " + q("Thank you,") + " your slavebreaker rasps, and licks her lips."; }
+        },
+        REAHA: {
+            react: function () { return "Reaha’s heavy breasts are heaving under Feruze’s weight, leaking milk in thin white streams down her sides."; },
+            tongue: function () { return "She’s licking Feruze in long, slow, broad strokes, humming happily, like she has all the time in the world."; },
+            see: function () { return "Reaha tries to say something cheerful, and it comes out as a muffled, happy moo right into Feruze’s pussy. Feruze shudders at the vibration."; },
+            came: function (t) { return "Reaha moos happily underneath her, and her breasts squirt milk across " + DF_SURF[t.place] + "."; },
+            after: function () { return q("Good cow,") + " she tells her, and Reaha beams up at her. Milk is still running down her sides."; }
+        },
+        VANIKA: {
+            react: function () { return "Vanika’s ears are flopped out on either side of her head, and " + vc("her big pink horsecock is standing straight up and twitching", "her thighs are pressed together and squirming") + "."; },
+            tongue: function () { return "Her long, flat laquine tongue is buried deep in Feruze’s pussy, curling and pressing in places that make Feruze’s wings twitch."; },
+            see: function () { return "Vanika says something muffled and furious underneath her that’s probably a curse. Feruze just grinds down harder, and the curse turns into a moan."; },
+            came: function () { return vc("Vanika’s horsecock jerks untouched and splashes cum across her own stomach.", "Vanika squirms and squeals under her, thighs clamped tight."); },
+            after: function () { return q("Good rabbit,") + " she tells her. " + q("Fuck you,") + " Vanika wheezes, and licks her lips anyway."; }
+        }
+    };
+    function dfFeruzeOral(t) {
+        var T = [], F = t.F, K = FK_ORAL[t.toy], pl = t.place;
+        T.push("Feruze has " + F.n + " on her back " + DF_WHERE(F)[pl] + ", and she’s sitting on her face. Her thick golden thighs are clamped on either side of her head, her broad dark wings are half spread for balance, and her tail is curled lazily around her own ankle. " + K.react(t) + " Feruze has one clawed hand braced on " + DF_SURF[pl] + " and the other resting on " + F.head + ". She looks extremely comfortable.");
+        T.push(K.tongue(t) + " Feruze rolls her hips slowly against it, grinding down, and lets out a long, contented breath through her teeth. " + q("Lie still. There. Good,") + " she tells her, and settles her weight down a little more.");
+        T.push("After that she rides her face properly, rocking forward and back in slow, heavy rolls, taking exactly what she wants. Every so often she lifts up just enough to let " + F.n + " breathe, and then sits right back down. " + q("Deeper. Yeah, right there, don’t you dare stop,") + " she growls, baring a mouthful of sharp teeth. " + F.N + " doesn’t stop.");
+        T.push(otherAmbient(t) + " Feruze’s crest feathers have puffed up all the way, and a faint sweet haze drifts off them with every toss of her head. " + F.N + " has been breathing it in the whole time, and it shows in how eagerly she’s working. Feruze’s tail thumps against the deck in slow, pleased beats.");
+        T.push(otherWatchLine(t) + " Feruze notices you and doesn’t stop grinding for a second. " + q("Steele. Don’t just stand there looking at me like that."));
+        T.push(K.see(t) + " Feruze just tightens her thighs around her head until she goes quiet. " + q("Less talking, more licking,") + " she says.");
+        T.push("Feruze’s breathing goes ragged. Her hips start to move faster and less evenly, grinding down hard, chasing that tongue, and her wings tremble and flare wider. Her tail lashes against " + DF_SURF[pl] + ". She throws her head back, crest flared, and a low growl builds in her chest.");
+        T.push("Feruze comes with a snarling moan, thighs locking tight around " + F.n + "’s head, her wings snapping out to their full span and knocking something off " + DF_SHELF[pl] + ". She grinds down through every shudder, riding it out on that tongue until she’s gasping. " + K.came(t) + " Feruze doesn’t let her up until she’s completely done.");
+        T.push("Then, because she’s Feruze, she doesn’t climb off. She shifts her weight, settles back down and starts to grind again, slower this time. " + q("Again,") + " she orders. " + F.N + " makes a muffled sound underneath her and gets back to work. The second one comes faster, and Feruze shudders through it with a long, satisfied groan.");
+        T.push("When she finally lifts herself off, " + F.n + "’s face is soaked, and she’s gasping for air with a dazed, glassy look. Feruze looks down at her, breathing hard, and pats her cheek. " + K.after(t) + " Feruze snorts.");
+        T.push("She stands and stretches, wings and all, enough to brush both walls, and then steps over " + F.n + " and heads for the door. On her way past you she stops and gives you a long look from those orange eyes. " + q("Best seat on the ship after yours, Steele. Reserving it.") + " Then she’s gone, tail swaying, leaving a trail of sweet haze behind her.");
+        return T;
+    }
+    var FK_RIDE = {
+        SLYV: {
+            react: function (t) { return "Your slavebreaker’s black coils are lashing across the deck, and her claws are dug into " + DF_SURF[t.place] + "."; },
+            tease: function () { return "Your slavebreaker hisses up at her, half outrage and half delight. " + q("Yes, fine, just move."); },
+            see: function () { return "Your slavebreaker’s eyes slide toward you, wide and dazed. She looks like she wants to say something to you, and can’t remember what."; },
+            came: function () { return "Your slavebreaker hisses out something that might have been your title and comes hard, her hips jerking up, pumping load after load deep inside her."; },
+            after: function () { return "Your slavebreaker lies under her in a dazed heap, coils twitching. " + q("Was I good?"); }
+        },
+        REAHA: {
+            react: function () { return "Reaha is mooing softly under her, eyes wide, her heavy breasts leaking milk down her sides."; },
+            tease: function () { return "Reaha moos, long and helpless. " + q("Oh, you’re so strong, is this okay?"); },
+            see: function () { return "Reaha spots you and waves, beaming, her whole body rocking with Feruze’s. Her cowbell clanks cheerfully."; },
+            came: function () { return "Reaha moos, loud and long and completely unembarrassed, and floods Feruze with cum so thick it spills back out around her shaft."; },
+            after: function () { return "Reaha lies under her, glowing and dripping milk. " + q("That was the best,") + " she sighs happily."; }
+        },
+        VANIKA: {
+            react: function () { return "Vanika’s ears are pinned flat with embarrassment, and she’s glaring up at Feruze like she’d bite her if she dared."; },
+            tease: function () { return "Vanika bites down on a moan and loses. " + q("Fuck, you’re heavy, you giant bird,") + " she snarls."; },
+            see: function () { return "Vanika spots you in the doorway and goes red to the tips of her ears. She covers her face with both hands."; },
+            came: function () { return "Vanika howls, loud enough to carry halfway down the ship, and her huge horsecock pumps load after load deep inside Feruze."; },
+            after: function () { return "Vanika lies there glaring up at her, chest heaving, collar glowing. " + q("I hate you,") + " she wheezes, and her tail is wagging."; }
+        }
+    };
+    FK_RIDE.BV = FK_RIDE.SLYV;
+    function dfFeruzeRide(t) {
+        var T = [], F = t.F, K = FK_RIDE[t.toy], pl = t.place;
+        T.push(F.N + " is on her back " + DF_WHERE(F)[pl] + ", and Feruze is straddling her hips, all eight feet of her, with that " + t.tcock + " buried deep in her pussy. Feruze’s broad dark wings are half spread for balance, and her thick golden thighs are clamped tight around " + F.n + "’s waist. Her tail curls lazily around " + (F.naga ? "a loop of coils" : "one of " + F.n + "’s ankles") + ". " + K.react(t) + " Feruze is sitting on that cock like she owns it.");
+        T.push("Feruze rises up slow, until just the head of it is still inside her, and holds there while " + F.n + " whines. Then she sinks all the way back down, taking every inch, and lets out a long breath through her teeth. " + K.tease(t) + " Feruze only smirks.");
+        T.push("After that she rides her properly, hard and fast, her wings flaring wider with every drop of her hips. The slap of her thighs is loud enough to hear from the corridor. " + F.N + " grabs at her hips with both hands, and Feruze knocks them away and pins them down. " + q("My pace,") + " she growls, baring a mouthful of sharp teeth. Nobody argues with her.");
+        T.push(otherAmbient(t) + " Feruze’s crest feathers have puffed up all the way, and a faint sweet haze drifts off them with every toss of her head. " + F.N + " is breathing it in, and her cock is throbbing inside Feruze because of it. Feruze’s tail thumps against the deck in slow, pleased beats.");
+        T.push(otherWatchLine(t) + " Feruze notices you and doesn’t slow down one bit. " + q("Steele. Your toy’s got a nice dick, so don’t make it weird."));
+        T.push(K.see(t) + " Feruze leans down over her, wings spreading to cover them both, and bites her, not hard, at the join of her neck and shoulder. " + F.N + " melts under her.");
+        T.push("Feruze picks up the pace, grinding down in hard, rolling circles, taking every inch and working it in a way that makes " + F.n + "’s eyes roll back. Her own breathing has gone rough. " + q("Good. Deeper. Don’t you dare come before I do,") + " she warns.");
+        T.push("Feruze comes first, because she wasn’t going to allow it any other way. She slams down one last time and locks her thighs, and a long, snarling moan tears out of her as she clenches around that cock. Her wings snap out to their full span and knock something off " + DF_SHELF[pl] + ". Her claws dig into " + F.n + "’s shoulders just hard enough to leave marks.");
+        T.push("That’s more than " + F.n + " can take. " + K.came(t) + " Feruze rides her right through it, slow and grinding, milking her dry with little rolls of her hips. By the time she’s done, cum is leaking out around the shaft and dripping onto " + DF_SURF[pl] + ".");
+        T.push("Feruze stays where she is for a while, sitting on her, catching her breath and looking very pleased with herself. " + K.after(t) + " Feruze snorts and pats her cheek.");
+        T.push("When she finally climbs off, a thick rope of cum follows her and splatters across " + F.n + "’s belly. She stretches, wings and all, and then steps over her and heads for the door. On her way past you she pauses and gives you a long look from those orange eyes. " + q("I’m borrowing her again, Steele. Don’t argue.") + " Then she’s gone, tail swaying.");
+        return T;
+    }
+
+    /* Steele, while Steele is the game's Crew Toy. */
+    function dfBust(k) {
+        P(function () {
+            var c = window.chars[k];
+            showBust(P(function () { return c.bustDisplay; }, k));
+            showName(k === "DANE" ? "\nDANE" : "\nFERUZE");
+            author("Claude for Neston");
+        });
+    }
+    function pcIs(fn) { return P(function () { return pc[fn](); }, false) === true; }
+    function dfDaneSteele() {
+        var T = [], taur = pcIs("isTaur"), naga = pcIs("isNaga"), pussy = hasVag();
+        var H = pussy ? "[pc.vagina 0]" : "[pc.asshole]";
+        clearOutput(); dfBust("DANE");
+        T.push("You’re stretched out on your bunk, halfway through " + pick(["a supply report", "your messages", "absolutely nothing"]) + ", when the door to your quarters slides open without a knock. Dane has to duck under the frame to get in, and he doesn’t bother saying hello. He just stands there for a second, all eight feet of him, white fur and cargo pants and four arms, looking down at you with those crimson eyes. Then he reaches back and thumbs the door shut. " + q("Heard you’re the crew toy now, boss."));
+        T.push(q("That’s right,") + " you tell him, and he nods once, like you’ve confirmed a shipping order. " + q("Good. Strip.") + " He doesn’t wait to see whether you will. His lower hands are already working his belt open while his upper hands reach for whatever you’re wearing, and between the four of them, you’re naked before you’ve finished deciding whether to help. His cargo pants hit the floor a moment later, and his horse cock swings free, thick and pale and already half hard.");
+        T.push(taur
+            ? "Dane looks at your tauric body, looks at the bunk, and grunts, and then he simply turns you around so your hindquarters face him. He climbs up onto the foot of the bunk behind you, which brings his hips to just the right height. Two of his hands grab your flanks, and the other two haul your tail out of the way. You feel the heat of him against your " + H + " before you feel anything else, the fat, flared head of him nudging against you. " + q("Breathe out,") + " he tells you."
+            : naga
+            ? "Dane looks over your long coils, grunts, and simply takes hold of them, two hands looping a length of you over his shoulder while the other two hold your hips right where he wants them. He pins you against the bunk with his weight. One of his hands finds your " + H + " and spreads you open. You feel the heat of him against you before you feel anything else, the fat, flared head of him nudging in. " + q("Breathe out,") + " he tells you."
+            : "Dane takes hold of you with all four hands and flips you onto your front like you weigh nothing, then hauls your hips up until you’re on your knees with your face in the pillow. One big hand settles between your shoulder blades and pushes you down. Another grabs your [pc.ass] and spreads you open. You feel the heat of him against your " + H + " before you feel anything else, the fat, flared head of him nudging against you. " + q("Breathe out,") + " he tells you.");
+        T.push("You do, and he pushes, and the flared head of his horse cock forces its way into your " + H + " with a stretch that steals what’s left of your breath. He doesn’t stop. He feeds you inch after inch in one long, slow, unstoppable push, until you’re sure there can’t be any more, and then there’s more. Your " + H + " clenches helplessly around him, stretched wide around his girth. When he finally bottoms out, his knot is pressed right against you, and he holds himself there while you shake.");
+        T.push(q("Good,") + " Dane rumbles behind you. " + q("Crew toy. Fits.") + " Then he starts to move, and there’s no more talking for a while. He fucks you the same way he does everything, steady and heavy and with no wasted motion, every stroke dragging that flared head out to your entrance and driving it back in to the knot. Two of his hands hold you " + (naga ? "in place" : "by the hips") + ", and the other two keep you pinned, one on your back and one on the back of your neck.");
+        T.push("Underneath you, " + byGen("your [pc.cocks] bob and drip with every thrust, aching and untouched", "your [pc.clits] throb with every thrust, and you can feel yourself dripping", "your [pc.cocks] bob and drip with every thrust, and your [pc.vaginas] drip down your thighs", "your whole body throbs with every thrust") + ". Dane notices, of course. " + (hasCock()
+            ? "One of his lower hands lets go of you and wraps around your [pc.cock], and he strokes you in time with his hips, rough and firm."
+            : "One of his lower hands lets go of you and slips around in front, rough fingertips finding your most sensitive spot and rubbing in time with his hips.") + " " + q("Don’t you come yet,") + " he warns, and somehow you hold on.");
+        T.push("He picks up the pace. His hips start to slam into you in short, brutal strokes that rock the whole bunk, and every one grinds that fat knot a little harder against your stretched " + H + ". You know exactly what’s coming. You couldn’t stop it if you wanted to, and you’re not sure you want to. Dane leans over you until his breath is hot against your ear. " + q("Breathe out, cumdump."));
+        T.push("You do, and he shoves, and the knot pops into you with a stretch that whites out your vision. You come on the spot, " + byGen("your [pc.cocks] spurting [pc.cum] across the sheets", "your [pc.vaginas] clenching and squirting around him", "your [pc.cocks] spurting across the sheets while your [pc.vaginas] clench around him", "your whole body clenching around him") + ", your cry muffled in " + (taur ? "the mattress" : "the pillow") + ". Dane holds you through it with all four hands. He doesn’t stop moving, either, just grinds that knot deeper in short, heavy jerks. It’s far too much, and it’s perfect.");
+        T.push("Then he growls, low and long, right against the back of your neck, and you feel him start to pump his load into you. It’s hot and thick and there’s so much of it, pulse after pulse, and with his knot sealing you up, there’s nowhere for any of it to go. Your belly swells a little with it. He keeps going long after you think he must be done. When he finally stops, he stays right where he is, buried to the knot, breathing hard.");
+        T.push("Tied together, there’s nothing to do but lie there and wait. Dane settles his weight over you, warm and heavy, his white fur damp against your [pc.skinFurScales], and his upper arms fold around you like a cage. It’s not quite a cuddle. It’s also not quite not one. You can feel his heart thudding against your back, slowing, bit by bit.");
+        T.push("When his knot finally goes down, he pulls out in one long slide, and a thick flood of cum follows him down your thighs. He stands, pulls his cargo pants back up and cinches his belt. Then he looks down at you, a dripping mess on your own bunk, and nods once, satisfied. " + q("Same time tomorrow, boss.") + " The door slides shut behind him before you’ve managed to sit up.");
+        out(paras(T));
+        var dane = P(function () { return window.chars.DANE; }, null);
+        if (pussy) {
+            P(function () { pc.cuntChange(0, 250); });
+            P(function () { pc.loadInCunt(dane, 0); });
+            P(function () { IncrementFlag("DANE_VAGFUCKS"); });
+        } else {
+            P(function () { pc.buttChange(250); });
+            P(function () { pc.loadInAss(dane); });
+            setF("DANE_BUTTFUCKED_U", 1);
+        }
+        P(function () { IncrementFlag("DANE_SEXED"); });
+        bump("TN_CT_STEELE_DANE");
+        P(function () { processTime(30 + R(15)); });
+        P(function () { pc.orgasm(); });
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+        return true;
+    }
+    function dfFeruzeSteele() {
+        var T = [], taur = pcIs("isTaur"), naga = pcIs("isNaga"), ck = hasCock();
+        clearOutput(); dfBust("FERUZE");
+        T.push("The shower is exactly as hot as you like it, and you’ve just closed your eyes under the spray when the door slides open behind you. You turn around to find Feruze ducking in, all eight feet of her, broad dark wings folded tight against her back so they’ll fit. She’s already naked. Her orange eyes travel over you, slow and appraising, like she’s picking something off a menu. " + q("Steele. Heard you’re the crew toy now."));
+        T.push("You start to answer, and she puts one clawed hand flat on your chest and pushes. " + (naga ? "Your coils slide out from under you on the wet tiles" : taur ? "Your legs fold under you on the wet tiles" : "Your feet go out from under you on the wet tiles") + ", and then you’re down on the shower floor with the spray drumming on you and eight feet of suula standing over you. " + q("Good. Lie down. There. Flat,") + " she says, and gives you another push until you do.");
+        if (ck) {
+            T.push("Feruze steps over your hips and looks down at your [pc.cock] with the air of someone inspecting a rental. Apparently it passes. She sinks down onto it in one long, slow slide, her thick golden thighs spreading wide around you, until she’s sitting right on your hips with every inch of you buried inside her. She’s hot and tight and slick, and she squeezes you on purpose, just to watch your face. Her wings shake off the water and half spread for balance.");
+            T.push("Then she rides you. It’s hard and fast and entirely for her, her hips slamming down onto yours with a wet slap that echoes off the tiles, and all you can do is lie there and take it. Her crest feathers puff up in the steam, and a faint sweet haze drifts off them. You breathe it in without meaning to, and heat floods through you until your [pc.cock] is throbbing inside her. " + q("Deeper, yeah, right there,") + " she growls.");
+            T.push("You reach up to grab her hips, and she catches both your wrists in one big hand and pins them to the tiles above your head. " + q("My pace,") + " she tells you, leaning down until her sharp teeth are an inch from your nose. " + q("You’re the toy, remember?") + " She grinds down on you in a slow, deep roll that makes you arch, and smirks when you moan.");
+            T.push("The water keeps drumming down on both of you, running in rivers over her golden skin and dripping from the tips of her feathers onto your chest. Feruze’s tail curls around " + (naga ? "your coils" : taur ? "one of your legs" : "your ankle") + " and squeezes in time with her hips. " + (hasVag() ? "Every roll of her hips grinds against your [pc.vaginas] too, until you’re dripping for her as much as from the water." : "Every roll of her hips squeezes you a little tighter, until you can barely think.") + " Her breath is coming rough and quick now. She’s close, and she isn’t bothering to hide it.");
+            T.push(q("Don’t you dare come before I do,") + " she warns you, and you try, you really do. She makes it very hard. Her pace turns ragged and desperate, her wings flaring and snapping in, her claws tightening on your wrists. Then she slams down one last time and locks her thighs around you.");
+            T.push("Feruze comes with a snarling moan that echoes off every tile, her whole body going rigid and her wings snapping out so far they smack both walls. She clenches around your [pc.cock] so hard it almost hurts. That’s it for you. You come with a cry, hips jerking up into her, and pump your [pc.cum] deep inside her while she grinds down and milks you through every pulse. She doesn’t let you go until you’re completely spent.");
+            T.push("For a while she just sits there on you, breathing hard, the water running over both of you. Then she leans down and licks a stripe up your neck, slow and warm, and bites down on your shoulder hard enough to leave a mark. " + q("Mine,") + " she says against your skin. " + q("The crew’s, but mine first.") + " She doesn’t sound like she’s joking.");
+            T.push("She climbs off you at last, and a thick rope of your cum follows her and gets washed away by the spray. She stands under the water and rinses off, taking her time, stretching her wings as far as the shower will let her. You stay where you are on the floor, because your body has other ideas about getting up. She watches you try, and smirks.");
+        } else {
+            T.push("Feruze steps over you, one golden foot on either side of your head, and looks down at you between her thick thighs with a wicked little smile. Then she lowers herself, slowly, until her pussy is hovering an inch above your mouth. She’s already wet, and it isn’t the shower. " + q("Tongue out, Steele,") + " she orders, and then she sits down on your face. You don’t get a say.");
+            T.push("You get to work, because there’s nothing else to do. She tastes hot and sweet and sharp, and she grinds down against your tongue in slow, heavy rolls, taking exactly what she wants. Her thighs clamp on either side of your head, muffling the drum of the water. Above you, her crest feathers puff up in the steam, and a faint sweet haze drifts down over you. You breathe it in without meaning to, and heat floods through your whole body.");
+            T.push(q("Good. Deeper. Yeah, right there, don’t you dare stop,") + " she growls down at you. You don’t dare stop. You push your tongue into her as deep as it will go, and she rewards you with a low, rough groan and a harder grind. One of her clawed hands comes down and takes hold of your head, holding you right where she wants you.");
+            T.push("Her venom is working on you now, and you can feel it everywhere. " + (hasVag() ? "Your [pc.vaginas] ache and drip onto the tiles." : "Your whole body aches and tingles.") + " Feruze glances back over her shoulder and laughs at you. " + q("Look at you. Gonna come just from eating me out?") + " It’s starting to look like you might.");
+            T.push("Her hips start to move faster and less evenly, chasing your tongue, and her wings tremble and flare against the shower walls. Her tail lashes at the water. You can hear her breathing go ragged above you. Then she grinds down hard and holds herself there.");
+            T.push("Feruze comes with a snarling moan that echoes off every tile, thighs locking tight around your head, her whole body shuddering on top of you. She grinds down through every wave of it, riding your face until you’re gasping for air underneath her. The venom and the taste of her do the rest, and you come with her, " + (hasVag() ? "your [pc.vaginas] clenching around nothing" : "your whole body shaking") + ", your cry muffled against her. She doesn’t let you up until she’s done.");
+            T.push("Then, because she’s Feruze, she doesn’t climb off. She shifts her weight, settles back down and starts to grind again, slower this time. " + q("Again,") + " she orders. You make a muffled sound underneath her and get back to work. The second one comes faster, and she shudders through it with a long, satisfied groan.");
+            T.push("When she finally lifts herself off you, your face is soaked, and not from the shower. Feruze looks down at you, breathing hard, and pats your cheek with one clawed hand. " + q("Good tongue,") + " she says, which from her is practically a love letter. She stands under the water and rinses off, taking her time.");
+        }
+        T.push("When she’s done, she steps out and grabs your towel off the rack, because of course she does. She dries her feathers with it, drops it on the floor next to you, and heads for the door. On her way out she looks back over her shoulder. " + q("Best seat on the ship, Steele. Same time tomorrow.") + " The door slides shut, and you’re left on the shower floor with the water still running and a sweet haze still hanging in the steam.");
+        out(paras(T));
+        P(function () { IncrementFlag("FERUZE_SEXED"); });
+        bump("TN_CT_STEELE_FERUZE");
+        if (ck) {
+            setF("TN_FERUZE_CREAMPIES", num("TN_FERUZE_CREAMPIES") + 1);
+            P(function () { if (window.tnFeruzeFamily && typeof window.tnFeruzeFamily.creampie === "function") window.tnFeruzeFamily.creampie("Crew Toy shower"); });
+        }
+        P(function () { processTime(25 + R(15)); });
+        P(function () { pc.orgasm(); });
+        clearMenu();
+        addButton(0, "Next", window.mainGameMenu);
+        return true;
+    }
+    // Their own Crew Toy button when the game lists nobody else (the game hides it then).
+    function dfCrewToyScreen() {
+        clearOutput();
+        P(function () { showBust(""); author("Claude for Neston"); });
+        var names = dfNames();
+        if (!f("CREW_TOY")) {
+            out(paras([
+                "A thought has passed through your mind more than once while watching " + names + " go about their business around the ship. It <i>is</i> the captain’s duty to see to their crew’s needs. So why not do that in a more personal manner?",
+                "You could hit the intercom and tell the crew you’re theirs to use, whenever they feel the urge, no questions asked. " + names + " would take you up on it, and neither of them is the type to ask nicely.",
+                "<b>Warning: If you pick this option, crew members will take advantage of you around the ship, with no warning or way to back out. You can come back to this choice and toggle it on or off at any time.</b>",
+                "<b>Eligible crew members: " + names + "</b>"
+            ]));
+            clearMenu();
+            addButton(0, "Let’s Do It", function () {
+                setF("CREW_TOY", 1);
+                clearOutput(); P(function () { author("Claude for Neston"); });
+                out("You hit the intercom and tell the ship you’re the crew toy now, free for anyone to use. Somewhere down the corridor, someone laughs, low and pleased.");
+                clearMenu(); addButton(0, "Next", window.mainGameMenu);
+            }, "Let’s Do It", "Be the crew’s toy.");
+            addButton(1, "Maybe Not", function () { setF("CREW_TOY", 0); window.mainGameMenu(); }, "Maybe Not", "");
+        } else {
+            out("You’re the crew toy right now, and " + names + " know it.");
+            clearMenu();
+            addButton(0, "Take a Break", function () {
+                setF("CREW_TOY", 0);
+                clearOutput(); P(function () { author("Claude for Neston"); });
+                out("You hit the intercom and let the crew know you’re taking a break from being their toy. Somebody groans.");
+                clearMenu(); addButton(0, "Next", window.mainGameMenu);
+            }, "Take a Break", "Perhaps you’ve been a toy long enough.");
+        }
+        addButton(14, "Back", window.mainGameMenu);
+    }
+    function dfInstallCrewToy() {
+        if (typeof window.crewToyRoomEvents !== "function" || typeof window.crewToyShowerEvents !== "function" || typeof window.crewToyButton !== "function") return false;
+        if (!window.crewToyRoomEvents.__tnCT) {
+            var oR = window.crewToyRoomEvents;
+            window.crewToyRoomEvents = function () {
+                var L = oR.apply(this, arguments);
+                if (Array.isArray(L) && dfAboard("DANE")) L.push(dfDaneSteele);
+                return L;
+            };
+            window.crewToyRoomEvents.__tnCT = true;
+        }
+        if (!window.crewToyShowerEvents.__tnCT) {
+            var oS = window.crewToyShowerEvents;
+            window.crewToyShowerEvents = function () {
+                var L = oS.apply(this, arguments);
+                if (Array.isArray(L) && dfAboard("FERUZE")) L.push(dfFeruzeSteele);
+                return L;
+            };
+            window.crewToyShowerEvents.__tnCT = true;
+        }
+        if (!window.crewToyButton.__tnCT) {
+            var oB = window.crewToyButton;
+            window.crewToyButton = function (slot) {
+                slot = slot || 0;
+                var r = oB.apply(this, arguments);
+                var got = P(function () { var b = ui.state.buttons[slot]; return !!b && b.title === "Crew Toy"; }, false);
+                if (!got && dfAny()) addButton(slot, "Crew Toy", dfCrewToyScreen, "Crew Toy", f("CREW_TOY") ? "Perhaps you’ve been a toy long enough." : "Should you offer the crew a toy to play with?");
+                return r;
+            };
+            window.crewToyButton.__tnCT = true;
+        }
+        return true;
+    }
+
     /* ---------- Install (bounded boot, then on events, no polling) ---------- */
     var done = {};
     function installAll() {
@@ -775,7 +1283,8 @@
             window.tnEvents.on("wake", function () { return P(toyWake, false) === true; }, { owner: MOD_ID });
             done.ev = true;
         }
-        return !!done.ev;
+        if (!done.ct) done.ct = P(dfInstallCrewToy, false) === true;
+        return !!done.ev && !!done.ct;
     }
 
     /* ---------- Settings page ---------- */
@@ -795,6 +1304,7 @@
         var L = [];
         L.push("The game’s own <b>Crew Toy</b> menu (in your ship’s menu) lets the crew use you. This mod adds buttons there so the same crewmates can use others aboard, whether or not you’re a toy yourself: <b>Share Pets</b> for L.D.C. and the Forgehound (with Zheng Shi Rematch, once they’re collared and aboard), <b>Share Viper</b> for the Blue Viper (with Snake Collars), <b>Share Slave</b> for your slavebreaker, and <b>Share Reaha</b> for Reaha while she still owes you her debt, and <b>Share Vanika</b> for Vanika (with Zheng Shi Rematch, once she’s collared and aboard). <b>Keep ...</b> turns each off again.");
         L.push("Now and then, moving around your ship, you walk in on a crewmate using one of them, and can watch or leave them to it.");
+        L.push("<b>Dane and Feruze</b> (with Dane Crew and Feruze Crew, while they’re aboard) use the toys too, always as the dominants, with their own scenes. They also use Steele while Steele is the game’s Crew Toy: Dane in your quarters, Feruze in the shower. If they’re the only ones who can, the Crew Toy button shows up anyway.");
         if (window.flags && window.pc) {
             var parts = ["L.D.C. and the Forgehound: " + STATUS_WORDS[toyStatus()]];
             OTHER_KEYS.forEach(function (k) { parts.push(cap(OTHER_TOYS[k].name) + ": " + STATUS_WORDS[otherStatus(k)]); });
@@ -827,7 +1337,7 @@
             id: MOD_ID,
             name: NAME,
             author: "Claude for Neston",
-            description: "Share your collared pets, the slyverens and Reaha (while she owes you) with the crewmates who use your Crew Toy, and walk in on them now and then. Off = no sharing and no scenes.",
+            description: "Share your collared pets, the slyverens and Reaha (while she owes you) with the crewmates who use your Crew Toy, and walk in on them now and then. Dane and Feruze join in as dominants, with you too. Off = no sharing and no scenes.",
             supportsToggle: true,
             defaultEnabled: true,
             getHtml: pageHtml,
@@ -844,7 +1354,8 @@
         _test: { toyUsers: toyUsers, toyStatus: toyStatus, toyToggle: toyToggle, toyWake: toyWake, toyEvent: toyEvent, toyWatch: toyWatch, toyLeave: toyLeave, toyPick: toyPick,
             toyButtonEvent: toyButtonEvent, crewToyMenuExtra: crewToyMenuExtra, toyCur: function () { return toyCur; },
             otherStatus: otherStatus, otherToggle: otherToggle, otherEvent: otherEvent, otherWatch: otherWatch, otherLeave: otherLeave, otherPick: otherPick, otherUsers: otherUsers, toyTargets: toyTargets, otherCur: function () { return otherCur; },
-            pageHtml: pageHtml, onAct: onAct, register: register, settings: settings, installAll: installAll, done: done, modOn: modOn }
+            pageHtml: pageHtml, onAct: onAct, register: register, settings: settings, installAll: installAll, done: done, modOn: modOn,
+            isDF: isDF, dfAboard: dfAboard, dfDaneSteele: dfDaneSteele, dfFeruzeSteele: dfFeruzeSteele, dfCrewToyScreen: dfCrewToyScreen, dfInstallCrewToy: dfInstallCrewToy }
     };
 
     var tries = 0, regDone = false;
