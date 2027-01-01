@@ -107,6 +107,24 @@ After that, **Red Kiss** is **Sweet Kiss**: her spit is the aphrodisiac now. Her
 Both of You, and her Venom talk) raise your lust by 50 and give **Briha's Sweet Venom** (lust up)
 for 8 hours. It never counts toward the game's myr venom addiction or withdrawal.
 
+## Straight aboard and back
+
+You don't have to go through Mhen'ga to have them as crew.
+
+- **In No Myr's Land:** her friendly menu has **Join the Crew** (the first free button from slot 5,
+  after **Mhen'ga?** when that shows). She comes aboard as crew right away, whether or not the
+  colony has left. It's greyed when your ship has no free crew quarters, and for Briha while she's
+  carrying your child.
+- **Going back:** one who came aboard from No Myr's Land has **No Myr's Land** in her crew menu. She
+  goes back to the wastes (if you're not on Myrellion, you set her down next time you're there), and
+  you can meet her and ask her aboard again. Lys's **Send Away** (to the golds) only shows once the
+  colony has left Myrellion.
+- **TN Mod Settings > Myr Deserters:** **Bring Lys Aboard** / **Send Lys Back**, and the same for
+  Briha. Bring Aboard moves her onto your crew from wherever she is now: No Myr's Land, her home on
+  Mhen'ga, or riding in your cargo hold. Send Back takes her back to that same place. The page says
+  where she'd go, or why she can't come yet (not friendly, name not known, Briha pregnant, or no
+  free crew room).
+
 ## On your ship
 
 Crew list: **Lys** and **Briha** buttons, each with **Talk** (4 topics, plus **Venom** for Briha),
@@ -130,11 +148,13 @@ camp).
 
 ## Settings and removing the mod
 
-**Android Mods** or **TN Mod Settings > Myr Deserters**: on/off and where each one is now.
+**Android Mods** or **TN Mod Settings > Myr Deserters**: on/off, where each one is now, and the
+**Bring Aboard** / **Send Back** buttons.
 
 Switched off (or the mod removed), both are back in No Myr's Land as the game has them, the path to
 Briha's house shuts and they don't count as crew. Their flags stay in your save (`TN_MD_LYS`,
-`TN_MD_BRIHA`: 1 crew, 2 living on Mhen'ga, 3 riding to Mhen'ga; `TN_MD_VQ`: Briha's Venom, 5 when
+`TN_MD_BRIHA`: 1 crew, 2 living on Mhen'ga, 3 riding to Mhen'ga; `TN_MD_LYS_FROM`,
+`TN_MD_BRIHA_FROM`: where she came aboard from; `TN_MD_VQ`: Briha's Venom, 5 when
 done), so turning it back on puts them where they were.
 
 Older saves from the first version: a deserter who lived in Sydrana Cottage keeps her place. Lys
