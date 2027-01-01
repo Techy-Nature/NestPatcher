@@ -399,6 +399,17 @@
             hold: "The little forge the Forgehound built in the corner of the cargo hold is still glowing, and the hold smells like hot iron and sweat and musk. Tools rattle on their hooks every time those six legs shift."
         }[place];
     }
+    function ambientLong(place) {
+        return ambient(place) + " " + {
+            galley: "The whole room smells of sweat and sex over the faint ghost of this morning’s coffee. Neither of them seems to care one bit that anyone could walk in.",
+            bunk: "The curtain hangs half open, forgotten, and anyone walking by could see everything. Neither of them seems to care one bit.",
+            shower: "The mirror is fogged over completely, and water runs in little rivers across the deck toward the drain. Neither of them seems to care that they’re wasting the ship’s hot water.",
+            hold: "Sparks still drift up from the coals now and then and wink out in the dark above the racks. Nobody is paying the forge any attention right now."
+        }[place];
+    }
+    function watchLineLong(t) {
+        return watchLine(t) + " You could join in, but somehow it feels right to just let them have this.";
+    }
     function watchLine(t) {
         return "You lean against the " + { galley: "doorframe", bunk: "bunk across the aisle", shower: "doorframe", hold: "ladder" }[t.place] + " and watch. " + byGen(
             "Your [pc.cocks] stiffen" + (P(function () { return pc.cockTotal(); }, 1) > 1 ? "" : "s") + (nude() ? "" : " in your [pc.lowerGarments]") + " without asking your permission.",
@@ -409,12 +420,12 @@
     function userLine(t, role) {
         var L = {
             EITAN: { top: "Hold still.", ride: "Good. Like that." },
-            KIRO: { top: "Relax, babe. I’ve done this before. Lots.", ride: "Oh, you’re cute. Keep going, cutie." },
+            KIRO: { top: "Relax, babe, I’ve done this before. Lots.", ride: "Oh, you’re cute. Keep going, cutie." },
             SYRI: { top: "Damn, Steele. Where do you even find these guys?", ride: "Hell yes. Don’t you dare slow down." },
-            ANNO: { top: "Hold still, I’m running an experiment.", ride: "Oh, wow. Okay. That is a lot of horse." },
+            ANNO: { top: "Hold still, I’m running an experiment.", ride: "Oh, wow, okay. That is a lot of horse." },
             RAMIS: { top: "Aw, look at you squirm! You’re adorable.", ride: "C’mon, big boy, give it to me!" },
             WULFE: { top: "You will hold still for me.", ride: "Harder. You may go harder." },
-            PAIGE: { top: "Easy. I’ve got you. Breathe.", ride: "Mm. Just like that, nice and slow." }
+            PAIGE: { top: "Easy, I’ve got you. Breathe.", ride: "Mm. Just like that, nice and slow." }
         }[t.key];
         if (L) return L[role];
         return pick(role === "top" ? ["You’re a lot quieter with something in you, you know that?", "Good boy. Just take it.", "Steele said we could borrow you. Didn’t say we had to be gentle."]
@@ -427,42 +438,44 @@
             T.push(t.taur
                 ? "L.D.C. is down on all fours with his suit peeled down to his knees, and " + N + " is mounted over him, " + p.his + " forelegs planted on either side of his shoulders and " + p.his + " body a warm roof over his lean, black-furred back."
                 : "L.D.C.’s suit is unzipped all the way down and shoved off his shoulders, bunched around his ankles. " + N + " has one hand on the small of his back and the other wrapped around the base of his twitching tail, holding it out of the way.");
+            T[T.length - 1] += (t.taur ? " All you can see of the laquine under there is a pair of long black ears and his hands clutching at the " + { galley: "deck", bunk: "mattress", shower: "tiles", hold: "deck" }[t.place] + "." : "") + " His ears are flat, his eyes are squeezed shut and his mouth hangs open. Every so often his tail gives a helpless little flick.";
             T.push(N + " pulls almost all the way out, so you can see every inch of " + p.his + " " + C + " shining wet, then sinks back into L.D.C. in one long, slow push. The laquine’s ears fold flat and then shoot straight up again, and he moans into his arm. " + q("Oh, babe. Babe. You’re gonna split me in half."));
-            T.push(q(userLine(t, "top")) + " " + N + " tells him, and picks up the pace. L.D.C. just whines and pushes back to meet every thrust, his big laquine horsecock swinging heavy and hard beneath him and drooling a long string of pre onto the " + { galley: "deck", bunk: "sheets", shower: "tiles", hold: "deck" }[t.place] + ".");
-            T.push(ambient(t.place));
-            T.push(watchLine(t));
-            T.push("L.D.C. catches sight of you watching, and of course he can’t help himself. He grins over his shoulder at you, tongue hanging out, gold rings swinging in his ears with every thrust. " + q("Hey, babe. Enjoying the show? Your crew’s, ah! Your crew’s got stamina.") + " " + N + " shoves his face back down, and he laughs, breathless and happy.");
+            T.push(q(userLine(t, "top")) + " " + N + " tells him, and picks up the pace. L.D.C. just whines and pushes back to meet every thrust, his big laquine horsecock swinging heavy and hard beneath him and drooling a long string of pre onto the " + { galley: "deck", bunk: "sheets", shower: "tiles", hold: "deck" }[t.place] + ". His gold rings jingle in his ears with every stroke, a bright little sound under all the heavier ones.");
+            T.push(ambientLong(t.place));
+            T.push(watchLineLong(t));
+            T.push("L.D.C. catches sight of you watching, and of course he can’t help himself. He grins over his shoulder at you, tongue hanging out, gold rings swinging in his ears with every thrust. " + q("Hey, babe. Enjoying the show? Your crew’s, ah, your crew’s got stamina.") + " " + N + " shoves his face back down, and he laughs, breathless and happy.");
             T.push(N + " leans in harder, " + (t.taur ? "rocking " + p.his + " whole weight down into every stroke" : "both hands on L.D.C.’s hips now, pulling him back onto " + p.his + " " + C + " as hard as " + p.he + " pushes forward") + ". The slap of it fills the room. L.D.C. stops talking altogether. His fingers scrabble for something to hold, and his ears are trembling.");
-            T.push("He comes first, completely untouched. His horsecock flares and jerks under him, and he paints the " + { galley: "deck under the table", bunk: "sheets", shower: "tiles", hold: "deck" }[t.place] + " white with a long, shaking moan, clenching down hard around " + N + " the whole time.");
-            T.push("That’s all it takes. " + N + " " + (t.key === "EITAN" ? "lets out a low, rough growl" : "gasps") + " and hilts " + p.him + "self one last time, and you watch " + p.him + " shudder as " + p.he + " empties " + p.him + "self into the laquine. When " + p.he + " finally pulls out, a thick trickle of cum follows, running down the inside of L.D.C.’s thigh.");
+            T.push("He comes first, completely untouched. His horsecock flares and jerks under him, and he paints the " + { galley: "deck under the table", bunk: "sheets", shower: "tiles", hold: "deck" }[t.place] + " white with a long, shaking moan, clenching down hard around " + N + " the whole time. Rope after rope of it spills out of him, far more than anyone his size should be able to make. His legs shake so badly that " + N + " has to hold him up by the hips.");
+            T.push("That’s all it takes. " + N + " " + (t.key === "EITAN" ? "lets out a low, rough growl" : "gasps") + " and hilts " + p.him + "self one last time, and you watch " + p.him + " shudder as " + p.he + " empties " + p.him + "self into the laquine. When " + p.he + " finally pulls out, a thick trickle of cum follows, running down the inside of L.D.C.’s thigh. L.D.C. whimpers at the sudden emptiness.");
             T.push("L.D.C. doesn’t even try to stand up. He just lies there, " + (t.place === "bunk" ? "sprawled across his bunk" : "draped over whatever is closest") + ", tail limp, collar glowing blue, grinning like he just won the lottery. " + q("Best. Job. Ever,") + " he tells the ceiling.");
-            T.push(N + " gives his rump a friendly slap on the way past you. " + q(pick(["Thanks for sharing, Captain.", "Same time tomorrow, Captain?", "You should keep these two forever."])) + " Then " + p.he + " is gone, and it’s just you and one very satisfied laquine, who waves at you without opening his eyes.");
+            T.push(N + " gives his rump a friendly slap on the way past you. " + q(pick(["Thanks for sharing, Captain.", "Same time tomorrow, Captain?", "You should keep these two forever."])) + " Then " + p.he + " is gone, and it’s just you and one very satisfied laquine, who waves at you without opening his eyes. You leave him there to enjoy it.");
         } else if (t.pet === "hound") {
             T.push(t.taur
                 ? "The Forgehound has his front legs braced wide and his head low, and " + N + " is reared right up over his armored back, " + p.his + " forelegs hooked over the plates of his shoulders and " + p.his + " belly pressed against the hot scales of his back."
                 : "The Forgehound has his front legs braced wide and his head hung low, like a draft beast taking a heavy load. " + N + " has to stand on an upturned crate to reach him, and " + p.he + " has both hands spread over the thick armored plates of his rump.");
-            T.push(N + " draws back and sinks " + p.his + " " + C + " into him again, slow and deep. The Forgehound’s whole body shudders, all six legs at once, and he lets out a rumble so low you feel it through the deck plating. " + q("Mm,") + " is all he says, but his tail curls up and over, out of the way, and stays there.");
-            T.push(q(userLine(t, "top")) + " " + N + " grunts, and starts to really fuck him. It’s like trying to move a mountain. The leithan barely shifts with each thrust, so " + N + " has to work twice as hard, sweat running down " + p.his + " back, and you can tell " + p.he + " is loving every second of it.");
-            T.push(ambient(t.place));
-            T.push(watchLine(t));
+            T[T.length - 1] += (t.taur ? " It takes a taur to mount a leithan properly, and " + N + " makes it look easy." : "") + " His scales are hot to the touch, the way they always are after a shift at the forge. His long tail lies draped over " + N + "’s " + (t.taur ? "flank" : "shoulder") + ", twitching.";
+            T.push(N + " draws back and sinks " + p.his + " " + C + " into him again, slow and deep. " + p.He + " has to lean into it with " + p.his + " whole weight. The Forgehound’s whole body shudders, all six legs at once, and he lets out a rumble so low you feel it through the deck plating. " + q("Mm,") + " is all he says, but his tail curls up and over, out of the way, and stays there.");
+            T.push(q(userLine(t, "top")) + " " + N + " grunts, and starts to really fuck him. It’s like trying to move a mountain. The leithan barely shifts with each thrust, so " + N + " has to work twice as hard, sweat running down " + p.his + " back, and you can tell " + p.he + " is loving every second of it. The Forgehound just breathes, slow and deep, and takes it.");
+            T.push(ambientLong(t.place));
+            T.push(watchLineLong(t));
             T.push("Under his belly, the Forgehound’s cock has slid all the way out of its slit, thick and ridged and dark, and so hot it steams faintly in the air. It bobs with every one of " + N + "’s thrusts and drips a steady stream of pre onto the deck. The big smith’s eyes are half closed. He looks almost peaceful.");
             T.push("He catches you watching. He doesn’t grin, the way L.D.C. would. He just holds your gaze for a long moment, steady, and then nods to you, once, like a soldier at his post. " + q("Boss.") + " Then " + N + " hits something deep inside him, and the nod turns into a full-body shudder.");
-            T.push(N + " can’t hold out much longer. " + p.His + " thrusts turn short and ragged and desperate, and then " + p.he + " " + (t.taur ? "presses " + p.his + " whole weight down onto the leithan’s back" : "grabs two fistfuls of his armor plating") + " and comes with a cry, pumping " + p.his + " load deep into the Forgehound’s tailhole.");
-            T.push("The Forgehound follows a heartbeat later, with a long, shaking roar that rattles the tools on their hooks. His cock jerks under him and floods the deck with steaming leithan seed, so much that it spreads in a wide puddle under all six of his feet, and he has to lock his knees to keep from going down in it.");
-            T.push(N + " climbs down off " + (t.taur ? "his back" : "the crate") + " on shaky legs and pats the Forgehound’s flank, the way you’d pat a good horse. The leithan rumbles, low and pleased, and the end of his tail twitches. His collar is glowing bright blue.");
-            T.push(q(pick(["Thanks for sharing, Captain.", "Your smith’s a lot of fun, Captain. Who knew?", "I’m going to need a nap. And a shower. Mostly a nap."])) + " " + N + " tells you on the way out. The Forgehound just looks at the puddle under him, sighs, and goes to get a mop. " + q("Worth it,") + " he grumbles, to nobody in particular.");
+            T.push(N + " can’t hold out much longer. " + p.His + " thrusts turn short and ragged and desperate, and then " + p.he + " " + (t.taur ? "presses " + p.his + " whole weight down onto the leithan’s back" : "grabs two fistfuls of his armor plating") + " and comes with a cry, pumping " + p.his + " load deep into the Forgehound’s tailhole. " + p.He + " stays buried in him through every pulse. The leithan’s tail curls tight around " + p.his + " " + (t.taur ? "flank" : "waist") + " and holds " + p.him + " there.");
+            T.push("The Forgehound follows a heartbeat later, with a long, shaking roar that rattles the tools on their hooks. His cock jerks under him and floods the deck with steaming leithan seed, so much that it spreads in a wide puddle under all six of his feet, and he has to lock his knees to keep from going down in it. For a moment the only sound in the hold is his heavy breathing. Then the forge coals pop, and he lets out a long, shuddering sigh.");
+            T.push(N + " climbs down off " + (t.taur ? "his back" : "the crate") + " on shaky legs and pats the Forgehound’s flank, the way you’d pat a good horse. The leithan rumbles, low and pleased, and the end of his tail twitches. His collar is glowing bright blue. He looks like he could sleep for a week.");
+            T.push(q(pick(["Thanks for sharing, Captain.", "Your smith’s a lot of fun, Captain. Who knew?", "I’m going to need a nap, and a shower. Mostly a nap."])) + " " + N + " tells you on the way out. The Forgehound just looks at the puddle under him, sighs, and goes to get a mop. " + q("Worth it,") + " he grumbles, to nobody in particular. You’re fairly sure he’s smiling.");
         } else {
-            T.push("The Forgehound is standing with his front legs spread and his head low, and L.D.C. is on his knees in front of him with both hands wrapped around the leithan’s thick, ridged cock and his lips stretched around the head of it. " + N + " is " + (t.taur ? "mounted over the laquine’s back" : "kneeling behind L.D.C.") + ", buried in him to the hilt.");
-            T.push("Every time " + N + " thrusts, it pushes L.D.C. forward onto the Forgehound’s cock, and every time " + p.he + " pulls back, the laquine slides off it again with a wet, choked noise. " + q(userLine(t, "top")) + " " + N + " says, and L.D.C. moans around his mouthful in what might be agreement.");
-            T.push("The Forgehound rumbles, deep enough to rattle your teeth. He has his huge clawed hand resting lightly on top of L.D.C.’s head, between his long ears. He isn’t pushing. Just keeping him steady.");
-            T.push(ambient(t.place));
-            T.push(watchLine(t));
-            T.push("L.D.C. manages to roll his eyes toward you, his mouth still very full, and somehow, impossibly, he winks. The Forgehound sees you too, and nods once. " + q("Boss."));
-            T.push(N + " finds a rhythm and keeps it, and the three of them rock together like one big machine: " + N + " driving into L.D.C., L.D.C. bobbing on the Forgehound, the Forgehound’s six legs shifting and his tail lashing. L.D.C.’s own horsecock bounces untouched beneath him, rock hard and dripping.");
-            T.push("The Forgehound goes first. He lets out a long, shaking roar, and L.D.C.’s cheeks bulge as the leithan’s seed floods into his mouth. Most of it doesn’t stay there. It spills down his chin and his chest in thick, hot ropes.");
-            T.push("L.D.C. comes right after, with a muffled yelp, untouched, splattering the deck. The clench of it drags " + N + " over the edge too, and " + p.he + " hilts " + p.him + "self in the laquine and empties " + p.him + "self into him with a groan you hear clear across the room.");
+            T.push("The Forgehound is standing with his front legs spread and his head low, and L.D.C. is on his knees in front of him with both hands wrapped around the leithan’s thick, ridged cock and his lips stretched around the head of it. " + N + " is " + (t.taur ? "mounted over the laquine’s back" : "kneeling behind L.D.C.") + ", buried in him to the hilt. The three of them are wedged together between the crates like pieces of one machine. Both collars glow a steady blue.");
+            T.push("Every time " + N + " thrusts, it pushes L.D.C. forward onto the Forgehound’s cock, and every time " + p.he + " pulls back, the laquine slides off it again with a wet, choked noise. " + q(userLine(t, "top")) + " " + N + " says, and L.D.C. moans around his mouthful in what might be agreement. His ears are flopping with every push. Strings of spit and pre hang from his chin.");
+            T.push("The Forgehound rumbles, deep enough to rattle your teeth. He has his huge clawed hand resting lightly on top of L.D.C.’s head, between his long ears. He isn’t pushing. He’s just keeping him steady, the way he might hold a piece of metal still under the hammer.");
+            T.push(ambientLong(t.place));
+            T.push(watchLineLong(t));
+            T.push("L.D.C. manages to roll his eyes toward you, his mouth still very full, and somehow, impossibly, he winks. The Forgehound sees you too, and nods once. " + q("Boss.") + " Then he goes back to watching L.D.C. work.");
+            T.push(N + " finds a rhythm and keeps it, and the three of them rock together like one big machine: " + N + " driving into L.D.C., L.D.C. bobbing on the Forgehound, the Forgehound’s six legs shifting and his tail lashing. L.D.C.’s own horsecock bounces untouched beneath him, rock hard and dripping. Nobody is in any hurry. It’s the kind of teamwork you wish you saw on the bridge.");
+            T.push("The Forgehound goes first. He lets out a long, shaking roar, and L.D.C.’s cheeks bulge as the leithan’s seed floods into his mouth. Most of it doesn’t stay there. It spills down his chin and his chest in thick, hot ropes. He keeps swallowing anyway, eyes watering, ears straight up.");
+            T.push("L.D.C. comes right after, with a muffled yelp, untouched, splattering the deck. The clench of it drags " + N + " over the edge too, and " + p.he + " hilts " + p.him + "self in the laquine and empties " + p.him + "self into him with a groan you hear clear across the room. All three of them shake with it. For a few seconds the hold is full of nothing but panting.");
             T.push("For a while nobody moves. Then " + N + " pulls free, and L.D.C. slides off the Forgehound’s softening cock and flops onto his back on the deck, dripping from both ends, grinning up at the ceiling. " + q("Teamwork,") + " he wheezes. The Forgehound snorts, and nudges him gently with one big foot.");
-            T.push(q(pick(["Thanks for sharing, Captain.", "Best crew perk ever, Captain.", "Same time tomorrow?"])) + " " + N + " says as " + p.he + " heads out. Both collars glow bright blue behind " + p.him + ".");
+            T.push(q(pick(["Thanks for sharing, Captain.", "Best crew perk ever, Captain.", "Same time tomorrow?"])) + " " + N + " says as " + p.he + " heads out. Both collars glow bright blue behind " + p.him + ". L.D.C. gives you a lazy thumbs up from the deck. The Forgehound is already looking around for a mop.");
         }
         return T;
     }
@@ -473,42 +486,45 @@
             T.push(t.taur
                 ? "L.D.C. is standing on a crate behind " + N + "’s hindquarters, his suit unzipped and bunched around his ankles, both hands sunk into " + p.his + " flanks. " + N + " is the one setting the pace, rocking back onto him, and he’s just trying to hang on."
                 : N + " has L.D.C. flat on his back with his suit unzipped and shoved down to his knees, and " + p.he + " is sitting astride his hips with both hands planted on his lean, black-furred chest. The laquine is holding onto " + p.his + " thighs like he’s afraid of falling off.");
+            T[T.length - 1] += " His long ears are splayed out on either side of his head, and his tongue is hanging out. He looks like the happiest laquine in the galaxy.";
             T.push(N + " lifts up until only the flared head of his horsecock is still inside " + p.him + ", holds there for a long, mean second while L.D.C. whines, and then sinks all the way back down. You can see it stretching " + p.his + " " + V + " wide. " + q("Oh, babe,") + " L.D.C. gasps. " + q("Babe, babe, babe."));
-            T.push(q(userLine(t, "ride")) + " " + N + " tells him, and starts to really ride him, hard and fast, grinding down every time " + p.he + " bottoms out. L.D.C.’s ears flop back and forth with every bounce, and his gold rings jingle like little bells.");
-            T.push(ambient(t.place));
-            T.push(watchLine(t));
+            T.push(q(userLine(t, "ride")) + " " + N + " tells him, and starts to really ride him, hard and fast, grinding down every time " + p.he + " bottoms out. L.D.C.’s ears flop back and forth with every bounce, and his gold rings jingle like little bells. He can’t keep his eyes open. He keeps trying, and they keep sliding shut.");
+            T.push(ambientLong(t.place));
+            T.push(watchLineLong(t));
             T.push("L.D.C. tips his head back and catches sight of you upside down, and grins. " + q("Hey, babe! Your crew’s, ah, your crew’s amazing. Ten out of ten. Would get used again.") + " " + N + " reaches down and covers his mouth with " + p.his + " hand, without missing a beat, and he laughs into " + p.his + " palm.");
-            T.push(N + " is getting close. You can tell from the way " + p.his + " rhythm breaks up and " + p.his + " " + V + " starts to clench and flutter around that big laquine cock, from the way " + p.he + " starts to swear under " + p.his + " breath. " + (P(function () { return t.c.hasCock(); }, false) ? p.His + " own " + t.cock + " slaps against L.D.C.’s belly with every bounce, leaking all over his fur." : "L.D.C. gets a thumb on " + p.his + " clit, and that’s the end of " + N + "’s rhythm altogether."));
-            T.push(N + " comes with a cry, grinding down hard, " + p.his + " whole body shaking. L.D.C. lasts maybe two more seconds. His horsecock flares wide inside " + p.him + " and he comes with a yelp, so much that it spills out around his shaft and runs down his balls.");
-            T.push(N + " stays put for a while, catching " + p.his + " breath, before " + p.he + " finally climbs off. A thick rope of laquine cum follows " + p.him + ", and L.D.C. watches it go with enormous pride.");
+            T.push(N + " is getting close. You can tell from the way " + p.his + " rhythm breaks up and " + p.his + " " + V + " starts to clench and flutter around that big laquine cock, from the way " + p.he + " starts to swear under " + p.his + " breath. " + (P(function () { return t.c.hasCock(); }, false) ? p.His + " own " + t.cock + " slaps against L.D.C.’s belly with every bounce, leaking all over his fur." : "L.D.C. gets a thumb on " + p.his + " clit, and that’s the end of " + N + "’s rhythm altogether.") + " L.D.C. is panting now too, his hips bucking up off the " + { galley: "table", bunk: "mattress", shower: "tiles", hold: "crate" }[t.place] + " to meet " + p.him + ".");
+            T.push(N + " comes with a cry, grinding down hard, " + p.his + " whole body shaking. L.D.C. lasts maybe two more seconds. His horsecock flares wide inside " + p.him + " and he comes with a yelp, so much that it spills out around his shaft and runs down his balls. He keeps twitching inside " + p.him + " long after the last spurt.");
+            T.push(N + " stays put for a while, catching " + p.his + " breath, before " + p.he + " finally climbs off. A thick rope of laquine cum follows " + p.him + ", and L.D.C. watches it go with enormous pride. " + N + " wipes " + p.his + " thighs on his discarded suit. He doesn’t seem to mind in the least.");
             T.push("The laquine doesn’t get up. He just lies there with his suit around his ankles and his collar glowing blue, grinning at nothing. " + q("I love this ship,") + " he tells you. " + q("I love this ship so much."));
-            T.push(N + " pats his cheek on the way past and gives you a satisfied little wave. " + q(pick(["Thanks for sharing, Captain.", "Seriously, Captain, never get rid of him.", "I’m going to be walking funny all shift. Worth it."])));
+            T.push(N + " pats his cheek on the way past and gives you a satisfied little wave. " + q(pick(["Thanks for sharing, Captain.", "Seriously, Captain, never get rid of him.", "I’m going to be walking funny all shift. Worth it."])) + " " + p.He + " is still grinning as " + p.he + " disappears down the corridor. Behind you, L.D.C. has started humming to himself.");
         } else if (t.pet === "hound") {
             T.push(t.taur
                 ? N + " is braced against the cargo racks with " + p.his + " hind legs spread, and the Forgehound has mounted " + p.him + " the way one taur mounts another, his forelegs hooked over " + p.his + " flanks and his armored chest resting on " + p.his + " back."
                 : N + " is on " + p.his + " back on a heap of moving blankets with " + p.his + " legs wrapped as far around the Forgehound as they’ll go, and the big leithan is standing over " + p.him + ", his armored belly a hand’s width above " + p.him + ", like a roof of hot scales.");
+            T[T.length - 1] += " His six legs are planted like pillars around " + p.him + ". His head is bowed low, and he is watching " + N + "’s face very carefully. Whatever he does next, he means to do it right.";
             T.push("He moves the way he does everything, slow and careful and impossibly patient. An inch at a time, each ridge on his shaft popping past " + N + "’s entrance one by one. Every ridge makes " + N + " gasp. You can see " + p.his + " " + V + " stretched almost obscenely wide around him.");
-            T.push(q(userLine(t, "ride")) + " " + N + " pants. The Forgehound rumbles something that might be a laugh and gives " + p.him + " exactly what " + p.he + " asked for: one long, deep stroke, all the way to the hilt, until his heavy balls rest against " + p.him + ".");
-            T.push(ambient(t.place));
-            T.push(watchLine(t));
-            T.push("Then he starts to fuck " + p.him + " the way he used to work his hammer: the same steady rhythm, over and over, never faster and never slower. " + N + " hangs on for dear life. " + (P(function () { return t.c.hasCock(); }, false) ? p.His + " own " + t.cock + " is trapped against the leithan’s belly plates, rubbed raw and wonderful with every stroke." : "The noises " + p.he + " makes get higher and more desperate with every stroke."));
+            T.push(q(userLine(t, "ride")) + " " + N + " pants. The Forgehound rumbles something that might be a laugh and gives " + p.him + " exactly what " + p.he + " asked for: one long, deep stroke, all the way to the hilt, until his heavy balls rest against " + p.him + ". Then he does it again. " + N + " moans so loudly it echoes.");
+            T.push(ambientLong(t.place));
+            T.push(watchLineLong(t));
+            T.push("Then he starts to fuck " + p.him + " the way he used to work his hammer: the same steady rhythm, over and over, never faster and never slower. " + N + " hangs on for dear life. " + (P(function () { return t.c.hasCock(); }, false) ? p.His + " own " + t.cock + " is trapped against the leithan’s belly plates, rubbed raw and wonderful with every stroke." : "The noises " + p.he + " makes get higher and more desperate with every stroke.") + " The blankets under " + p.him + " have bunched up into a twisted heap.");
             T.push("The Forgehound glances up and sees you watching. He doesn’t stop and he doesn’t speed up. He just holds your gaze for a long moment, steady, and nods to you, once. " + q("Boss.") + " Then he goes back to his work.");
-            T.push(N + " comes first, and loudly, clenching down around that ridged shaft so hard you can see the leithan’s legs tremble. The Forgehound grunts, buries himself to the hilt, and the knotty base of his cock swells inside " + p.him + ".");
-            T.push("His roar rattles the tools on their hooks. He floods " + N + " with heat, more and more of it, until " + p.his + " belly is round and tight with leithan seed and the overflow is running out around his cock onto the blankets.");
-            T.push("They stay locked together for a long time, " + N + " limp and panting, the Forgehound holding perfectly still above " + p.him + " so he won’t hurt " + p.him + ". When he finally slides free, he lies down beside " + p.him + " and, after a moment’s hesitation, curls his long tail over " + p.his + " " + (t.taur ? "flank" : "legs") + ". His collar is glowing bright blue.");
-            T.push(q(pick(["Thanks for sharing, Captain.", "I can’t feel my legs. Thanks, Captain.", "He’s a big softie, you know that, Captain?"])) + " " + N + " calls to you weakly. The Forgehound doesn’t say anything, but his tail stays right where it is.");
+            T.push(N + " comes first, and loudly, clenching down around that ridged shaft so hard you can see the leithan’s legs tremble. The Forgehound grunts, buries himself to the hilt, and the knotty base of his cock swells inside " + p.him + ". " + N + "’s eyes fly open at the stretch. " + p.He + " grabs at his armor plates and hangs on.");
+            T.push("His roar rattles the tools on their hooks. He floods " + N + " with heat, more and more of it, until " + p.his + " belly is round and tight with leithan seed and the overflow is running out around his cock onto the blankets. It just keeps coming, pulse after heavy pulse. " + N + " can only lie there and moan.");
+            T.push("They stay locked together for a long time, " + N + " limp and panting, the Forgehound holding perfectly still above " + p.him + " so he won’t hurt " + p.him + ". When he finally slides free, he lies down beside " + p.him + " and, after a moment’s hesitation, curls his long tail over " + p.his + " " + (t.taur ? "flank" : "legs") + ". His collar is glowing bright blue. Neither of them seems in any hurry to move.");
+            T.push(q(pick(["Thanks for sharing, Captain.", "I can’t feel my legs. Thanks, Captain.", "He’s a big softie, you know that, Captain?"])) + " " + N + " calls to you weakly. The Forgehound doesn’t say anything, but his tail stays right where it is. You leave them to their rest.");
         } else {
             T.push(t.taur
-                ? N + " is braced against the cargo racks with the Forgehound mounted over " + p.his + " hindquarters, and L.D.C. is standing on a crate in front of " + p.him + " with his suit unzipped and his big horsecock in " + p.his + " mouth."
+                ? N + " is braced against the cargo racks with the Forgehound mounted over " + p.his + " hindquarters, and L.D.C. is standing on a crate in front of " + p.him + " with his suit unzipped and his big horsecock in " + p.his + " mouth. It takes both of them to keep that much taur steady."
                 : N + " is bent over a crate with the Forgehound mounted over " + p.his + " back, the leithan’s armored chest resting on " + p.his + " shoulders and his forelegs planted on either side of " + p.him + ". L.D.C. is sitting on the crate in front of " + p.him + " with his suit unzipped and his big horsecock in " + p.his + " mouth.");
-            T.push("Every slow stroke of the Forgehound’s ridged cock rocks " + N + " forward onto L.D.C.’s, and every time he draws back, " + N + " slides off the laquine with a wet gasp. They’ve clearly done this before. It’s like watching a machine.");
-            T.push("L.D.C. has his hands on either side of " + N + "’s head, petting " + p.him + " like you’d pet a cat. " + q("Oh, you’re good at that. You’re so good at that. Babe, your crew is so good at that.") + " " + N + " pulls off long enough to say " + q(userLine(t, "ride")) + " and then goes right back to work.");
-            T.push(ambient(t.place));
-            T.push(watchLine(t));
-            T.push("The Forgehound sees you watching and nods to you, once, over " + N + "’s shoulder, never breaking his rhythm. " + q("Boss.") + " L.D.C. just waves.");
-            T.push(N + " comes first, moaning around L.D.C.’s cock, " + p.his + " " + V + " clenching hard around the Forgehound’s ridged shaft. " + (P(function () { return t.c.hasCock(); }, false) ? p.His + " own " + t.cock + " spurts untouched against the side of the crate." : p.His + " whole body shakes with it."));
-            T.push("That sets off L.D.C., who yelps and floods " + N + "’s mouth. " + N + " swallows what " + p.he + " can, and the rest spills down " + p.his + " chin. The Forgehound is last, with a roar that rattles the tools on their hooks, his knotty base swelling as he pumps " + N + " full of steaming leithan seed.");
-            T.push("For a long time nobody moves. The Forgehound holds still so he won’t crush anybody, and L.D.C. strokes " + N + "’s hair and hums to " + p.him + ". When the leithan finally slides free, " + N + " just slumps over the crate, dripping from both ends, and grins.");
+            T[T.length - 1] += " Both collars glow a steady blue. " + N + "’s eyes are closed, and " + p.he + " looks blissfully, completely full.";
+            T.push("Every slow stroke of the Forgehound’s ridged cock rocks " + N + " forward onto L.D.C.’s, and every time he draws back, " + N + " slides off the laquine with a wet gasp. They’ve clearly done this before. It’s like watching a machine. " + N + " doesn’t have to do a thing but hold on.");
+            T.push("L.D.C. has his hands on either side of " + N + "’s head, petting " + p.him + " like you’d pet a cat. " + q("Oh, you’re good at that, you’re so good at that. Babe, your crew is so good at that.") + " " + N + " pulls off long enough to say " + q(userLine(t, "ride")) + " and then goes right back to work.");
+            T.push(ambientLong(t.place));
+            T.push(watchLineLong(t));
+            T.push("The Forgehound sees you watching and nods to you, once, over " + N + "’s shoulder, never breaking his rhythm. " + q("Boss.") + " L.D.C. just waves. He doesn’t stop petting " + N + " for a second.");
+            T.push(N + " comes first, moaning around L.D.C.’s cock, " + p.his + " " + V + " clenching hard around the Forgehound’s ridged shaft. " + (P(function () { return t.c.hasCock(); }, false) ? p.His + " own " + t.cock + " spurts untouched against the side of the crate." : p.His + " whole body shakes with it.") + " " + p.He + " nearly loses L.D.C.’s cock from " + p.his + " mouth. The Forgehound keeps right on going through all of it.");
+            T.push("That sets off L.D.C., who yelps and floods " + N + "’s mouth. " + N + " swallows what " + p.he + " can, and the rest spills down " + p.his + " chin. The Forgehound is last, with a roar that rattles the tools on their hooks, his knotty base swelling as he pumps " + N + " full of steaming leithan seed. " + N + " can feel every pulse of it.");
+            T.push("For a long time nobody moves. The Forgehound holds still so he won’t crush anybody, and L.D.C. strokes " + N + "’s hair and hums to " + p.him + ". When the leithan finally slides free, " + N + " just slumps over the crate, dripping from both ends, and grins. It takes " + p.him + " a while to find " + p.his + " legs again.");
             T.push(q(pick(["Thanks for sharing, Captain.", "Best crew perk ever. I mean it.", "Same time tomorrow, boys?"])) + " " + N + " says hoarsely. L.D.C. gives you a thumbs up. Both of their collars glow bright blue.");
         }
         return T;
@@ -528,14 +544,14 @@
             first: function (t) { return "The Blue Viper arches under " + t.n + " with a purr that has a hum buried in it, and for a moment " + t.n + "’s eyes go a little glassy. " + q("Oh, yes. Deeper, darling. I’m not made of glass.") + " " + t.n + " blinks, shakes it off and grins down at her."; },
             ripple: "Every thrust ripples down the length of her tail, scale by scale, all the way to the tip.",
             seeTop: function (t) { return "The Blue Viper spots you over " + t.n + "’s shoulder, and her hood flares in delight. " + q("Master! Have you come to watch? I’m being ever so good for them.") + " " + t.n + (t.taur ? " settles more of " + t.p.his + " weight onto her" : " pins her wrists to the " + { room: "cushions", galley: "table", shower: "tiles" }[t.place]) + ", and she laughs, low and musical."; },
-            seeOral: "The Blue Viper rolls her eyes toward you without stopping, and her hood fans out in greeting. Somehow she manages to look smug with her mouth full.",
+            seeOral: "The Blue Viper rolls her eyes toward you without stopping, and her hood fans out in greeting. Somehow she manages to look smug with her mouth full. Her tail tip gives a little wave from the far end of the room. She’s clearly showing off for you.",
             climax: "Her coils clench and ripple from her hips all the way to the tip of her tail, her hood flares wide, and she cries out in a voice so rich and sweet that the hair on your arms stands up",
             tongueCock: function (t) { return "Her long, forked tongue is wrapped around " + t.n + "’s " + t.cock + ", coiling and squeezing along the shaft while her lips work the head."; },
             tonguePussy: function (t) { return "Her long, forked tongue is buried deep in " + t.n + "’s " + t.vag + ", and whatever its two tips are doing in there makes " + t.n + " gasp every few seconds."; },
             pet: "rests a hand on her hood",
             work: "Her tail tip curls up and around " + "%N%" + "’s ankle and squeezes in time with her mouth.",
             clean: "She licks " + "%N%" + " clean with long, slow, thorough strokes of that forked tongue, and takes her time about it.",
-            after: function () { return "She stretches out across her cushions afterwards, coils loose and glittering, your collar warm at her throat, and gives you a slow, satisfied smile. " + q("Your crew are very sweet, Master. Do tell them to come back."); }
+            after: function () { return "She stretches out across her cushions afterwards, coils loose and glittering, your collar warm at her throat, and gives you a slow, satisfied smile. " + q("Your crew are very sweet, Master. Do tell them to come back.") + " Then she yawns, tongue flickering, and settles in for a nap."; }
         },
         SLYV: {
             n: "your slavebreaker", N: "Your slavebreaker", naga: true,
@@ -545,15 +561,34 @@
             hold: function (t) { return "Her black tail is curled around " + t.n + "’s " + (t.taur ? "hind leg" : "ankle") + ", the tip flicking against " + t.p.his + " skin."; },
             first: function (t) { return "Your slavebreaker hisses through her teeth, and her claws scrape the " + { room: "bunk’s frame", galley: "table", shower: "tiles" }[t.place] + ". " + q("More. Please. I can take more.") + " " + t.n + " gives her exactly that."; },
             ripple: "Every thrust ripples down her black coils like a wave, all the way to the tip of her tail.",
-            seeTop: function (t) { return "Your slavebreaker’s eyes find you in the doorway, and for a second she looks almost proud. " + q("[slyv.pcTitle]. They said you allowed it. I’m being good.") + " Then " + t.n + " thrusts again, and whatever she meant to say next is lost in a hiss."; },
-            seeOral: "Your slavebreaker’s eyes flick to you and stay there, as if she wants to be sure you’re watching her do it well.",
+            seeTop: function (t) { return "Your slavebreaker’s eyes find you in the doorway, and for a second she looks almost proud. " + q("They said you allowed it, [slyv.pcTitle]. I’m being good.") + " Then " + t.n + " thrusts again, and whatever she meant to say next is lost in a hiss."; },
+            seeOral: "Your slavebreaker’s eyes flick to you and stay there, as if she wants to be sure you’re watching her do it well. She doesn’t slow down for a second. If anything, she works harder. It’s a performance, and you are the only audience that matters.",
             climax: "Her whole length shudders, her tail lashes against the deck hard enough to leave a mark, and she hisses out something that might have been your title",
             tongueCock: function (t) { return "Her long, forked tongue is wrapped around " + t.n + "’s " + t.cock + " like one of her own coils, squeezing and stroking, while she takes the head between her lips."; },
             tonguePussy: function (t) { return "Her long, forked tongue is buried in " + t.n + "’s " + t.vag + ", and she works it in and out with the kind of patience that only comes from practice."; },
             pet: "wraps a hand around her collar",
             work: "Her tail tip finds %N%’s ankle, winds around it and pulls, gently, as if she could drag more out of %HIM% that way.",
             clean: "She cleans %N% with her tongue, carefully, every last drop, the way she might clean her own claws after a meal.",
-            after: function () { return "She curls up where she lies afterwards, coils piled around her and your collar glinting at her throat, and looks up at you to make sure you saw. " + q("Was I good, [slyv.pcTitle]?"); }
+            after: function () { return "She curls up where she lies afterwards, coils piled around her and your collar glinting at her throat, and looks up at you to make sure you saw. " + q("Was I good, [slyv.pcTitle]?") + " You nod, and some of the tension goes out of her shoulders. She rests her chin on her coils and closes her eyes."; },
+            rideText: function (t) {
+                var T = [], N = t.n, p = t.p, V = t.vag, RC = t.tcock;
+                T.push((t.taur
+                    ? "Your slavebreaker has reared up behind " + N + "’s hindquarters, her black coils wound around " + p.his + " hind legs, and " + N + " is backing onto her " + RC + " one slow inch at a time while she holds perfectly still."
+                    : "Your slavebreaker is on her back " + { room: "on her own bunk", galley: "across the galley table", shower: "on the shower floor" }[t.place] + ", her black coils spilling off onto the deck, and " + N + " is sitting astride her hips with both hands braced on her scaled stomach and her " + RC + " buried deep in " + p.his + " " + V + ".")
+                    + " Her claws rest on " + p.his + (t.taur ? " flanks" : " thighs") + ", light and careful, as if she’s afraid of getting it wrong. Her forked tongue flickers out to taste the air between them. Her eyes never leave " + N + "’s face.");
+                T.push("It’s long and tapered, slick and ridged, and " + N + " has taken nearly all of it. Each time " + p.he + " sinks down, your slavebreaker’s whole length tightens and then slowly lets go. Her breath leaves her in a long, thin hiss. " + q("Is this right? Tell me if this is right."));
+                T.push(qc(otherUserLine(t, "ride")) + " " + N + " tells her, and starts to really ride her, hard and fast, " + p.his + " " + V + " squeezing around her on every rise. Her coils ripple with every stroke, scale by scale, all the way to the tip of her tail. She doesn’t dare move her hips on her own. She just holds still and takes it, the way she’s been taught.");
+                T.push(otherAmbientLong(t));
+                T.push(otherWatchLineLong(t));
+                T.push("Your slavebreaker’s eyes find you in the doorway, and for a second she looks almost proud. " + q("They said you allowed it, [slyv.pcTitle]. I’m being good.") + " Then " + N + " drops down hard on her, and whatever she meant to say next is lost in a hiss.");
+                T.push(N + " is getting close. You can tell from the way " + p.his + " rhythm breaks up and " + p.his + " " + V + " starts to clench around her, and from the way her claws dig in, just a little, at " + p.his + (t.taur ? " flanks." : " hips.") + " Her tongue flickers faster and faster. " + q("Please,") + " she hisses. " + q("May I? Please, [slyv.pcTitle], may I?"));
+                T.push("You tell her yes from the doorway. " + N + " comes with a cry a heartbeat later, grinding down hard, " + p.his + " whole body shaking, and the squeeze of it is all your slavebreaker needs. " + p.His + " head tips back and " + p.his + " mouth falls open. For a long moment " + p.he + " can’t make a sound at all.");
+                T.push("Your slavebreaker comes with a long, shuddering hiss, and fills " + N + " in thick, hot pulses that spill back out around her on every one. " + OF.SLYV.climax + ". She keeps pumping until there’s nothing left. When she finally goes still, she’s panting through her open jaws.");
+                T.push(N + " stays put for a while, catching " + p.his + " breath, before " + p.he + " finally climbs off. A thick trickle of cum follows " + p.him + ", and your slavebreaker watches it go without a word. Then she reaches out and wipes the drip from " + p.his + (t.taur ? " flank" : " thigh") + " with one careful claw. She licks it clean, watching you the whole time.");
+                T.push(OF.SLYV.after());
+                T.push(N + " pats her scaled cheek on the way past and gives you a satisfied little wave. " + q(pick(["Thanks for sharing, Captain.", "She’s so well behaved, Captain. It’s almost spooky.", "I’m going to be walking funny all shift. Worth it."])) + " Then " + p.he + " is gone. Your slavebreaker doesn’t move from where " + p.he + " left her.");
+                return T;
+            }
         },
         REAHA: {
             n: "Reaha", N: "Reaha", naga: false,
@@ -564,7 +599,7 @@
             first: function (t) { return "Reaha moos, a long, happy, rumbling sound that comes right up from her belly. " + q("Oh, that’s so good. Don’t stop, don’t stop, don’t stop.") + " " + t.n + " doesn’t."; },
             ripple: "Every thrust shakes her whole body, and milk dribbles from both of her nipples and runs down her sides.",
             seeTop: function (t) { return "Reaha spots you and waves, beaming, her whole body still rocking. " + q("Hi! Don’t mind us! Your crew’s so, mmh, so nice!") + " She giggles, and the giggle turns into a moo."; },
-            seeOral: "Reaha waves at you without stopping, a little milk-wet waggle of her fingers, and her tail swishes happily behind her.",
+            seeOral: "Reaha waves at you without stopping, a little milk-wet waggle of her fingers, and her tail swishes happily behind her. Her cowbell gives a soft clank. She looks completely at home down there. You’ve rarely seen her so relaxed.",
             climax: "She moos, loud and long and completely unembarrassed, and her breasts squirt milk in thick, hot streams",
             tongueCock: function (t) { return "Reaha has her lips stretched around " + t.n + "’s " + t.cock + ", bobbing slowly, with both of her hands busy squeezing her own breasts so they leak all over her belly."; },
             tonguePussy: function (t) { return "Reaha is licking " + t.n + "’s " + t.vag + " in long, slow, broad strokes, humming happily, like she has all the time in the world."; },
@@ -583,7 +618,7 @@
             first: function (t) { return "Vanika bites down on a moan and loses. " + q("Fuck. Fuck, don’t you dare tell Steele I liked—") + " She spots you in the doorway, and her ears go even flatter. " + q("...Oh, for fuck’s sake."); },
             get ripple() { return vc("Her heavy breasts bounce with every stroke, and her horsecock slaps against her stomach, drooling a long string of precum onto her fur.", "Her heavy breasts bounce with every stroke, and her pussy squelches around every thrust, so wet it drips down onto the sheets."); },
             seeTop: function (t) { return "Vanika glares at you over " + t.n + "’s shoulder, red to the tips of her ears. " + q("Happy now, boss?") + " The collar pulses. She stops glaring. " + q("...Yeah. Yeah, okay. Don’t stop, " + t.n + "."); },
-            seeOral: "Vanika’s eyes flick toward you without her mouth leaving its work, and she flips you off with one hand. Her other hand doesn’t stop.",
+            seeOral: "Vanika’s eyes flick toward you without her mouth leaving its work, and she flips you off with one hand. Her other hand doesn’t stop. Her ears, though, are bright red to the tips. The collar at her throat pulses blue, and the middle finger slowly curls back down.",
             get climax() { return vc("She howls, loud enough to carry halfway down the ship, and her huge horsecock jerks untouched, painting her own breasts and collar in thick white ropes", "She howls, loud enough to carry halfway down the ship, and squirts, soaking her thighs and the sheets beneath her"); },
             tongueCock: function (t) { return "Vanika has her long, soft laquine tongue wrapped around " + t.n + "’s " + t.cock + ", bobbing deep without a hint of a gag, while " + vc("her own horsecock stands up hard and ignored between her knees.", "her own bare pussy drips, untouched, between her knees."); },
             tonguePussy: function (t) { return "Vanika has her long, flat laquine tongue buried deep in " + t.n + "’s " + t.vag + ", curling it and pressing it in places that make " + t.n + "’s toes curl, while " + vc("her own horsecock stands up hard between her knees.", "her own pussy drips between her knees."); },
@@ -596,17 +631,18 @@
                 T.push(t.taur
                     ? "Vanika is standing behind " + N + "’s hindquarters, both hands sunk into " + p.his + " flanks, and " + N + " is backing onto her " + RC + " one slow inch at a time while she grits her teeth and tries very hard to look like she isn’t enjoying it."
                     : "Vanika is on her back " + { room: "on her bunk", galley: "across the galley table", shower: "on the shower floor" }[t.place] + ", and " + N + " is sitting astride her hips with both hands on her heavy breasts and her " + RC + " stretching " + p.his + " " + V + " wide.");
+        T[T.length - 1] += " Her ears keep twitching toward the door, as if someone might catch her enjoying this. Her tail, though, gives her away completely. It won’t stop thumping.";
                 T.push("It’s enormous: two feet of pink horseflesh, and " + N + " has taken most of it. A long bulge shows through " + (t.taur ? p.his + " tauric belly" : p.his + " stomach") + " every time " + p.he + " sinks down. Vanika’s ears are pinned flat and her purple eyes are wide. " + q("Fuck. You’re actually takin’ it. Nobody actually takes it."));
-                T.push(qc(otherUserLine(t, "ride")) + " " + N + " tells her, and starts to really ride her, hard and fast, " + p.his + " " + V + " squeezing around the flared shaft on every rise. Vanika’s breasts bounce, and her big balls slap against " + (t.taur ? p.his + " hind legs" : p.his + " backside") + ".");
-                T.push(otherAmbient(t));
-                T.push(otherWatchLine(t));
+                T.push(qc(otherUserLine(t, "ride")) + " " + N + " tells her, and starts to really ride her, hard and fast, " + p.his + " " + V + " squeezing around the flared shaft on every rise. Vanika’s breasts bounce, and her big balls slap against " + (t.taur ? p.his + " hind legs" : p.his + " backside") + ". Her jaw is clenched tight. It doesn’t stop a string of breathy little grunts from escaping.");
+                T.push(otherAmbientLong(t));
+                T.push(otherWatchLineLong(t));
                 T.push(OF.VANIKA.seeTop(t));
-                T.push(N + " is getting close. You can tell from the way " + p.his + " rhythm breaks up and " + p.his + " " + V + " starts to clench around Vanika’s cock, and from the way Vanika’s flare swells inside " + p.him + ", wider and wider, until " + p.he + " gasps at the stretch.");
-                T.push(N + " comes with a cry, grinding down hard on the whole length of her, " + p.his + " whole body shaking, and the squeeze of it is more than Vanika can take.");
-                T.push("Vanika howls. Her flare blooms deep inside " + N + ", and she floods " + p.him + " in thick, hot gouts, so much and so fast that " + p.his + " belly swells with it and it squirts back out around her shaft on every pulse. She keeps pumping long after " + N + " thinks she must be empty.");
-                T.push(N + " stays put for a while, catching " + p.his + " breath, before " + p.he + " finally climbs off. A small flood follows " + p.him + ", and Vanika watches it go with a dazed look she will deny ever having.");
+                T.push(N + " is getting close. You can tell from the way " + p.his + " rhythm breaks up and " + p.his + " " + V + " starts to clench around Vanika’s cock, and from the way Vanika’s flare swells inside " + p.him + ", wider and wider, until " + p.he + " gasps at the stretch. Vanika’s hands find " + p.his + (t.taur ? " flanks" : " hips") + " and hold on. " + q("Don’t you dare stop now,") + " she growls.");
+                T.push(N + " comes with a cry, grinding down hard on the whole length of her, " + p.his + " whole body shaking, and the squeeze of it is more than Vanika can take. " + p.His + " thighs clamp down around her. " + p.His + " head drops forward. For a second or two " + p.he + " forgets to breathe.");
+                T.push("Vanika howls. Her flare blooms deep inside " + N + ", and she floods " + p.him + " in thick, hot gouts, so much and so fast that " + p.his + " belly swells with it and it squirts back out around her shaft on every pulse. She keeps pumping long after " + N + " thinks she must be empty. Her whole body shakes with it. When it finally stops, she lets her head fall back with a thunk.");
+                T.push(N + " stays put for a while, catching " + p.his + " breath, before " + p.he + " finally climbs off. A small flood follows " + p.him + ", and Vanika watches it go with a dazed look she will deny ever having. " + N + " stretches, groans and rubs " + p.his + " stretched-out belly. Vanika snorts, but her ears stay pink.");
                 T.push(OF.VANIKA.after());
-                T.push(N + " pats Vanika’s cheek on the way past and gives you a satisfied little wave. " + q(pick(["Thanks for sharing, Captain.", "Captain, I take back everything I said about her.", "I’m going to be walking funny all shift. Worth it."])));
+                T.push(N + " pats Vanika’s cheek on the way past and gives you a satisfied little wave. " + q(pick(["Thanks for sharing, Captain.", "Captain, I take back everything I said about her.", "I’m going to be walking funny all shift. Worth it."])) + " Then " + p.he + " is gone. Vanika pulls the blanket over her face.");
                 return T;
             }
         }
@@ -704,6 +740,20 @@
             VANIKA: "Vanika’s bunk by the airlock was never meant for two. It bangs against the bulkhead with every stroke, and her bag of stolen junk slides off the end and spills gold chains across the deck."
         }[t.toy];
     }
+    function otherAmbientLong(t) {
+        var x = t.place === "galley" ? "The whole room smells of sweat and sex. Neither of them seems to care that anyone could walk in."
+            : t.place === "shower" ? "The mirror is fogged over completely, and water runs across the deck toward the drain. Neither of them seems to care about the ship’s hot water."
+            : {
+                BV: "The air under the lamp is warm and close and smells faintly of spice. A few loose scales glitter on the deck like dropped sequins. Neither of them seems to care about the mess.",
+                SLYV: "The cabin is bare and tidy, the way she keeps everything, or it was until a few minutes ago. Now her blanket is on the deck and the pillow is nowhere to be seen. Neither of them has noticed.",
+                REAHA: "A half-full bottle of milk sits on the shelf, sweating in the warmth. Her blankets have been kicked into a heap at the foot of the bed. Nobody seems to have noticed.",
+                VANIKA: "She doesn’t even notice. Neither of them would care if the whole bag went out the airlock right now."
+            }[t.toy];
+        return otherAmbient(t) + " " + x;
+    }
+    function otherWatchLineLong(t) {
+        return otherWatchLine(t) + " You could join in, but somehow it feels right to just let them have this.";
+    }
     function otherWatchLine(t) {
         return "You lean against the doorframe and watch. " + byGen(
             "Your [pc.cocks] stiffen" + (P(function () { return pc.cockTotal(); }, 1) > 1 ? "" : "s") + (nude() ? "" : " in your [pc.lowerGarments]") + " without asking your permission.",
@@ -721,23 +771,23 @@
             WULFE: { top: "You will hold still for me.", oral: "Deeper. You may go deeper.", ride: "Harder. You may go harder." },
             PAIGE: { top: "Easy. I’ve got you. Breathe.", oral: "Mm. Just like that, nice and slow.", ride: "Mm. You’re doing so well, sweetheart." }
         }[t.key];
-        if (L) return L[role];
+        if (L) return role === "ride" ? L[role].replace("a lot of cow", "a lot of " + ({ SLYV: "snake", VANIKA: "bunny" }[t.toy] || "cow")) : L[role];
         return pick(role === "top" ? ["You’re a lot quieter with something in you, you know that?", "Good girl. Just take it.", "Steele said we could borrow you. Didn’t say we had to be gentle."]
             : ["Oh, that’s the stuff.", "Don’t you dare stop before I do.", "Steele really does collect the nicest things."]);
     }
     function otherTopText(t) {
         var T = [], N = t.n, p = t.p, F = t.F, C = t.cock;
-        T.push(N + " has " + F.n + " " + F.pos[t.place] + ", " + (t.taur ? "and " + p.he + " is mounted over her, " + p.his + " forelegs braced on either side of her and " + p.his + " body a warm roof above her." : "and " + p.he + " is right up against her, " + p.his + " " + C + " buried in her " + t.hole + ".") + " " + F.hold(t));
+        T.push(N + " has " + F.n + " " + F.pos[t.place] + ", " + (t.taur ? "and " + p.he + " is mounted over her, " + p.his + " forelegs braced on either side of her and " + p.his + " body a warm roof above her." : "and " + p.he + " is right up against her, " + p.his + " " + C + " buried in her " + t.hole + ".") + " " + F.hold(t) + " Her eyes are half closed and her lips are parted. Every slow push draws a soft little sound out of her.");
         T.push(N + " pulls almost all the way out, so you can see every inch of " + p.his + " " + C + " shining wet, then sinks back in, slow and deep. " + F.first(t));
-        T.push(qc(otherUserLine(t, "top")) + " " + N + " tells her, and picks up the pace. " + F.ripple);
-        T.push(otherAmbient(t));
-        T.push(otherWatchLine(t));
+        T.push(qc(otherUserLine(t, "top")) + " " + N + " tells her, and picks up the pace. " + F.ripple + " " + N + " grins down at her and keeps going. " + (t.taur ? p.His + " hooves" : p.His + " feet") + " shift for a better grip on the " + { room: "deck", galley: "deck", shower: "wet tiles" }[t.place] + ".");
+        T.push(otherAmbientLong(t));
+        T.push(otherWatchLineLong(t));
         T.push(F.seeTop(t));
         T.push(N + " leans in harder, " + (t.taur ? "rocking " + p.his + " whole weight down into every stroke" : "both hands on her hips now, pulling her back onto " + p.his + " " + C + " as hard as " + p.he + " pushes forward") + ". The slap of it fills the room. " + F.N + " stops talking altogether. Her hands scrabble for something to hold onto, and her breath comes in short, sharp gasps.");
-        T.push(F.N + " comes first. " + F.climax + ", clenching down so hard around " + N + " that " + p.he + " has to stop moving and just hold on.");
-        T.push("That’s all it takes. " + N + " " + (t.key === "EITAN" ? "lets out a low, rough growl" : "gasps") + " and hilts " + p.him + "self one last time, and you watch " + p.him + " shudder as " + p.he + " empties " + p.him + "self into her. When " + p.he + " finally pulls out, a thick trickle of cum follows " + p.him + ".");
+        T.push(F.N + " comes first. " + F.climax + ", clenching down so hard around " + N + " that " + p.he + " has to stop moving and just hold on. Her whole body goes tight, and then all at once it goes loose. " + N + " holds her through every last shudder of it.");
+        T.push("That’s all it takes. " + N + " " + (t.key === "EITAN" ? "lets out a low, rough growl" : "gasps") + " and hilts " + p.him + "self one last time, and you watch " + p.him + " shudder as " + p.he + " empties " + p.him + "self into her. When " + p.he + " finally pulls out, a thick trickle of cum follows " + p.him + ". " + F.N + " shivers at the loss.");
         T.push(F.after());
-        T.push(N + " gives her a friendly pat on the way past you. " + q(pick(["Thanks for sharing, Captain.", "Same time tomorrow, Captain?", "You should keep her forever."])) + " Then " + p.he + " is gone, and it’s just you and one very satisfied " + (F.species || (F.naga ? "slyveren" : "cow-girl")) + ".");
+        T.push(N + " gives her a friendly pat on the way past you. " + q(pick(["Thanks for sharing, Captain.", "Same time tomorrow, Captain?", "You should keep her forever."])) + " Then " + p.he + " is gone, and it’s just you and one very satisfied " + (F.species || (F.naga ? "slyveren" : "cow-girl")) + ". You leave her to rest.");
         return T;
     }
     function otherOralText(t) {
@@ -745,18 +795,19 @@
         T.push(t.taur
             ? N + " is standing with " + p.his + " legs braced wide, and " + F.n + " is " + (t.uck ? (F.naga ? "coiled up under " + p.his + " belly, reaching up" : "on her knees under " + p.his + " belly") : (F.naga ? "coiled up behind " + p.his + " hindquarters" : "kneeling behind " + p.his + " hindquarters")) + ", where " + p.he + " can’t see her but can very much feel her."
             : N + " is " + { room: "sitting on the edge of " + F.bed, galley: "sitting on the galley table with " + p.his + " legs spread", shower: "leaning back against the tiles under the spray" }[t.place] + ", and " + F.n + " is " + (F.naga ? "coiled up between " + p.his + " knees, her tail looped around " + { room: F.loop, galley: "a table leg", shower: "the drain grate" }[t.place] : "kneeling between " + p.his + " knees, her big breasts resting heavy on " + p.his + " thighs") + ".");
-        T.push(t.uck ? F.tongueCock(t) : F.tonguePussy(t));
-        T.push(qc(otherUserLine(t, "oral")) + " " + N + " sighs, and " + (t.taur ? "shifts " + p.his + " weight from leg to leg" : F.pet) + ". " + F.N + " only hums in answer, and goes on.");
-        T.push(otherAmbient(t));
-        T.push(otherWatchLine(t));
+        T[T.length - 1] += " " + N + " is already flushed and breathing hard. " + F.N + " takes her time getting started. She seems to enjoy making " + p.him + " wait for it.";
+        T.push((t.uck ? F.tongueCock(t) : F.tonguePussy(t)) + " " + N + " lets out a long, shaky breath. Every so often " + F.n + " pulls back just far enough to look up at " + p.him + ". Then she goes right back to work, slower than before.");
+        T.push(qc(otherUserLine(t, "oral")) + " " + N + " sighs, and " + (t.taur ? "shifts " + p.his + " weight from leg to leg" : F.pet) + ". " + F.N + " only hums in answer, and goes on. " + N + " feels that hum all the way " + (t.uck ? "down " + p.his + " shaft" : "up " + p.his + " spine") + ". " + p.His + " head tips back against " + { room: "the wall", galley: "the cabinet", shower: "the tiles" }[t.place] + ".");
+        T.push(otherAmbientLong(t));
+        T.push(otherWatchLineLong(t));
         T.push(F.seeOral);
-        T.push(N + "’s breathing gets ragged. " + p.His + " hips start to rock on their own, chasing her mouth, and " + p.he + " has to grab " + { room: F.bed === "her bed" ? "the bedsheets" : "the edge of " + F.bed, galley: "the edge of the table", shower: "the grab rail" }[t.place] + " to keep " + p.his + " balance. " + sub(F.work, t));
+        T.push(N + "’s breathing gets ragged. " + p.His + " hips start to rock on their own, chasing her mouth, and " + p.he + " has to grab " + { room: F.bed === "her bed" ? "the bedsheets" : "the edge of " + F.bed, galley: "the edge of the table", shower: "the grab rail" }[t.place] + " to keep " + p.his + " balance. " + sub(F.work, t) + " " + p.His + " breath catches every time her tongue moves.");
         T.push(t.uck
-            ? N + " comes with a groan that starts somewhere around " + p.his + " knees, " + p.his + " " + t.cock + " pulsing in " + F.n + "’s mouth, and she takes every drop of it without spilling any, her throat working as she swallows."
-            : N + " comes with a cry, " + (t.taur ? "every one of " + p.his + " legs trembling" : p.his + " thighs clamping tight around " + F.n + "’s head") + ", and " + F.n + " keeps right on licking through it until " + p.he + " has to push her away.");
-        T.push(sub(F.clean, t));
+            ? N + " comes with a groan that starts somewhere around " + p.his + " knees, " + p.his + " " + t.cock + " pulsing in " + F.n + "’s mouth, and she takes every drop of it without spilling any, her throat working as she swallows. " + p.His + " hips jerk with every pulse. " + F.N + " just holds on and keeps swallowing. She doesn’t pull off until " + p.he + " is completely spent."
+            : N + " comes with a cry, " + (t.taur ? "every one of " + p.his + " legs trembling" : p.his + " thighs clamping tight around " + F.n + "’s head") + ", and " + F.n + " keeps right on licking through it until " + p.he + " has to push her away. " + p.He + " rides it out with " + p.his + " eyes squeezed shut. The aftershocks go on for a long time. " + F.N + " looks very pleased with herself.");
+        T.push(sub(F.clean, t) + " " + N + " shivers at every pass of her tongue, oversensitive now. " + p.He + " doesn’t ask her to stop. When she’s done, she sits back and licks her lips.");
         T.push(F.after());
-        T.push(N + " " + (t.taur ? "steps away on shaky legs" : "gets up on shaky legs") + " and heads for the door. " + q(pick(["Thanks for sharing, Captain.", "Captain, never get rid of her.", "I need a nap. And maybe another turn later."])) + " " + p.he.charAt(0).toUpperCase() + p.he.slice(1) + " gives " + F.n + " one last look on the way out, and grins.");
+        T.push(N + " " + (t.taur ? "steps away on shaky legs" : "gets up on shaky legs") + " and heads for the door. " + q(pick(["Thanks for sharing, Captain.", "Captain, never get rid of her.", "I need a nap. And maybe another turn later."])) + " " + p.he.charAt(0).toUpperCase() + p.he.slice(1) + " gives " + F.n + " one last look on the way out, and grins. You leave her to rest.");
         return T;
     }
     function otherRideText(t) {
@@ -765,17 +816,18 @@
         T.push(t.taur
             ? "Reaha is standing behind " + N + "’s hindquarters, both hands sunk into " + p.his + " flanks, and " + N + " is backing onto her " + RC + " one slow inch at a time while she bites her lip and tries very hard to hold still."
             : "Reaha is on her back " + { room: "on her bed", galley: "across the galley table", shower: "on the shower floor" }[t.place] + ", and " + N + " is sitting astride her hips with both hands planted on her soft belly and her " + RC + " buried deep in " + p.his + " " + V + ".");
+        T[T.length - 1] += " " + p.His + " cheeks are flushed and " + p.his + " thighs are already trembling. Reaha’s tail thumps against the " + { room: "mattress", galley: "table", shower: "tiles" }[t.place] + " in a happy, restless rhythm. She can’t seem to decide where to look first.";
         T.push(N + " lifts up until only the head of it is still inside " + p.him + ", holds there for a long, mean second while Reaha whines, and then sinks all the way back down. Reaha moos, long and helpless. " + q("Oh, you feel so good. Is this okay? Is this okay?"));
-        T.push(qc(otherUserLine(t, "ride")) + " " + N + " tells her, and starts to really ride her, hard and fast. Reaha’s huge breasts bounce with every stroke, spraying thin white arcs of milk across " + (t.taur ? p.his + " flanks" : p.his + " belly") + ".");
-        T.push(otherAmbient(t));
-        T.push(otherWatchLine(t));
+        T.push(qc(otherUserLine(t, "ride")) + " " + N + " tells her, and starts to really ride her, hard and fast. Reaha’s huge breasts bounce with every stroke, spraying thin white arcs of milk across " + (t.taur ? p.his + " flanks" : p.his + " belly") + ". The wet slap of skin on skin fills the room. Reaha doesn’t even try to be quiet about it.");
+        T.push(otherAmbientLong(t));
+        T.push(otherWatchLineLong(t));
         T.push(OF.REAHA.seeTop(t));
-        T.push(N + " is getting close. You can tell from the way " + p.his + " rhythm breaks up and " + p.his + " " + V + " starts to clench around Reaha’s cock, and from the way Reaha’s eyes go wide and her hands tighten on " + p.his + (t.taur ? " flanks." : " hips."));
-        T.push(N + " comes with a cry, grinding down hard, " + p.his + " whole body shaking, and the squeeze of it is more than Reaha can take.");
-        T.push("Reaha moos, loud and long and completely unembarrassed, and floods " + N + " with cum so thick and so much of it that it spills back out around her shaft. Her breasts let go at the same time, squirting milk all over both of them.");
-        T.push(N + " stays put for a while, catching " + p.his + " breath, before " + p.he + " finally climbs off. A thick rope of cum follows " + p.him + ", and Reaha watches it go with a dazed, happy smile.");
+        T.push(N + " is getting close. You can tell from the way " + p.his + " rhythm breaks up and " + p.his + " " + V + " starts to clench around Reaha’s cock, and from the way Reaha’s eyes go wide and her hands tighten on " + p.his + (t.taur ? " flanks." : " hips.") + " Reaha’s breath comes in short, needy little huffs. " + q("Please,") + " she whispers. " + q("Please, please, please."));
+        T.push(N + " comes with a cry, grinding down hard, " + p.his + " whole body shaking, and the squeeze of it is more than Reaha can take. " + p.His + " head tips back and " + p.his + " mouth falls open. For a long moment " + p.he + " can’t make a sound at all. Then it all comes out of " + p.him + " at once.");
+        T.push("Reaha moos, loud and long and completely unembarrassed, and floods " + N + " with cum so thick and so much of it that it spills back out around her shaft. Her breasts let go at the same time, squirting milk all over both of them. She bucks up into " + p.him + " again and again. It’s a long while before she goes still.");
+        T.push(N + " stays put for a while, catching " + p.his + " breath, before " + p.he + " finally climbs off. A thick rope of cum follows " + p.him + ", and Reaha watches it go with a dazed, happy smile. " + N + " wipes a streak of milk off " + p.his + " " + (t.taur ? "flank" : "chest") + " and laughs. Reaha laughs with " + p.him + ", a little giddy.");
         T.push(OF.REAHA.after());
-        T.push(N + " pats Reaha’s cheek on the way past and gives you a satisfied little wave. " + q(pick(["Thanks for sharing, Captain.", "Seriously, Captain, never let her pay that off.", "I’m going to be walking funny all shift. Worth it."])));
+        T.push(N + " pats Reaha’s cheek on the way past and gives you a satisfied little wave. " + q(pick(["Thanks for sharing, Captain.", "Seriously, Captain, never let her pay that off.", "I’m going to be walking funny all shift. Worth it."])) + " Then " + p.he + " heads out, a little bowlegged. Reaha is already half asleep.");
         return T;
     }
 
