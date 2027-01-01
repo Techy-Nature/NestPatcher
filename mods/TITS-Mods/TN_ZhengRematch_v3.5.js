@@ -461,6 +461,57 @@
         cm.beginCombat();
     }
 
+    /* ---------- The Forgehound's last stand in a group fight ---------- */
+    // Below a quarter of his HP the game's Forgehound spins his gatling up and gives Steele the
+    // "leithanUnloading" status; the combat menu then offers Sprint! / Hold Ground. The game wrote
+    // those two for its one-on-one Foundry fight: they act on the global `enemy`, which is null in a
+    // fight with several foes (crash "Cannot read properties of null (reading 'createStatusEffect')"
+    // in sprintToSafetyBois), and the menu checks hostiles[0] for "Overheated", which here is L.D.C.,
+    // so the choice would come back every turn. In a fight with more than one foe: point `enemy` at
+    // the Forgehound for the call, then clear Steele's status. If he's already down, skip the scene.
+    var BOIS = ["sprintToSafetyBois", "holdGroundBois"];
+    function isHound(c) { return !!c && (c[MARK] === "hound" || P(function () { return c.getClassName() === "ForgeHound"; }, false)); }
+    function groupHound() {
+        var hs = hostiles();
+        if (hs.length < 2) return undefined;   // one-on-one: the game's own fight, leave it alone
+        var h = hs.filter(isHound);
+        return h.filter(alive)[0] || h[0] || null;
+    }
+    function clearUnloading() { P(function () { if (pc.hasStatusEffect("leithanUnloading")) pc.removeStatusEffect("leithanUnloading"); }); }
+    // Back to the normal combat menu without using up Steele's turn.
+    function backToMenu() {
+        var ok = P(function () { var cc = CM().combatContainer; cc.showCombatMenu(); if (typeof cc.showCombatUI === "function") cc.showCombatUI(); return true; }, false);
+        if (!ok) P(function () { CM().continueCombat(); });
+    }
+    function wrapBois(n) {
+        var orig = window[n];
+        if (typeof orig !== "function") return false;
+        if (orig[MARK]) return true;
+        var wrapped = function () {
+            var hound = P(groupHound, undefined);
+            if (hound === undefined) return orig.apply(this, arguments);
+            if (!hound || !alive(hound)) {
+                dbg(n + ": group fight, Forgehound down, skipping");
+                clearUnloading();
+                combatOutput("You brace for the hail of plasma, but it never comes: the Forgehound is already down, his gatling spinning itself slowly quiet.", null, pc);
+                clearMenu();
+                addButton(0, "Next", backToMenu);
+                return;
+            }
+            var before = P(function () { return window.enemy; }, null);
+            try {
+                P(function () { window.enemy = hound; });
+                return orig.apply(this, arguments);
+            } finally {
+                P(function () { window.enemy = before; });
+                clearUnloading();
+            }
+        };
+        wrapped[MARK] = true; wrapped.__tnOriginal = orig;
+        window[n] = wrapped;
+        return true;
+    }
+
     /* ---------- Gear checks ---------- */
     function hasWhip() {
         return P(function () {
@@ -2599,6 +2650,7 @@
         if (!done.procs) done.procs = TRUCE_PROCS.map(function (n) { return P(function () { return wrapProc(n); }, false); }).every(Boolean);
         if (!done.icpt) done.icpt = P(wrapInterceptors, false);
         if (!done.icptRace) done.icptRace = P(wrapInterceptorFight, false);
+        if (!done.bois) done.bois = BOIS.map(function (n) { return P(function () { return wrapBois(n); }, false); }).every(Boolean);
         if (!done.ev && window.tnEvents && typeof window.tnEvents.on === "function") {
             window.tnEvents.on("button", function () { if (!allDone()) P(installAll); return null; }, { owner: MOD_ID });
             done.ev = true;
@@ -2609,7 +2661,7 @@
         }
         return allDone();
     }
-    function allDone() { return !!(done.items && done.shop && done.foundry && done.procs && done.icpt && done.icptRace && done.ev && done.bizEv); }
+    function allDone() { return !!(done.items && done.shop && done.foundry && done.procs && done.icpt && done.icptRace && done.bois && done.ev && done.bizEv); }
 
     /* ---------- Settings page ---------- */
     function kitPage(MK, L) {
@@ -2753,7 +2805,7 @@
             icptRaceIntro: icptRaceIntro, icptRace: icptRace, icptDecline: icptDecline, raceScore: raceScore, racing: racing,
             hasWhip: hasWhip, hasNet: hasNet, settings: settings, state: function () { return st; }, makeLdc: makeLdc, ldcAI: ldcAI,
             pageHtml: pageHtml, stageText: stageText, onAct: onAct, register: register, classes: classes,
-            petButtons: petButtons }
+            petButtons: petButtons, groupHound: groupHound, wrapBois: wrapBois }
     };
 
     var tries = 0, regDone = false;
