@@ -4,7 +4,7 @@
  *
  * Crew Party: two Party boxes in the inventory's Current Equipment panel. Put combat-ready
  * crew in them (Anno, Dane, Feruze, Penny, Tika, Zero Plus, and Syri, Shekka,
- * Paige, Paulette, Eitan, Kiro, Amber, the Slyveren slave, Olympia, Sam, Wulfe, Gianna, Ramis and Azra), and they fight beside Steele in ground fights.
+ * Paige, Paulette, Eitan, Kiro, Amber, the Slyveren slave, Olympia, Sam, Wulfe, Gianna, Ramis, Azra and Emmy), and they fight beside Steele in ground fights.
  *   - Each follower is on Orders (Steele picks their move with the Party combat button)
  *     or Own Thing (they pick for themselves, like the game's own allies).
  *   - Interact (Party > Interact, out of combat, or Party Talk in a fight) has them comment
@@ -12,7 +12,8 @@
  *   - Followers earn XP from fights the same way Steele does and level up to 15. Steele
  *     picks their perks from their career tree: Dane, Feruze, Syri and Paige are
  *     Mercenaries, Penny mixes Smuggler and Mercenary, Anno, Shekka and Azra are Tech
- *     Specialists (Azra can be switched back to Smuggler in the settings), and the bots
+ *     Specialists (Azra can be switched back to Smuggler in the settings), Kase and Emmy mix
+ *     Tech Specialist and Mercenary (Emmy needs the Emmy Crew mod), and the bots
  *     (Tika, Zero Plus) are Tech Specialists with a Healer track (levels 1 to 15).
  *   - Steele can hand them weapons, armor, shields and accessories (Accessory 2 too, with
  *     the Second Accessory mod). Dane gets a second-sword slot for his old shock blade.
@@ -107,9 +108,11 @@
         // Steph Irson (StephIrson mod). Nest's ask: Huntress (her own bow track, given by level) plus Mercenary picks.
         STEPH:    { name: "Steph",     careers: ["hunt", "merc"], logo: "steph", joinAtSteele: true, built: true },
         // Sophora (Sophora's Voice mod). Nest's ask: Merc/Assassin, keeping the specials she uses on Steele.
-        SOPHORA:  { name: "Sophora",   careers: ["assn", "merc"], logo: "sophora", joinAtSteele: true }
+        SOPHORA:  { name: "Sophora",   careers: ["assn", "merc"], logo: "sophora", joinAtSteele: true },
+        // Emmy (Emmy Crew mod). Nest's ask: a Tech Specialist and Mercenary. Her copy takes the game's Tech class.
+        EMMY:     { name: "Emmy",      careers: ["tech", "merc"], logo: "emmy", joinAtSteele: true, setClass: true }
     };
-    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA", "STEPH", "SOPHORA"];
+    var ORDER = ["ANNO", "DANE", "FERUZE", "OVERQUEEN", "PENNY", "TIKA", "ZEROPLUS", "SYRI", "SHEKKA", "PAIGE", "PAULETTE", "EITAN", "KIRO", "AMBER", "SLYV", "OLYMPIA", "SAM", "WULFE", "GIANNA", "KASE", "VARMINTPET", "RAMIS", "AZRA", "STEPH", "SOPHORA", "EMMY"];
     var CAREER_NAME = { merc: "Mercenary", smug: "Smuggler", tech: "Tech Specialist", heal: "Healer", hunt: "Huntress", assn: "Assassin" };
     var CAREER_CLASS = { smug: 0, merc: 1, tech: 2 };
     // Stat points per level (13 a level, like Steele), weighted by career.
@@ -133,7 +136,7 @@
         var tech = ["Anno", "Shekka", "Olympia", "Wulfe", "Gianna"], smug = ["the Overqueen", "Kiro", "Sam", "the Slyveren slave"];
         if (azraCareer() === "smug") smug.unshift("Azra"); else tech.push("Azra");
         var and = function (a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a.join(""); };
-        return "Careers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase mixes Tech Specialist and Mercenary; " +
+        return "Careers: Dane, Feruze, Syri, Paige, Paulette, Eitan, Amber, your varmint and Ramis are Mercenaries; Penny mixes Smuggler and Mercenary; Kase and Emmy mix Tech Specialist and Mercenary; " +
             and(tech) + " are Tech Specialists; " + cap(and(smug)) + " are Smugglers; Tika and Zero Plus are Tech Specialist healers with their own healing moves from level 1 to 15.";
     }
     // When a crewmate's career changes (Azra), the perks picked for the old career are put away
@@ -175,6 +178,7 @@
     }
     function onCrew(id) {
         if (id === "SOPHORA") return P(function () { return !!(window.tnSophora && window.tnSophora.onCrew()); }, false);
+        if (id === "EMMY") return P(function () { return !!(window.tnEmmyCrew && window.tnEmmyCrew.onCrew()); }, false);
         if (id === "OVERQUEEN") return P(function () { return window.flags.YSOLTE_CREWMEMBER === 1 && (typeof window.tnYsolteEnabled !== "function" || window.tnYsolteEnabled()); }, false);
         var c = real(id);
         return !!c && P(function () { return typeof c.isCrew === "function" && c.isCrew(); }, false);
@@ -1791,6 +1795,26 @@
             any: ["{foe}. Mine.", "Finally. Something to fight.", "Stay out of my way, {pc}. Or don’t. Watch me work."]
         }
     };
+    // Emmy (Emmy Crew mod): gun nut, flirt, ex-KihaCorp rep. Lines are mine; Nest can change them.
+    TALK.EMMY = {
+        loc: {
+            tavros: ["Tavros. Half these shops sell knockoff KihaCorp gear. I can smell it.", "Stay close, {pc}. I want everyone here to know you’re taken."],
+            mhenga: ["Mhen’ga. Humid enough to rust a barrel overnight. Remind me to oil everything.", "Bugs, vines and mud. Great date spot, hero."],
+            tarkus: ["Tarkus. Every raskvel here wants to take my guns apart. Sweet, but no.", "Watch the goo. It doesn’t care how cute you are."],
+            myrellion: ["Home sweet former workplace. Wave at the sales VI if we pass it.", "Myrellion. I sold half the guns on this planet. Try not to get shot with one."],
+            uveto: ["Uveto. I have fur and I’m still freezing. Come here.", "My trigger finger’s going numb. Warm it up for me later?"],
+            zhengshi: ["Pirate rock. Their gear is garbage and they know it.", "Keep your back to a wall, {pc}. I’ve got the rest."],
+            ship: ["Home. Want to skip the fight and go to bed?", "Your ship is the best store I ever worked in."],
+            any: ["Safety’s off, {pc}. Say the word.", "If anything jumps us, I get first shot. Company policy.", "You know you look good with a gun, right?"]
+        },
+        foe: {
+            robot: ["Robots. Go for the power core, then sell me the scrap.", "Shock damage, {pc}. Trust me, I’ve read the manual."],
+            pirate: ["Pirates. Look at that rust on their guns. Embarrassing.", "That {foe} is holding its pistol wrong. Let’s show it how it’s done."],
+            plant: ["A plant. I didn’t bring a flamethrower, but I’ll improvise."],
+            big: ["Big target. Easy to hit.", "Oh, I want to see what that thing drops."],
+            any: ["{foe}, meet KihaCorp quality.", "Lock and load, hero.", "Watch my back and I’ll watch your ass. Sorry, your back."]
+        }
+    };
     function locKey() {
         if (P(function () { return window.InShipInterior(); }, false)) return "ship";
         var p = String(P(function () { return window.rooms[window.currentLocation].planet; }, "") || "").toUpperCase();
@@ -1889,6 +1913,8 @@
         // Sophora: her frosted blade with two lop ears hanging off the guard (my pick).
         sophora: function () { return svg('<path d="M31 3h2l2 6v33h-6V9z"/><rect x="20" y="42" width="24" height="4" rx="2"/><rect x="30" y="46" width="4" height="12"/><circle cx="32" cy="60" r="3"/>' +
             '<path d="M21 46c-6 2-10 9-9 15 4-1 8-6 9-15z M43 46c6 2 10 9 9 15-4-1-8-6-9-15z"/>'); },
+        // Emmy: a KihaCorp-style pistol with a pair of tall jackal ears over the slide (my pick).
+        emmy: function () { return svg('<path d="M14 12l4-9 4 10z M24 13l4-10 4 9z"/><path d="M8 18h48v9H30l-3 4h-4l-1 4h-6l-4 22H4l6-27H8z"/><rect x="56" y="20" width="4" height="4"/><path fill="none" stroke="currentColor" stroke-width="3" d="M22 31q0 7 7 7h3v-7"/>'); },
         letter: function (id) { return svg('<circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="4"/>' +
             '<text x="32" y="43" text-anchor="middle" font-size="30" font-weight="700" font-family="sans-serif">' + esc(ROSTER[id].name.charAt(0)) + "</text>"); },
         empty: function () { return svg('<circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5" opacity="0.6"/>' +
@@ -2546,7 +2572,8 @@
         KASE: { direct: function () { return window.kase && window.kase.kaseAppearance; } },
         RAMIS: { menu: "ramisCrewApproach" },
         AZRA: { menu: "azraMenu" },
-        SOPHORA: { direct: function () { return window.tnSophora && window.tnSophora.appearance; } }
+        SOPHORA: { direct: function () { return window.tnSophora && window.tnSophora.appearance; } },
+        EMMY: { direct: function () { return window.tnEmmyCrew && window.tnEmmyCrew.appearance; } }
     };
     // Written for the crewmates the game and their mods give no Appearance scene.
     function ownLook(id) {
