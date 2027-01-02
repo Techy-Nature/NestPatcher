@@ -24,7 +24,7 @@
      from the Snugglé plantation after Darnock's reward, or the myr on Mhen'ga), Hard Eggnog
      (Yuletide), Honey Wine, AdoraLemonade (Valentine's, Canadia visited, a milky or extra virile
      source), AdorEggnog (Yuletide, Canadia visited, a source), AdoraSmoothie (the plantation or
-     myr fruit, a source) and an Adorahol shot (Canadia visited, Reaha or bimbo Penny aboard, or
+     myr fruit, Canadia visited, a source) and an Adorahol shot (Canadia visited, Reaha or bimbo Penny aboard, or
      Steele's own stock). Adorahol drinks give the game's "Adorahol" effect, like Kally's.
      A source is Reaha, bimbo Penny, a milky crewmate, or one whose cock has cum quality 2+ or
      1,000+ mL loads (not the varmint, Bess or Gianna). Stock Up: a milky or extra virile Steele
@@ -405,6 +405,7 @@
         { name: "AdoraSmoothie", cost: 18, pct: 10, adora: 1, tip: function () { return "A fruity smoothie, fruits imported from Mhen’ga’s " + farmName() + " and adorahol added. 10% adorahol content."; },
             why: function () {
                 if (!fruit()) return "Embry has no fruit. She needs fruit from Mhen’ga: the Snugglé plantation’s produce after Darnock’s reward, or Estallia’s myr farming there.";
+                if (!canadiaVisited()) return "Embry doesn’t know how to make adorahol yet. You need to have visited Canadia Station.";
                 if (!adoraSource()) return "Embry needs Reaha, or another milky or sufficiently virile crewmate, aboard. You can also stock her yourself.";
                 return "";
             },
